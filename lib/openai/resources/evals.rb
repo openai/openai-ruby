@@ -2,18 +2,27 @@
 
 module OpenAI
   module Resources
+    # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for
+    # November 30, 2026. Use Promptfoo instead.
+    #
     # Manage and run evals in the OpenAI platform.
     class Evals
       # Manage and run evals in the OpenAI platform.
       # @return [OpenAI::Resources::Evals::Runs]
       attr_reader :runs
 
+      # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+      #
       # Create the structure of an evaluation that can be used to test a model's
       # performance. An evaluation is a set of testing criteria and the config for a
       # data source, which dictates the schema of the data used in the evaluation. After
       # creating an evaluation, you can run it on different models and model parameters.
       # We support several types of graders and datasources. For more information, see
       # the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       #
       # @overload create(data_source_config:, testing_criteria:, metadata: nil, name: nil, request_options: {})
       #
@@ -54,7 +63,13 @@ module OpenAI
         )
       end
 
+      # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+      #
       # Get an evaluation by ID.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       #
       # @overload retrieve(eval_id, request_options: {})
       #
@@ -76,7 +91,13 @@ module OpenAI
         )
       end
 
+      # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+      #
       # Update certain properties of an evaluation.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       #
       # @overload update(eval_id, metadata: nil, name: nil, request_options: {})
       #
@@ -110,7 +131,13 @@ module OpenAI
         )
       end
 
+      # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+      #
       # List evaluations for a project.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       #
       # @overload list(after: nil, limit: nil, order: nil, order_by: nil, request_options: {})
       #
@@ -147,7 +174,13 @@ module OpenAI
         )
       end
 
+      # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+      #
       # Delete an evaluation.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       #
       # @overload delete(eval_id, request_options: {})
       #

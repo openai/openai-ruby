@@ -16,6 +16,10 @@ module OpenAI
       # creating an evaluation, you can run it on different models and model parameters.
       # We support several types of graders and datasources. For more information, see
       # the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       sig {
         params(
           data_source_config: T.any(
@@ -60,6 +64,10 @@ module OpenAI
       end
 
       # Get an evaluation by ID.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       sig {
         params(eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
           OpenAI::Models::EvalRetrieveResponse
@@ -73,6 +81,10 @@ module OpenAI
       end
 
       # Update certain properties of an evaluation.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       sig {
         params(
           eval_id: String,
@@ -98,6 +110,10 @@ module OpenAI
       end
 
       # List evaluations for a project.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       sig {
         params(
           after: String,
@@ -124,6 +140,10 @@ module OpenAI
       end
 
       # Delete an evaluation.
+      #
+      # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+      # 2026.
+      # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
       sig {
         params(eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
           OpenAI::Models::EvalDeleteResponse

@@ -11,6 +11,10 @@ module OpenAI
         class OutputItems
 
           # Get an evaluation run output item by ID.
+          #
+          # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+          # 2026.
+          # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
           sig {
             params(
               output_item_id: String,
@@ -32,6 +36,10 @@ module OpenAI
           end
 
           # Get a list of output items for an evaluation run.
+          #
+          # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+          # 2026.
+          # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
           sig {
             params(
               run_id: String,

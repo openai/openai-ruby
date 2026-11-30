@@ -15,6 +15,10 @@ module OpenAI
         # Kicks off a new run for a given evaluation, specifying the data source, and what
         # model configuration to use to test. The datasource will be validated against the
         # schema specified in the config of the evaluation.
+        #
+        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        # 2026.
+        # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(
             eval_id: String,
@@ -47,6 +51,10 @@ module OpenAI
         end
 
         # Get an evaluation run by ID.
+        #
+        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        # 2026.
+        # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
             OpenAI::Models::Evals::RunRetrieveResponse
@@ -62,6 +70,10 @@ module OpenAI
         end
 
         # Get a list of runs for an evaluation.
+        #
+        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        # 2026.
+        # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(
             eval_id: String,
@@ -91,6 +103,10 @@ module OpenAI
         end
 
         # Delete an eval run.
+        #
+        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        # 2026.
+        # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
             OpenAI::Models::Evals::RunDeleteResponse
@@ -106,6 +122,10 @@ module OpenAI
         end
 
         # Cancel an ongoing evaluation run.
+        #
+        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        # 2026.
+        # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
             OpenAI::Models::Evals::RunCancelResponse

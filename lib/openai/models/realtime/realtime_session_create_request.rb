@@ -78,8 +78,13 @@ module OpenAI
         optional :parallel_tool_calls, OpenAI::Internal::Type::Boolean
 
         # @!attribute prompt
+        #   @deprecated
+        #
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @return [OpenAI::Models::Responses::ResponsePrompt, nil]
         optional :prompt, -> { OpenAI::Responses::ResponsePrompt }, nil?: true
@@ -183,7 +188,10 @@ module OpenAI
         #
         #   @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
         #     Reference to a prompt template and its variables.
-        #     [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #     This field is deprecated in favor of
+        #     [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #     OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @param reasoning [OpenAI::Models::Realtime::RealtimeReasoning]
         #     Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.

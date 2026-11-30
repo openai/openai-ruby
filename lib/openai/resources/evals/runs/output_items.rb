@@ -4,9 +4,18 @@ module OpenAI
   module Resources
     class Evals
       class Runs
+        # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for
+        # November 30, 2026. Use Promptfoo instead.
+        #
         # Manage and run evals in the OpenAI platform.
         class OutputItems
+          # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+          #
           # Get an evaluation run output item by ID.
+          #
+          # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+          # 2026.
+          # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
           #
           # @overload retrieve(output_item_id, eval_id:, run_id:, request_options: {})
           #
@@ -43,7 +52,13 @@ module OpenAI
             )
           end
 
+          # @deprecated The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead.
+          #
           # Get a list of output items for an evaluation run.
+          #
+          # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+          # 2026.
+          # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
           #
           # @overload list(run_id, eval_id:, after: nil, limit: nil, order: nil, status: nil, request_options: {})
           #

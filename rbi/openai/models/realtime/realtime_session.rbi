@@ -128,7 +128,10 @@ module OpenAI
         attr_writer :output_audio_format
 
         # Reference to a prompt template and its variables.
-        # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        # This field is deprecated in favor of
+        # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         sig { returns(T.nilable(OpenAI::Responses::ResponsePrompt)) }
         attr_reader :prompt
 
@@ -332,7 +335,10 @@ module OpenAI
           output_audio_format: nil,
 
           # Reference to a prompt template and its variables.
-          # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+          #
+          # This field is deprecated in favor of
+          # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
 
           # The speed of the model's spoken response. 1.0 is the default speed. 0.25 is the

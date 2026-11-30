@@ -211,8 +211,13 @@ module OpenAI
         optional :previous_response_id, String, nil?: true
 
         # @!attribute prompt
+        #   @deprecated
+        #
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @return [OpenAI::Models::Responses::ResponsePrompt, nil]
         optional :prompt, -> { OpenAI::Responses::ResponsePrompt }, nil?: true
@@ -518,7 +523,10 @@ module OpenAI
         #
         #   @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
         #     Reference to a prompt template and its variables.
-        #     [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #     This field is deprecated in favor of
+        #     [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #     OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @param prompt_cache_diagnostics [OpenAI::Models::Responses::Response::PromptCacheDiagnostics::CacheMiss, OpenAI::Models::Responses::Response::PromptCacheDiagnostics::CacheHit, OpenAI::Models::Responses::Response::PromptCacheDiagnostics::ComparisonResponseNotFound, OpenAI::Models::Responses::Response::PromptCacheDiagnostics::Unavailable]
         #     Prompt cache diagnostics requested for this response.

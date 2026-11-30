@@ -150,7 +150,10 @@ module OpenAI
       #
       # @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
       #   Reference to a prompt template and its variables.
-      #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+      #
+      #   This field is deprecated in favor of
+      #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+      #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
       #
       # @param prompt_cache_key [String, nil]
       #   Used by OpenAI to cache responses for similar requests to optimize your cache
@@ -452,7 +455,10 @@ module OpenAI
       #
       # @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
       #   Reference to a prompt template and its variables.
-      #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+      #
+      #   This field is deprecated in favor of
+      #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+      #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
       #
       # @param prompt_cache_key [String, nil]
       #   Used by OpenAI to cache responses for similar requests to optimize your cache

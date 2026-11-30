@@ -117,8 +117,13 @@ module OpenAI
         optional :output_audio_format, enum: -> { OpenAI::Realtime::RealtimeSession::OutputAudioFormat }
 
         # @!attribute prompt
+        #   @deprecated
+        #
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @return [OpenAI::Models::Responses::ResponsePrompt, nil]
         optional :prompt, -> { OpenAI::Responses::ResponsePrompt }, nil?: true
@@ -261,7 +266,10 @@ module OpenAI
         #
         #   @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
         #     Reference to a prompt template and its variables.
-        #     [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #     This field is deprecated in favor of
+        #     [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #     OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @param speed [Float]
         #     The speed of the model's spoken response. 1.0 is the default speed. 0.25 is the
