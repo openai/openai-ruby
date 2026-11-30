@@ -100,7 +100,10 @@ module OpenAI
           # reasoning Realtime models such as `gpt-realtime-2`.
           parallel_tool_calls: nil,
           # Reference to a prompt template and its variables.
-          # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+          #
+          # This field is deprecated in favor of
+          # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
           # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
           reasoning: nil,

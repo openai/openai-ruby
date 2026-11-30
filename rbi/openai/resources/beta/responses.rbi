@@ -214,7 +214,10 @@ module OpenAI
           # Cannot be used in conjunction with `conversation`.
           previous_response_id: nil,
           # Body param: Reference to a prompt template and its variables.
-          # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+          #
+          # This field is deprecated in favor of
+          # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
           # Body param: Used by OpenAI to cache responses for similar requests to optimize
           # your cache hit rates. Replaces the `user` field.
@@ -546,7 +549,10 @@ module OpenAI
           # Cannot be used in conjunction with `conversation`.
           previous_response_id: nil,
           # Body param: Reference to a prompt template and its variables.
-          # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+          #
+          # This field is deprecated in favor of
+          # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
           # Body param: Used by OpenAI to cache responses for similar requests to optimize
           # your cache hit rates. Replaces the `user` field.

@@ -185,7 +185,10 @@ module OpenAI
         attr_accessor previous_response_id: String?
 
         # Reference to a prompt template and its variables.
-        # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        # This field is deprecated in favor of
+        # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         attr_accessor prompt: OpenAI::Beta::BetaResponsePrompt?
 
         # Prompt cache diagnostics requested for this response.
@@ -468,7 +471,10 @@ module OpenAI
         #   Cannot be used in conjunction with `conversation`.
         # @param prompt
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         # @param prompt_cache_diagnostics
         #   Prompt cache diagnostics requested for this response.
         # @param prompt_cache_key

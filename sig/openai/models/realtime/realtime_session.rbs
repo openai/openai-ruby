@@ -157,7 +157,10 @@ module OpenAI
         ) -> OpenAI::Models::Realtime::RealtimeSession::output_audio_format
 
         # Reference to a prompt template and its variables.
-        # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        # This field is deprecated in favor of
+        # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         attr_accessor prompt: OpenAI::Responses::ResponsePrompt?
 
         # The speed of the model's spoken response. 1.0 is the default speed. 0.25 is the
@@ -287,7 +290,10 @@ module OpenAI
         #   For `pcm16`, output audio is sampled at a rate of 24kHz.
         # @param prompt
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         # @param speed
         #   The speed of the model's spoken response. 1.0 is the default speed. 0.25 is the
         #   minimum speed. 1.5 is the maximum speed. This value can only be changed in

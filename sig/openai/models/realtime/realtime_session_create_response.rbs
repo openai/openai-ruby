@@ -122,7 +122,10 @@ module OpenAI
         ) -> ::Array[OpenAI::Models::Realtime::RealtimeSessionCreateResponse::output_modality]
 
         # Reference to a prompt template and its variables.
-        # [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        # This field is deprecated in favor of
+        # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         attr_accessor prompt: OpenAI::Responses::ResponsePrompt?
 
         # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
@@ -238,7 +241,10 @@ module OpenAI
         #   request both `text` and `audio` at the same time.
         # @param prompt
         #   Reference to a prompt template and its variables.
-        #   [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+        #
+        #   This field is deprecated in favor of
+        #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+        #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         # @param reasoning
         #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
         # @param tool_choice
