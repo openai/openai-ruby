@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.1](https://github.com/openai/openai-ruby/compare/v1.3.0...v1.3.1) (2026-11-30)
+
+
+### Chores
+
+* **deps:** bump ruby/setup-ruby from 1.344.0 to 1.345.0 ([#1116](https://github.com/openai/openai-ruby/issues/1116)) ([36abf77](https://github.com/openai/openai-ruby/commit/36abf77202b4cdfef2d7cca8c2a0e29a3c2b5ca3))
+
+
+### Documentation
+
+* **api:** document Evals and saved prompt deprecations ([#1119](https://github.com/openai/openai-ruby/issues/1119)) ([f2082a9](https://github.com/openai/openai-ruby/commit/f2082a9de05f4997bfc3af7733b372332cad8311))
+
 ## [1.3.0](https://github.com/openai/openai-ruby/compare/v1.2.0...v1.3.0) (2026-11-26)
 
 
