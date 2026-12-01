@@ -29,6 +29,8 @@ module OpenAI
 
           attr_reader certificates: OpenAI::Resources::Admin::Organization::Projects::Certificates
 
+          attr_reader health: OpenAI::Resources::Admin::Organization::Projects::Health
+
           def create: (
             name: String,
             ?external_key_id: String?,

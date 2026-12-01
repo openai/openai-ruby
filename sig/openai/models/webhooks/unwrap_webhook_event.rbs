@@ -33,6 +33,8 @@ module OpenAI
         | OpenAI::Webhooks::SafetyDeactivationIssuedWebhookEvent
         | OpenAI::Webhooks::SafetyOrgAlertCreatedWebhookEvent
         | OpenAI::Webhooks::SafetyWarningIssuedWebhookEvent
+        | OpenAI::Webhooks::HealthAlertResolvedWebhookEvent
+        | OpenAI::Webhooks::HealthAlertTriggeredWebhookEvent
 
       module UnwrapWebhookEvent
         extend OpenAI::Internal::Type::Union

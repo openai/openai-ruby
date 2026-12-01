@@ -1,0 +1,393 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        class HealthAlert = Health::HealthAlert
+
+        module Health
+          type health_alert =
+            {
+              id: String,
+              alert_rule_id: String,
+              created_at: Integer,
+              dimensions: OpenAI::Admin::Organization::Health::HealthAlert::Dimensions,
+              measurement: OpenAI::Models::Admin::Organization::Health::HealthAlert::measurement,
+              object: OpenAI::Models::Admin::Organization::Health::HealthAlert::object,
+              occurred_at: Integer,
+              type: OpenAI::Models::Admin::Organization::Health::HealthAlert::type_,
+              window: OpenAI::Admin::Organization::Health::HealthAlert::Window,
+              ?group_by: ::Array[String]
+            }
+
+          class HealthAlert < OpenAI::Internal::Type::BaseModel
+            attr_accessor id: String
+
+            attr_accessor alert_rule_id: String
+
+            # Initial notification persistence, in Unix seconds.
+            attr_accessor created_at: Integer
+
+            attr_accessor dimensions: OpenAI::Admin::Organization::Health::HealthAlert::Dimensions
+
+            attr_accessor measurement: OpenAI::Models::Admin::Organization::Health::HealthAlert::measurement
+
+            attr_accessor object: OpenAI::Models::Admin::Organization::Health::HealthAlert::object
+
+            # Evaluated transition time, in Unix seconds.
+            attr_accessor occurred_at: Integer
+
+            attr_accessor type: OpenAI::Models::Admin::Organization::Health::HealthAlert::type_
+
+            attr_accessor window: OpenAI::Admin::Organization::Health::HealthAlert::Window
+
+            # Present only on legacy notifications.
+            attr_reader group_by: ::Array[String]?
+
+            # Present only on legacy notifications.
+            def group_by=: (::Array[String]) -> ::Array[String]
+
+            # @param created_at
+            #   Initial notification persistence, in Unix seconds.
+            # @param occurred_at
+            #   Evaluated transition time, in Unix seconds.
+            # @param group_by
+            #   Present only on legacy notifications.
+            def initialize: (
+              id: String,
+              alert_rule_id: String,
+              created_at: Integer,
+              dimensions: OpenAI::Admin::Organization::Health::HealthAlert::Dimensions,
+              measurement: OpenAI::Models::Admin::Organization::Health::HealthAlert::measurement,
+              object: OpenAI::Models::Admin::Organization::Health::HealthAlert::object,
+              occurred_at: Integer,
+              type: OpenAI::Models::Admin::Organization::Health::HealthAlert::type_,
+              window: OpenAI::Admin::Organization::Health::HealthAlert::Window,
+              ?group_by: ::Array[String]
+            ) -> void
+
+            def to_hash: -> {
+              id: String,
+              alert_rule_id: String,
+              created_at: Integer,
+              dimensions: OpenAI::Admin::Organization::Health::HealthAlert::Dimensions,
+              measurement: OpenAI::Models::Admin::Organization::Health::HealthAlert::measurement,
+              object: OpenAI::Models::Admin::Organization::Health::HealthAlert::object,
+              occurred_at: Integer,
+              type: OpenAI::Models::Admin::Organization::Health::HealthAlert::type_,
+              window: OpenAI::Admin::Organization::Health::HealthAlert::Window,
+              ?group_by: ::Array[String]
+            }
+
+            type dimensions =
+              {
+                model: String?,
+                project_id: String?,
+                service_tier: String?,
+                ?http_status: Integer,
+                ?observability_tag: String
+              }
+
+            class Dimensions < OpenAI::Internal::Type::BaseModel
+              attr_accessor model: String?
+
+              attr_accessor project_id: String?
+
+              attr_accessor service_tier: String?
+
+              # Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots
+              # and other alert types.
+              attr_reader http_status: Integer?
+
+              # Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots
+              # and other alert types.
+              def http_status=: (Integer) -> Integer
+
+              attr_reader observability_tag: String?
+
+              def observability_tag=: (String) -> String
+
+              # @param http_status
+              #   Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots
+              #   and other alert types.
+              def initialize: (
+                model: String?,
+                project_id: String?,
+                service_tier: String?,
+                ?http_status: Integer,
+                ?observability_tag: String
+              ) -> void
+
+              def to_hash: -> {
+                model: String?,
+                project_id: String?,
+                service_tier: String?,
+                ?http_status: Integer,
+                ?observability_tag: String
+              }
+            end
+
+            type measurement =
+              OpenAI::Admin::Organization::Health::HealthAlert::Measurement::ErrorRate
+              | OpenAI::Admin::Organization::Health::HealthAlert::Measurement::PromptCacheHitRate
+              | OpenAI::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization
+              | OpenAI::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate
+
+            module Measurement
+              extend OpenAI::Internal::Type::Union
+
+              type error_rate =
+                {
+                  error_count: Integer,
+                  request_count: Integer,
+                  threshold: Float,
+                  ?type: :error_rate,
+                  value: Float
+                }
+
+              class ErrorRate < OpenAI::Internal::Type::BaseModel
+                # Requests with dimensions.http_status for per-status rules; all 5xx errors for
+                # legacy aggregate snapshots.
+                attr_accessor error_count: Integer
+
+                # All matching requests, including successes and other HTTP statuses.
+                attr_accessor request_count: Integer
+
+                attr_accessor threshold: Float
+
+                attr_accessor type: :error_rate
+
+                attr_accessor value: Float
+
+                # @param error_count
+                #   Requests with dimensions.http_status for per-status rules; all 5xx errors for
+                #   legacy aggregate snapshots.
+                # @param request_count
+                #   All matching requests, including successes and other HTTP statuses.
+                def initialize: (
+                  error_count: Integer,
+                  request_count: Integer,
+                  threshold: Float,
+                  value: Float,
+                  ?type: :error_rate
+                ) -> void
+
+                def to_hash: -> {
+                  error_count: Integer,
+                  request_count: Integer,
+                  threshold: Float,
+                  ?type: :error_rate,
+                  value: Float
+                }
+              end
+
+              type prompt_cache_hit_rate =
+                {
+                  cached_input_token_count: Integer,
+                  input_token_count: Integer,
+                  threshold: Float,
+                  ?type: :prompt_cache_hit_rate,
+                  value: Float
+                }
+
+              class PromptCacheHitRate < OpenAI::Internal::Type::BaseModel
+                attr_accessor cached_input_token_count: Integer
+
+                attr_accessor input_token_count: Integer
+
+                attr_accessor threshold: Float
+
+                attr_accessor type: :prompt_cache_hit_rate
+
+                attr_accessor value: Float
+
+                def initialize: (
+                  cached_input_token_count: Integer,
+                  input_token_count: Integer,
+                  threshold: Float,
+                  value: Float,
+                  ?type: :prompt_cache_hit_rate
+                ) -> void
+
+                def to_hash: -> {
+                  cached_input_token_count: Integer,
+                  input_token_count: Integer,
+                  threshold: Float,
+                  ?type: :prompt_cache_hit_rate,
+                  value: Float
+                }
+              end
+
+              type rate_limit_utilization =
+                {
+                  consecutive_minutes: Integer,
+                  metric: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization::metric,
+                  rate_limit_scope: String,
+                  threshold: Float,
+                  ?type: :rate_limit_utilization,
+                  value: Float
+                }
+
+              class RateLimitUtilization < OpenAI::Internal::Type::BaseModel
+                # Configured consecutive breaching minutes required to trigger.
+                attr_accessor consecutive_minutes: Integer
+
+                attr_accessor metric: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization::metric
+
+                # Enforced quota scope, which can be shared by multiple models.
+                attr_accessor rate_limit_scope: String
+
+                attr_accessor threshold: Float
+
+                attr_accessor type: :rate_limit_utilization
+
+                # Peak utilization of the enforced bucket in the evaluated minute.
+                attr_accessor value: Float
+
+                # @param consecutive_minutes
+                #   Configured consecutive breaching minutes required to trigger.
+                # @param rate_limit_scope
+                #   Enforced quota scope, which can be shared by multiple models.
+                # @param value
+                #   Peak utilization of the enforced bucket in the evaluated minute.
+                def initialize: (
+                  consecutive_minutes: Integer,
+                  metric: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization::metric,
+                  rate_limit_scope: String,
+                  threshold: Float,
+                  value: Float,
+                  ?type: :rate_limit_utilization
+                ) -> void
+
+                def to_hash: -> {
+                  consecutive_minutes: Integer,
+                  metric: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization::metric,
+                  rate_limit_scope: String,
+                  threshold: Float,
+                  ?type: :rate_limit_utilization,
+                  value: Float
+                }
+
+                type metric = :rpm | :tpm
+
+                module Metric
+                  extend OpenAI::Internal::Type::Enum
+
+                  RPM: :rpm
+                  TPM: :tpm
+
+                  def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::RateLimitUtilization::metric]
+                end
+              end
+
+              type service_tier_fallback_rate =
+                {
+                  eligible_attempt_count: Integer,
+                  fallback_count: Integer,
+                  source_tier: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate::source_tier,
+                  threshold: Float,
+                  ?type: :service_tier_fallback_rate,
+                  value: Float
+                }
+
+              class ServiceTierFallbackRate < OpenAI::Internal::Type::BaseModel
+                # Eligible routing attempts in the evaluated window.
+                attr_accessor eligible_attempt_count: Integer
+
+                # Eligible attempts downgraded to standard due to capacity.
+                attr_accessor fallback_count: Integer
+
+                # Effective requested service tier.
+                attr_accessor source_tier: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate::source_tier
+
+                attr_accessor threshold: Float
+
+                attr_accessor type: :service_tier_fallback_rate
+
+                # Fallback count divided by eligible attempt count.
+                attr_accessor value: Float
+
+                # @param eligible_attempt_count
+                #   Eligible routing attempts in the evaluated window.
+                # @param fallback_count
+                #   Eligible attempts downgraded to standard due to capacity.
+                # @param source_tier
+                #   Effective requested service tier.
+                # @param value
+                #   Fallback count divided by eligible attempt count.
+                def initialize: (
+                  eligible_attempt_count: Integer,
+                  fallback_count: Integer,
+                  source_tier: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate::source_tier,
+                  threshold: Float,
+                  value: Float,
+                  ?type: :service_tier_fallback_rate
+                ) -> void
+
+                def to_hash: -> {
+                  eligible_attempt_count: Integer,
+                  fallback_count: Integer,
+                  source_tier: OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate::source_tier,
+                  threshold: Float,
+                  ?type: :service_tier_fallback_rate,
+                  value: Float
+                }
+
+                type source_tier = :fast
+
+                module SourceTier
+                  extend OpenAI::Internal::Type::Enum
+
+                  FAST: :fast
+
+                  def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::HealthAlert::Measurement::ServiceTierFallbackRate::source_tier]
+                end
+              end
+
+              def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::Health::HealthAlert::measurement]
+            end
+
+            type object = :"health.alert" | :"service_health.alert"
+
+            module Object
+              extend OpenAI::Internal::Type::Enum
+
+              HEALTH_ALERT: :"health.alert"
+              SERVICE_HEALTH_ALERT: :"service_health.alert"
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::HealthAlert::object]
+            end
+
+            type type_ = :triggered | :resolved
+
+            module Type
+              extend OpenAI::Internal::Type::Enum
+
+              TRIGGERED: :triggered
+              RESOLVED: :resolved
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::HealthAlert::type_]
+            end
+
+            type window = { ended_at: Integer, started_at: Integer }
+
+            class Window < OpenAI::Internal::Type::BaseModel
+              # Exclusive window end, in Unix seconds.
+              attr_accessor ended_at: Integer
+
+              # Inclusive window start, in Unix seconds.
+              attr_accessor started_at: Integer
+
+              # @param ended_at
+              #   Exclusive window end, in Unix seconds.
+              # @param started_at
+              #   Inclusive window start, in Unix seconds.
+              def initialize: (ended_at: Integer, started_at: Integer) -> void
+
+              def to_hash: -> { ended_at: Integer, started_at: Integer }
+            end
+          end
+        end
+      end
+    end
+  end
+end

@@ -8,8 +8,14 @@ module OpenAI
           module Groups
           end
 
+          module Health
+          end
+
           module Projects
             module Groups
+            end
+
+            module Health
             end
 
             module ServiceAccounts
@@ -136,6 +142,9 @@ module OpenAI
       module Groups
       end
 
+      module Health
+      end
+
       module Jobs
       end
 
@@ -146,8 +155,14 @@ module OpenAI
         module Groups
         end
 
+        module Health
+        end
+
         module Projects
           module Groups
+          end
+
+          module Health
           end
 
           module ServiceAccounts
@@ -166,6 +181,9 @@ module OpenAI
 
       module Projects
         module Groups
+        end
+
+        module Health
         end
 
         module ServiceAccounts

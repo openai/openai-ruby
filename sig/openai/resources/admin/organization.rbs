@@ -32,6 +32,8 @@ module OpenAI
 
         attr_reader projects: OpenAI::Resources::Admin::Organization::Projects
 
+        attr_reader health: OpenAI::Resources::Admin::Organization::Health
+
         def initialize: (client: OpenAI::Client) -> void
       end
     end

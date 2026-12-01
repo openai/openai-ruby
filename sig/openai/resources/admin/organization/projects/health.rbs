@@ -1,0 +1,17 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class Projects
+          class Health
+            attr_reader alerts: OpenAI::Resources::Admin::Organization::Projects::Health::Alerts
+
+            attr_reader alert_rules: OpenAI::Resources::Admin::Organization::Projects::Health::AlertRules
+
+            def initialize: (client: OpenAI::Client) -> void
+          end
+        end
+      end
+    end
+  end
+end
