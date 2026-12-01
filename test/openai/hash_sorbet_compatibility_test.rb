@@ -8,6 +8,21 @@ require_relative "test_helper"
 class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
   extend Minitest::Serial
 
+  def test_typed_live_decision_item_reader
+    stdout, stderr, status = typecheck(
+      <<~RUBY
+        # typed: strict
+        extend T::Sig
+        sig {params(item: OpenAI::Live::DecisionUserMessage).void}
+        def check_item(item)
+          event = OpenAI::Live::DecisionItemCreateEvent.new(item: item)
+          event.item.type
+        end
+      RUBY
+    )
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
   def test_request_parameter_keyword_splat
     stdout, stderr, status = typecheck(
       <<~RUBY

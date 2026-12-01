@@ -48,6 +48,9 @@ module OpenAI
           sig { returns(OpenAI::Resources::Admin::Organization::Projects::Certificates) }
           attr_reader :certificates
 
+          sig { returns(OpenAI::Resources::Admin::Organization::Projects::Health) }
+          attr_reader :health
+
           # Create a new project in the organization. Projects can be created and archived,
           # but cannot be deleted.
           sig {

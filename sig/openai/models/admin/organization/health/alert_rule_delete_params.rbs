@@ -1,0 +1,37 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        module Health
+          type alert_rule_delete_params =
+            {
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class AlertRuleDeleteParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor alert_rule_id: String
+
+            attr_accessor expected_version: Integer
+
+            def initialize: (
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end

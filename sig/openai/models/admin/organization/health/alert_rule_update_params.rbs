@@ -1,0 +1,526 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        module Health
+          type alert_rule_update_params =
+            {
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?condition: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+              | {
+                threshold: Float,
+                type: :error_rate,
+                window_seconds: Integer,
+                ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                ?status_codes: ::Array[Integer]?
+              }
+              | { threshold: Float, type: :prompt_cache_hit_rate }
+              | {
+                metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                type: :rate_limit_utilization,
+                ?consecutive_minutes: Integer?,
+                ?threshold: Float?
+              }
+              | {
+                threshold: Float,
+                type: :service_tier_fallback_rate,
+                ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+              },
+              ?enabled: bool,
+              ?filters: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters,
+              ?name: String,
+              ?notifications: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class AlertRuleUpdateParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor alert_rule_id: String
+
+            attr_accessor expected_version: Integer
+
+            # Update settings for the current condition type. To change the type, create a new
+            # alert rule.
+            attr_reader condition: (OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+            | {
+              threshold: Float,
+              type: :error_rate,
+              window_seconds: Integer,
+              ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+              ?status_codes: ::Array[Integer]?
+            }
+            | { threshold: Float, type: :prompt_cache_hit_rate }
+            | {
+              metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+              type: :rate_limit_utilization,
+              ?consecutive_minutes: Integer?,
+              ?threshold: Float?
+            }
+            | {
+              threshold: Float,
+              type: :service_tier_fallback_rate,
+              ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+            })?
+
+            # Update settings for the current condition type. To change the type, create a new
+            # alert rule.
+            def condition=: (
+              OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+              | {
+                threshold: Float,
+                type: :error_rate,
+                window_seconds: Integer,
+                ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                ?status_codes: ::Array[Integer]?
+              }
+              | { threshold: Float, type: :prompt_cache_hit_rate }
+              | {
+                metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                type: :rate_limit_utilization,
+                ?consecutive_minutes: Integer?,
+                ?threshold: Float?
+              }
+              | {
+                threshold: Float,
+                type: :service_tier_fallback_rate,
+                ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+              }
+            ) -> (OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+            | {
+              threshold: Float,
+              type: :error_rate,
+              window_seconds: Integer,
+              ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+              ?status_codes: ::Array[Integer]?
+            }
+            | { threshold: Float, type: :prompt_cache_hit_rate }
+            | {
+              metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+              type: :rate_limit_utilization,
+              ?consecutive_minutes: Integer?,
+              ?threshold: Float?
+            }
+            | {
+              threshold: Float,
+              type: :service_tier_fallback_rate,
+              ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+            })
+
+            attr_reader enabled: bool?
+
+            def enabled=: (bool) -> bool
+
+            attr_reader filters: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+            | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters)?
+
+            def filters=: (
+              OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters
+            ) -> (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+            | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters)
+
+            attr_reader name: String?
+
+            def name=: (String) -> String
+
+            # Partially update notification settings. Omitted channels and fields retain their
+            # current values. An empty object resets both channels to disabled.
+            attr_reader notifications: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+            | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications)?
+
+            # Partially update notification settings. Omitted channels and fields retain their
+            # current values. An empty object resets both channels to disabled.
+            def notifications=: (
+              OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications
+            ) -> (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+            | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications)
+
+            # @param condition
+            #   Update settings for the current condition type. To change the type, create a new
+            #   alert rule.
+            # @param notifications
+            #   Partially update notification settings. Omitted channels and fields retain their
+            #   current values. An empty object resets both channels to disabled.
+            def initialize: (
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?condition: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+              | {
+                threshold: Float,
+                type: :error_rate,
+                window_seconds: Integer,
+                ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                ?status_codes: ::Array[Integer]?
+              }
+              | { threshold: Float, type: :prompt_cache_hit_rate }
+              | {
+                metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                type: :rate_limit_utilization,
+                ?consecutive_minutes: Integer?,
+                ?threshold: Float?
+              }
+              | {
+                threshold: Float,
+                type: :service_tier_fallback_rate,
+                ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+              },
+              ?enabled: bool,
+              ?filters: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters,
+              ?name: String,
+              ?notifications: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              alert_rule_id: String,
+              expected_version: Integer,
+              ?condition: (OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition
+              | {
+                threshold: Float,
+                type: :error_rate,
+                window_seconds: Integer,
+                ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                ?status_codes: ::Array[Integer]?
+              }
+              | { threshold: Float, type: :prompt_cache_hit_rate }
+              | {
+                metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                type: :rate_limit_utilization,
+                ?consecutive_minutes: Integer?,
+                ?threshold: Float?
+              }
+              | {
+                threshold: Float,
+                type: :service_tier_fallback_rate,
+                ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+              }),
+              ?enabled: bool,
+              ?filters: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Filters
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::filters),
+              ?name: String,
+              ?notifications: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::notifications),
+              ?request_options: OpenAI::RequestOptions
+            }
+
+            type condition =
+              OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate
+              | OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Condition::PromptCacheHitRate
+              | OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization
+              | OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate
+
+            module Condition
+              extend OpenAI::Internal::Type::Union
+
+              type error_rate =
+                {
+                  threshold: Float,
+                  ?type: :error_rate,
+                  window_seconds: Integer,
+                  ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                  ?status_codes: ::Array[Integer]?
+                }
+
+              class ErrorRate < OpenAI::Internal::Type::BaseModel
+                attr_accessor threshold: Float
+
+                attr_accessor type: :error_rate
+
+                # Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+                attr_accessor window_seconds: Integer
+
+                attr_reader status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class?
+
+                def status_class=: (
+                  OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class
+                ) -> OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class
+
+                attr_accessor status_codes: ::Array[Integer]?
+
+                # @param window_seconds
+                #   Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+                def initialize: (
+                  threshold: Float,
+                  window_seconds: Integer,
+                  ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                  ?status_codes: ::Array[Integer]?,
+                  ?type: :error_rate
+                ) -> void
+
+                def to_hash: -> {
+                  threshold: Float,
+                  ?type: :error_rate,
+                  window_seconds: Integer,
+                  ?status_class: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                  ?status_codes: ::Array[Integer]?
+                }
+
+                type status_class = :all | :"4xx" | :"5xx"
+
+                module StatusClass
+                  extend OpenAI::Internal::Type::Enum
+
+                  ALL: :all
+                  STATUS_CLASS_4XX: :"4xx"
+                  STATUS_CLASS_5XX: :"5xx"
+
+                  def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class]
+                end
+              end
+
+              type prompt_cache_hit_rate =
+                { threshold: Float, ?type: :prompt_cache_hit_rate }
+
+              class PromptCacheHitRate < OpenAI::Internal::Type::BaseModel
+                attr_accessor threshold: Float
+
+                attr_accessor type: :prompt_cache_hit_rate
+
+                def initialize: (
+                  threshold: Float,
+                  ?type: :prompt_cache_hit_rate
+                ) -> void
+
+                def to_hash: -> {
+                  threshold: Float,
+                  ?type: :prompt_cache_hit_rate
+                }
+              end
+
+              type rate_limit_utilization =
+                {
+                  metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                  ?type: :rate_limit_utilization,
+                  ?consecutive_minutes: Integer?,
+                  ?threshold: Float?
+                }
+
+              class RateLimitUtilization < OpenAI::Internal::Type::BaseModel
+                attr_accessor metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric
+
+                attr_accessor type: :rate_limit_utilization
+
+                attr_accessor consecutive_minutes: Integer?
+
+                attr_accessor threshold: Float?
+
+                def initialize: (
+                  metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                  ?consecutive_minutes: Integer?,
+                  ?threshold: Float?,
+                  ?type: :rate_limit_utilization
+                ) -> void
+
+                def to_hash: -> {
+                  metric: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                  ?type: :rate_limit_utilization,
+                  ?consecutive_minutes: Integer?,
+                  ?threshold: Float?
+                }
+
+                type metric = :rpm | :tpm
+
+                module Metric
+                  extend OpenAI::Internal::Type::Enum
+
+                  RPM: :rpm
+                  TPM: :tpm
+
+                  def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric]
+                end
+              end
+
+              type service_tier_fallback_rate =
+                {
+                  threshold: Float,
+                  ?type: :service_tier_fallback_rate,
+                  ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+                }
+
+              class ServiceTierFallbackRate < OpenAI::Internal::Type::BaseModel
+                attr_accessor threshold: Float
+
+                attr_accessor type: :service_tier_fallback_rate
+
+                attr_accessor source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+
+                def initialize: (
+                  threshold: Float,
+                  ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?,
+                  ?type: :service_tier_fallback_rate
+                ) -> void
+
+                def to_hash: -> {
+                  threshold: Float,
+                  ?type: :service_tier_fallback_rate,
+                  ?source_tier: OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+                }
+
+                type source_tier = :fast
+
+                module SourceTier
+                  extend OpenAI::Internal::Type::Enum
+
+                  FAST: :fast
+
+                  def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier]
+                end
+              end
+
+              def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::condition]
+            end
+
+            type filters =
+              {
+                ?models: ::Array[String]?,
+                ?observability_tags: ::Array[String],
+                ?project_ids: ::Array[String]?,
+                ?service_tiers: ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Filters::service_tier]?
+              }
+
+            class Filters < OpenAI::Internal::Type::BaseModel
+              attr_accessor models: ::Array[String]?
+
+              attr_reader observability_tags: ::Array[String]?
+
+              def observability_tags=: (::Array[String]) -> ::Array[String]
+
+              attr_accessor project_ids: ::Array[String]?
+
+              attr_accessor service_tiers: ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Filters::service_tier]?
+
+              def initialize: (
+                ?models: ::Array[String]?,
+                ?observability_tags: ::Array[String],
+                ?project_ids: ::Array[String]?,
+                ?service_tiers: ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Filters::service_tier]?
+              ) -> void
+
+              def to_hash: -> {
+                ?models: ::Array[String]?,
+                ?observability_tags: ::Array[String],
+                ?project_ids: ::Array[String]?,
+                ?service_tiers: ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Filters::service_tier]?
+              }
+
+              type service_tier = :default | :priority | :flex | :scale
+
+              module ServiceTier
+                extend OpenAI::Internal::Type::Enum
+
+                DEFAULT: :default
+                PRIORITY: :priority
+                FLEX: :flex
+                SCALE: :scale
+
+                def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Filters::service_tier]
+              end
+            end
+
+            type notifications =
+              {
+                ?email: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email,
+                ?webhook: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook
+              }
+
+            class Notifications < OpenAI::Internal::Type::BaseModel
+              attr_reader email: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email)?
+
+              def email=: (
+                OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email
+              ) -> (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email)
+
+              attr_reader webhook: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook)?
+
+              def webhook=: (
+                OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook
+              ) -> (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+              | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook)
+
+              def initialize: (
+                ?email: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email,
+                ?webhook: OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook
+              ) -> void
+
+              def to_hash: -> {
+                ?email: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Email
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::email),
+                ?webhook: (OpenAI::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::Webhook
+                | OpenAI::Models::Admin::Organization::Health::AlertRuleUpdateParams::Notifications::webhook)
+              }
+
+              type email =
+                {
+                  ?addresses: ::Array[String],
+                  ?enabled: bool,
+                  ?org_owners: bool,
+                  ?project_owners: bool
+                }
+
+              class Email < OpenAI::Internal::Type::BaseModel
+                attr_reader addresses: ::Array[String]?
+
+                def addresses=: (::Array[String]) -> ::Array[String]
+
+                attr_reader enabled: bool?
+
+                def enabled=: (bool) -> bool
+
+                attr_reader org_owners: bool?
+
+                def org_owners=: (bool) -> bool
+
+                attr_reader project_owners: bool?
+
+                def project_owners=: (bool) -> bool
+
+                def initialize: (
+                  ?addresses: ::Array[String],
+                  ?enabled: bool,
+                  ?org_owners: bool,
+                  ?project_owners: bool
+                ) -> void
+
+                def to_hash: -> {
+                  ?addresses: ::Array[String],
+                  ?enabled: bool,
+                  ?org_owners: bool,
+                  ?project_owners: bool
+                }
+              end
+
+              type webhook = { ?enabled: bool }
+
+              class Webhook < OpenAI::Internal::Type::BaseModel
+                attr_reader enabled: bool?
+
+                def enabled=: (bool) -> bool
+
+                def initialize: (?enabled: bool) -> void
+
+                def to_hash: -> { ?enabled: bool }
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

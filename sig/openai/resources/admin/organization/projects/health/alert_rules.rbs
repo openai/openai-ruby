@@ -1,0 +1,101 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class Projects
+          class Health
+            class AlertRules
+              def create: (
+                String project_id,
+                condition: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::condition
+                | {
+                  threshold: Float,
+                  type: :error_rate,
+                  window_seconds: Integer,
+                  ?status_class: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::Condition::ErrorRate::status_class,
+                  ?status_codes: ::Array[Integer]?
+                }
+                | { threshold: Float, type: :prompt_cache_hit_rate }
+                | {
+                  metric: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::Condition::RateLimitUtilization::metric,
+                  type: :rate_limit_utilization,
+                  ?consecutive_minutes: Integer?,
+                  ?threshold: Float?
+                }
+                | {
+                  threshold: Float,
+                  type: :service_tier_fallback_rate,
+                  ?source_tier: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::Condition::ServiceTierFallbackRate::source_tier?
+                },
+                name: String,
+                ?enabled: bool?,
+                ?filters: (OpenAI::Admin::Organization::Projects::Health::AlertRuleCreateParams::Filters
+                | OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::filters)?,
+                ?notifications: (OpenAI::Admin::Organization::Projects::Health::AlertRuleCreateParams::Notifications
+                | OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleCreateParams::notifications)?,
+                ?request_options: OpenAI::request_opts
+              ) -> OpenAI::Admin::Organization::Health::HealthAlertRule
+
+              def retrieve: (
+                String alert_rule_id,
+                project_id: String,
+                ?request_options: OpenAI::request_opts
+              ) -> OpenAI::Admin::Organization::Health::HealthAlertRule
+
+              def update: (
+                String alert_rule_id,
+                project_id: String,
+                expected_version: Integer,
+                ?condition: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::condition
+                | {
+                  threshold: Float,
+                  type: :error_rate,
+                  window_seconds: Integer,
+                  ?status_class: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::Condition::ErrorRate::status_class,
+                  ?status_codes: ::Array[Integer]?
+                }
+                | { threshold: Float, type: :prompt_cache_hit_rate }
+                | {
+                  metric: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::Condition::RateLimitUtilization::metric,
+                  type: :rate_limit_utilization,
+                  ?consecutive_minutes: Integer?,
+                  ?threshold: Float?
+                }
+                | {
+                  threshold: Float,
+                  type: :service_tier_fallback_rate,
+                  ?source_tier: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::Condition::ServiceTierFallbackRate::source_tier?
+                },
+                ?enabled: bool,
+                ?filters: OpenAI::Admin::Organization::Projects::Health::AlertRuleUpdateParams::Filters
+                | OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::filters,
+                ?name: String,
+                ?notifications: OpenAI::Admin::Organization::Projects::Health::AlertRuleUpdateParams::Notifications
+                | OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleUpdateParams::notifications,
+                ?request_options: OpenAI::request_opts
+              ) -> OpenAI::Admin::Organization::Health::HealthAlertRule
+
+              def list: (
+                String project_id,
+                ?enabled: bool,
+                ?limit: Integer,
+                ?page: String,
+                ?type: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_,
+                ?request_options: OpenAI::request_opts
+              ) -> OpenAI::Internal::TokenPage[OpenAI::Admin::Organization::Health::HealthAlertRule]
+
+              def delete: (
+                String alert_rule_id,
+                project_id: String,
+                expected_version: Integer,
+                ?request_options: OpenAI::request_opts
+              ) -> OpenAI::Admin::Organization::Health::DeletedHealthAlertRule
+
+              def initialize: (client: OpenAI::Client) -> void
+            end
+          end
+        end
+      end
+    end
+  end
+end
