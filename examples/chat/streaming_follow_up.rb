@@ -19,7 +19,7 @@ assistant_text = ""
 first_stream_completed = false
 
 stream1 = client.chat.completions.stream(
-  model: "gpt-4o-mini",
+  model: "gpt-6.2-sol",
   messages: messages
 )
 
@@ -46,7 +46,7 @@ puts
 puts("Second streamed completion (with prior turns included):")
 
 stream2 = client.chat.completions.stream(
-  model: "gpt-4o-mini",
+  model: "gpt-6.2-sol",
   messages: messages
 )
 

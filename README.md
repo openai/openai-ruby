@@ -30,9 +30,9 @@ openai = OpenAI::Client.new(
   api_key: ENV["OPENAI_API_KEY"] # This is the default and can be omitted
 )
 
-chat_completion = openai.chat.completions.create(messages: [{role: "user", content: "Say this is a test"}], model: "gpt-5.2")
+response = openai.responses.create(model: "gpt-6.2-sol", input: "Say this is a test")
 
-puts(chat_completion)
+puts(response.output_text)
 ```
 
 ### Streaming
@@ -42,7 +42,7 @@ We provide support for streaming responses using Server-Sent Events (SSE).
 ```ruby
 stream = openai.responses.stream(
   input: "Write a haiku about OpenAI.",
-  model: "gpt-5.2"
+  model: "gpt-6.2-sol"
 )
 
 stream.each do |event|
@@ -50,53 +50,11 @@ stream.each do |event|
 end
 ```
 
-### Automatic Chat Completions tool runner
+### Function calling
 
-`client.chat.completions.run_tools` runs your function callbacks, sends their results
-back to the model, and returns the final `ChatCompletion`. It accepts the same
-messages, function-tool definitions (including `OpenAI::BaseModel` schemas), and
-request options as `create`:
-
-```ruby
-completion = client.chat.completions.run_tools(
-  model: "gpt-4o-mini",
-  messages: [{role: :user, content: "What is the weather in Seattle?"}],
-  tools: [WeatherArguments], # An OpenAI::BaseModel with a city field.
-  tool_handlers: {
-    "WeatherArguments" => -> (arguments) { {temperature_c: 18, city: arguments.fetch("city")} }
-  },
-  max_rounds: 10
-)
-puts(completion.choices.first.message.content)
-```
-
-Handlers receive a parsed JSON object with **string keys**; validate application
-requirements in your callback. String results are sent unchanged; other results
-are JSON encoded. Callbacks execute sequentially, including when the model requests
-multiple tools in one response. Setting `parallel_tool_calls: false` limits each
-response to one tool call; the runner rejects larger batches before callbacks run.
-Every advertised tool must have a matching handler.
-The runner validates each batch before invoking callbacks, rejects repeated call
-IDs, enforces the initial `tool_choice` before returning or invoking callbacks, and
-enforces the `tool_choice.allowed_tools.tools` subset on every round. It
-does not mutate your input messages or append the conversation to them.
-
-This helper is non-streaming and supports one completion choice and function tools.
-`max_rounds` limits API calls, including the final answer; it raises
-`OpenAI::Helpers::Chat::ToolRunner::MaxRoundsError` before executing tools in the
-last allowed round. A forced `tool_choice` applies to the first round, then switches
-to `auto` while preserving any allowed-tools list. Other invalid or incomplete tool
-responses raise `OpenAI::Helpers::Chat::ToolRunner::Error`.
-
-Callback, transport, and API errors stop the run and propagate to your application.
-Callback exception text is never submitted as a tool result, and HTTP retries do
-not rerun callbacks. Earlier callback side effects are not rolled back; starting another run
-can execute tools again. Use application-level idempotency where needed. Request
-timeouts apply per API call, not to callback execution or the entire run.
-Caller-supplied request idempotency keys are scoped to each round, so retries keep
-the same key without colliding with the next round.
-
-See [the complete example](examples/chat/tool_runner.rb).
+Use the Responses API to define function tools, run the requested calls, and pass
+the results back to the model. See the [function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
+and the [runnable WebSocket tool workflow](examples/responses/websocket_workflows.rb).
 
 ### Agents final output (beta)
 
@@ -219,7 +177,7 @@ sequential and multiplexed response creation. Add the optional
 ```ruby
 client.responses.connect do |connection|
   connection.response.create(
-    model: "gpt-5.2",
+    model: "gpt-6.2-sol",
     input: "Say hello.",
     stream_id: "turn_1"
   )
@@ -699,9 +657,9 @@ client = OpenAI::Client.new(
   workload_identity: workload_identity,
 )
 
-response = client.chat.completions.create(
-  messages: [{role: "user", content: "Hello!"}],
-  model: "gpt-5.2"
+response = client.responses.create(
+  input: "Hello!",
+  model: "gpt-6.2-sol"
 )
 ```
 
@@ -882,7 +840,7 @@ end
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-5.2",
+  model: "gpt-6.2-sol",
   input: [
     {role: :system, content: "Extract the event information."},
     {
@@ -898,9 +856,9 @@ response = client.responses.create(
 
 response
   .output
-  .flat_map { _1.content }
-  # filter out refusal responses
-  .grep_v(OpenAI::Models::Responses::ResponseOutputRefusal)
+  .grep(OpenAI::Responses::ResponseOutputMessage)
+  .flat_map(&:content)
+  .grep(OpenAI::Responses::ResponseOutputText)
   .each do |content|
     # parsed is an instance of `CalendarEvent`
     pp(content.parsed)
@@ -919,7 +877,7 @@ through `output.parsed`.
 
 ```ruby
 pending = client.responses.create(
-  model: "gpt-5.2",
+  model: "gpt-6.2-sol",
   input: "Extract the event information.",
   text: CalendarEvent,
   background: true
@@ -939,7 +897,7 @@ To make the equivalent request using raw JSON schema format, you would do the fo
 
 ```ruby
 response = client.responses.create(
-  model: "gpt-5.2",
+  model: "gpt-6.2-sol",
   input: [
     {role: :system, content: "Extract the event information."},
     {
@@ -1005,23 +963,18 @@ schema = OpenAI::StructuredOutput.from_sorbet(CalendarEvent)
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-5.2",
+  model: "gpt-6.2-sol",
   input: "Extract the event information.",
   text: schema
 )
 
-message = response.output.grep(OpenAI::Responses::ResponseOutputMessage).fetch(0)
-output_text = message.content.grep(OpenAI::Responses::ResponseOutputText).fetch(0)
+output_text = response.output.grep(OpenAI::Responses::ResponseOutputMessage)
+  .flat_map(&:content)
+  .grep(OpenAI::Responses::ResponseOutputText)
+  .find { |content| content.parsed.is_a?(CalendarEvent) }
+raise "The response did not contain a parsed CalendarEvent" unless output_text
 event = T.cast(output_text.parsed, CalendarEvent)
 event.participants.fetch(0).name
-
-completion = client.chat.completions.create(
-  model: "gpt-5.2",
-  messages: [{role: :user, content: "Extract the event information."}],
-  response_format: schema
-)
-
-T.cast(completion.choices.fetch(0).message.parsed, CalendarEvent)
 ```
 
 The integration supports nested structs, arrays, nullable values, boolean and
@@ -1137,7 +1090,7 @@ values returned by the client expose immutable HTTP response metadata through
 `last_response`:
 
 ```ruby
-response = openai.responses.create(model: "gpt-5.2", input: "Say 'this is a test'.")
+response = openai.responses.create(model: "gpt-6.2-sol", input: "Say 'this is a test'.")
 puts(response.last_response.status)                 # 200
 puts(response.last_response.headers["x-request-id"]) # req_123
 puts(response.last_response.request_id)             # req_123
@@ -1166,7 +1119,7 @@ For failed HTTP requests, catch `OpenAI::Errors::APIStatusError` and use
 
 ```ruby
 begin
-  openai.responses.create(model: "gpt-5.2", input: "Say 'this is a test'.")
+  openai.responses.create(model: "gpt-6.2-sol", input: "Say 'this is a test'.")
 rescue OpenAI::Errors::APIStatusError => e
   puts(e.request_id) # req_123
   raise
@@ -1199,9 +1152,9 @@ openai = OpenAI::Client.new(
 )
 
 # Or, configure per-request:
-openai.chat.completions.create(
-  messages: [{role: "user", content: "How can I get the name of the current day in JavaScript?"}],
-  model: "gpt-5.2",
+openai.responses.create(
+  input: "How can I get the name of the current day in JavaScript?",
+  model: "gpt-6.2-sol",
   request_options: {max_retries: 5}
 )
 ```
@@ -1238,9 +1191,9 @@ openai = OpenAI::Client.new(
 )
 
 # Or, configure per-request:
-openai.chat.completions.create(
-  messages: [{role: "user", content: "How can I list all files in a directory using Python?"}],
-  model: "gpt-5.2",
+openai.responses.create(
+  input: "How can I list all files in a directory using Python?",
+  model: "gpt-6.2-sol",
   request_options: {timeout: 5}
 )
 ```
@@ -1312,10 +1265,10 @@ You can send undocumented parameters to any endpoint, and read undocumented resp
 Note: the `extra_` parameters of the same name override the documented parameters.
 
 ```ruby
-chat_completion =
-  openai.chat.completions.create(
-    messages: [{role: "user", content: "How can I get the name of the current day in JavaScript?"}],
-    model: "gpt-5.2",
+response =
+  openai.responses.create(
+    input: "How can I get the name of the current day in JavaScript?",
+    model: "gpt-6.2-sol",
     request_options: {
       extra_query: {my_query_parameter: value},
       extra_body: {my_body_parameter: value},
@@ -1323,7 +1276,7 @@ chat_completion =
     }
   )
 
-puts(chat_completion[:my_undocumented_property])
+puts(response[:my_undocumented_property])
 ```
 
 #### Undocumented request params
@@ -1373,7 +1326,7 @@ prompts = ["Summarize the incident report.", "Draft the follow-up actions."]
 responses = Async do |task|
   prompts.map do |prompt|
     task.async do
-      openai.responses.create(model: "gpt-5.2", input: prompt)
+      openai.responses.create(model: "gpt-6.2-sol", input: prompt)
     end
   end.map(&:wait)
 end.wait
@@ -1398,9 +1351,9 @@ This library provides comprehensive [RBI](https://sorbet.org/docs/rbi) definitio
 You can provide typesafe request parameters like so:
 
 ```ruby
-openai.chat.completions.create(
-  messages: [OpenAI::Chat::ChatCompletionUserMessageParam.new(content: "Say this is a test")],
-  model: "gpt-5.2"
+openai.responses.create(
+  input: [OpenAI::Responses::EasyInputMessage.new(role: :user, content: "Say this is a test")],
+  model: "gpt-6.2-sol"
 )
 ```
 
@@ -1408,14 +1361,14 @@ Or, equivalently:
 
 ```ruby
 # Hashes work, but are not typesafe:
-openai.chat.completions.create(messages: [{role: "user", content: "Say this is a test"}], model: "gpt-5.2")
+openai.responses.create(input: [{role: :user, content: "Say this is a test"}], model: "gpt-6.2-sol")
 
 # To submit a request model, pass its fields as keywords.
-params = OpenAI::Chat::CompletionCreateParams.new(
-  messages: [OpenAI::Chat::ChatCompletionUserMessageParam.new(content: "Say this is a test")],
-  model: "gpt-5.2"
+params = OpenAI::Responses::ResponseCreateParams.new(
+  input: [OpenAI::Responses::EasyInputMessage.new(role: :user, content: "Say this is a test")],
+  model: "gpt-6.2-sol"
 )
-openai.chat.completions.create(**params.to_hash)
+openai.responses.create(**params.to_hash)
 ```
 
 ### Constructing nested request values
@@ -1427,7 +1380,7 @@ keep using hash keys and edit the message before sending the request:
 
 ```ruby
 message = {role: "user", content: "Draft"}
-params = OpenAI::Responses::ResponseCreateParams.new(model: "gpt-5.2", input: [message])
+params = OpenAI::Responses::ResponseCreateParams.new(model: "gpt-6.2-sol", input: [message])
 message[:content] = "Hello"
 openai.responses.create(**params) # sends "Hello"
 ```
@@ -1445,7 +1398,7 @@ end
 
 prompt = UserPrompt.new(text: "Hello")
 message = OpenAI::Responses::EasyInputMessage.new(role: :user, content: prompt.text)
-params = OpenAI::Responses::ResponseCreateParams.new(model: "gpt-5.2", input: [message])
+params = OpenAI::Responses::ResponseCreateParams.new(model: "gpt-6.2-sol", input: [message])
 openai.responses.create(**params)
 ```
 
@@ -1459,26 +1412,28 @@ build nested SDK objects and decode known enum values as symbols.
 Since this library does not depend on `sorbet-runtime`, it cannot provide [`T::Enum`](https://sorbet.org/docs/tenum) instances. Instead, we provide "tagged symbols" instead, which is always a primitive at runtime:
 
 ```ruby
-# :none
-puts(OpenAI::ReasoningEffort::NONE)
+# :low
+puts(OpenAI::ReasoningEffort::LOW)
 
 # Revealed type: `T.all(OpenAI::ReasoningEffort, Symbol)`
-T.reveal_type(OpenAI::ReasoningEffort::NONE)
+T.reveal_type(OpenAI::ReasoningEffort::LOW)
 ```
 
 Enum parameters have a "relaxed" type, so you can either pass in enum constants or their literal value:
 
 ```ruby
 # Using the enum constants preserves the tagged type information:
-openai.chat.completions.create(
-  reasoning_effort: OpenAI::ReasoningEffort::NONE,
-  # …
+openai.responses.create(
+  model: "gpt-6.2-sol",
+  input: "Say this is a test",
+  reasoning: {effort: OpenAI::ReasoningEffort::LOW}
 )
 
 # Literal values are also permissible:
-openai.chat.completions.create(
-  reasoning_effort: :none,
-  # …
+openai.responses.create(
+  model: "gpt-6.2-sol",
+  input: "Say this is a test",
+  reasoning: {effort: :low}
 )
 ```
 

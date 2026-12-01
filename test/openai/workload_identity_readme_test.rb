@@ -74,7 +74,7 @@ class OpenAI::Test::WorkloadIdentityReadmeTest < Minitest::Test
 
       # This verifies README setup only, not live cloud authentication. Stop
       # before the Kubernetes snippet's documented API request.
-      [heading, code.split("\nresponse = client.chat.completions.create(", 2).first]
+      [heading, code.split("\nresponse = client.responses.create(", 2).first]
     end
   end
 end

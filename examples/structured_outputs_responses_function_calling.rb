@@ -11,7 +11,7 @@ end
 client = OpenAI::Client.new
 
 response = client.responses.create(
-  model: "gpt-4o-2024-08-06",
+  model: "gpt-6.2-sol",
   input: [
     {
       role: :user,

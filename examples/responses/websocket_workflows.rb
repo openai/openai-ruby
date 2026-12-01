@@ -283,7 +283,7 @@ if $PROGRAM_NAME == __FILE__
   begin
     OpenAI::Examples::ResponsesWebSocketWorkflows.run(
       client: OpenAI::Client.new,
-      model: ENV.fetch("OPENAI_RESPONSES_MODEL", "gpt-5.2"),
+      model: ENV.fetch("OPENAI_RESPONSES_MODEL", "gpt-6.2-sol"),
       workflow: ARGV.fetch(0, "multiplex"),
       timeout: Float(ENV.fetch("OPENAI_RESPONSES_TIMEOUT", "60"))
     )

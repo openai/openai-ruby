@@ -93,7 +93,7 @@ can continue. The SDK does not automatically log tool failures.
 ```ruby
 stream = client.responses.stream(
   input: "Tell me a story about programming",
-  model: "gpt-4o"
+  model: "gpt-6.2-sol"
 )
 
 stream.each do |event|
@@ -144,7 +144,7 @@ client = OpenAI::Client.new
 
 stream = client.responses.stream(
   input: "Write a haiku",
-  model: "gpt-4o"
+  model: "gpt-6.2-sol"
 )
 
 stream.each do |event|
@@ -245,7 +245,7 @@ end
 
 stream = client.responses.stream(
   input: "Write a haiku about Ruby",
-  model: "gpt-4o",
+  model: "gpt-6.2-sol",
   text: Haiku
 )
 
@@ -269,7 +269,7 @@ When `text` is provided:
 
 ```ruby
 stream = client.chat.completions.stream(
-  model: "gpt-4",
+  model: "gpt-6.2-sol",
   messages: [{role: "user", content: "Tell me a story about programming"}]
 )
 
@@ -299,7 +299,7 @@ require "openai"
 client = OpenAI::Client.new
 
 stream = client.chat.completions.stream(
-  model: "gpt-4",
+  model: "gpt-6.2-sol",
   messages: [{role: "user", content: "Write a haiku"}]
 )
 
@@ -484,7 +484,7 @@ class Haiku < OpenAI::BaseModel
 end
 
 stream = client.chat.completions.stream(
-  model: "gpt-4o-mini",
+  model: "gpt-6.2-sol",
   messages: [{role: "user", content: "Write a haiku about Ruby"}],
   response_format: Haiku
 )

@@ -12,7 +12,7 @@ begin
   pp("----- standard request -----")
 
   completion = client.chat.completions.create(
-    model: "gpt-4",
+    model: OpenAI::ChatModel::GPT_6_2_SOL,
     messages: [
       {
         role: "user",
@@ -31,7 +31,7 @@ begin
   pp("----- streaming request -----")
 
   stream = client.chat.completions.stream_raw(
-    model: "gpt-4",
+    model: OpenAI::ChatModel::GPT_6_2_SOL,
     messages: [
       {
         role: "user",

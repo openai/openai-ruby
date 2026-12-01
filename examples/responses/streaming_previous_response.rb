@@ -13,7 +13,7 @@ begin
   # Request 1: Create a new streaming response with background=true
   puts("Creating a new streaming response...")
   stream = client.responses.stream(
-    model: "o4-mini",
+    model: "gpt-6.2-sol",
     input: "Tell me a short story about a robot learning to paint.",
     instructions: "You are a creative storyteller.",
     background: true
@@ -107,7 +107,7 @@ begin
   puts("Creating a background streaming response with structured output...")
   stream = client.responses.stream(
     input: "solve 8x + 31 = 2",
-    model: "gpt-4o-2024-08-06",
+    model: "gpt-6.2-sol",
     text: MathResponse,
     background: true
   )

@@ -8,7 +8,7 @@ client = OpenAI::Client.new
 
 stream = client.responses.stream(
   input: "Write a haiku about OpenAI.",
-  model: "gpt-4o-2024-08-06"
+  model: "gpt-6.2-sol"
 )
 
 streamed_text = String.new
