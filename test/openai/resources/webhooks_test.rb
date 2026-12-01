@@ -4,7 +4,7 @@ require_relative "../test_helper"
 
 class OpenAI::Test::Resources::WebhooksTest < OpenAI::Test::ResourceTest
   def test_create_required_params
-    response = @openai.webhooks.create(event_types: [:"batch.completed"], name: "x", url: "https://")
+    response = @openai.webhooks.create(event_types: [:"health.alert.triggered"], name: "x", url: "https://")
 
     assert_pattern do
       response => OpenAI::Webhooks::WebhookEndpointWithSecret
@@ -135,7 +135,7 @@ class OpenAI::Test::Resources::WebhooksTest < OpenAI::Test::ResourceTest
   end
 
   def test_test__required_params
-    response = @openai.webhooks.test_("whe_123", event_type: :"batch.completed")
+    response = @openai.webhooks.test_("whe_123", event_type: :"health.alert.triggered")
 
     assert_pattern do
       response => OpenAI::Webhooks::WebhookEndpointTestResult

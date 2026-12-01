@@ -41,7 +41,9 @@ module OpenAI
             OpenAI::Webhooks::SafetyAlertCreatedWebhookEvent,
             OpenAI::Webhooks::SafetyDeactivationIssuedWebhookEvent,
             OpenAI::Webhooks::SafetyOrgAlertCreatedWebhookEvent,
-            OpenAI::Webhooks::SafetyWarningIssuedWebhookEvent
+            OpenAI::Webhooks::SafetyWarningIssuedWebhookEvent,
+            OpenAI::Webhooks::HealthAlertResolvedWebhookEvent,
+            OpenAI::Webhooks::HealthAlertTriggeredWebhookEvent
           )
         end
 

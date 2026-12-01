@@ -1,0 +1,81 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        module Projects
+          module Health
+            type alert_rule_list_params =
+              {
+                project_id: String,
+                ?enabled: bool,
+                ?limit: Integer,
+                ?page: String,
+                ?type: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_,
+                ?request_options: OpenAI::request_opts
+              }
+
+            class AlertRuleListParams < OpenAI::Internal::Type::BaseModel
+              extend OpenAI::Internal::Type::RequestParameters::Converter
+              include OpenAI::Internal::Type::RequestParameters
+
+              attr_accessor project_id: String
+
+              attr_reader enabled: bool?
+
+              def enabled=: (bool) -> bool
+
+              attr_reader limit: Integer?
+
+              def limit=: (Integer) -> Integer
+
+              attr_reader page: String?
+
+              def page=: (String) -> String
+
+              attr_reader type: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_?
+
+              def type=: (
+                OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_
+              ) -> OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_
+
+              def initialize: (
+                project_id: String,
+                ?enabled: bool,
+                ?limit: Integer,
+                ?page: String,
+                ?type: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_,
+                ?request_options: OpenAI::request_opts
+              ) -> void
+
+              def to_hash: -> {
+                project_id: String,
+                ?enabled: bool,
+                ?limit: Integer,
+                ?page: String,
+                ?type: OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_,
+                ?request_options: OpenAI::RequestOptions
+              }
+
+              type type_ =
+                :error_rate
+                | :prompt_cache_hit_rate
+                | :rate_limit_utilization
+                | :service_tier_fallback_rate
+
+              module Type
+                extend OpenAI::Internal::Type::Enum
+
+                ERROR_RATE: :error_rate
+                PROMPT_CACHE_HIT_RATE: :prompt_cache_hit_rate
+                RATE_LIMIT_UTILIZATION: :rate_limit_utilization
+                SERVICE_TIER_FALLBACK_RATE: :service_tier_fallback_rate
+
+                def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::Health::AlertRuleListParams::type_]
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

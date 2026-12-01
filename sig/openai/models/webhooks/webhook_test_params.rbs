@@ -32,7 +32,9 @@ module OpenAI
         }
 
         type event_type =
-          :"batch.completed"
+          :"health.alert.triggered"
+          | :"health.alert.resolved"
+          | :"batch.completed"
           | :"batch.failed"
           | :"batch.expired"
           | :"batch.cancelled"
@@ -63,6 +65,8 @@ module OpenAI
         module EventType
           extend OpenAI::Internal::Type::Enum
 
+          HEALTH_ALERT_TRIGGERED: :"health.alert.triggered"
+          HEALTH_ALERT_RESOLVED: :"health.alert.resolved"
           BATCH_COMPLETED: :"batch.completed"
           BATCH_FAILED: :"batch.failed"
           BATCH_EXPIRED: :"batch.expired"

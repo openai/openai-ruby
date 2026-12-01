@@ -1,0 +1,39 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        module Projects
+          module Health
+            type alert_rule_retrieve_params =
+              {
+                project_id: String,
+                alert_rule_id: String,
+                ?request_options: OpenAI::request_opts
+              }
+
+            class AlertRuleRetrieveParams < OpenAI::Internal::Type::BaseModel
+              extend OpenAI::Internal::Type::RequestParameters::Converter
+              include OpenAI::Internal::Type::RequestParameters
+
+              attr_accessor project_id: String
+
+              attr_accessor alert_rule_id: String
+
+              def initialize: (
+                project_id: String,
+                alert_rule_id: String,
+                ?request_options: OpenAI::request_opts
+              ) -> void
+
+              def to_hash: -> {
+                project_id: String,
+                alert_rule_id: String,
+                ?request_options: OpenAI::RequestOptions
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+end

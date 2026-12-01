@@ -77,6 +77,14 @@ module OpenAI
           TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Webhooks::WebhookCreateParams::EventType) }
           OrSymbol = T.type_alias { T.any(Symbol, String) }
 
+          HEALTH_ALERT_TRIGGERED = T.let(
+            :"health.alert.triggered",
+            OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol
+          )
+          HEALTH_ALERT_RESOLVED = T.let(
+            :"health.alert.resolved",
+            OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol
+          )
           BATCH_COMPLETED = T.let(:"batch.completed", OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol)
           BATCH_FAILED = T.let(:"batch.failed", OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol)
           BATCH_EXPIRED = T.let(:"batch.expired", OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol)

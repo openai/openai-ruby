@@ -50,6 +50,9 @@ module OpenAI
         # @return [OpenAI::Resources::Admin::Organization::Projects]
         attr_reader :projects
 
+        # @return [OpenAI::Resources::Admin::Organization::Health]
+        attr_reader :health
+
         # @api private
         #
         # @param client [OpenAI::Client]
@@ -72,6 +75,7 @@ module OpenAI
           @spend_alerts = OpenAI::Resources::Admin::Organization::SpendAlerts.new(client: client)
           @certificates = OpenAI::Resources::Admin::Organization::Certificates.new(client: client)
           @projects = OpenAI::Resources::Admin::Organization::Projects.new(client: client)
+          @health = OpenAI::Resources::Admin::Organization::Health.new(client: client)
         end
       end
     end
