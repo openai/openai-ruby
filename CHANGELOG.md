@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/openai/openai-ruby/compare/v1.3.1...v1.4.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add health alert rules and notification retrieval ([#1124](https://github.com/openai/openai-ruby/issues/1124)) ([dff8cc3](https://github.com/openai/openai-ruby/commit/dff8cc3c9285aa6fc7aead2171c003bc37096305))
+
+
+### Chores
+
+* **deps:** bump ruby/setup-ruby from 1.345.0 to 1.346.0 ([#1121](https://github.com/openai/openai-ruby/issues/1121)) ([4288479](https://github.com/openai/openai-ruby/commit/4288479fe12fc74320d1f2e3af2e7d806b6e8059))
+* **deps:** bump rubygems/release-gem from 1.4.2 to 1.5.0 ([#1105](https://github.com/openai/openai-ruby/issues/1105)) ([7a83228](https://github.com/openai/openai-ruby/commit/7a83228a7d8d654869c40a187c320190f2c550a6))
+
 ## [1.3.1](https://github.com/openai/openai-ruby/compare/v1.3.0...v1.3.1) (2026-11-30)
 
 
