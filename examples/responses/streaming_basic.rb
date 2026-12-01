@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-require_relative "../../lib/openai"
+require "openai"
 
 client = OpenAI::Client.new
 

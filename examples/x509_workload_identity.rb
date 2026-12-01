@@ -9,7 +9,7 @@
 # OPENAI_CLIENT_KEY_PASSPHRASE. Set OPENAI_X509_PROXY_MODE=http_connect only for
 # a caller-configured HTTP CONNECT proxy that keeps proxy credentials isolated.
 
-require_relative "../lib/openai"
+require "openai"
 
 native_http_client = nil
 failure = nil

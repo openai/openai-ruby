@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../../lib/openai/helpers/live/transcript_grouper"
+require "openai/helpers/live/transcript_grouper"
 
 # Offline demonstration: replace these events with your session's typed events.
 events = [

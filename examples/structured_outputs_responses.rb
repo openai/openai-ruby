@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/openai"
+require "openai"
 
 class Location < OpenAI::BaseModel
   required :address, String
@@ -48,6 +48,7 @@ response = client.responses.create(
   text: CalendarEvent
 )
 
+parsed_output_received = false
 response
   .output
   .grep(OpenAI::Models::Responses::ResponseOutputMessage)
@@ -58,5 +59,8 @@ response
     parsed = content.parsed
     next unless parsed.is_a?(CalendarEvent)
 
+    parsed_output_received = true
     pp(parsed)
   end
+
+abort("The response did not contain a parsed CalendarEvent") unless parsed_output_received

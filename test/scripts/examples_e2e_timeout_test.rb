@@ -150,6 +150,7 @@ class ExamplesE2ETimeoutTest < Minitest::Test
         root = Pathname(directory)
         example_path = root.join("examples/example.rb")
         example_path.dirname.mkpath
+        example_path.dirname.join("README.md").write("# Test example\n")
         example_path.write("# frozen_string_literal: true\n")
         root.join("examples/e2e.yml").write(
           YAML.dump(

@@ -3,7 +3,7 @@
 
 require "json"
 
-require_relative "../../lib/openai"
+require "openai"
 
 module OpenAI
   module Examples

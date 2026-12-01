@@ -26,7 +26,7 @@ This directory contains runnable examples for the Realtime WebSocket surface:
 Add the optional transport dependency and set an API key:
 
 ```sh
-bundle add async-websocket
+bundle install # repository development bundle includes async-websocket
 export OPENAI_API_KEY="your-key"
 ```
 
@@ -226,3 +226,14 @@ public connection API, custom transports, proxy behavior, and TLS setup.
 See [browser/README.md](browser/README.md) for the runnable short-lived-secret
 and backend-owned SDP workflows, local application authentication, native
 browser Start/Stop, optional trusted sideband, and failed-handoff cleanup.
+
+## Running from this folder
+
+`bundle exec ruby websocket_text.rb` works from this directory after installing
+the repository bundle. Each Ruby file is an independent entry point with the
+inputs described above. To use this folder outside the checkout, install `openai`
+and `async-websocket`. The browser subfolder also needs WEBrick and `sideband.rb`.
+
+The ordinary live suite executes text and function calling. Audio, browser, SIP,
+image input, existing-call sideband, and external MCP workflows require the
+separate prerequisites above and are explicitly excluded in `../e2e.yml`.

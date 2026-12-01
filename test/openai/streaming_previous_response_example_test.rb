@@ -133,7 +133,7 @@ class OpenAI::Test::StreamingPreviousResponseExampleTest < Minitest::Test
         ]
       },
       {
-        stream: [unknown_event, in_progress_event(sequence_number: 5)],
+        stream: [unknown_event, completed_event(sequence_number: 5)],
         check: lambda do |params|
           assert_equal("resp_plain", params.fetch(:response_id))
           assert_equal(4, params.fetch(:starting_after))
@@ -183,6 +183,15 @@ class OpenAI::Test::StreamingPreviousResponseExampleTest < Minitest::Test
     assert_equal([3], @sleeps)
   end
 
+  def test_plain_stream_rejects_a_resume_that_never_completes
+    streams = [
+      {stream: [created_event(id: "resp_plain", sequence_number: 1)]},
+      {stream: [in_progress_event(sequence_number: 2)]}
+    ]
+    _stdout, stderr, error, = run_example(streams)
+    assert_failure(error, stderr, "The resumed stream ended before completion")
+  end
+
   private
 
   def run_example(streams)
@@ -218,7 +227,7 @@ class OpenAI::Test::StreamingPreviousResponseExampleTest < Minitest::Test
     [
       {stream: [created_event(id: "resp_plain", sequence_number: 1)]},
       {
-        stream: [in_progress_event(sequence_number: 2)],
+        stream: [completed_event(sequence_number: 2)],
         check: lambda do |params|
           assert_equal("resp_plain", params.fetch(:response_id))
           assert_equal(1, params.fetch(:starting_after))
@@ -234,6 +243,10 @@ class OpenAI::Test::StreamingPreviousResponseExampleTest < Minitest::Test
 
   def in_progress_event(sequence_number:)
     OpenAI::Models::Responses::ResponseInProgressEvent.new(response: {}, sequence_number: sequence_number)
+  end
+
+  def completed_event(sequence_number:)
+    OpenAI::Models::Responses::ResponseCompletedEvent.new(response: {}, sequence_number: sequence_number)
   end
 
   def unknown_event(sequence_number: nil)

@@ -85,12 +85,17 @@ See [Generated-file ownership](#generated-file-ownership) before editing SDK sou
 ## Adding and running examples
 
 All files in the `examples/` directory are not modified by the generator and can be freely edited or added to.
+Each directory must have a README with setup, execution, expected behavior, and
+verification instructions. Use `require "openai"` so copied programs work with
+the installed gem; the repository bundle selects the checkout during development.
+See [the examples catalog](examples/README.md) and classify new Ruby programs in
+`examples/e2e.yml`. Covered programs must fail when their expected result is missing.
 
 ```ruby
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/openai"
+require "openai"
 
 # ...
 ```
@@ -99,7 +104,7 @@ require_relative "../lib/openai"
 $ chmod +x './examples/<your-example>.rb'
 
 # run the example against your api
-$ ruby './examples/<your-example>.rb'
+$ bundle exec ruby './examples/<your-example>.rb'
 ```
 
 ## Using the repository from source

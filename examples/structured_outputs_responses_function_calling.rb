@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/openai"
+require "openai"
 
 class GetWeather < OpenAI::BaseModel
   required :location, String, doc: "City and country e.g. Bogotá, Colombia"

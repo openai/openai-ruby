@@ -4,9 +4,6 @@ examples:
   examples/audio/record_and_play.rb:
     status: excluded
     reason: Opt-in live audio coverage is provided by scripts/test-local-audio-examples.rb with synthetic devices; normal runs require microphone, speakers and FFmpeg.
-  examples/advanced_streaming.rb:
-    status: covered
-    expected_output: streams can be lazy
   examples/azure_openai.rb:
     status: excluded
     reason: Requires Azure endpoint, deployment, and API-key credentials.
@@ -16,42 +13,12 @@ examples:
   examples/bedrock_runtime.rb:
     status: excluded
     reason: Requires Amazon Bedrock credentials, region configuration, and model access.
-  examples/chat/streaming_basic.rb:
-    status: covered
-    expected_output: Streamed content received.
-  examples/chat/streaming_follow_up.rb:
-    status: covered
-    expected_output: Done. The second stream is a new completion that used the prior turns as context.
-  examples/chat/streaming_logprobs.rb:
-    status: covered
-    expected_output: logprobs collection finished
-  examples/chat/streaming_multi_choice.rb:
-    status: covered
-    expected_output: final choices
-  examples/chat/streaming_structured_outputs.rb:
-    status: covered
-    expected_output: parsed outputs from final response
-  examples/chat/streaming_text.rb:
-    status: covered
-    expected_output: Streamed content received.
-  examples/chat/streaming_tools.rb:
-    status: covered
-    expected_output: Tool call finalized
-  examples/chat/tool_runner.rb:
-    status: covered
-    expected_output: Tool runner completed.
-  examples/demo.rb:
-    status: covered
-    expected_output: streaming request
-  examples/demo_sorbet.rb:
-    status: covered
-    expected_output: using params class correctly in sorbet
   examples/eu_residency.rb:
     status: excluded
     reason: Requires a project and model eligible for the EU residency endpoint; ordinary CI verifies routing with a mock transport.
   examples/image_stream.rb:
     status: covered
-    expected_output: Final image completed!
+    expected_output: [Final image completed!, Image streaming completed!, final_image.png]
   examples/live/conversation.rb:
     status: excluded
     reason: Requires a browser, microphone, and paid Live model access; offline tests cover local session creation and browser lifecycle.
@@ -96,7 +63,7 @@ examples:
     reason: Requires caller-provided 24 kHz mono PCM16 speech audio, a PCM response sink, and live Realtime audio access.
   examples/picture.rb:
     status: covered
-    minimum_output_bytes: 1
+    expected_output: Saved PNG to picture.png (
   examples/responses/streaming_basic.rb:
     status: covered
     expected_output: Response completed!
@@ -115,21 +82,12 @@ examples:
   examples/responses/websocket_workflows.rb:
     status: covered
     expected_output: Responses WebSocket workflow completed.
-  examples/streaming.rb:
-    status: covered
-    expected_output: manual closing of stream
-  examples/structured_outputs_chat_completions.rb:
-    status: covered
-    expected_output: CalendarEvent
-  examples/structured_outputs_chat_completions_function_calling.rb:
-    status: covered
-    expected_output: GetWeather
   examples/structured_outputs_responses.rb:
     status: covered
-    expected_output: CalendarEvent
+    expected_output: [CalendarEvent, Alice, Lena, San Diego]
   examples/structured_outputs_responses_function_calling.rb:
     status: covered
-    expected_output: GetWeather
+    expected_output: [GetWeather, Paris]
   examples/x509_workload_identity.rb:
     status: excluded
     reason: Requires an enrolled X.509 certificate and key, an enabled organization, and mapped identity-provider and service-account IDs.

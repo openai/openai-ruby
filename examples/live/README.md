@@ -29,7 +29,7 @@ Optional settings:
 
 - `PORT`: local port, default `4567`; binding remains `127.0.0.1`.
 - `OPENAI_LIVE_MODEL`: default `gpt-live-1`.
-- `OPENAI_LIVE_BACKEND_MODEL`: default `gpt-5.6-luna`, for managed Responses delegation.
+- `OPENAI_LIVE_BACKEND_MODEL`: default `gpt-6-luna`, for managed Responses delegation.
 
 Voice sessions and delegated model usage are billed separately. The backend has
 no tools; it handles reasoning questions without requiring a custom worker.
@@ -135,3 +135,13 @@ including an explicitly selected observer credential in `extra_headers`. The
 service owns authorization and session eligibility; project access alone does
 not guarantee attachment or a stored fork. Reopening a transport does not
 restore a session or replay commands.
+
+## Other standalone programs
+
+From this directory, `bundle exec ruby conversation.rb` starts the browser app.
+`bundle exec ruby websocket.rb` performs a start/close handshake with Live and
+requires Live access plus `async-websocket`. `bundle exec ruby transcripts.rb`
+prints synthetic transcript segments offline without credentials.
+`bundle exec ruby webrtc.rb < offer.sdp > answer.json` accepts a real browser
+offer; the browser must apply the answer and own session cleanup. Treat SDP and
+session IDs as sensitive. These programs are explicitly classified in `../e2e.yml`.
