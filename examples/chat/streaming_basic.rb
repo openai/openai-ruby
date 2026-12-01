@@ -7,7 +7,7 @@ require_relative "../../lib/openai"
 client = OpenAI::Client.new
 
 stream = client.chat.completions.stream(
-  model: "gpt-4o-mini",
+  model: "gpt-6.2-sol",
   messages: [
     {role: :user, content: "Write a creative haiku about the ocean."}
   ]

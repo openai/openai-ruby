@@ -16,7 +16,7 @@ end
 client = OpenAI::Client.new
 
 stream = client.chat.completions.stream(
-  model: "gpt-4o-mini",
+  model: "gpt-6.2-sol",
   response_format: MathResponse,
   messages: [
     {role: :user, content: "solve 8x + 31 = 2, show all steps"}

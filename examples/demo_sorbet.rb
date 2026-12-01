@@ -18,7 +18,7 @@ begin
       #   sufficient support for code that uses `Hash`es
       OpenAI::Models::ChatCompletionUserMessageParam.new(content: "Say this is a test")
     ],
-    model: "gpt-4"
+    model: OpenAI::ChatModel::GPT_6_2_SOL
   )
 
   content = completion.choices.first&.message&.content
@@ -33,7 +33,7 @@ begin
     # You can still use raw `Hash`es where sorbet expects `Class`es,
     #   but there is currently no way for the typechecker to verify the `Hash` contents
     messages: [{role: :user, content: "Say this is a test again"}],
-    model: "gpt-4"
+    model: OpenAI::ChatModel::GPT_6_2_SOL
   )
 
   # if you have sorbet LSP enabled, and uncomment the two lines below
@@ -52,7 +52,7 @@ begin
     messages: [
       OpenAI::Models::ChatCompletionUserMessageParam.new(content: "Say this is a test yet again")
     ],
-    model: "gpt-4"
+    model: OpenAI::ChatModel::GPT_6_2_SOL
   )
 
   # notice the `**` operator, it allows you to pass a parameter's class

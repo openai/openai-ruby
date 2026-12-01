@@ -27,7 +27,7 @@ bundle exec ruby examples/responses/websocket_workflows.rb stored
 bundle exec ruby examples/responses/websocket_workflows.rb stateless
 ```
 
-Set `OPENAI_RESPONSES_MODEL` to override `gpt-5.2` and
+Set `OPENAI_RESPONSES_MODEL` to override `gpt-6.2-sol` and
 `OPENAI_RESPONSES_TIMEOUT` to change the 60-second overall deadline. The example
 prints only a completion marker, not prompts, model output, or server errors.
 The default workflow is `multiplex`. The `stored` workflow requires an account
@@ -37,7 +37,7 @@ that allows response storage; use `stateless` with `store=false`/ZDR.
 
 ```ruby
 client.responses.connect do |connection|
-  connection.response.create(model: "gpt-5.2", input: "Say hello.")
+  connection.response.create(model: "gpt-6.2-sol", input: "Say hello.")
   connection.each do |event|
     case event.type.to_s
     when "response.completed"
@@ -72,7 +72,7 @@ results. These are caller budgets, not API limits.
 client.responses.connect(
   transport_options: {max_message_bytes: 64 * 1024 * 1024, max_message_frames: 4_096}
 ) do |connection|
-  connection.response.create(model: "gpt-5.2", input: "Hello")
+  connection.response.create(model: "gpt-6.2-sol", input: "Hello")
   while (event = connection.receive)
     puts event.type
   end
@@ -99,7 +99,7 @@ limits = {
   max_message_frames: 4_096
 }
 client.responses.connect(transport_options: limits) do |connection|
-  connection.response.create(model: "gpt-5.2", input: "Hello")
+  connection.response.create(model: "gpt-6.2-sol", input: "Hello")
   while (event = connection.receive)
     puts event.type
   end
@@ -140,7 +140,7 @@ OpenAI::Responses::Session.open(
   request_options: {extra_headers: {"X-Application-Request" => "example"}}
 ) do |session|
   lane = session.lane("conversation")
-  lane.send_event(type: "response.create", model: "gpt-5.2", input: "Say hello.")
+  lane.send_event(type: "response.create", model: "gpt-6.2-sol", input: "Say hello.")
   response = lane.get_final_response
   puts response.status
   # Supply previous_response_id: response.id explicitly for continuation.

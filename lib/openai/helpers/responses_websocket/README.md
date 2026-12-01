@@ -21,7 +21,7 @@ OpenAI::Responses::Session.open(
   request_options: {extra_headers: {"X-Application-Request" => "example"}}
 ) do |session|
   lane = session.lane("conversation")
-  lane.send_event(type: "response.create", model: "gpt-4o-mini", input: "Say hello.")
+  lane.send_event(type: "response.create", model: "gpt-6.2-sol", input: "Say hello.")
   response = lane.get_final_response
   # Supply previous_response_id explicitly for continuation on this lane.
 end

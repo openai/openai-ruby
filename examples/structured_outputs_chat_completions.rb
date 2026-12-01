@@ -36,7 +36,7 @@ end
 client = OpenAI::Client.new
 
 chat_completion = client.chat.completions.create(
-  model: "gpt-4o-2024-08-06",
+  model: "gpt-6.2-sol",
   messages: [
     {role: :system, content: "Extract the event information."},
     {
