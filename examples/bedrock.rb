@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/openai"
+require "openai"
 
 client = OpenAI::Client.new(
   provider: OpenAI::Providers.bedrock(

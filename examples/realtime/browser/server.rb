@@ -6,7 +6,8 @@ require "json"
 require "timeout"
 require "uri"
 
-require_relative "../../../lib/openai"
+require "openai"
+
 require_relative "../sideband"
 
 module OpenAI::Examples::Realtime

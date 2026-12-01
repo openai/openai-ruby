@@ -18,8 +18,8 @@ bundle exec ruby examples/audio/record_and_play.rb
 ```
 
 The example records five seconds, uploads the clip for transcription, prints the
-transcript, and plays generated speech. Models and voice are constants at the top
-of the example so they are easy to change.
+transcript, and replays the captured clip. The transcription model is a constant
+at the top of the example.
 
 ## Record a clip
 
@@ -75,15 +75,13 @@ arecord -L
 ffmpeg -list_devices true -f dshow -i dummy
 ```
 
-## Play speech
+## Play a recording
+
+Rewind a clip after uploading it before passing it to playback:
 
 ```ruby
-speech = client.audio.speech.create(
-  model: "gpt-4o-mini-tts",
-  voice: "marin",
-  input: "Recording complete."
-)
-OpenAI::LocalAudio.play(speech, timeout: 30)
+clip.content.rewind
+OpenAI::LocalAudio.play(clip, timeout: 30)
 ```
 
 `play(source, format: :auto, timeout: nil)` waits for FFplay to finish and returns
@@ -105,13 +103,6 @@ exceptions. FFplay can exit successfully despite a decoder or device error, so
 the helper drains error-level diagnostics through a pipe, retaining only whether
 an error occurred. Diagnostic contents are discarded and never written to disk.
 
-## Model choices
-
-Checked against OpenAI documentation on September 8, 2026:
-
-- [`gpt-transcribe`](https://developers.openai.com/api/docs/guides/speech-to-text) is the recommended model for general-purpose file transcription.
-- [`gpt-4o-mini-tts`](https://developers.openai.com/api/docs/guides/text-to-speech) is the current recommended speech-generation model; `marin` is one of the recommended voices for quality.
-
 ## Realtime applications
 
 For streaming audio and conversation events, use the existing
@@ -125,7 +116,7 @@ Run the actual recording example against the live API without opening physical
 devices:
 
 ```sh
-bundle exec ruby scripts/test-local-audio-examples.rb
+OPENAI_AUDIO_TEST_WAV=/path/to/synthetic-speech.wav bundle exec ruby scripts/test-local-audio-examples.rb
 ```
 
 To also run the invalid-audio regression against installed FFplay:
@@ -134,12 +125,13 @@ To also run the invalid-audio regression against installed FFplay:
 OPENAI_AUDIO_FFPLAY_TEST=1 bundle exec ruby test/openai/helpers/local_audio_test.rb
 ```
 
-This opt-in test requires `OPENAI_API_KEY`, FFmpeg and FFplay and makes paid API
-calls. It generates synthetic speech, substitutes that file for microphone input,
-runs real FFmpeg capture and transcription, generates speech, and plays it through
-FFplay's dummy output driver. It checks the transcription and successful example
-completion with a 90-second example deadline. Captured API output is not logged;
-temporary synthetic media is removed on normal exit or exceptions.
+The example E2E test requires `OPENAI_API_KEY`, FFmpeg and FFplay and makes paid API
+calls. Supply a synthetic WAV fixture saying “local audio test”. The test
+substitutes that file for microphone input, runs real FFmpeg capture and
+transcription, and replays the recording through FFplay's dummy output driver.
+It checks the transcription and successful example completion with a 90-second
+example deadline. Captured API output is not logged;
+the caller-provided fixture is left intact.
 
 This verifies the software flow, not physical microphone permissions, speaker
 output, or device compatibility. Physical hardware and platform behavior must be

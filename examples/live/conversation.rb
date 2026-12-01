@@ -6,7 +6,7 @@ require "async/http/endpoint"
 require "protocol/http/response"
 require "json"
 
-require_relative "../../lib/openai"
+require "openai"
 
 module OpenAI
   module Examples
@@ -21,7 +21,7 @@ module OpenAI
           "/style.css" => ["style.css", "text/css; charset=utf-8"]
         }.freeze
 
-        def initialize(client:, port:, model: "gpt-live-1", backend_model: "gpt-5.6-luna")
+        def initialize(client:, port:, model: "gpt-live-1", backend_model: "gpt-6-luna")
           unless port.is_a?(Integer) && (1..65_535).cover?(port)
             raise ArgumentError, "port must be between 1 and 65535"
           end
@@ -121,7 +121,7 @@ if $PROGRAM_NAME == __FILE__
       client: OpenAI::Client.new,
       port: port,
       model: ENV.fetch("OPENAI_LIVE_MODEL", "gpt-live-1"),
-      backend_model: ENV.fetch("OPENAI_LIVE_BACKEND_MODEL", "gpt-5.6-luna")
+      backend_model: ENV.fetch("OPENAI_LIVE_BACKEND_MODEL", "gpt-6-luna")
     )
     endpoint = Async::HTTP::Endpoint.parse("http://127.0.0.1:#{port}")
     warn("Open http://127.0.0.1:#{port} and choose Start conversation. Press Ctrl-C to stop the server.")

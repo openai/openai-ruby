@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 # typed: true
 
-require_relative "../../lib/openai"
+require "openai"
 
 class DynamicValue < OpenAI::BaseModel
   required :column_name, String

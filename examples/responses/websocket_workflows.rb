@@ -3,7 +3,7 @@
 
 require "async"
 
-require_relative "../../lib/openai"
+require "openai"
 
 module OpenAI
   module Examples
@@ -272,6 +272,10 @@ module OpenAI
         if workflow == "preview"
           output.puts("Responses WebSocket preview: #{result.fetch(:outcome)}.")
         else
+          unless result.values.all? { |response| !response.output_text.to_s.strip.empty? }
+            raise "Responses WebSocket completed without text output."
+          end
+
           output.puts("Responses WebSocket workflow completed.")
         end
       end

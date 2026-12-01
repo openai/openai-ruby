@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-require_relative "../lib/openai"
+require "openai"
 
 # Use a key for a project eligible to call the EU endpoint. Selecting this URL
 # does not grant residency access or bypass project/model restrictions.

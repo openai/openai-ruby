@@ -96,20 +96,18 @@ class OpenAI::Test::StructuredResponseExampleVariantsTest < Minitest::Test
     assert_includes(stdout, "Science fair")
   end
 
-  def test_nonstreaming_example_keeps_refusal_only_output_silent
+  def test_nonstreaming_example_rejects_refusal_only_output
     stdout, stderr, error = run_nonstreaming_example([message(refusal_content)])
 
-    assert_nil(error)
     assert_empty(stdout)
-    assert_empty(stderr)
+    assert_failure(error, stderr, "The response did not contain a parsed CalendarEvent")
   end
 
-  def test_nonstreaming_example_keeps_unparsed_text_silent
+  def test_nonstreaming_example_rejects_unparsed_text
     stdout, stderr, error = run_nonstreaming_example([message(unparsed_content)])
 
-    assert_nil(error)
     assert_empty(stdout)
-    assert_empty(stderr)
+    assert_failure(error, stderr, "The response did not contain a parsed CalendarEvent")
   end
 
   private

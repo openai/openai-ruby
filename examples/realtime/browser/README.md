@@ -23,7 +23,7 @@ runtime dependency. No JavaScript package installation or build is needed.
 gem install webrick -v '~> 1.9'
 # Supply OPENAI_API_KEY through your environment/secret manager.
 export BROWSER_APP_TOKEN="$(ruby -rsecurerandom -e 'puts SecureRandom.hex(32)')"
-ruby examples/realtime/browser/server.rb
+ruby -Ilib examples/realtime/browser/server.rb
 ```
 
 Open `http://127.0.0.1:9292/direct` or `http://127.0.0.1:9292/backend` in a browser
@@ -165,3 +165,8 @@ real ICE/media exchange. Ruby tests exercise real SDK serialization with fake
 HTTP responses. Live API/audio evidence must be reported separately by the
 protected harness; do not equate a rendered page or fake SDP test with a paid
 end-to-end call.
+
+From this folder in the checkout, run `ruby -I../../../lib server.rb` with the same dependencies and environment.
+When copying the browser application, retain `../sideband.rb` alongside it; this
+helper owns the optional sideband policy acknowledgement. The JavaScript files
+are served by Ruby and cannot run as a standalone static site.

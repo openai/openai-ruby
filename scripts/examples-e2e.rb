@@ -56,7 +56,7 @@ module OpenAIExamplesE2E
         "# Ruby examples end-to-end results",
         "",
         format(
-          "**%<percentage>.2f%% exercised (%<covered>d/%<total>d examples); " \
+          "**%<percentage>.2f%% configured for live execution (%<covered>d/%<total>d examples); " \
             "%<excluded>d explicitly excluded.**",
           percentage: inventory.percentage,
           covered: inventory.covered,
@@ -119,6 +119,12 @@ module OpenAIExamplesE2E
       errors << "unclassified examples: #{missing.join(", ")}" unless missing.empty?
       errors << "manifest entries without files: #{stale.join(", ")}" unless stale.empty?
 
+      root.glob("examples/**/").each do |directory|
+        unless directory.join("README.md").file?
+          errors << "#{directory.relative_path_from(root)}: missing README.md"
+        end
+      end
+
       examples.each do |example|
         unless VALID_STATUSES.include?(example.status)
           errors << "#{example.path}: status must be one of #{VALID_STATUSES.join(", ")}"
@@ -126,10 +132,11 @@ module OpenAIExamplesE2E
         end
 
         if example.status == "covered"
-          has_expected_output = example.expected_output.is_a?(String) && !example.expected_output.empty?
+          outputs = example.expected_output.is_a?(Array) ? example.expected_output : [example.expected_output]
+          has_expected_output = !outputs.empty? && outputs.all? { _1.is_a?(String) && !_1.empty? }
           has_minimum_output = example.minimum_output_bytes.is_a?(Integer) && example.minimum_output_bytes.positive?
           if !example.expected_output.nil? && !has_expected_output
-            errors << "#{example.path}: expected_output must be a non-empty string"
+            errors << "#{example.path}: expected_output must be a non-empty string or array of non-empty strings"
           elsif !example.minimum_output_bytes.nil? && !has_minimum_output
             errors << "#{example.path}: minimum_output_bytes must be a positive integer"
           elsif !has_expected_output && !has_minimum_output
@@ -280,7 +287,7 @@ module OpenAIExamplesE2E
     def execution_error(example, status, timed_out, output)
       return "example timed out after #{@timeout} seconds" if timed_out
       return "example exited with status #{status.exitstatus}" unless status.success?
-      if example.expected_output && !output.include?(example.expected_output)
+      if example.expected_output && !Array(example.expected_output).all? { output.include?(_1) }
         return "expected output not found"
       end
 

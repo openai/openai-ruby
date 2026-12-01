@@ -287,8 +287,6 @@ puts
 
 The stream will be cancelled when the block exits but you can also close it prematurely by calling `stream.close`.
 
-See an example of streaming helpers in action in [`examples/chat/streaming_basic.rb`](examples/chat/streaming_basic.rb).
-
 ### Events
 
 The events listed here are just the event types that the SDK extends, for a full list of the events returned by the API, see [these docs](https://platform.openai.com/docs/api-reference/chat/streaming).

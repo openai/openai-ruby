@@ -7,7 +7,7 @@ module OpenAI
       #
       # This class is specifically used when making requests with the `response_format` parameter set to use structured output (e.g., JSON).
       #
-      # See {examples/structured_outputs_chat_completions.rb} for a complete example of use
+      # See {examples/structured_outputs_responses.rb} for a complete example of use
       class BaseModel < OpenAI::Internal::Type::BaseModel
         extend OpenAI::Helpers::StructuredOutput::JsonSchemaConverter
 

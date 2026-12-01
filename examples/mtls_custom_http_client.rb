@@ -8,7 +8,7 @@
 # private key, and OPENAI_MODEL to a model available to the project.
 # OPENAI_CLIENT_KEY_PASSPHRASE is optional.
 
-require_relative "../lib/openai"
+require "openai"
 
 # Set this to the mTLS endpoint for your data residency. EU Data Residency uses
 # https://mtls-eu.api.openai.com/v1. For enrollment and current endpoint

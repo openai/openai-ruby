@@ -89,14 +89,32 @@ class OpenAI::Test::ResponsesWebSocketWorkflowsTest < Minitest::Test
   def test_runner_reports_success_only_after_both_lanes_finish
     handler = lambda do |socket|
       2.times { read_event(socket) }
-      write_completed(socket, id: "resp_planner", lane: "planner")
-      write_completed(socket, id: "resp_critic", lane: "critic")
+      write_completed(socket, id: "resp_planner", lane: "planner", output: text_output)
+      write_completed(socket, id: "resp_critic", lane: "critic", output: text_output)
     end
 
     with_server(handler) do |client|
       output = StringIO.new
       Workflows.run(client: client, model: "example-model", workflow: "multiplex", output: output)
       assert_equal("Responses WebSocket workflow completed.\n", output.string)
+    end
+  end
+
+  def test_runner_rejects_completed_responses_without_text
+    handler = lambda do |socket|
+      2.times { read_event(socket) }
+      write_completed(socket, id: "resp_planner", lane: "planner")
+      write_completed(socket, id: "resp_critic", lane: "critic")
+    end
+
+    with_server(handler) do |client|
+      output = StringIO.new
+      error = assert_raises(RuntimeError) do
+        Workflows.run(client: client, model: "example-model", workflow: "multiplex", output: output)
+      end
+
+      assert_equal("Responses WebSocket completed without text output.", error.message)
+      assert_empty(output.string)
     end
   end
 
@@ -863,6 +881,18 @@ class OpenAI::Test::ResponsesWebSocketWorkflowsTest < Minitest::Test
   private def write_event(socket, **event)
     socket.write(Protocol::WebSocket::TextMessage.generate(event))
     socket.flush
+  end
+
+  private def text_output
+    [
+      {
+        type: "message",
+        id: "msg_example",
+        role: "assistant",
+        status: "completed",
+        content: [{type: "output_text", text: "Hello", annotations: []}]
+      }
+    ]
   end
 
   private def write_completed(socket, id:, lane: nil, output: [])

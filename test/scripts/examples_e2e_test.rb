@@ -55,6 +55,14 @@ class ExamplesE2EInventoryTest < Minitest::Test
     end
   end
 
+  def test_requires_a_readme_even_in_asset_directories
+    with_inventory(status: "excluded", reason: "Offline example") do |inventory|
+      inventory.root.join("examples/assets").mkpath
+      error = assert_raises(OpenAIExamplesE2E::ConfigurationError) { inventory.validate! }
+      assert_includes(error.message, "examples/assets: missing README.md")
+    end
+  end
+
   private
 
   def with_inventory(status:, reason:)
@@ -73,6 +81,7 @@ class ExamplesE2EInventoryTest < Minitest::Test
       root = Pathname(directory)
       example_path = root.join("examples/example.rb")
       example_path.dirname.mkpath
+      example_path.dirname.join("README.md").write("# Test example\n")
       example_path.write("# frozen_string_literal: true\n")
 
       manifest_path = root.join("examples/e2e.yml")
@@ -161,6 +170,21 @@ class ExamplesE2EReportSecurityTest < Minitest::Test
       assert_match(/\A\.\.\. output truncated \.\.\.\n/, result.stdout)
       assert(result.stdout.end_with?(MODEL_RESPONSE))
       assert_reports_exclude(report_for(result), MODEL_RESPONSE)
+    end
+  end
+
+  def test_checks_every_output_fragment
+    with_example(source: "puts 'heading'\n", expected_output: ["heading", "actual result"]) do |root, example|
+      result = OpenAIExamplesE2E::Executor.new(root: root, timeout: 5).call(example)
+      refute(result.success)
+      assert_equal("expected output not found", result.error)
+    end
+
+    with_example(source: "puts 'heading and actual result'\n", expected_output: ["heading", "actual result"]) do |
+        root,
+        example
+      |
+      assert(OpenAIExamplesE2E::Executor.new(root: root, timeout: 5).call(example).success)
     end
   end
 
@@ -273,7 +297,7 @@ class ExamplesE2EReportSecurityTest < Minitest::Test
       assert_equal(%w[inventory successful results exclusions], report.keys)
       assert_equal([], report.fetch("results"))
       assert(report.fetch("successful"))
-      assert_includes(report_directory.join("summary.md").read, "100.00% exercised (1/1 examples)")
+      assert_includes(report_directory.join("summary.md").read, "100.00% configured for live execution (1/1 examples)")
     end
   end
 
@@ -344,6 +368,7 @@ class ExamplesE2EReportSecurityTest < Minitest::Test
       root = Pathname(directory)
       example_path = root.join("examples/example.rb")
       example_path.dirname.mkpath
+      example_path.dirname.join("README.md").write("# Test example\n")
       example_path.write(source)
       root.join("examples/e2e.yml").write(
         YAML.dump(

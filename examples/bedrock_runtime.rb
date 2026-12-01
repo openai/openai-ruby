@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/openai"
+require "openai"
 
 provider_options = {
   endpoint: :runtime,
@@ -9,26 +9,18 @@ provider_options = {
 }
 provider_options[:api_key] = nil if ENV["BEDROCK_AUTH_MODE"] == "sigv4"
 client = OpenAI::Client.new(provider: OpenAI::Providers.bedrock(**provider_options))
-model = ENV.fetch("BEDROCK_MODEL", "us.openai.gpt-5.6-sol")
+model = ENV.fetch("BEDROCK_MODEL")
 
-completion = client.chat.completions.create(
+response = client.responses.create(
   model: model,
-  messages: [{role: :user, content: "Say hello from Amazon Bedrock Runtime!"}]
+  input: "Say hello from Amazon Bedrock Runtime!"
 )
-puts(completion.choices.first.message.content)
-
-if ENV["BEDROCK_RESPONSES"] == "1"
-  response = client.responses.create(
-    model: model,
-    input: "Say hello from Amazon Bedrock Runtime!"
-  )
-  puts(response.output_text)
-end
+puts(response.output_text)
 
 if ENV["BEDROCK_STREAM"] == "1"
-  stream = client.chat.completions.stream(
+  stream = client.responses.stream(
     model: model,
-    messages: [{role: :user, content: "Write a short greeting."}]
+    input: "Write a short greeting."
   )
   stream.text.each { |text| print(text) }
   puts
