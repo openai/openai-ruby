@@ -165,7 +165,7 @@ module OpenAI
         # @see OpenAI::Models::Beta::Agent#compaction
         class Compaction < OpenAI::Internal::Type::BaseModel
           # @!attribute async
-          #   Whether context is compacted in the background. Defaults to false.
+          #   Always false. Context compaction is blocking.
           #
           #   @return [Boolean]
           required :async, OpenAI::Internal::Type::Boolean
@@ -174,7 +174,7 @@ module OpenAI
           #   The effective context compaction settings.
           #
           #   @param async [Boolean]
-          #     Whether context is compacted in the background. Defaults to false.
+          #     Always false. Context compaction is blocking.
         end
 
         # @see OpenAI::Models::Beta::Agent#experimental

@@ -207,8 +207,7 @@ module OpenAI
               )
             end
 
-            # Context compaction settings. Omit to keep the current settings. A supplied
-            # object replaces the settings; null or an empty object uses blocking compaction.
+            # Context compaction settings.
             sig { returns(T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction)) }
             attr_reader :compaction
 
@@ -324,8 +323,7 @@ module OpenAI
             end
             def self.new(
 
-              # Context compaction settings. Omit to keep the current settings. A supplied
-              # object replaces the settings; null or an empty object uses blocking compaction.
+              # Context compaction settings.
               compaction: nil,
 
               # Experimental settings to merge by key. Omitted settings keep their current
@@ -398,14 +396,11 @@ module OpenAI
                 )
               end
 
-              # Whether to compact context in the background. Omission or null defaults to
-              # false. Set to true to enable background compaction. Background compaction may
-              # increase token usage.
+              # Accepted for compatibility and ignored. Context compaction is always blocking.
               sig { returns(T.nilable(T::Boolean)) }
               attr_accessor :async
 
-              # Context compaction settings. Omit to keep the current settings. A supplied
-              # object replaces the settings; null or an empty object uses blocking compaction.
+              # Context compaction settings.
               sig do
                 params(
 
@@ -415,9 +410,7 @@ module OpenAI
               end
               def self.new(
 
-                # Whether to compact context in the background. Omission or null defaults to
-                # false. Set to true to enable background compaction. Background compaction may
-                # increase token usage.
+                # Accepted for compatibility and ignored. Context compaction is always blocking.
 
                 async: nil
               )
