@@ -32,7 +32,7 @@ module OpenAI
             required :size_bytes, Integer
 
             # @!method initialize(environment_id:, path:, size_bytes:, object: :"agent.environment.file")
-            #   A live file in an execution environment.
+            #   A file accepted for or present in an execution environment.
             #
             #   @param environment_id [String]
             #     The ID of the environment containing this file.
