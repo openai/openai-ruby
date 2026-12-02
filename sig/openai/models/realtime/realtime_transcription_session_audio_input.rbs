@@ -4,7 +4,7 @@ module OpenAI
       type realtime_transcription_session_audio_input =
         {
           ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction,
+          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction?,
           ?transcription: OpenAI::Realtime::AudioTranscription,
           ?turn_detection: OpenAI::Models::Realtime::realtime_transcription_session_audio_input_turn_detection?
         }
@@ -23,16 +23,7 @@ module OpenAI
         # sent to VAD and the model. Filtering the audio can improve VAD and turn
         # detection accuracy (reducing false positives) and model performance by improving
         # perception of the input audio.
-        attr_reader noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction?
-
-        # Configuration for input audio noise reduction. This can be set to `null` to turn
-        # off. Noise reduction filters audio added to the input audio buffer before it is
-        # sent to VAD and the model. Filtering the audio can improve VAD and turn
-        # detection accuracy (reducing false positives) and model performance by improving
-        # perception of the input audio.
-        def noise_reduction=: (
-          OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction
-        ) -> OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction
+        attr_accessor noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction?
 
         # Configuration for input audio transcription, defaults to off and can be set to
         # `null` to turn off once on. Input audio transcription is not native to the
@@ -110,14 +101,14 @@ module OpenAI
         #   `null`; VAD is not supported.
         def initialize: (
           ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction,
+          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction?,
           ?transcription: OpenAI::Realtime::AudioTranscription,
           ?turn_detection: OpenAI::Models::Realtime::realtime_transcription_session_audio_input_turn_detection?
         ) -> void
 
         def to_hash: -> {
           ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction,
+          ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction?,
           ?transcription: OpenAI::Realtime::AudioTranscription,
           ?turn_detection: OpenAI::Models::Realtime::realtime_transcription_session_audio_input_turn_detection?
         }

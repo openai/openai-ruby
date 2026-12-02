@@ -293,7 +293,8 @@ module OpenAI
             #   @return [OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction, nil]
             optional(
               :noise_reduction,
-              -> { OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction }
+              -> { OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction },
+              nil?: true
             )
 
             # @!attribute transcription
@@ -332,7 +333,7 @@ module OpenAI
             #   @param format_ [OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCM, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMU, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMA]
             #     The format of the input audio.
             #
-            #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction]
+            #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction, nil]
             #     Configuration for input audio noise reduction. This can be set to `null` to turn
             #     off. Noise reduction filters audio added to the input audio buffer before it is
             #     sent to VAD and the model. Filtering the audio can improve VAD and turn

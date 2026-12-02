@@ -19,7 +19,13 @@ module OpenAI
         #   perception of the input audio.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeAudioConfigInput::NoiseReduction, nil]
-        optional :noise_reduction, -> { OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction }
+        optional(
+          :noise_reduction,
+          -> {
+            OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction
+          },
+          nil?: true
+        )
 
         # @!attribute transcription
         #   Configuration for input audio transcription, defaults to off and can be set to
@@ -59,7 +65,7 @@ module OpenAI
         #   @param format_ [OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCM, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMU, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMA]
         #     The format of the input audio.
         #
-        #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeAudioConfigInput::NoiseReduction]
+        #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeAudioConfigInput::NoiseReduction, nil]
         #     When you supply a `noise_reduction` object, you must set `type` to `near_field`
         #     or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
         #     reduction. Noise reduction filters audio added to the input audio buffer before

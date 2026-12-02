@@ -49,7 +49,9 @@ module OpenAI
         sig { returns(T.nilable(OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction)) }
         attr_reader :noise_reduction
 
-        sig { params(noise_reduction: OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction::OrHash).void }
+        sig {
+          params(noise_reduction: T.nilable(OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction::OrHash)).void
+        }
         attr_writer :noise_reduction
 
         # Configuration for input audio transcription, defaults to off and can be set to
@@ -103,7 +105,7 @@ module OpenAI
               OpenAI::Realtime::RealtimeAudioFormats::AudioPCMA::OrHash
             ),
 
-            noise_reduction: OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction::OrHash,
+            noise_reduction: T.nilable(OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction::OrHash),
 
             transcription: OpenAI::Realtime::AudioTranscription::OrHash,
 
@@ -168,7 +170,7 @@ module OpenAI
                 OpenAI::Realtime::RealtimeAudioFormats::AudioPCMU,
                 OpenAI::Realtime::RealtimeAudioFormats::AudioPCMA
               ),
-              noise_reduction: OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction,
+              noise_reduction: T.nilable(OpenAI::Realtime::RealtimeAudioConfigInput::NoiseReduction),
               transcription: OpenAI::Realtime::AudioTranscription,
               turn_detection: T.nilable(
                 T.any(

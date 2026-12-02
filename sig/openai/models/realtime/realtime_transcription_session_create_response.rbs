@@ -107,7 +107,7 @@ module OpenAI
           type input =
             {
               ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction,
+              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction?,
               ?transcription: OpenAI::Realtime::AudioTranscription,
               ?turn_detection: OpenAI::Realtime::RealtimeTranscriptionSessionTurnDetection?
             }
@@ -122,12 +122,7 @@ module OpenAI
             ) -> OpenAI::Models::Realtime::realtime_audio_formats
 
             # Configuration for input audio noise reduction.
-            attr_reader noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction?
-
-            # Configuration for input audio noise reduction.
-            def noise_reduction=: (
-              OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction
-            ) -> OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction
+            attr_accessor noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction?
 
             attr_reader transcription: OpenAI::Realtime::AudioTranscription?
 
@@ -152,14 +147,14 @@ module OpenAI
             #   must be `null`; VAD is not supported.
             def initialize: (
               ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction,
+              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction?,
               ?transcription: OpenAI::Realtime::AudioTranscription,
               ?turn_detection: OpenAI::Realtime::RealtimeTranscriptionSessionTurnDetection?
             ) -> void
 
             def to_hash: -> {
               ?format_: OpenAI::Models::Realtime::realtime_audio_formats,
-              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction,
+              ?noise_reduction: OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction?,
               ?transcription: OpenAI::Realtime::AudioTranscription,
               ?turn_detection: OpenAI::Realtime::RealtimeTranscriptionSessionTurnDetection?
             }
