@@ -453,7 +453,9 @@ module OpenAI
 
             sig {
               params(
-                noise_reduction: OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction::OrHash
+                noise_reduction: T.nilable(
+                  OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction::OrHash
+                )
               )
                 .void
             }
@@ -495,7 +497,9 @@ module OpenAI
                   OpenAI::Realtime::RealtimeAudioFormats::AudioPCMA::OrHash
                 ),
 
-                noise_reduction: OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction::OrHash,
+                noise_reduction: T.nilable(
+                  OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction::OrHash
+                ),
 
                 transcription: OpenAI::Realtime::AudioTranscription::OrHash,
 
@@ -547,7 +551,9 @@ module OpenAI
               override.returns(
                 {
                   format_: OpenAI::Realtime::RealtimeAudioFormats::Variants,
-                  noise_reduction: OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction,
+                  noise_reduction: T.nilable(
+                    OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::NoiseReduction
+                  ),
                   transcription: OpenAI::Realtime::AudioTranscription,
                   turn_detection: T.nilable(
                     OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::Variants

@@ -18,7 +18,11 @@ module OpenAI
         #   perception of the input audio.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction, nil]
-        optional :noise_reduction, -> { OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction }
+        optional(
+          :noise_reduction,
+          -> { OpenAI::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction },
+          nil?: true
+        )
 
         # @!attribute transcription
         #   Configuration for input audio transcription, defaults to off and can be set to
@@ -62,7 +66,7 @@ module OpenAI
         #   @param format_ [OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCM, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMU, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMA]
         #     The PCM audio format. Only a 24kHz sample rate is supported.
         #
-        #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction]
+        #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeTranscriptionSessionAudioInput::NoiseReduction, nil]
         #     Configuration for input audio noise reduction. This can be set to `null` to turn
         #     off. Noise reduction filters audio added to the input audio buffer before it is
         #     sent to VAD and the model. Filtering the audio can improve VAD and turn

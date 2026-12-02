@@ -98,7 +98,10 @@ module OpenAI
             #   @return [OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction, nil]
             optional(
               :noise_reduction,
-              -> { OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction }
+              -> {
+                OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction
+              },
+              nil?: true
             )
 
             # @!attribute transcription
@@ -125,7 +128,7 @@ module OpenAI
             #   @param format_ [OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCM, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMU, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMA]
             #     The PCM audio format. Only a 24kHz sample rate is supported.
             #
-            #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction]
+            #   @param noise_reduction [OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input::NoiseReduction, nil]
             #     Configuration for input audio noise reduction.
             #
             #   @param transcription [OpenAI::Models::Realtime::AudioTranscription]
