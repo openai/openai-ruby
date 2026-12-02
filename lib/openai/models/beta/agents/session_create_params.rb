@@ -132,8 +132,7 @@ module OpenAI
 
           class Agent < OpenAI::Internal::Type::BaseModel
             # @!attribute compaction
-            #   Context compaction settings. Omit to keep the current settings. A supplied
-            #   object replaces the settings; null or an empty object uses blocking compaction.
+            #   Context compaction settings.
             #
             #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Compaction, nil]
             optional(
@@ -212,8 +211,7 @@ module OpenAI
             #   for this session. Without `agent_id`, `model` is required.
             #
             #   @param compaction [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Compaction, nil]
-            #     Context compaction settings. Omit to keep the current settings. A supplied
-            #     object replaces the settings; null or an empty object uses blocking compaction.
+            #     Context compaction settings.
             #
             #   @param experimental [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Experimental]
             #     Experimental settings to merge by key. Omitted settings keep their current
@@ -247,21 +245,16 @@ module OpenAI
             # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#compaction
             class Compaction < OpenAI::Internal::Type::BaseModel
               # @!attribute async
-              #   Whether to compact context in the background. Omission or null defaults to
-              #   false. Set to true to enable background compaction. Background compaction may
-              #   increase token usage.
+              #   Accepted for compatibility and ignored. Context compaction is always blocking.
               #
               #   @return [Boolean, nil]
               optional :async, OpenAI::Internal::Type::Boolean, nil?: true
 
               # @!method initialize(async: nil)
-              #   Context compaction settings. Omit to keep the current settings. A supplied
-              #   object replaces the settings; null or an empty object uses blocking compaction.
+              #   Context compaction settings.
               #
               #   @param async [Boolean, nil]
-              #     Whether to compact context in the background. Omission or null defaults to
-              #     false. Set to true to enable background compaction. Background compaction may
-              #     increase token usage.
+              #     Accepted for compatibility and ignored. Context compaction is always blocking.
             end
 
             # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#experimental

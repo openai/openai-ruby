@@ -14,8 +14,7 @@ module OpenAI
         required :agent_id, String
 
         # @!attribute compaction
-        #   Context compaction settings. Omit to keep the current settings. A supplied
-        #   object replaces the settings; null or an empty object uses blocking compaction.
+        #   Context compaction settings.
         #
         #   @return [OpenAI::Models::Beta::AgentUpdateParams::Compaction, nil]
         optional :compaction, -> { OpenAI::Beta::AgentUpdateParams::Compaction }, nil?: true
@@ -94,8 +93,7 @@ module OpenAI
         #   @param agent_id [String]
         #
         #   @param compaction [OpenAI::Models::Beta::AgentUpdateParams::Compaction, nil]
-        #     Context compaction settings. Omit to keep the current settings. A supplied
-        #     object replaces the settings; null or an empty object uses blocking compaction.
+        #     Context compaction settings.
         #
         #   @param experimental [OpenAI::Models::Beta::AgentUpdateParams::Experimental]
         #     Experimental settings to merge by key. Omitted settings keep their current
@@ -137,21 +135,16 @@ module OpenAI
 
         class Compaction < OpenAI::Internal::Type::BaseModel
           # @!attribute async
-          #   Whether to compact context in the background. Omission or null defaults to
-          #   false. Set to true to enable background compaction. Background compaction may
-          #   increase token usage.
+          #   Accepted for compatibility and ignored. Context compaction is always blocking.
           #
           #   @return [Boolean, nil]
           optional :async, OpenAI::Internal::Type::Boolean, nil?: true
 
           # @!method initialize(async: nil)
-          #   Context compaction settings. Omit to keep the current settings. A supplied
-          #   object replaces the settings; null or an empty object uses blocking compaction.
+          #   Context compaction settings.
           #
           #   @param async [Boolean, nil]
-          #     Whether to compact context in the background. Omission or null defaults to
-          #     false. Set to true to enable background compaction. Background compaction may
-          #     increase token usage.
+          #     Accepted for compatibility and ignored. Context compaction is always blocking.
         end
 
         class Experimental < OpenAI::Internal::Type::BaseModel
