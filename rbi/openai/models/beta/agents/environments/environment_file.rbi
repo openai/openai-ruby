@@ -36,7 +36,7 @@ module OpenAI
             sig { returns(Integer) }
             attr_accessor :size_bytes
 
-            # A live file in an execution environment.
+            # A file accepted for or present in an execution environment.
             sig do
               params(
 
