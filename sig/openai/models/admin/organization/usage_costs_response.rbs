@@ -4,14 +4,14 @@ module OpenAI
       module Organization
         type usage_costs_response =
           {
-            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
           }
 
         class UsageCostsResponse < OpenAI::Internal::Type::BaseModel
-          attr_accessor data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data]
+          attr_accessor data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data]
 
           attr_accessor has_more: bool
 
@@ -20,14 +20,14 @@ module OpenAI
           attr_accessor object: :page
 
           def initialize: (
-            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
           ) -> void
 
           def to_hash: -> {
-            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
@@ -65,17 +65,17 @@ module OpenAI
             }
 
             type result =
-              OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
-              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
+              OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
+              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
 
             module Result
               extend OpenAI::Internal::Type::Union
@@ -1013,13 +1013,15 @@ module OpenAI
               type organization_costs_result =
                 {
                   ?object: :"organization.costs.result",
-                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?line_item: String?,
+                  ?model: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,
+                  ?token_type: String?,
                   ?user_id: String?
                 }
 
@@ -1027,12 +1029,12 @@ module OpenAI
                 attr_accessor object: :"organization.costs.result"
 
                 # The monetary value in its associated currency.
-                attr_reader amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount?
+                attr_reader amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount?
 
                 # The monetary value in its associated currency.
                 def amount=: (
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
-                ) -> OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                ) -> OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
 
                 # When `group_by=api_key_id`, this field provides the API Key ID of the grouped
                 # costs result.
@@ -1048,6 +1050,12 @@ module OpenAI
                 # costs result.
                 attr_accessor line_item: String?
 
+                # The model associated with the billed product, including purchased capacity. This
+                # may differ from the model ID used in a request, including fine-tuned model IDs.
+                # Null when line_item is null or a model association is unavailable or not
+                # applicable.
+                attr_accessor model: String?
+
                 # When `group_by=project_id`, this field provides the project ID of the grouped
                 # costs result.
                 attr_accessor project_id: String?
@@ -1059,6 +1067,14 @@ module OpenAI
                 # The unit of the `quantity` value. If no single supported unit applies to the
                 # result, this field is `null`.
                 attr_accessor quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?
+
+                # The billed token category: `input`, `output`, `input_cached`,
+                # `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                # charges, `input` excludes separately billed cache reads and writes. For Scale
+                # Tier purchases, these categories describe purchased capacity. Null when
+                # line_item is null or when the category is unknown or inapplicable. Additional
+                # values may be introduced in the future.
+                attr_accessor token_type: String?
 
                 # When `group_by=user_id`, this field provides the user ID of the grouped costs
                 # result.
@@ -1077,6 +1093,11 @@ module OpenAI
                 # @param line_item
                 #   When `group_by=line_item`, this field provides the line item of the grouped
                 #   costs result.
+                # @param model
+                #   The model associated with the billed product, including purchased capacity. This
+                #   may differ from the model ID used in a request, including fine-tuned model IDs.
+                #   Null when line_item is null or a model association is unavailable or not
+                #   applicable.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   costs result.
@@ -1086,30 +1107,41 @@ module OpenAI
                 # @param quantity_unit
                 #   The unit of the `quantity` value. If no single supported unit applies to the
                 #   result, this field is `null`.
+                # @param token_type
+                #   The billed token category: `input`, `output`, `input_cached`,
+                #   `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                #   charges, `input` excludes separately billed cache reads and writes. For Scale
+                #   Tier purchases, these categories describe purchased capacity. Null when
+                #   line_item is null or when the category is unknown or inapplicable. Additional
+                #   values may be introduced in the future.
                 # @param user_id
                 #   When `group_by=user_id`, this field provides the user ID of the grouped costs
                 #   result.
                 def initialize: (
-                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?line_item: String?,
+                  ?model: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,
+                  ?token_type: String?,
                   ?user_id: String?,
                   ?object: :"organization.costs.result"
                 ) -> void
 
                 def to_hash: -> {
                   ?object: :"organization.costs.result",
-                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?line_item: String?,
+                  ?model: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,
+                  ?token_type: String?,
                   ?user_id: String?
                 }
 

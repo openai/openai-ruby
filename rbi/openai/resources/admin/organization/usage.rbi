@@ -217,7 +217,7 @@ module OpenAI
               project_ids: T::Array[String],
               request_options: OpenAI::RequestOptions::OrHash
             )
-              .returns(OpenAI::Models::Admin::Organization::UsageCostsResponse)
+              .returns(OpenAI::Admin::Organization::UsageCostsResponse)
           }
           def costs(
             # Start time (Unix seconds) of the query time range, inclusive.

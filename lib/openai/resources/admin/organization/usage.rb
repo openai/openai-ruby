@@ -292,7 +292,7 @@ module OpenAI
               method: :get,
               path: "organization/costs",
               query: query,
-              model: OpenAI::Models::Admin::Organization::UsageCostsResponse,
+              model: OpenAI::Admin::Organization::UsageCostsResponse,
               security: {admin_api_key_auth: true},
               options: options
             )
