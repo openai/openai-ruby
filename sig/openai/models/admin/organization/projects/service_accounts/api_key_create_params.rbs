@@ -11,6 +11,7 @@ module OpenAI
                 ?expires_in_seconds: Integer?,
                 ?name: String,
                 ?scopes: ::Array[String],
+                ?spend_limit: OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit?,
                 ?request_options: OpenAI::request_opts
               }
 
@@ -39,6 +40,9 @@ module OpenAI
               # API key scopes.
               def scopes=: (::Array[String]) -> ::Array[String]
 
+              # The monthly hard spend limit for the new API key.
+              attr_accessor spend_limit: OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit?
+
               # @param project_id
               #   The ID of the project.
               # @param service_account_id
@@ -49,12 +53,15 @@ module OpenAI
               #   API key name.
               # @param scopes
               #   API key scopes.
+              # @param spend_limit
+              #   The monthly hard spend limit for the new API key.
               def initialize: (
                 project_id: String,
                 service_account_id: String,
                 ?expires_in_seconds: Integer?,
                 ?name: String,
                 ?scopes: ::Array[String],
+                ?spend_limit: OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit?,
                 ?request_options: OpenAI::request_opts
               ) -> void
 
@@ -64,8 +71,47 @@ module OpenAI
                 ?expires_in_seconds: Integer?,
                 ?name: String,
                 ?scopes: ::Array[String],
+                ?spend_limit: OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit?,
                 ?request_options: OpenAI::RequestOptions
               }
+
+              type spend_limit =
+                {
+                  ?currency: :USD,
+                  ?interval: :month,
+                  threshold_amount: Integer
+                }
+
+              class SpendLimit < OpenAI::Internal::Type::BaseModel
+                # The currency for the threshold amount. Currently, only `USD` is supported.
+                attr_accessor currency: :USD
+
+                # The time interval for evaluating spend against the threshold. Currently, only
+                # `month` is supported.
+                attr_accessor interval: :month
+
+                # The monthly hard spend limit amount, in USD cents.
+                attr_accessor threshold_amount: Integer
+
+                # @param threshold_amount
+                #   The monthly hard spend limit amount, in USD cents.
+                # @param currency
+                #   The currency for the threshold amount. Currently, only `USD` is supported.
+                # @param interval
+                #   The time interval for evaluating spend against the threshold. Currently, only
+                #   `month` is supported.
+                def initialize: (
+                  threshold_amount: Integer,
+                  ?currency: :USD,
+                  ?interval: :month
+                ) -> void
+
+                def to_hash: -> {
+                  ?currency: :USD,
+                  ?interval: :month,
+                  threshold_amount: Integer
+                }
+              end
             end
           end
         end

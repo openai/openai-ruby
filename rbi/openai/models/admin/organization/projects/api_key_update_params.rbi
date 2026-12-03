@@ -47,6 +47,19 @@ module OpenAI
             sig { params(scopes: T::Array[String]).void }
             attr_writer :scopes
 
+            # The monthly hard spend limit for this API key. Set to `null` to remove the
+            # limit.
+            sig { returns(T.nilable(OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit)) }
+            attr_reader :spend_limit
+
+            sig {
+              params(
+                spend_limit: T.nilable(OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit::OrHash)
+              )
+                .void
+            }
+            attr_writer :spend_limit
+
             sig do
               params(
 
@@ -57,6 +70,8 @@ module OpenAI
                 expires_in_seconds: Integer,
 
                 scopes: T::Array[String],
+
+                spend_limit: T.nilable(OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit::OrHash),
 
                 request_options: OpenAI::RequestOptions::OrHash
               )
@@ -80,6 +95,10 @@ module OpenAI
               # change the owner's roles or grant administrative permissions.
               scopes: nil,
 
+              # The monthly hard spend limit for this API key. Set to `null` to remove the
+              # limit.
+              spend_limit: nil,
+
               request_options: {}
             )
             end
@@ -91,11 +110,71 @@ module OpenAI
                   api_key_id: String,
                   expires_in_seconds: Integer,
                   scopes: T::Array[String],
+                  spend_limit: T.nilable(OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit),
                   request_options: OpenAI::RequestOptions
                 }
               )
             end
             def to_hash
+            end
+
+            class SpendLimit < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The currency for the threshold amount. Currently, only `USD` is supported.
+              sig { returns(Symbol) }
+              attr_accessor :currency
+
+              # The time interval for evaluating spend against the threshold. Currently, only
+              # `month` is supported.
+              sig { returns(Symbol) }
+              attr_accessor :interval
+
+              # The monthly hard spend limit amount, in USD cents.
+              sig { returns(Integer) }
+              attr_accessor :threshold_amount
+
+              # The monthly hard spend limit for this API key. Set to `null` to remove the
+              # limit.
+              sig do
+                params(
+
+                  threshold_amount: Integer,
+
+                  currency: Symbol,
+
+                  interval: Symbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The monthly hard spend limit amount, in USD cents.
+                threshold_amount:,
+
+                # The currency for the threshold amount. Currently, only `USD` is supported.
+                currency: :USD,
+
+                # The time interval for evaluating spend against the threshold. Currently, only
+                # `month` is supported.
+
+                interval: :month
+              )
+              end
+
+              sig do
+                override.returns(
+                  {currency: Symbol, interval: Symbol, threshold_amount: Integer}
+                )
+              end
+              def to_hash
+              end
+
             end
 
           end

@@ -22,6 +22,9 @@ module OpenAI
                 name: String,
                 create_service_account_only: T.nilable(T::Boolean),
                 expires_in_seconds: T.nilable(Integer),
+                spend_limit: T.nilable(
+                  OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit::OrHash
+                ),
                 request_options: OpenAI::RequestOptions::OrHash
               )
                 .returns(OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse)
@@ -39,6 +42,8 @@ module OpenAI
               # and must not exceed that limit. A non-null value cannot be used when
               # `create_service_account_only` is true.
               expires_in_seconds: nil,
+              # The monthly hard spend limit to set on the API key.
+              spend_limit: nil,
               request_options: {}
             )
             end

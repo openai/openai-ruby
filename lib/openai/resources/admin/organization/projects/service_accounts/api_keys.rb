@@ -9,7 +9,7 @@ module OpenAI
             class APIKeys
               # Creates an API key for a service account in the project.
               #
-              # @overload create(service_account_id, project_id:, expires_in_seconds: nil, name: nil, scopes: nil, request_options: {})
+              # @overload create(service_account_id, project_id:, expires_in_seconds: nil, name: nil, scopes: nil, spend_limit: nil, request_options: {})
               #
               # @param service_account_id [String]
               #   Path param: The ID of the service account.
@@ -25,6 +25,9 @@ module OpenAI
               #
               # @param scopes [Array<String>]
               #   Body param: API key scopes.
+              #
+              # @param spend_limit [OpenAI::Models::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit, nil]
+              #   Body param: The monthly hard spend limit for the new API key.
               #
               # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
               #
