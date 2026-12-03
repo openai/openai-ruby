@@ -79,12 +79,12 @@ class OpenAI::Test::Resources::Admin::Organization::UsageTest < OpenAI::Test::Re
     response = @openai.admin.organization.usage.costs(start_time: 0)
 
     assert_pattern do
-      response => OpenAI::Models::Admin::Organization::UsageCostsResponse
+      response => OpenAI::Admin::Organization::UsageCostsResponse
     end
 
     assert_pattern do
       response => {
-          data: ^(OpenAI::Internal::Type::ArrayOf[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data]),
+          data: ^(OpenAI::Internal::Type::ArrayOf[OpenAI::Admin::Organization::UsageCostsResponse::Data]),
           has_more: OpenAI::Internal::Type::Boolean,
           next_page: String | nil,
           object: Symbol

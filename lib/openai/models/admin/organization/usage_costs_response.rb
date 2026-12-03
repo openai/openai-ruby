@@ -11,7 +11,7 @@ module OpenAI
           #   @return [Array<OpenAI::Models::Admin::Organization::UsageCostsResponse::Data>]
           required(
             :data,
-            -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data] }
+            -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Admin::Organization::UsageCostsResponse::Data] }
           )
 
           # @!attribute has_more
@@ -52,9 +52,7 @@ module OpenAI
             required(
               :results,
               -> {
-                OpenAI::Internal::Type::ArrayOf[
-                  union: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result
-                ]
+                OpenAI::Internal::Type::ArrayOf[union: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result]
               }
             )
 
@@ -79,39 +77,35 @@ module OpenAI
               variant(
                 :"organization.usage.completions.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
                 }
               )
 
               # The aggregated embeddings usage details of the specific time bucket.
               variant(
                 :"organization.usage.embeddings.result",
-                -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
-                }
+                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult }
               )
 
               # The aggregated moderations usage details of the specific time bucket.
               variant(
                 :"organization.usage.moderations.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
                 }
               )
 
               # The aggregated images usage details of the specific time bucket.
               variant(
                 :"organization.usage.images.result",
-                -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
-                }
+                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult }
               )
 
               # The aggregated audio speeches usage details of the specific time bucket.
               variant(
                 :"organization.usage.audio_speeches.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
                 }
               )
 
@@ -119,7 +113,7 @@ module OpenAI
               variant(
                 :"organization.usage.audio_transcriptions.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
                 }
               )
 
@@ -127,7 +121,7 @@ module OpenAI
               variant(
                 :"organization.usage.vector_stores.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
                 }
               )
 
@@ -135,7 +129,7 @@ module OpenAI
               variant(
                 :"organization.usage.code_interpreter_sessions.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
                 }
               )
 
@@ -143,7 +137,7 @@ module OpenAI
               variant(
                 :"organization.usage.file_searches.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
                 }
               )
 
@@ -151,14 +145,14 @@ module OpenAI
               variant(
                 :"organization.usage.web_searches.result",
                 -> {
-                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
+                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
                 }
               )
 
               # The aggregated costs details of the specific time bucket.
               variant(
                 :"organization.costs.result",
-                -> { OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult }
+                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult }
               )
 
               class OrganizationUsageCompletionsResult < OpenAI::Internal::Type::BaseModel
@@ -206,7 +200,7 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
+                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
                   },
                   nil?: true
                 )
@@ -1006,7 +1000,7 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
+                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
                   },
                   nil?: true
                 )
@@ -1105,9 +1099,7 @@ module OpenAI
                 #   @return [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount, nil]
                 optional(
                   :amount,
-                  -> {
-                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
-                  }
+                  -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount }
                 )
 
                 # @!attribute api_key_id
@@ -1127,7 +1119,7 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
+                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
                   },
                   nil?: true
                 )
@@ -1138,6 +1130,15 @@ module OpenAI
                 #
                 #   @return [String, nil]
                 optional :line_item, String, nil?: true
+
+                # @!attribute model
+                #   The model associated with the billed product, including purchased capacity. This
+                #   may differ from the model ID used in a request, including fine-tuned model IDs.
+                #   Null when line_item is null or a model association is unavailable or not
+                #   applicable.
+                #
+                #   @return [String, nil]
+                optional :model, String, nil?: true
 
                 # @!attribute project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
@@ -1166,6 +1167,17 @@ module OpenAI
                   nil?: true
                 )
 
+                # @!attribute token_type
+                #   The billed token category: `input`, `output`, `input_cached`,
+                #   `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                #   charges, `input` excludes separately billed cache reads and writes. For Scale
+                #   Tier purchases, these categories describe purchased capacity. Null when
+                #   line_item is null or when the category is unknown or inapplicable. Additional
+                #   values may be introduced in the future.
+                #
+                #   @return [String, nil]
+                optional :token_type, String, nil?: true
+
                 # @!attribute user_id
                 #   When `group_by=user_id`, this field provides the user ID of the grouped costs
                 #   result.
@@ -1173,7 +1185,7 @@ module OpenAI
                 #   @return [String, nil]
                 optional :user_id, String, nil?: true
 
-                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, line_item: nil, project_id: nil, quantity: nil, quantity_unit: nil, user_id: nil, object: :"organization.costs.result")
+                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, line_item: nil, model: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
                 #   The aggregated costs details of the specific time bucket.
                 #
                 #   @param amount [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount]
@@ -1193,6 +1205,12 @@ module OpenAI
                 #     When `group_by=line_item`, this field provides the line item of the grouped
                 #     costs result.
                 #
+                #   @param model [String, nil]
+                #     The model associated with the billed product, including purchased capacity. This
+                #     may differ from the model ID used in a request, including fine-tuned model IDs.
+                #     Null when line_item is null or a model association is unavailable or not
+                #     applicable.
+                #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped
                 #     costs result.
@@ -1204,6 +1222,14 @@ module OpenAI
                 #   @param quantity_unit [String, Symbol, OpenAI::Models::Admin::Organization::CostQuantityUnit, nil]
                 #     The unit of the `quantity` value. If no single supported unit applies to the
                 #     result, this field is `null`.
+                #
+                #   @param token_type [String, nil]
+                #     The billed token category: `input`, `output`, `input_cached`,
+                #     `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                #     charges, `input` excludes separately billed cache reads and writes. For Scale
+                #     Tier purchases, these categories describe purchased capacity. Null when
+                #     line_item is null or when the category is unknown or inapplicable. Additional
+                #     values may be introduced in the future.
                 #
                 #   @param user_id [String, nil]
                 #     When `group_by=user_id`, this field provides the user ID of the grouped costs
