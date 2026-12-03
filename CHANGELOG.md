@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/openai/openai-ruby/compare/v1.4.0...v1.5.0) (2026-12-03)
+
+
+### Features
+
+* **api:** allow disabling noise reduction in Realtime sessions ([#1125](https://github.com/openai/openai-ruby/issues/1125)) ([6497a07](https://github.com/openai/openai-ruby/commit/6497a07af5708017b45a742bb693bfc159d38867))
+* **api:** support monthly spend limits on project API keys ([#1130](https://github.com/openai/openai-ruby/issues/1130)) ([2491843](https://github.com/openai/openai-ruby/commit/2491843e01ebfad3b2529f4805c76463108fa5db))
+
+
+### Chores
+
+* **api:** clarify blocking agent context compaction ([#1127](https://github.com/openai/openai-ruby/issues/1127)) ([aeb973b](https://github.com/openai/openai-ruby/commit/aeb973bee0393be24f6e410d5eed9fa589fd4839))
+* **api:** clarify environment file uploads and model examples ([#1128](https://github.com/openai/openai-ruby/issues/1128)) ([e982370](https://github.com/openai/openai-ruby/commit/e982370cea4b90142f276187739d54e7d73e386b))
+
 ## [1.4.0](https://github.com/openai/openai-ruby/compare/v1.3.1...v1.4.0) (2026-12-01)
 
 
