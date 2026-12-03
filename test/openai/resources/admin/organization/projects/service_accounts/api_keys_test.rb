@@ -20,7 +20,8 @@ class OpenAI::Test::Resources::Admin::Organization::Projects::ServiceAccounts::A
           name: String,
           object: Symbol,
           value: String,
-          expires_at: Integer | nil
+          expires_at: Integer | nil,
+          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil
         }
     end
   end

@@ -15,7 +15,8 @@ module OpenAI
               owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
-              ?expires_at: Integer?
+              ?expires_at: Integer?,
+              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
             }
 
           class ProjectAPIKey < OpenAI::Internal::Type::BaseModel
@@ -46,6 +47,9 @@ module OpenAI
             # expire.
             attr_accessor expires_at: Integer?
 
+            # Represents a hard spend limit configured for a project API key.
+            attr_accessor spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
+
             # @param id
             #   The identifier, which can be referenced in API endpoints
             # @param created_at
@@ -61,6 +65,8 @@ module OpenAI
             # @param expires_at
             #   The Unix timestamp (in seconds) when the API key expires, or null if it does not
             #   expire.
+            # @param spend_limit
+            #   Represents a hard spend limit configured for a project API key.
             # @param object
             #   The object type, which is always `organization.project.api_key`
             def initialize: (
@@ -72,6 +78,7 @@ module OpenAI
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
               ?expires_at: Integer?,
+              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?,
               ?object: :"organization.project.api_key"
             ) -> void
 
@@ -84,7 +91,8 @@ module OpenAI
               owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
-              ?expires_at: Integer?
+              ?expires_at: Integer?,
+              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
             }
 
             type owner =

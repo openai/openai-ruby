@@ -40,6 +40,20 @@ module OpenAI
             sig { returns(T.nilable(Integer)) }
             attr_accessor :expires_in_seconds
 
+            # The monthly hard spend limit to set on the API key.
+            sig { returns(T.nilable(OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit)) }
+            attr_reader :spend_limit
+
+            sig {
+              params(
+                spend_limit: T.nilable(
+                  OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit::OrHash
+                )
+              )
+                .void
+            }
+            attr_writer :spend_limit
+
             sig do
               params(
 
@@ -50,6 +64,10 @@ module OpenAI
                 create_service_account_only: T.nilable(T::Boolean),
 
                 expires_in_seconds: T.nilable(Integer),
+
+                spend_limit: T.nilable(
+                  OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit::OrHash
+                ),
 
                 request_options: OpenAI::RequestOptions::OrHash
               )
@@ -72,6 +90,9 @@ module OpenAI
               # `create_service_account_only` is true.
               expires_in_seconds: nil,
 
+              # The monthly hard spend limit to set on the API key.
+              spend_limit: nil,
+
               request_options: {}
             )
             end
@@ -83,11 +104,70 @@ module OpenAI
                   name: String,
                   create_service_account_only: T.nilable(T::Boolean),
                   expires_in_seconds: T.nilable(Integer),
+                  spend_limit: T.nilable(OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit),
                   request_options: OpenAI::RequestOptions
                 }
               )
             end
             def to_hash
+            end
+
+            class SpendLimit < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The currency for the threshold amount. Currently, only `USD` is supported.
+              sig { returns(Symbol) }
+              attr_accessor :currency
+
+              # The time interval for evaluating spend against the threshold. Currently, only
+              # `month` is supported.
+              sig { returns(Symbol) }
+              attr_accessor :interval
+
+              # The monthly hard spend limit amount, in USD cents.
+              sig { returns(Integer) }
+              attr_accessor :threshold_amount
+
+              # The monthly hard spend limit to set on the API key.
+              sig do
+                params(
+
+                  threshold_amount: Integer,
+
+                  currency: Symbol,
+
+                  interval: Symbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The monthly hard spend limit amount, in USD cents.
+                threshold_amount:,
+
+                # The currency for the threshold amount. Currently, only `USD` is supported.
+                currency: :USD,
+
+                # The time interval for evaluating spend against the threshold. Currently, only
+                # `month` is supported.
+
+                interval: :month
+              )
+              end
+
+              sig do
+                override.returns(
+                  {currency: Symbol, interval: Symbol, threshold_amount: Integer}
+                )
+              end
+              def to_hash
+              end
+
             end
 
           end

@@ -11,6 +11,7 @@ module OpenAI
                 ?expires_in_seconds: Integer?,
                 ?name: String,
                 ?scopes: ::Array[String],
+                ?spend_limit: OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit?,
                 ?request_options: OpenAI::request_opts
               ) -> OpenAI::Models::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateResponse
 

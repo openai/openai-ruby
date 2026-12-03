@@ -45,6 +45,13 @@ module OpenAI
               sig { returns(T.nilable(Integer)) }
               attr_accessor :expires_at
 
+              # The hard spend limit for this API key, or null if no limit is configured.
+              sig { returns(T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit)) }
+              attr_reader :spend_limit
+
+              sig { params(spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::OrHash)).void }
+              attr_writer :spend_limit
+
               sig do
                 params(
 
@@ -57,6 +64,8 @@ module OpenAI
                   value: String,
 
                   expires_at: T.nilable(Integer),
+
+                  spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::OrHash),
 
                   object: Symbol
                 )
@@ -80,6 +89,9 @@ module OpenAI
                 # expire.
                 expires_at: nil,
 
+                # The hard spend limit for this API key, or null if no limit is configured.
+                spend_limit: nil,
+
                 # The object type, which is always `organization.project.service_account.api_key`
 
                 object: :"organization.project.service_account.api_key"
@@ -94,7 +106,8 @@ module OpenAI
                     name: String,
                     object: Symbol,
                     value: String,
-                    expires_at: T.nilable(Integer)
+                    expires_at: T.nilable(Integer),
+                    spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit)
                   }
                 )
               end

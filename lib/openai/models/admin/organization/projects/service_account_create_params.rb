@@ -37,7 +37,17 @@ module OpenAI
             #   @return [Integer, nil]
             optional :expires_in_seconds, Integer, nil?: true
 
-            # @!method initialize(project_id:, name:, create_service_account_only: nil, expires_in_seconds: nil, request_options: {})
+            # @!attribute spend_limit
+            #   The monthly hard spend limit to set on the API key.
+            #
+            #   @return [OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit, nil]
+            optional(
+              :spend_limit,
+              -> { OpenAI::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit },
+              nil?: true
+            )
+
+            # @!method initialize(project_id:, name:, create_service_account_only: nil, expires_in_seconds: nil, spend_limit: nil, request_options: {})
             #   @param project_id [String]
             #
             #   @param name [String]
@@ -53,7 +63,44 @@ module OpenAI
             #     and must not exceed that limit. A non-null value cannot be used when
             #     `create_service_account_only` is true.
             #
+            #   @param spend_limit [OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit, nil]
+            #     The monthly hard spend limit to set on the API key.
+            #
             #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
+
+            class SpendLimit < OpenAI::Internal::Type::BaseModel
+              # @!attribute currency
+              #   The currency for the threshold amount. Currently, only `USD` is supported.
+              #
+              #   @return [Symbol, :USD]
+              required :currency, const: :USD
+
+              # @!attribute interval
+              #   The time interval for evaluating spend against the threshold. Currently, only
+              #   `month` is supported.
+              #
+              #   @return [Symbol, :month]
+              required :interval, const: :month
+
+              # @!attribute threshold_amount
+              #   The monthly hard spend limit amount, in USD cents.
+              #
+              #   @return [Integer]
+              required :threshold_amount, Integer
+
+              # @!method initialize(threshold_amount:, currency: :USD, interval: :month)
+              #   The monthly hard spend limit to set on the API key.
+              #
+              #   @param threshold_amount [Integer]
+              #     The monthly hard spend limit amount, in USD cents.
+              #
+              #   @param currency [Symbol, :USD]
+              #     The currency for the threshold amount. Currently, only `USD` is supported.
+              #
+              #   @param interval [Symbol, :month]
+              #     The time interval for evaluating spend against the threshold. Currently, only
+              #     `month` is supported.
+            end
           end
         end
       end

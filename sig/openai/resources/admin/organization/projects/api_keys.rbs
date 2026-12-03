@@ -15,6 +15,7 @@ module OpenAI
               project_id: String,
               ?expires_in_seconds: Integer,
               ?scopes: ::Array[String],
+              ?spend_limit: OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit?,
               ?request_options: OpenAI::request_opts
             ) -> OpenAI::Admin::Organization::Projects::ProjectAPIKey
 

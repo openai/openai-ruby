@@ -26,12 +26,12 @@ module OpenAI
             )
             end
 
-            # Updates the scopes and/or expiration of an existing API key in the project,
-            # including a service-account-owned key. Requires permission to write project API
-            # keys.
+            # Updates the scopes, expiration, or monthly hard spend limit of an existing
+            # project API key, including keys owned by service accounts. Requires permission
+            # to write project API keys.
             #
-            # Provide at least one of `scopes` or `expires_in_seconds`. Omitted fields stay
-            # unchanged; neither field accepts `null`. Both changes are saved together.
+            # Provide at least one of `scopes`, `expires_in_seconds`, or `spend_limit`.
+            # Omitted fields stay unchanged. Set `spend_limit` to `null` to remove the limit.
             #
             # `scopes` replaces the key's scope restrictions using the same scope identifiers
             # as the dashboard. An empty array means All permissions, subject to the owner's
@@ -51,6 +51,7 @@ module OpenAI
                 project_id: String,
                 expires_in_seconds: Integer,
                 scopes: T::Array[String],
+                spend_limit: T.nilable(OpenAI::Admin::Organization::Projects::APIKeyUpdateParams::SpendLimit::OrHash),
                 request_options: OpenAI::RequestOptions::OrHash
               )
                 .returns(OpenAI::Admin::Organization::Projects::ProjectAPIKey)
@@ -70,6 +71,9 @@ module OpenAI
               # the owner's effective permissions. Use ["api.all.read"] for read-only access.
               # Scopes do not change the owner's roles or grant administrative permissions.
               scopes: nil,
+              # Body param: The monthly hard spend limit for this API key. Set to `null` to
+              # remove the limit.
+              spend_limit: nil,
               request_options: {}
             )
             end

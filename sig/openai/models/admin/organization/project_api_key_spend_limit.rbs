@@ -1,0 +1,86 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type project_api_key_spend_limit =
+          {
+            ?currency: :USD,
+            enforcement: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement,
+            ?interval: :month,
+            threshold_amount: Integer
+          }
+
+        class ProjectAPIKeySpendLimit < OpenAI::Internal::Type::BaseModel
+          # The currency for the threshold amount. Currently, only `USD` is supported.
+          attr_accessor currency: :USD
+
+          # The current enforcement state of the hard spend limit.
+          attr_accessor enforcement: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement
+
+          # The time interval for evaluating spend against the threshold. Currently, only
+          # `month` is supported.
+          attr_accessor interval: :month
+
+          # The monthly hard spend limit amount, in USD cents.
+          attr_accessor threshold_amount: Integer
+
+          # @param enforcement
+          #   The current enforcement state of the hard spend limit.
+          # @param threshold_amount
+          #   The monthly hard spend limit amount, in USD cents.
+          # @param currency
+          #   The currency for the threshold amount. Currently, only `USD` is supported.
+          # @param interval
+          #   The time interval for evaluating spend against the threshold. Currently, only
+          #   `month` is supported.
+          def initialize: (
+            enforcement: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement,
+            threshold_amount: Integer,
+            ?currency: :USD,
+            ?interval: :month
+          ) -> void
+
+          def to_hash: -> {
+            ?currency: :USD,
+            enforcement: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement,
+            ?interval: :month,
+            threshold_amount: Integer
+          }
+
+          type enforcement =
+            {
+              status: OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement::status
+            }
+
+          class Enforcement < OpenAI::Internal::Type::BaseModel
+            # The status is `enforcing` while the spend limit is blocking requests made with
+            # this API key, and `inactive` otherwise.
+            attr_accessor status: OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement::status
+
+            # @param status
+            #   The status is `enforcing` while the spend limit is blocking requests made with
+            #   this API key, and `inactive` otherwise.
+            def initialize: (
+              status: OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement::status
+            ) -> void
+
+            def to_hash: -> {
+              status: OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement::status
+            }
+
+            type status = :inactive | :enforcing
+
+            module Status
+              extend OpenAI::Internal::Type::Enum
+
+              INACTIVE: :inactive
+              ENFORCING: :enforcing
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit::Enforcement::status]
+            end
+          end
+        end
+      end
+    end
+  end
+end

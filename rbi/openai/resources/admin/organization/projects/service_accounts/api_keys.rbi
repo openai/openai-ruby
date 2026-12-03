@@ -21,6 +21,9 @@ module OpenAI
                   expires_in_seconds: T.nilable(Integer),
                   name: String,
                   scopes: T::Array[String],
+                  spend_limit: T.nilable(
+                    OpenAI::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateParams::SpendLimit::OrHash
+                  ),
                   request_options: OpenAI::RequestOptions::OrHash
                 )
                   .returns(OpenAI::Models::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateResponse)
@@ -36,6 +39,8 @@ module OpenAI
                 name: nil,
                 # Body param: API key scopes.
                 scopes: nil,
+                # Body param: The monthly hard spend limit for the new API key.
+                spend_limit: nil,
                 request_options: {}
               )
               end

@@ -12,7 +12,7 @@ module OpenAI
             # Creates a new service account in the project. By default, this also returns an
             # unredacted API key for the service account.
             #
-            # @overload create(project_id, name:, create_service_account_only: nil, expires_in_seconds: nil, request_options: {})
+            # @overload create(project_id, name:, create_service_account_only: nil, expires_in_seconds: nil, spend_limit: nil, request_options: {})
             #
             # @param project_id [String]
             #   The ID of the project.
@@ -29,6 +29,9 @@ module OpenAI
             #   expiration. When a policy sets a maximum lifetime, this value must be provided
             #   and must not exceed that limit. A non-null value cannot be used when
             #   `create_service_account_only` is true.
+            #
+            # @param spend_limit [OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateParams::SpendLimit, nil]
+            #   The monthly hard spend limit to set on the API key.
             #
             # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
             #

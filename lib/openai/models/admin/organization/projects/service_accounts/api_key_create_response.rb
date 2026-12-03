@@ -45,7 +45,13 @@ module OpenAI
               #   @return [Integer, nil]
               optional :expires_at, Integer, nil?: true
 
-              # @!method initialize(id:, created_at:, name:, value:, expires_at: nil, object: :"organization.project.service_account.api_key")
+              # @!attribute spend_limit
+              #   The hard spend limit for this API key, or null if no limit is configured.
+              #
+              #   @return [OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit, nil]
+              optional :spend_limit, -> { OpenAI::Admin::Organization::ProjectAPIKeySpendLimit }, nil?: true
+
+              # @!method initialize(id:, created_at:, name:, value:, expires_at: nil, spend_limit: nil, object: :"organization.project.service_account.api_key")
               #   @param id [String]
               #     The identifier of the API key.
               #
@@ -61,6 +67,9 @@ module OpenAI
               #   @param expires_at [Integer, nil]
               #     The Unix timestamp (in seconds) when the API key expires, or null if it does not
               #     expire.
+              #
+              #   @param spend_limit [OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit, nil]
+              #     The hard spend limit for this API key, or null if no limit is configured.
               #
               #   @param object [Symbol, :"organization.project.service_account.api_key"]
               #     The object type, which is always `organization.project.service_account.api_key`
