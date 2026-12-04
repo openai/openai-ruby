@@ -1,0 +1,13 @@
+client = OpenAI::Client.new(api_key: "test")
+settings = client.admin.organization.api_key_settings
+
+settings.update(creation: {user_owned_project_keys: {allowed: true}})
+
+params_type = OpenAI::Admin::Organization::APIKeySettingUpdateParams
+params_type.new(creation: {service_account_keys: {allowed: false}})
+
+creation_type = OpenAI::Admin::Organization::APIKeySettingUpdateParams::Creation
+settings.update(creation: creation_type.new(user_owned_project_keys: {allowed: true}))
+
+service_accounts = creation_type::ServiceAccountKeys.new(allowed: true)
+settings.update(creation: creation_type.new(service_account_keys: service_accounts))

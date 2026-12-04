@@ -53,6 +53,64 @@ module OpenAI
         # @return [OpenAI::Resources::Admin::Organization::Health]
         attr_reader :health
 
+        # @return [OpenAI::Resources::Admin::Organization::ServiceTierSettings]
+        attr_reader :service_tier_settings
+
+        # @return [OpenAI::Resources::Admin::Organization::APIKeySettings]
+        attr_reader :api_key_settings
+
+        # Retrieve the organization bound to the Admin API key. Requires
+        # organization.read.
+        #
+        # @overload retrieve(request_options: {})
+        #
+        # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
+        #
+        # @return [OpenAI::Models::Admin::OrganizationProfile]
+        #
+        # @see OpenAI::Models::Admin::OrganizationRetrieveParams
+        def retrieve(params = {})
+          @client.request(
+            method: :get,
+            path: "organization",
+            model: OpenAI::Admin::OrganizationProfile,
+            security: {admin_api_key_auth: true},
+            options: params[:request_options]
+          )
+        end
+
+        # Update the organization bound to the Admin API key. Requires organization.write.
+        #
+        # @overload update(description: nil, title: nil, request_options: {})
+        #
+        # @param description [String]
+        #   Organization description. Send an empty string to clear it.
+        #
+        # @param title [String]
+        #   Organization display name, with at least one non-whitespace character.
+        #
+        # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
+        #
+        # @return [OpenAI::Models::Admin::OrganizationProfile]
+        #
+        # @see OpenAI::Models::Admin::OrganizationUpdateParams
+        def update(params = {})
+          parsed, options = OpenAI::Admin::OrganizationUpdateParams.dump_request(params)
+          unless parsed.is_a?(Hash) &&
+              (!parsed[:title].nil? || !parsed[:description].nil?)
+            raise ArgumentError, "Supply non-null fields for the request body: title or description"
+          end
+
+          @client.request(
+            method: :post,
+            path: "organization",
+            body: parsed,
+            model: OpenAI::Admin::OrganizationProfile,
+            security: {admin_api_key_auth: true},
+            options: options
+          )
+        end
+
         # @api private
         #
         # @param client [OpenAI::Client]
@@ -76,6 +134,8 @@ module OpenAI
           @certificates = OpenAI::Resources::Admin::Organization::Certificates.new(client: client)
           @projects = OpenAI::Resources::Admin::Organization::Projects.new(client: client)
           @health = OpenAI::Resources::Admin::Organization::Health.new(client: client)
+          @service_tier_settings = OpenAI::Resources::Admin::Organization::ServiceTierSettings.new(client: client)
+          @api_key_settings = OpenAI::Resources::Admin::Organization::APIKeySettings.new(client: client)
         end
       end
     end

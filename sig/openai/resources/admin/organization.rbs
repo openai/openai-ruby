@@ -34,6 +34,20 @@ module OpenAI
 
         attr_reader health: OpenAI::Resources::Admin::Organization::Health
 
+        attr_reader service_tier_settings: OpenAI::Resources::Admin::Organization::ServiceTierSettings
+
+        attr_reader api_key_settings: OpenAI::Resources::Admin::Organization::APIKeySettings
+
+        def retrieve: (
+          ?request_options: OpenAI::request_opts
+        ) -> OpenAI::Admin::OrganizationProfile
+
+        def update: (
+          ?description: String,
+          ?title: String,
+          ?request_options: OpenAI::request_opts
+        ) -> OpenAI::Admin::OrganizationProfile
+
         def initialize: (client: OpenAI::Client) -> void
       end
     end

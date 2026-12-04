@@ -56,6 +56,33 @@ module OpenAI
         sig { returns(OpenAI::Resources::Admin::Organization::Health) }
         attr_reader :health
 
+        sig { returns(OpenAI::Resources::Admin::Organization::ServiceTierSettings) }
+        attr_reader :service_tier_settings
+
+        sig { returns(OpenAI::Resources::Admin::Organization::APIKeySettings) }
+        attr_reader :api_key_settings
+
+        # Retrieve the organization bound to the Admin API key. Requires
+        # organization.read.
+        sig { params(request_options: OpenAI::RequestOptions::OrHash).returns(OpenAI::Admin::OrganizationProfile) }
+        def retrieve(request_options: {})
+        end
+
+        # Update the organization bound to the Admin API key. Requires organization.write.
+        sig {
+          params(description: String, title: String, request_options: OpenAI::RequestOptions::OrHash).returns(
+            OpenAI::Admin::OrganizationProfile
+          )
+        }
+        def update(
+          # Organization description. Send an empty string to clear it.
+          description: nil,
+          # Organization display name, with at least one non-whitespace character.
+          title: nil,
+          request_options: {}
+        )
+        end
+
         # @api private
         sig { params(client: OpenAI::Client).returns(T.attached_class) }
         def self.new(client:)

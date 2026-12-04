@@ -1,0 +1,61 @@
+module OpenAI
+  module Models
+    module Admin
+      type organization_profile =
+        {
+          id: String,
+          created_at: Integer,
+          description: String?,
+          name: String?,
+          ?object: :organization,
+          personal: bool,
+          title: String?
+        }
+
+      class OrganizationProfile < OpenAI::Internal::Type::BaseModel
+        # The public organization ID.
+        attr_accessor id: String
+
+        attr_accessor created_at: Integer
+
+        attr_accessor description: String?
+
+        # The organization slug.
+        attr_accessor name: String?
+
+        attr_accessor object: :organization
+
+        attr_accessor personal: bool
+
+        # The organization display name.
+        attr_accessor title: String?
+
+        # @param id
+        #   The public organization ID.
+        # @param name
+        #   The organization slug.
+        # @param title
+        #   The organization display name.
+        def initialize: (
+          id: String,
+          created_at: Integer,
+          description: String?,
+          name: String?,
+          personal: bool,
+          title: String?,
+          ?object: :organization
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          created_at: Integer,
+          description: String?,
+          name: String?,
+          ?object: :organization,
+          personal: bool,
+          title: String?
+        }
+      end
+    end
+  end
+end
