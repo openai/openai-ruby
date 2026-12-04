@@ -17,7 +17,8 @@ module OpenAI
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Aws::OrHash,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure::OrHash,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp::OrHash,
-                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci::OrHash
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci::OrHash,
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint::OrHash
               ),
               request_options: OpenAI::RequestOptions::OrHash
             )

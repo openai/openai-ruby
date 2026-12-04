@@ -52,7 +52,8 @@ module OpenAI
                 OpenAI::Admin::Organization::AwsExternalStorageProvider::OrHash,
                 OpenAI::Admin::Organization::AzureExternalStorageProvider::OrHash,
                 OpenAI::Admin::Organization::GcpExternalStorageProvider::OrHash,
-                OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash
+                OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash,
+                OpenAI::Admin::Organization::CustomEndpointProvider::OrHash
               ),
 
               status: OpenAI::Admin::Organization::ExternalStorageConfiguration::Status::OrSymbol,
@@ -103,7 +104,8 @@ module OpenAI
                 OpenAI::Admin::Organization::AwsExternalStorageProvider,
                 OpenAI::Admin::Organization::AzureExternalStorageProvider,
                 OpenAI::Admin::Organization::GcpExternalStorageProvider,
-                OpenAI::Admin::Organization::OciExternalStorageProvider
+                OpenAI::Admin::Organization::OciExternalStorageProvider,
+                OpenAI::Admin::Organization::CustomEndpointProvider
               )
             }
 

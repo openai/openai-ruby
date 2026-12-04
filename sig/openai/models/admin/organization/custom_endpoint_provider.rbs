@@ -1,0 +1,48 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type custom_endpoint_provider =
+          {
+            endpoint_url: String,
+            signing_secret_hint: String,
+            ?type: :custom_endpoint,
+            ?signing_secret: String
+          }
+
+        class CustomEndpointProvider < OpenAI::Internal::Type::BaseModel
+          attr_accessor endpoint_url: String
+
+          attr_accessor signing_secret_hint: String
+
+          attr_accessor type: :custom_endpoint
+
+          # Returned only when creating a custom endpoint. Save it when you create the
+          # endpoint.
+          attr_reader signing_secret: String?
+
+          # Returned only when creating a custom endpoint. Save it when you create the
+          # endpoint.
+          def signing_secret=: (String) -> String
+
+          # @param signing_secret
+          #   Returned only when creating a custom endpoint. Save it when you create the
+          #   endpoint.
+          def initialize: (
+            endpoint_url: String,
+            signing_secret_hint: String,
+            ?signing_secret: String,
+            ?type: :custom_endpoint
+          ) -> void
+
+          def to_hash: -> {
+            endpoint_url: String,
+            signing_secret_hint: String,
+            ?type: :custom_endpoint,
+            ?signing_secret: String
+          }
+        end
+      end
+    end
+  end
+end

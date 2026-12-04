@@ -16,12 +16,12 @@ module OpenAI
 
           # @!attribute provider
           #
-          #   @return [OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci]
+          #   @return [OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint]
           required :provider, union: -> { OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider }
 
           # @!method initialize(project_id:, provider:, request_options: {})
           #   @param project_id [String]
-          #   @param provider [OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci]
+          #   @param provider [OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint]
           #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
           module Provider
@@ -36,6 +36,11 @@ module OpenAI
             variant :gcp, -> { OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp }
 
             variant :oci, -> { OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci }
+
+            variant(
+              :custom_endpoint,
+              -> { OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint }
+            )
 
             class Aws < OpenAI::Internal::Type::BaseModel
               # @!attribute bucket
@@ -161,8 +166,40 @@ module OpenAI
               #   @param type [Symbol, :oci]
             end
 
+            class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+              # @!attribute endpoint_url
+              #   The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+              #   2,048 characters without credentials, a query string, or a fragment.
+              #
+              #   @return [String]
+              required :endpoint_url, String
+
+              # @!attribute type
+              #
+              #   @return [Symbol, :custom_endpoint]
+              required :type, const: :custom_endpoint
+
+              # @!attribute geography
+              #   Required for a global project. Defaults to the assigned geography for a regional
+              #   project and must match it when supplied.
+              #
+              #   @return [String, nil]
+              optional :geography, String
+
+              # @!method initialize(endpoint_url:, geography: nil, type: :custom_endpoint)
+              #   @param endpoint_url [String]
+              #     The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+              #     2,048 characters without credentials, a query string, or a fragment.
+              #
+              #   @param geography [String]
+              #     Required for a global project. Defaults to the assigned geography for a regional
+              #     project and must match it when supplied.
+              #
+              #   @param type [Symbol, :custom_endpoint]
+            end
+
             # @!method self.variants
-            #   @return [Array(OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci)]
+            #   @return [Array(OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Aws, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Azure, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::Oci, OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint)]
           end
         end
       end

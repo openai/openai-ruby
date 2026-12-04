@@ -255,6 +255,13 @@ module OpenAI
         sig { returns(T.nilable(OpenAI::Beta::ResponseCreateParams::ServiceTier::OrSymbol)) }
         attr_accessor :service_tier
 
+        # Routing for customer-hosted PSP storage.
+        sig { returns(T.nilable(OpenAI::Beta::ResponseCreateParams::StorageRouting)) }
+        attr_reader :storage_routing
+
+        sig { params(storage_routing: T.nilable(OpenAI::Beta::ResponseCreateParams::StorageRouting::OrHash)).void }
+        attr_writer :storage_routing
+
         # Whether to store the generated model response for later retrieval via API.
         # Defaults to true when omitted. If set to true, response data will be stored for
         # at least 30 days, subject to the
@@ -495,6 +502,8 @@ module OpenAI
             safety_identifier: T.nilable(String),
 
             service_tier: T.nilable(OpenAI::Beta::ResponseCreateParams::ServiceTier::OrSymbol),
+
+            storage_routing: T.nilable(OpenAI::Beta::ResponseCreateParams::StorageRouting::OrHash),
 
             store: T.nilable(T::Boolean),
 
@@ -737,6 +746,9 @@ module OpenAI
           # parameter.
           service_tier: nil,
 
+          # Routing for customer-hosted PSP storage.
+          storage_routing: nil,
+
           # Whether to store the generated model response for later retrieval via API.
           # Defaults to true when omitted. If set to true, response data will be stored for
           # at least 30 days, subject to the
@@ -849,6 +861,7 @@ module OpenAI
               reasoning: T.nilable(OpenAI::Beta::ResponseCreateParams::Reasoning),
               safety_identifier: T.nilable(String),
               service_tier: T.nilable(OpenAI::Beta::ResponseCreateParams::ServiceTier::OrSymbol),
+              storage_routing: T.nilable(OpenAI::Beta::ResponseCreateParams::StorageRouting),
               store: T.nilable(T::Boolean),
               stream_options: T.nilable(OpenAI::Beta::ResponseCreateParams::StreamOptions),
               temperature: T.nilable(Float),
@@ -2209,6 +2222,44 @@ module OpenAI
           sig { override.returns(T::Array[OpenAI::Beta::ResponseCreateParams::ServiceTier::TaggedSymbol]) }
           def self.values
           end
+        end
+
+        class StorageRouting < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::ResponseCreateParams::StorageRouting,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # Customer-provided routing key for PSP storage.
+          sig { returns(T.nilable(String)) }
+          attr_accessor :routing_key
+
+          # Routing for customer-hosted PSP storage.
+          sig do
+            params(
+
+              routing_key: T.nilable(String)
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Customer-provided routing key for PSP storage.
+
+            routing_key: nil
+          )
+          end
+
+          sig do
+            override.returns(
+              {routing_key: T.nilable(String)}
+            )
+          end
+          def to_hash
+          end
+
         end
 
         class StreamOptions < OpenAI::Internal::Type::BaseModel

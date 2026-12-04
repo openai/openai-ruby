@@ -27,6 +27,7 @@ module OpenAI
           ?reasoning: OpenAI::Beta::ResponseCreateParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCreateParams::service_tier?,
+          ?storage_routing: OpenAI::Beta::ResponseCreateParams::StorageRouting?,
           ?store: bool?,
           ?stream_options: OpenAI::Beta::ResponseCreateParams::StreamOptions?,
           ?temperature: Float?,
@@ -280,6 +281,9 @@ module OpenAI
         # request. This response value may be different from the value set in the
         # parameter.
         attr_accessor service_tier: OpenAI::Models::Beta::ResponseCreateParams::service_tier?
+
+        # Routing for customer-hosted PSP storage.
+        attr_accessor storage_routing: OpenAI::Beta::ResponseCreateParams::StorageRouting?
 
         # Whether to store the generated model response for later retrieval via API.
         # Defaults to true when omitted. If set to true, response data will be stored for
@@ -575,6 +579,8 @@ module OpenAI
         #   `service_tier` value based on the processing mode actually used to serve the
         #   request. This response value may be different from the value set in the
         #   parameter.
+        # @param storage_routing
+        #   Routing for customer-hosted PSP storage.
         # @param store
         #   Whether to store the generated model response for later retrieval via API.
         #   Defaults to true when omitted. If set to true, response data will be stored for
@@ -669,6 +675,7 @@ module OpenAI
           ?reasoning: OpenAI::Beta::ResponseCreateParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCreateParams::service_tier?,
+          ?storage_routing: OpenAI::Beta::ResponseCreateParams::StorageRouting?,
           ?store: bool?,
           ?stream_options: OpenAI::Beta::ResponseCreateParams::StreamOptions?,
           ?temperature: Float?,
@@ -709,6 +716,7 @@ module OpenAI
           ?reasoning: OpenAI::Beta::ResponseCreateParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCreateParams::service_tier?,
+          ?storage_routing: OpenAI::Beta::ResponseCreateParams::StorageRouting?,
           ?store: bool?,
           ?stream_options: OpenAI::Beta::ResponseCreateParams::StreamOptions?,
           ?temperature: Float?,
@@ -1609,6 +1617,19 @@ module OpenAI
           ULTRAFAST: :ultrafast
 
           def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCreateParams::service_tier]
+        end
+
+        type storage_routing = { ?routing_key: String? }
+
+        class StorageRouting < OpenAI::Internal::Type::BaseModel
+          # Customer-provided routing key for PSP storage.
+          attr_accessor routing_key: String?
+
+          # @param routing_key
+          #   Customer-provided routing key for PSP storage.
+          def initialize: (?routing_key: String?) -> void
+
+          def to_hash: -> { ?routing_key: String? }
         end
 
         type stream_options = { ?include_obfuscation: bool }
