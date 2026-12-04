@@ -15,8 +15,10 @@ module OpenAI
               owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
+              ?deleted_at: Integer?,
               ?expires_at: Integer?,
-              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
+              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?,
+              ?status: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status
             }
 
           class ProjectAPIKey < OpenAI::Internal::Type::BaseModel
@@ -43,12 +45,22 @@ module OpenAI
             # The redacted value of the API key
             attr_accessor redacted_value: String
 
+            # The Unix timestamp (in seconds) when the key was revoked, or null if
+            # unavailable.
+            attr_accessor deleted_at: Integer?
+
             # The Unix timestamp (in seconds) when the API key expires, or null if it does not
             # expire.
             attr_accessor expires_at: Integer?
 
             # Represents a hard spend limit configured for a project API key.
             attr_accessor spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
+
+            attr_reader status: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status?
+
+            def status=: (
+              OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status
+            ) -> OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status
 
             # @param id
             #   The identifier, which can be referenced in API endpoints
@@ -62,6 +74,9 @@ module OpenAI
             #   Whether the API key's owner currently has effective access to the project.
             # @param redacted_value
             #   The redacted value of the API key
+            # @param deleted_at
+            #   The Unix timestamp (in seconds) when the key was revoked, or null if
+            #   unavailable.
             # @param expires_at
             #   The Unix timestamp (in seconds) when the API key expires, or null if it does not
             #   expire.
@@ -77,8 +92,10 @@ module OpenAI
               owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
+              ?deleted_at: Integer?,
               ?expires_at: Integer?,
               ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?,
+              ?status: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status,
               ?object: :"organization.project.api_key"
             ) -> void
 
@@ -91,8 +108,10 @@ module OpenAI
               owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
               owner_project_access: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access,
               redacted_value: String,
+              ?deleted_at: Integer?,
               ?expires_at: Integer?,
-              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?
+              ?spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit?,
+              ?status: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status
             }
 
             type owner =
@@ -257,6 +276,17 @@ module OpenAI
               INACTIVE: :inactive
 
               def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::owner_project_access]
+            end
+
+            type status = :active | :inactive
+
+            module Status
+              extend OpenAI::Internal::Type::Enum
+
+              ACTIVE: :active
+              INACTIVE: :inactive
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::status]
             end
           end
         end

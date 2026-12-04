@@ -7,6 +7,7 @@ module OpenAI
             def retrieve: (
               String api_key_id,
               project_id: String,
+              ?include_disabled: bool,
               ?request_options: OpenAI::request_opts
             ) -> OpenAI::Admin::Organization::Projects::ProjectAPIKey
 
@@ -24,6 +25,7 @@ module OpenAI
               ?after: String,
               ?limit: Integer,
               ?owner_project_access: OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::owner_project_access,
+              ?status: OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::status,
               ?request_options: OpenAI::request_opts
             ) -> OpenAI::Internal::ConversationCursorPage[OpenAI::Admin::Organization::Projects::ProjectAPIKey]
 

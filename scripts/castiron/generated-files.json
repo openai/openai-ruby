@@ -415,11 +415,11 @@
     },
     "lib/openai/models/admin/organization/projects/api_key_list_params.rb": {
       "mode": "100644",
-      "sha256": "22b532bc7b64cd0426c4405de8018b45375c7afd61cd76abec961dff71604e1b"
+      "sha256": "8b74e2b98c8df2c92f72e3b4401526a5ec6477911e88b9559090d3e104d6b60f"
     },
     "lib/openai/models/admin/organization/projects/api_key_retrieve_params.rb": {
       "mode": "100644",
-      "sha256": "358ca37974900fc7069e22b2b036a596f54e457068aedb9bf1669f8df73de42d"
+      "sha256": "b5c68ee97c3aa72b270eebf3eae405e4de9f9af906cb959923b4fc520b70d4bb"
     },
     "lib/openai/models/admin/organization/projects/api_key_update_params.rb": {
       "mode": "100644",
@@ -555,7 +555,7 @@
     },
     "lib/openai/models/admin/organization/projects/project_api_key.rb": {
       "mode": "100644",
-      "sha256": "8dc15204afc164a4ee6a0821d59369c9d0448b197fdbdc9a8bd3de9c91708be5"
+      "sha256": "49357da6d675947cf035b9a6adf49de5a7dbaaa403c73016026e3a5081b2dbda"
     },
     "lib/openai/models/admin/organization/projects/project_data_retention.rb": {
       "mode": "100644",
@@ -5755,7 +5755,7 @@
     },
     "lib/openai/resources/admin/organization/projects/api_keys.rb": {
       "mode": "100644",
-      "sha256": "d0ba0a65fe34bbcd427f70f8e5ca0051e3b7d5c1a99cd324f55a697b82dbe93c"
+      "sha256": "f103209b8c0f3615031873d03f7933e9799b6481de2c60ab5deba71f7d77af11"
     },
     "lib/openai/resources/admin/organization/projects/certificates.rb": {
       "mode": "100644",
@@ -6623,11 +6623,11 @@
     },
     "rbi/openai/models/admin/organization/projects/api_key_list_params.rbi": {
       "mode": "100644",
-      "sha256": "56e322539f8c78ecb58abb92d0ccff13bb608f5e21d02cb85344d6eac9a6d90c"
+      "sha256": "41b83a0413ac35d359845b015de89f1caffabf92aba84e7b365fbca5cd4c8bf8"
     },
     "rbi/openai/models/admin/organization/projects/api_key_retrieve_params.rbi": {
       "mode": "100644",
-      "sha256": "dea2f2dbb48b9b0682505b6970b7dcb9f71892adc8a5c57fb1b018c82a3436d3"
+      "sha256": "b6ae627c3c8e1f237a7f886fe321b82f398db68c5a83f7ba360e0cc9d02dfa93"
     },
     "rbi/openai/models/admin/organization/projects/api_key_update_params.rbi": {
       "mode": "100644",
@@ -6763,7 +6763,7 @@
     },
     "rbi/openai/models/admin/organization/projects/project_api_key.rbi": {
       "mode": "100644",
-      "sha256": "202a19ec6b06dc553f6a4b1f80222f1f297e8e44938aff3253603831e501489b"
+      "sha256": "e3eb374b601d6afef16e921beceec05084f81a4d4e2ec0fe782e359be158929f"
     },
     "rbi/openai/models/admin/organization/projects/project_data_retention.rbi": {
       "mode": "100644",
@@ -11963,7 +11963,7 @@
     },
     "rbi/openai/resources/admin/organization/projects/api_keys.rbi": {
       "mode": "100644",
-      "sha256": "a9d73e05aea7419e56ec73fb1bd385aff109ae66c77c8ba31f6daab96b046fba"
+      "sha256": "c74ab97e334d81bda3e43bb78cc9fde8f0fe47450e15dae9be267ffa75ee17ff"
     },
     "rbi/openai/resources/admin/organization/projects/certificates.rbi": {
       "mode": "100644",
@@ -12831,11 +12831,11 @@
     },
     "sig/openai/models/admin/organization/projects/api_key_list_params.rbs": {
       "mode": "100644",
-      "sha256": "cb253e02e6952a4eda39661d0c0664e88e01f581a82d8a872c3265441779aa8e"
+      "sha256": "e8d381861a79f73a037af7c4ab699256e0feefc8c446b973bc358dcbcfb93961"
     },
     "sig/openai/models/admin/organization/projects/api_key_retrieve_params.rbs": {
       "mode": "100644",
-      "sha256": "4b4085cddbe8fcacb53bf9d975f16023d51fc6950c2d1c86f7d964451fa0bdc6"
+      "sha256": "29193e37d6f0b473d7e31b379876f5472669fd488d252644d089a4c3e06c0df1"
     },
     "sig/openai/models/admin/organization/projects/api_key_update_params.rbs": {
       "mode": "100644",
@@ -12971,7 +12971,7 @@
     },
     "sig/openai/models/admin/organization/projects/project_api_key.rbs": {
       "mode": "100644",
-      "sha256": "4afb5300c49552c97b1cf81b1b5a16621b712182bb731e7a07adc13634c1f815"
+      "sha256": "4bc169e11e2859517e4c953743db9eb328c70965177d963cea9fa5beed6129da"
     },
     "sig/openai/models/admin/organization/projects/project_data_retention.rbs": {
       "mode": "100644",
@@ -18171,7 +18171,7 @@
     },
     "sig/openai/resources/admin/organization/projects/api_keys.rbs": {
       "mode": "100644",
-      "sha256": "736ea80107995a5772531bfd323d4a747252427320cdffbc4d8bacd61524955c"
+      "sha256": "c340f2c84e787a37fcfbbc5abe1dda1813a83350843cda8db14ece0bb4e86db0"
     },
     "sig/openai/resources/admin/organization/projects/certificates.rbs": {
       "mode": "100644",
@@ -18695,7 +18695,7 @@
     },
     "test/openai/resources/admin/organization/projects/api_keys_test.rb": {
       "mode": "100644",
-      "sha256": "3884d119717f28c79f5fe79031fa02f3539732755645c148e4edaf68bf54f792"
+      "sha256": "95f7a120a3e1f4539f3a76509d42237986dfb2de59de54aab34a4b967d697b45"
     },
     "test/openai/resources/admin/organization/projects/certificates_test.rb": {
       "mode": "100644",

@@ -34,9 +34,9 @@ module OpenAI
             # @!attribute owner_project_access
             #   Filter API keys by whether the owner currently has effective access to the
             #   project. Use `active` for owners with access, `inactive` for owners without
-            #   access, or `any` for all enabled project API keys. If omitted, the endpoint
-            #   applies its existing membership-based visibility rules, which may exclude some
-            #   enabled keys.
+            #   access, or `any` to include retained keys whose owners have lost access. This
+            #   filter is independent of the key's `status`. If omitted, the endpoint applies
+            #   its existing membership-based visibility rules.
             #
             #   @return [Symbol, OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::OwnerProjectAccess, nil]
             optional(
@@ -44,7 +44,16 @@ module OpenAI
               enum: -> { OpenAI::Admin::Organization::Projects::APIKeyListParams::OwnerProjectAccess }
             )
 
-            # @!method initialize(project_id:, after: nil, limit: nil, owner_project_access: nil, request_options: {})
+            # @!attribute status
+            #   Filter by the credential's status, independently of its owner's project access.
+            #   Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or
+            #   revoked keys, or `all` for both. If omitted, existing results and ordering are
+            #   preserved, which can include expired keys.
+            #
+            #   @return [Symbol, OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::Status, nil]
+            optional :status, enum: -> { OpenAI::Admin::Organization::Projects::APIKeyListParams::Status }
+
+            # @!method initialize(project_id:, after: nil, limit: nil, owner_project_access: nil, status: nil, request_options: {})
             #   @param project_id [String]
             #
             #   @param after [String]
@@ -60,23 +69,44 @@ module OpenAI
             #   @param owner_project_access [Symbol, OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::OwnerProjectAccess]
             #     Filter API keys by whether the owner currently has effective access to the
             #     project. Use `active` for owners with access, `inactive` for owners without
-            #     access, or `any` for all enabled project API keys. If omitted, the endpoint
-            #     applies its existing membership-based visibility rules, which may exclude some
-            #     enabled keys.
+            #     access, or `any` to include retained keys whose owners have lost access. This
+            #     filter is independent of the key's `status`. If omitted, the endpoint applies
+            #     its existing membership-based visibility rules.
+            #
+            #   @param status [Symbol, OpenAI::Models::Admin::Organization::Projects::APIKeyListParams::Status]
+            #     Filter by the credential's status, independently of its owner's project access.
+            #     Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or
+            #     revoked keys, or `all` for both. If omitted, existing results and ordering are
+            #     preserved, which can include expired keys.
             #
             #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
             # Filter API keys by whether the owner currently has effective access to the
             # project. Use `active` for owners with access, `inactive` for owners without
-            # access, or `any` for all enabled project API keys. If omitted, the endpoint
-            # applies its existing membership-based visibility rules, which may exclude some
-            # enabled keys.
+            # access, or `any` to include retained keys whose owners have lost access. This
+            # filter is independent of the key's `status`. If omitted, the endpoint applies
+            # its existing membership-based visibility rules.
             module OwnerProjectAccess
               extend OpenAI::Internal::Type::Enum
 
               ACTIVE = :active
               INACTIVE = :inactive
               ANY = :any
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+
+            # Filter by the credential's status, independently of its owner's project access.
+            # Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or
+            # revoked keys, or `all` for both. If omitted, existing results and ordering are
+            # preserved, which can include expired keys.
+            module Status
+              extend OpenAI::Internal::Type::Enum
+
+              ACTIVE = :active
+              INACTIVE = :inactive
+              ALL = :all
 
               # @!method self.values
               #   @return [Array<Symbol>]

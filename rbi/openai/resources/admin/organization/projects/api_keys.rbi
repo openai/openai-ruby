@@ -11,17 +11,32 @@ module OpenAI
 
           class APIKeys
 
-            # Retrieves an API key in the project.
+            # Retrieves an API key's current retained metadata in the project.
+            #
+            # Set `include_disabled=true` to retrieve disabled or revoked keys, or active keys
+            # whose owners have lost project access. Revoked keys return `status: "inactive"`.
+            # Without this option, existing not-found responses are preserved. Keys whose
+            # owner or redacted value is no longer retained return `404` even when
+            # `include_disabled=true`.
             sig {
-              params(api_key_id: String, project_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
-                OpenAI::Admin::Organization::Projects::ProjectAPIKey
+              params(
+                api_key_id: String,
+                project_id: String,
+                include_disabled: T::Boolean,
+                request_options: OpenAI::RequestOptions::OrHash
               )
+                .returns(OpenAI::Admin::Organization::Projects::ProjectAPIKey)
             }
             def retrieve(
-              # The ID of the API key.
+              # Path param: The ID of the API key.
               api_key_id,
-              # The ID of the project.
+              # Path param: The ID of the project.
               project_id:,
+              # Query param: Allow retrieval of disabled or revoked keys with retained owner and
+              # redacted metadata. Also returns active keys whose owners have lost project
+              # access; their `owner_project_access` is `inactive`. Defaults to `false`,
+              # preserving existing not-found responses.
+              include_disabled: nil,
               request_options: {}
             )
             end
@@ -78,13 +93,23 @@ module OpenAI
             )
             end
 
-            # Returns a list of API keys in the project.
+            # Returns a list of API keys in the project. Use `status` to list active,
+            # inactive, or all retained keys. Inactive keys include expired, disabled, and
+            # revoked keys. Omitting `status` preserves the existing results and ordering,
+            # which can include expired keys.
+            #
+            # Status-filtered lists may take time to reflect changes, including revocations.
+            # Keep filters unchanged between pages; each page is a separate read. To check a
+            # known key's current retained metadata, use the retrieve endpoint with
+            # `include_disabled=true`. Keys whose owner or redacted value is no longer
+            # retained are omitted.
             sig {
               params(
                 project_id: String,
                 after: String,
                 limit: Integer,
                 owner_project_access: OpenAI::Admin::Organization::Projects::APIKeyListParams::OwnerProjectAccess::OrSymbol,
+                status: OpenAI::Admin::Organization::Projects::APIKeyListParams::Status::OrSymbol,
                 request_options: OpenAI::RequestOptions::OrHash
               )
                 .returns(OpenAI::Internal::ConversationCursorPage[OpenAI::Admin::Organization::Projects::ProjectAPIKey])
@@ -102,10 +127,15 @@ module OpenAI
               limit: nil,
               # Filter API keys by whether the owner currently has effective access to the
               # project. Use `active` for owners with access, `inactive` for owners without
-              # access, or `any` for all enabled project API keys. If omitted, the endpoint
-              # applies its existing membership-based visibility rules, which may exclude some
-              # enabled keys.
+              # access, or `any` to include retained keys whose owners have lost access. This
+              # filter is independent of the key's `status`. If omitted, the endpoint applies
+              # its existing membership-based visibility rules.
               owner_project_access: nil,
+              # Filter by the credential's status, independently of its owner's project access.
+              # Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or
+              # revoked keys, or `all` for both. If omitted, existing results and ordering are
+              # preserved, which can include expired keys.
+              status: nil,
               request_options: {}
             )
             end
