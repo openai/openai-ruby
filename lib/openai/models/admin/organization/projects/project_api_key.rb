@@ -57,6 +57,13 @@ module OpenAI
             #   @return [String]
             required :redacted_value, String
 
+            # @!attribute deleted_at
+            #   The Unix timestamp (in seconds) when the key was revoked, or null if
+            #   unavailable.
+            #
+            #   @return [Integer, nil]
+            optional :deleted_at, Integer, nil?: true
+
             # @!attribute expires_at
             #   The Unix timestamp (in seconds) when the API key expires, or null if it does not
             #   expire.
@@ -70,7 +77,12 @@ module OpenAI
             #   @return [OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit, nil]
             optional :spend_limit, -> { OpenAI::Admin::Organization::ProjectAPIKeySpendLimit }, nil?: true
 
-            # @!method initialize(id:, created_at:, last_used_at:, name:, owner:, owner_project_access:, redacted_value:, expires_at: nil, spend_limit: nil, object: :"organization.project.api_key")
+            # @!attribute status
+            #
+            #   @return [Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::Status, nil]
+            optional :status, enum: -> { OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status }
+
+            # @!method initialize(id:, created_at:, last_used_at:, name:, owner:, owner_project_access:, redacted_value:, deleted_at: nil, expires_at: nil, spend_limit: nil, status: nil, object: :"organization.project.api_key")
             #   Represents an individual API key in a project.
             #
             #   @param id [String]
@@ -93,12 +105,18 @@ module OpenAI
             #   @param redacted_value [String]
             #     The redacted value of the API key
             #
+            #   @param deleted_at [Integer, nil]
+            #     The Unix timestamp (in seconds) when the key was revoked, or null if
+            #     unavailable.
+            #
             #   @param expires_at [Integer, nil]
             #     The Unix timestamp (in seconds) when the API key expires, or null if it does not
             #     expire.
             #
             #   @param spend_limit [OpenAI::Models::Admin::Organization::ProjectAPIKeySpendLimit, nil]
             #     Represents a hard spend limit configured for a project API key.
+            #
+            #   @param status [Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey::Status]
             #
             #   @param object [Symbol, :"organization.project.api_key"]
             #     The object type, which is always `organization.project.api_key`
@@ -247,6 +265,17 @@ module OpenAI
             #
             # @see OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey#owner_project_access
             module OwnerProjectAccess
+              extend OpenAI::Internal::Type::Enum
+
+              ACTIVE = :active
+              INACTIVE = :inactive
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+
+            # @see OpenAI::Models::Admin::Organization::Projects::ProjectAPIKey#status
+            module Status
               extend OpenAI::Internal::Type::Enum
 
               ACTIVE = :active

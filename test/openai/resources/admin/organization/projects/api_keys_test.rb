@@ -20,8 +20,10 @@ class OpenAI::Test::Resources::Admin::Organization::Projects::APIKeysTest < Open
           owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
           owner_project_access: OpenAI::Admin::Organization::Projects::ProjectAPIKey::OwnerProjectAccess,
           redacted_value: String,
+          deleted_at: Integer | nil,
           expires_at: Integer | nil,
-          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil
+          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil,
+          status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status | nil
         }
     end
   end
@@ -47,8 +49,10 @@ class OpenAI::Test::Resources::Admin::Organization::Projects::APIKeysTest < Open
           owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
           owner_project_access: OpenAI::Admin::Organization::Projects::ProjectAPIKey::OwnerProjectAccess,
           redacted_value: String,
+          deleted_at: Integer | nil,
           expires_at: Integer | nil,
-          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil
+          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil,
+          status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status | nil
         }
     end
   end
@@ -78,8 +82,10 @@ class OpenAI::Test::Resources::Admin::Organization::Projects::APIKeysTest < Open
           owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
           owner_project_access: OpenAI::Admin::Organization::Projects::ProjectAPIKey::OwnerProjectAccess,
           redacted_value: String,
+          deleted_at: Integer | nil,
           expires_at: Integer | nil,
-          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil
+          spend_limit: OpenAI::Admin::Organization::ProjectAPIKeySpendLimit | nil,
+          status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status | nil
         }
     end
   end

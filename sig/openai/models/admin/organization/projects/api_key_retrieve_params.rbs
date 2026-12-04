@@ -7,6 +7,7 @@ module OpenAI
             {
               project_id: String,
               api_key_id: String,
+              ?include_disabled: bool,
               ?request_options: OpenAI::request_opts
             }
 
@@ -18,15 +19,34 @@ module OpenAI
 
             attr_accessor api_key_id: String
 
+            # Allow retrieval of disabled or revoked keys with retained owner and redacted
+            # metadata. Also returns active keys whose owners have lost project access; their
+            # `owner_project_access` is `inactive`. Defaults to `false`, preserving existing
+            # not-found responses.
+            attr_reader include_disabled: bool?
+
+            # Allow retrieval of disabled or revoked keys with retained owner and redacted
+            # metadata. Also returns active keys whose owners have lost project access; their
+            # `owner_project_access` is `inactive`. Defaults to `false`, preserving existing
+            # not-found responses.
+            def include_disabled=: (bool) -> bool
+
+            # @param include_disabled
+            #   Allow retrieval of disabled or revoked keys with retained owner and redacted
+            #   metadata. Also returns active keys whose owners have lost project access; their
+            #   `owner_project_access` is `inactive`. Defaults to `false`, preserving existing
+            #   not-found responses.
             def initialize: (
               project_id: String,
               api_key_id: String,
+              ?include_disabled: bool,
               ?request_options: OpenAI::request_opts
             ) -> void
 
             def to_hash: -> {
               project_id: String,
               api_key_id: String,
+              ?include_disabled: bool,
               ?request_options: OpenAI::RequestOptions
             }
           end

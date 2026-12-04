@@ -54,6 +54,11 @@ module OpenAI
             sig { returns(String) }
             attr_accessor :redacted_value
 
+            # The Unix timestamp (in seconds) when the key was revoked, or null if
+            # unavailable.
+            sig { returns(T.nilable(Integer)) }
+            attr_accessor :deleted_at
+
             # The Unix timestamp (in seconds) when the API key expires, or null if it does not
             # expire.
             sig { returns(T.nilable(Integer)) }
@@ -65,6 +70,12 @@ module OpenAI
 
             sig { params(spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::OrHash)).void }
             attr_writer :spend_limit
+
+            sig { returns(T.nilable(OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::TaggedSymbol)) }
+            attr_reader :status
+
+            sig { params(status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::OrSymbol).void }
+            attr_writer :status
 
             # Represents an individual API key in a project.
             sig do
@@ -84,9 +95,13 @@ module OpenAI
 
                 redacted_value: String,
 
+                deleted_at: T.nilable(Integer),
+
                 expires_at: T.nilable(Integer),
 
                 spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit::OrHash),
+
+                status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::OrSymbol,
 
                 object: Symbol
               )
@@ -114,12 +129,18 @@ module OpenAI
               # The redacted value of the API key
               redacted_value:,
 
+              # The Unix timestamp (in seconds) when the key was revoked, or null if
+              # unavailable.
+              deleted_at: nil,
+
               # The Unix timestamp (in seconds) when the API key expires, or null if it does not
               # expire.
               expires_at: nil,
 
               # Represents a hard spend limit configured for a project API key.
               spend_limit: nil,
+
+              status: nil,
 
               # The object type, which is always `organization.project.api_key`
 
@@ -138,8 +159,10 @@ module OpenAI
                   owner: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Owner,
                   owner_project_access: OpenAI::Admin::Organization::Projects::ProjectAPIKey::OwnerProjectAccess::TaggedSymbol,
                   redacted_value: String,
+                  deleted_at: T.nilable(Integer),
                   expires_at: T.nilable(Integer),
-                  spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit)
+                  spend_limit: T.nilable(OpenAI::Admin::Organization::ProjectAPIKeySpendLimit),
+                  status: OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::TaggedSymbol
                 }
               )
             end
@@ -405,6 +428,24 @@ module OpenAI
                 override.returns(
                   T::Array[OpenAI::Admin::Organization::Projects::ProjectAPIKey::OwnerProjectAccess::TaggedSymbol]
                 )
+              }
+              def self.values
+              end
+            end
+
+            module Status
+              extend OpenAI::Internal::Type::Enum
+
+              TaggedSymbol = T.type_alias {
+                T.all(Symbol, OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status)
+              }
+              OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+              ACTIVE = T.let(:active, OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::TaggedSymbol)
+              INACTIVE = T.let(:inactive, OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::TaggedSymbol)
+
+              sig {
+                override.returns(T::Array[OpenAI::Admin::Organization::Projects::ProjectAPIKey::Status::TaggedSymbol])
               }
               def self.values
               end
