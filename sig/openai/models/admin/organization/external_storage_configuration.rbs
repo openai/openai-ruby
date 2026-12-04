@@ -53,6 +53,7 @@ module OpenAI
             | OpenAI::Admin::Organization::AzureExternalStorageProvider
             | OpenAI::Admin::Organization::GcpExternalStorageProvider
             | OpenAI::Admin::Organization::OciExternalStorageProvider
+            | OpenAI::Admin::Organization::CustomEndpointProvider
 
           module Provider
             extend OpenAI::Internal::Type::Union

@@ -399,11 +399,12 @@ module OpenAI
           #
           # @param model [OpenAI::Internal::Type::BaseModel]
           # @param convert [Boolean]
+          # @param redact_signing_secrets [Boolean]
           #
           # @return [Hash{Symbol=>Object}]
-          def recursively_to_h(model, convert:)
+          def recursively_to_h(model, convert:, redact_signing_secrets: false)
             rec = -> (x) do
-              case x
+              result = case x
               in OpenAI::Internal::Type::BaseModel
                 if convert
                   fields = x.class.known_fields
@@ -423,6 +424,13 @@ module OpenAI
               else
                 x
               end
+
+              if redact_signing_secrets && result.is_a?(Hash)
+                result[:signing_secret] = "[REDACTED]" if result.key?(:signing_secret)
+                result["signing_secret"] = "[REDACTED]" if result.key?("signing_secret")
+              end
+
+              result
             end
 
             rec.call(model)
@@ -564,13 +572,13 @@ module OpenAI
         # @api public
         #
         # @return [String]
-        def to_s = deep_to_h.to_s
+        def to_s = self.class.recursively_to_h(self, convert: false, redact_signing_secrets: true).to_s
 
         # @api private
         #
         # @return [String]
         def inspect
-          converted = self.class.recursively_to_h(self, convert: true)
+          converted = self.class.recursively_to_h(self, convert: true, redact_signing_secrets: true)
           "#<#{self.class}:0x#{object_id.to_s(16)} #{converted}>"
         end
 

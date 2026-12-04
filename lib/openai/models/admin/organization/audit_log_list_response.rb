@@ -1558,7 +1558,7 @@ module OpenAI
               # @!attribute provider
               #   The external storage provider configuration.
               #
-              #   @return [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, nil]
+              #   @return [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint, nil]
               optional(
                 :provider,
                 union: -> {
@@ -1572,7 +1572,7 @@ module OpenAI
               #   @param geography [String]
               #     The OpenAI geography derived from the storage region.
               #
-              #   @param provider [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider]
+              #   @param provider [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint]
               #     The external storage provider configuration.
 
               # The external storage provider configuration.
@@ -1591,8 +1591,29 @@ module OpenAI
 
                 variant :oci, -> { OpenAI::Admin::Organization::OciExternalStorageProvider }
 
+                # Registration of a custom endpoint. The audit event records only the provider type.
+                variant(
+                  :custom_endpoint,
+                  -> {
+                    OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint
+                  }
+                )
+
+                class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+                  # @!attribute type
+                  #
+                  #   @return [Symbol, :custom_endpoint]
+                  required :type, const: :custom_endpoint
+
+                  # @!method initialize(type: :custom_endpoint)
+                  #   Registration of a custom endpoint. The audit event records only the provider
+                  #   type.
+                  #
+                  #   @param type [Symbol, :custom_endpoint]
+                end
+
                 # @!method self.variants
-                #   @return [Array(OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider)]
+                #   @return [Array(OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint)]
               end
             end
           end

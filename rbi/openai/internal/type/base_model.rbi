@@ -215,11 +215,12 @@ module OpenAI
           sig do
             params(
               model: OpenAI::Internal::Type::BaseModel,
-              convert: T::Boolean
+              convert: T::Boolean,
+              redact_signing_secrets: T::Boolean
             )
               .returns(OpenAI::Internal::AnyHash)
           end
-          def recursively_to_h(model, convert:)
+          def recursively_to_h(model, convert:, redact_signing_secrets: false)
           end
         end
 

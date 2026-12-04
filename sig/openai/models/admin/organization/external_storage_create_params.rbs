@@ -41,6 +41,11 @@ module OpenAI
               tenancy_ocid: String,
               type: :oci
             }
+            | {
+              endpoint_url: String,
+              type: :custom_endpoint,
+              ?geography: String
+            }
           ) -> (OpenAI::Models::Admin::Organization::ExternalStorageCreateParams::provider
           | { bucket: String, role_arn: String, type: :aws }
           | {
@@ -58,11 +63,11 @@ module OpenAI
             workload_identity_project_number: String,
             workload_identity_provider_id: String
           }
+          | { bucket: String, region: String, tenancy_ocid: String, type: :oci }
           | {
-            bucket: String,
-            region: String,
-            tenancy_ocid: String,
-            type: :oci
+            endpoint_url: String,
+            type: :custom_endpoint,
+            ?geography: String
           })
 
           def initialize: (
@@ -89,6 +94,11 @@ module OpenAI
               region: String,
               tenancy_ocid: String,
               type: :oci
+            }
+            | {
+              endpoint_url: String,
+              type: :custom_endpoint,
+              ?geography: String
             },
             ?request_options: OpenAI::request_opts
           ) -> void
@@ -104,6 +114,7 @@ module OpenAI
             | OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure
             | OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp
             | OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci
+            | OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint
 
           module Provider
             extend OpenAI::Internal::Type::Union
@@ -234,6 +245,47 @@ module OpenAI
                 region: String,
                 tenancy_ocid: String,
                 ?type: :oci
+              }
+            end
+
+            type custom_endpoint =
+              {
+                endpoint_url: String,
+                ?type: :custom_endpoint,
+                ?geography: String
+              }
+
+            class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+              # The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+              # 2,048 characters without credentials, a query string, or a fragment.
+              attr_accessor endpoint_url: String
+
+              attr_accessor type: :custom_endpoint
+
+              # Required for a global project. Defaults to the assigned geography for a regional
+              # project and must match it when supplied.
+              attr_reader geography: String?
+
+              # Required for a global project. Defaults to the assigned geography for a regional
+              # project and must match it when supplied.
+              def geography=: (String) -> String
+
+              # @param endpoint_url
+              #   The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+              #   2,048 characters without credentials, a query string, or a fragment.
+              # @param geography
+              #   Required for a global project. Defaults to the assigned geography for a regional
+              #   project and must match it when supplied.
+              def initialize: (
+                endpoint_url: String,
+                ?geography: String,
+                ?type: :custom_endpoint
+              ) -> void
+
+              def to_hash: -> {
+                endpoint_url: String,
+                ?type: :custom_endpoint,
+                ?geography: String
               }
             end
 

@@ -1854,9 +1854,20 @@ module OpenAI
                 | OpenAI::Admin::Organization::AzureExternalStorageProvider
                 | OpenAI::Admin::Organization::GcpExternalStorageProvider
                 | OpenAI::Admin::Organization::OciExternalStorageProvider
+                | OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint
 
               module Provider
                 extend OpenAI::Internal::Type::Union
+
+                type custom_endpoint = { ?type: :custom_endpoint }
+
+                class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+                  attr_accessor type: :custom_endpoint
+
+                  def initialize: (?type: :custom_endpoint) -> void
+
+                  def to_hash: -> { ?type: :custom_endpoint }
+                end
 
                 def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::provider]
               end

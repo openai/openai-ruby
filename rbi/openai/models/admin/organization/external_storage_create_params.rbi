@@ -28,7 +28,8 @@ module OpenAI
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Aws,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp,
-                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci,
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint
               )
             )
           }
@@ -43,7 +44,8 @@ module OpenAI
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Aws::OrHash,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure::OrHash,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp::OrHash,
-                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci::OrHash
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci::OrHash,
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint::OrHash
               ),
 
               request_options: OpenAI::RequestOptions::OrHash
@@ -68,7 +70,8 @@ module OpenAI
                   OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Aws,
                   OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure,
                   OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp,
-                  OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci
+                  OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci,
+                  OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint
                 ),
                 request_options: OpenAI::RequestOptions
               }
@@ -85,7 +88,8 @@ module OpenAI
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Aws,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Azure,
                 OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Gcp,
-                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::Oci,
+                OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint
               )
             }
 
@@ -329,6 +333,65 @@ module OpenAI
               sig do
                 override.returns(
                   {bucket: String, region: String, tenancy_ocid: String, type: Symbol}
+                )
+              end
+              def to_hash
+              end
+
+            end
+
+            class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Admin::Organization::ExternalStorageCreateParams::Provider::CustomEndpoint,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+              # 2,048 characters without credentials, a query string, or a fragment.
+              sig { returns(String) }
+              attr_accessor :endpoint_url
+
+              sig { returns(Symbol) }
+              attr_accessor :type
+
+              # Required for a global project. Defaults to the assigned geography for a regional
+              # project and must match it when supplied.
+              sig { returns(T.nilable(String)) }
+              attr_reader :geography
+
+              sig { params(geography: String).void }
+              attr_writer :geography
+
+              sig do
+                params(
+
+                  endpoint_url: String,
+
+                  geography: String,
+
+                  type: Symbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+                # 2,048 characters without credentials, a query string, or a fragment.
+                endpoint_url:,
+
+                # Required for a global project. Defaults to the assigned geography for a regional
+                # project and must match it when supplied.
+                geography: nil,
+
+                type: :custom_endpoint
+              )
+              end
+
+              sig do
+                override.returns(
+                  {endpoint_url: String, type: Symbol, geography: String}
                 )
               end
               def to_hash

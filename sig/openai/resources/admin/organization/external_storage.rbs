@@ -27,6 +27,11 @@ module OpenAI
               region: String,
               tenancy_ocid: String,
               type: :oci
+            }
+            | {
+              endpoint_url: String,
+              type: :custom_endpoint,
+              ?geography: String
             },
             ?request_options: OpenAI::request_opts
           ) -> OpenAI::Admin::Organization::ExternalStorageConfiguration

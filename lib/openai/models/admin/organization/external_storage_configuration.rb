@@ -33,7 +33,7 @@ module OpenAI
 
           # @!attribute provider
           #
-          #   @return [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider]
+          #   @return [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::CustomEndpointProvider]
           required :provider, union: -> { OpenAI::Admin::Organization::ExternalStorageConfiguration::Provider }
 
           # @!attribute status
@@ -46,7 +46,7 @@ module OpenAI
           #   @param created_at [Integer]
           #   @param geography [String]
           #   @param project_id [String]
-          #   @param provider [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider]
+          #   @param provider [OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::CustomEndpointProvider]
           #   @param status [Symbol, OpenAI::Models::Admin::Organization::ExternalStorageConfiguration::Status]
           #   @param object [Symbol, :"organization.external_storage"]
 
@@ -64,8 +64,10 @@ module OpenAI
 
             variant :oci, -> { OpenAI::Admin::Organization::OciExternalStorageProvider }
 
+            variant :custom_endpoint, -> { OpenAI::Admin::Organization::CustomEndpointProvider }
+
             # @!method self.variants
-            #   @return [Array(OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider)]
+            #   @return [Array(OpenAI::Models::Admin::Organization::AwsExternalStorageProvider, OpenAI::Models::Admin::Organization::AzureExternalStorageProvider, OpenAI::Models::Admin::Organization::GcpExternalStorageProvider, OpenAI::Models::Admin::Organization::OciExternalStorageProvider, OpenAI::Models::Admin::Organization::CustomEndpointProvider)]
           end
 
           # @see OpenAI::Models::Admin::Organization::ExternalStorageConfiguration#status

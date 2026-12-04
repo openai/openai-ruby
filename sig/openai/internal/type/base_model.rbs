@@ -85,7 +85,8 @@ module OpenAI
 
         def self.recursively_to_h: (
           OpenAI::Internal::Type::BaseModel model,
-          convert: bool
+          convert: bool,
+          ?redact_signing_secrets: bool
         ) -> ::Hash[Symbol, top]
 
         def []: (Symbol key) -> top?

@@ -76,6 +76,7 @@ module OpenAI
           reasoning: T.nilable(OpenAI::Reasoning::OrHash),
           safety_identifier: T.nilable(String),
           service_tier: T.nilable(OpenAI::Responses::ResponseCreateParams::ServiceTier::OrSymbol),
+          storage_routing: T.nilable(OpenAI::Responses::ResponseCreateParams::StorageRouting::OrHash),
           store: T.nilable(T::Boolean),
           stream_options: T.nilable(OpenAI::Responses::ResponseCreateParams::StreamOptions::OrHash),
           temperature: T.nilable(Float),
@@ -279,6 +280,8 @@ module OpenAI
         # request. This response value may be different from the value set in the
         # parameter.
         service_tier: nil,
+        # Routing for customer-hosted PSP storage.
+        storage_routing: nil,
         # Whether to store the generated model response for later retrieval via API.
         # Defaults to true when omitted. If set to true, response data will be stored for
         # at least 30 days, subject to the
@@ -393,6 +396,7 @@ module OpenAI
           reasoning: T.nilable(OpenAI::Reasoning::OrHash),
           safety_identifier: T.nilable(String),
           service_tier: T.nilable(OpenAI::Responses::ResponseCreateParams::ServiceTier::OrSymbol),
+          storage_routing: T.nilable(OpenAI::Responses::ResponseCreateParams::StorageRouting::OrHash),
           store: T.nilable(T::Boolean),
           stream_options: T.nilable(OpenAI::Responses::ResponseCreateParams::StreamOptions::OrHash),
           temperature: T.nilable(Float),
@@ -602,6 +606,8 @@ module OpenAI
         # request. This response value may be different from the value set in the
         # parameter.
         service_tier: nil,
+        # Routing for customer-hosted PSP storage.
+        storage_routing: nil,
         # Whether to store the generated model response for later retrieval via API.
         # Defaults to true when omitted. If set to true, response data will be stored for
         # at least 30 days, subject to the
@@ -916,6 +922,9 @@ module OpenAI
               reasoning: T.nilable(OpenAI::Reasoning::OrHash),
               safety_identifier: T.nilable(String),
               service_tier: T.nilable(OpenAI::Responses::ResponsesClientEvent::ResponseCreate::ServiceTier::OrSymbol),
+              storage_routing: T.nilable(
+                OpenAI::Responses::ResponsesClientEvent::ResponseCreate::StorageRouting::OrHash
+              ),
               store: T.nilable(T::Boolean),
               stream: T.nilable(T::Boolean),
               stream_id: String,
@@ -986,6 +995,7 @@ module OpenAI
             reasoning: nil,
             safety_identifier: nil,
             service_tier: nil,
+            storage_routing: nil,
             store: nil,
             stream: nil,
             stream_id: nil,

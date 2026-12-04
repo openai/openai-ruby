@@ -3143,7 +3143,8 @@ module OpenAI
                     OpenAI::Admin::Organization::AwsExternalStorageProvider::OrHash,
                     OpenAI::Admin::Organization::AzureExternalStorageProvider::OrHash,
                     OpenAI::Admin::Organization::GcpExternalStorageProvider::OrHash,
-                    OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash
+                    OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash,
+                    OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint::OrHash
                   )
                 )
                   .void
@@ -3160,7 +3161,8 @@ module OpenAI
                     OpenAI::Admin::Organization::AwsExternalStorageProvider::OrHash,
                     OpenAI::Admin::Organization::AzureExternalStorageProvider::OrHash,
                     OpenAI::Admin::Organization::GcpExternalStorageProvider::OrHash,
-                    OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash
+                    OpenAI::Admin::Organization::OciExternalStorageProvider::OrHash,
+                    OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint::OrHash
                   )
                 )
                   .returns(T.attached_class)
@@ -3196,9 +3198,46 @@ module OpenAI
                     OpenAI::Admin::Organization::AwsExternalStorageProvider,
                     OpenAI::Admin::Organization::AzureExternalStorageProvider,
                     OpenAI::Admin::Organization::GcpExternalStorageProvider,
-                    OpenAI::Admin::Organization::OciExternalStorageProvider
+                    OpenAI::Admin::Organization::OciExternalStorageProvider,
+                    OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint
                   )
                 }
+
+                class CustomEndpoint < OpenAI::Internal::Type::BaseModel
+                  OrHash = T.type_alias do
+                    T.any(
+                      OpenAI::Models::Admin::Organization::AuditLogListResponse::ExternalStorageRegistered::Data::Provider::CustomEndpoint,
+                      OpenAI::Internal::AnyHash
+                    )
+                  end
+
+                  sig { returns(Symbol) }
+                  attr_accessor :type
+
+                  # Registration of a custom endpoint. The audit event records only the provider
+                  # type.
+                  sig do
+                    params(
+
+                      type: Symbol
+                    )
+                      .returns(T.attached_class)
+                  end
+                  def self.new(
+
+                    type: :custom_endpoint
+                  )
+                  end
+
+                  sig do
+                    override.returns(
+                      {type: Symbol}
+                    )
+                  end
+                  def to_hash
+                  end
+
+                end
 
                 sig {
                   override.returns(

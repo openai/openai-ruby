@@ -284,6 +284,12 @@ module OpenAI
         #   @return [Symbol, OpenAI::Models::Responses::ResponseCreateParams::ServiceTier, nil]
         optional :service_tier, enum: -> { OpenAI::Responses::ResponseCreateParams::ServiceTier }, nil?: true
 
+        # @!attribute storage_routing
+        #   Routing for customer-hosted PSP storage.
+        #
+        #   @return [OpenAI::Models::Responses::ResponseCreateParams::StorageRouting, nil]
+        optional :storage_routing, -> { OpenAI::Responses::ResponseCreateParams::StorageRouting }, nil?: true
+
         # @!attribute store
         #   Whether to store the generated model response for later retrieval via API.
         #   Defaults to true when omitted. If set to true, response data will be stored for
@@ -402,7 +408,7 @@ module OpenAI
         #   @return [String, nil]
         optional :user, String
 
-        # @!method initialize(access_programs: nil, background: nil, background_options: nil, context_management: nil, conversation: nil, image: nil, include: nil, input: nil, instructions: nil, max_output_tokens: nil, max_tool_calls: nil, metadata: nil, model: nil, moderation: nil, parallel_tool_calls: nil, previous_response_id: nil, prompt: nil, prompt_cache_key: nil, prompt_cache_options: nil, prompt_cache_retention: nil, reasoning: nil, safety_identifier: nil, service_tier: nil, store: nil, stream_options: nil, temperature: nil, text: nil, tool_choice: nil, tools: nil, top_logprobs: nil, top_p: nil, truncation: nil, user: nil, request_options: {})
+        # @!method initialize(access_programs: nil, background: nil, background_options: nil, context_management: nil, conversation: nil, image: nil, include: nil, input: nil, instructions: nil, max_output_tokens: nil, max_tool_calls: nil, metadata: nil, model: nil, moderation: nil, parallel_tool_calls: nil, previous_response_id: nil, prompt: nil, prompt_cache_key: nil, prompt_cache_options: nil, prompt_cache_retention: nil, reasoning: nil, safety_identifier: nil, service_tier: nil, storage_routing: nil, store: nil, stream_options: nil, temperature: nil, text: nil, tool_choice: nil, tools: nil, top_logprobs: nil, top_p: nil, truncation: nil, user: nil, request_options: {})
         #   @param access_programs [OpenAI::Models::Responses::ResponseCreateParams::AccessPrograms]
         #     Domain-specific access programs to use for this request.
         #
@@ -583,6 +589,9 @@ module OpenAI
         #     `service_tier` value based on the processing mode actually used to serve the
         #     request. This response value may be different from the value set in the
         #     parameter.
+        #
+        #   @param storage_routing [OpenAI::Models::Responses::ResponseCreateParams::StorageRouting, nil]
+        #     Routing for customer-hosted PSP storage.
         #
         #   @param store [Boolean, nil]
         #     Whether to store the generated model response for later retrieval via API.
@@ -1143,6 +1152,20 @@ module OpenAI
 
           # @!method self.values
           #   @return [Array<Symbol>]
+        end
+
+        class StorageRouting < OpenAI::Internal::Type::BaseModel
+          # @!attribute routing_key
+          #   Customer-provided routing key for PSP storage.
+          #
+          #   @return [String, nil]
+          optional :routing_key, String, nil?: true
+
+          # @!method initialize(routing_key: nil)
+          #   Routing for customer-hosted PSP storage.
+          #
+          #   @param routing_key [String, nil]
+          #     Customer-provided routing key for PSP storage.
         end
 
         class StreamOptions < OpenAI::Internal::Type::BaseModel
