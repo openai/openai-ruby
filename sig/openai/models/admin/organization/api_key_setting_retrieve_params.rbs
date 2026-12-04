@@ -1,0 +1,19 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type api_key_setting_retrieve_params =
+          { ?request_options: OpenAI::request_opts }
+
+        class APIKeySettingRetrieveParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          def initialize: (?request_options: OpenAI::request_opts) -> void
+
+          def to_hash: -> { ?request_options: OpenAI::RequestOptions }
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,49 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type service_tier_setting_update_params =
+          {
+            enabled_tiers: OpenAI::Models::Admin::Organization::ServiceTierSettingUpdateParams::enabled_tiers,
+            ?request_options: OpenAI::request_opts
+          }
+
+        class ServiceTierSettingUpdateParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          # Additional service tiers that requests in this organization can use. Use `"all"`
+          # to allow current and future tiers, or `[]` to allow only Standard. Project
+          # settings and tier eligibility still apply.
+          attr_accessor enabled_tiers: OpenAI::Models::Admin::Organization::ServiceTierSettingUpdateParams::enabled_tiers
+
+          # @param enabled_tiers
+          #   Additional service tiers that requests in this organization can use. Use `"all"`
+          #   to allow current and future tiers, or `[]` to allow only Standard. Project
+          #   settings and tier eligibility still apply.
+          def initialize: (
+            enabled_tiers: OpenAI::Models::Admin::Organization::ServiceTierSettingUpdateParams::enabled_tiers,
+            ?request_options: OpenAI::request_opts
+          ) -> void
+
+          def to_hash: -> {
+            enabled_tiers: OpenAI::Models::Admin::Organization::ServiceTierSettingUpdateParams::enabled_tiers,
+            ?request_options: OpenAI::RequestOptions
+          }
+
+          type enabled_tiers =
+            :all
+            | ::Array[OpenAI::Models::Admin::Organization::Projects::project_optional_service_tier]
+
+          module EnabledTiers
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::ServiceTierSettingUpdateParams::enabled_tiers]
+
+            ProjectOptionalServiceTierArray: OpenAI::Internal::Type::Converter
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,50 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationServiceTierSettings = Organization::OrganizationServiceTierSettings
+
+      module Organization
+        type organization_service_tier_settings =
+          {
+            enabled_tiers: OpenAI::Models::Admin::Organization::OrganizationServiceTierSettings::enabled_tiers,
+            ?object: :"organization.service_tier_settings"
+          }
+
+        class OrganizationServiceTierSettings < OpenAI::Internal::Type::BaseModel
+          # Additional service tiers that requests in this organization can use. Use `"all"`
+          # to allow current and future tiers, or `[]` to allow only Standard. Project
+          # settings and tier eligibility still apply.
+          attr_accessor enabled_tiers: OpenAI::Models::Admin::Organization::OrganizationServiceTierSettings::enabled_tiers
+
+          attr_accessor object: :"organization.service_tier_settings"
+
+          # @param enabled_tiers
+          #   Additional service tiers that requests in this organization can use. Use `"all"`
+          #   to allow current and future tiers, or `[]` to allow only Standard. Project
+          #   settings and tier eligibility still apply.
+          def initialize: (
+            enabled_tiers: OpenAI::Models::Admin::Organization::OrganizationServiceTierSettings::enabled_tiers,
+            ?object: :"organization.service_tier_settings"
+          ) -> void
+
+          def to_hash: -> {
+            enabled_tiers: OpenAI::Models::Admin::Organization::OrganizationServiceTierSettings::enabled_tiers,
+            ?object: :"organization.service_tier_settings"
+          }
+
+          type enabled_tiers =
+            :all
+            | ::Array[OpenAI::Models::Admin::Organization::Projects::project_optional_service_tier]
+
+          module EnabledTiers
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::OrganizationServiceTierSettings::enabled_tiers]
+
+            ProjectOptionalServiceTierArray: OpenAI::Internal::Type::Converter
+          end
+        end
+      end
+    end
+  end
+end

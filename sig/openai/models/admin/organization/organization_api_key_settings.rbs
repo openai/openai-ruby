@@ -1,0 +1,82 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationAPIKeySettings = Organization::OrganizationAPIKeySettings
+
+      module Organization
+        type organization_api_key_settings =
+          {
+            creation: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation?,
+            ?object: :"organization.api_key_settings"
+          }
+
+        class OrganizationAPIKeySettings < OpenAI::Internal::Type::BaseModel
+          # Null when governance is unavailable.
+          attr_accessor creation: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation?
+
+          attr_accessor object: :"organization.api_key_settings"
+
+          # @param creation
+          #   Null when governance is unavailable.
+          def initialize: (
+            creation: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation?,
+            ?object: :"organization.api_key_settings"
+          ) -> void
+
+          def to_hash: -> {
+            creation: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation?,
+            ?object: :"organization.api_key_settings"
+          }
+
+          type creation =
+            {
+              service_account_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::ServiceAccountKeys,
+              user_owned_project_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::UserOwnedProjectKeys
+            }
+
+          class Creation < OpenAI::Internal::Type::BaseModel
+            attr_accessor service_account_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::ServiceAccountKeys
+
+            attr_accessor user_owned_project_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::UserOwnedProjectKeys
+
+            def initialize: (
+              service_account_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::ServiceAccountKeys,
+              user_owned_project_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::UserOwnedProjectKeys
+            ) -> void
+
+            def to_hash: -> {
+              service_account_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::ServiceAccountKeys,
+              user_owned_project_keys: OpenAI::Admin::Organization::OrganizationAPIKeySettings::Creation::UserOwnedProjectKeys
+            }
+
+            type service_account_keys = { allowed: bool }
+
+            class ServiceAccountKeys < OpenAI::Internal::Type::BaseModel
+              # Whether new keys of this type can be created.
+              attr_accessor allowed: bool
+
+              # @param allowed
+              #   Whether new keys of this type can be created.
+              def initialize: (allowed: bool) -> void
+
+              def to_hash: -> { allowed: bool }
+            end
+
+            type user_owned_project_keys = { allowed: bool }
+
+            class UserOwnedProjectKeys < OpenAI::Internal::Type::BaseModel
+              # Whether new keys of this type can be created.
+              attr_accessor allowed: bool
+
+              # @param allowed
+              #   Whether new keys of this type can be created.
+              def initialize: (allowed: bool) -> void
+
+              def to_hash: -> { allowed: bool }
+            end
+          end
+        end
+      end
+    end
+  end
+end
