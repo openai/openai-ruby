@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.0](https://github.com/openai/openai-ruby/compare/v1.5.0...v1.6.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** Calling `provider.region` on a custom endpoint raises `NoMethodError`. Check the provider class before calling `region`. Bucket providers still expose it. ([#1139](https://github.com/openai/openai-ruby/issues/1139))
+
+### Features
+
+* **api:** add memory and history to beta agents ([#1137](https://github.com/openai/openai-ruby/issues/1137)) ([6a0ac7f](https://github.com/openai/openai-ruby/commit/6a0ac7f60721012e978da508f296453a531cd1d9))
+* **api:** add model and token category to organization costs ([#1129](https://github.com/openai/openai-ruby/issues/1129)) ([99709e5](https://github.com/openai/openai-ruby/commit/99709e5353c75d565a28b4d34088d4d35f59b001))
+* **api:** add organization profile and policy management ([#1136](https://github.com/openai/openai-ruby/issues/1136)) ([9801d1d](https://github.com/openai/openai-ruby/commit/9801d1d6b082458b1808eb015023a0ad34cc2def))
+* **api:** add project API key status filters ([#1135](https://github.com/openai/openai-ruby/issues/1135)) ([493048e](https://github.com/openai/openai-ruby/commit/493048ea3fac575f802bea235d0e8324c1b6d0f1))
+* **api:** support custom HTTPS providers for external storage ([#1139](https://github.com/openai/openai-ruby/issues/1139)) ([5e5fb7b](https://github.com/openai/openai-ruby/commit/5e5fb7baf52fd52eb3a44f2d9262e0757bcce409))
+
+
+### Chores
+
+* **api:** clarify agent session deletion ([#1133](https://github.com/openai/openai-ruby/issues/1133)) ([b2dc130](https://github.com/openai/openai-ruby/commit/b2dc13000de33c77eb99fe04be934343bb4f1b25))
+* **deps-dev:** bump rack from 3.2.8 to 3.2.9 ([#1131](https://github.com/openai/openai-ruby/issues/1131)) ([4da5566](https://github.com/openai/openai-ruby/commit/4da5566d4ab8efbaec3e7732546c096e92ef5737))
+* **deps:** bump ruby/setup-ruby from 1.346.0 to 1.347.0 ([#1134](https://github.com/openai/openai-ruby/issues/1134)) ([3c13b44](https://github.com/openai/openai-ruby/commit/3c13b44ef9be89018b941cf568ebc46784123170))
+
 ## [1.5.0](https://github.com/openai/openai-ruby/compare/v1.4.0...v1.5.0) (2026-12-03)
 
 
