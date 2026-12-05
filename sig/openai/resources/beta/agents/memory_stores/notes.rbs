@@ -1,0 +1,48 @@
+module OpenAI
+  module Resources
+    class Beta
+      class Agents
+        class MemoryStores
+          class Notes
+            def create: (
+              String store_id,
+              content: String,
+              path: String,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Beta::Agents::MemoryStores::MemoryNote
+
+            def retrieve: (
+              String note_id,
+              store_id: String,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Beta::Agents::MemoryStores::MemoryNote
+
+            def update: (
+              String note_id,
+              store_id: String,
+              content: String,
+              expected_revision: Integer,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Beta::Agents::MemoryStores::MemoryNote
+
+            def list: (
+              String store_id,
+              ?after: String?,
+              ?limit: Integer?,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Internal::CursorPage[OpenAI::Beta::Agents::MemoryStores::MemoryNoteMetadata]
+
+            def delete: (
+              String note_id,
+              store_id: String,
+              expected_revision: Integer,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Beta::Agents::MemoryStores::MemoryNoteDeleted
+
+            def initialize: (client: OpenAI::Client) -> void
+          end
+        end
+      end
+    end
+  end
+end

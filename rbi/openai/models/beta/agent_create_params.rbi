@@ -89,7 +89,9 @@ module OpenAI
                   OpenAI::Beta::PersistedAgentToolParam::Mcp,
                   OpenAI::Beta::PersistedAgentToolParam::WebSearch,
                   OpenAI::Beta::PersistedAgentToolParam::ComputerUse,
-                  OpenAI::Beta::PersistedAgentToolParam::Automations
+                  OpenAI::Beta::PersistedAgentToolParam::Automations,
+                  OpenAI::Beta::PersistedAgentToolParam::Memory,
+                  OpenAI::Beta::PersistedAgentToolParam::History
                 )
               ]
             )
@@ -129,7 +131,9 @@ module OpenAI
                   OpenAI::Beta::PersistedAgentToolParam::Mcp::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::WebSearch::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::ComputerUse::OrHash,
-                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash
+                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::Memory::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::History::OrHash
                 )
               ]
             ),
@@ -204,7 +208,9 @@ module OpenAI
                     OpenAI::Beta::PersistedAgentToolParam::Mcp,
                     OpenAI::Beta::PersistedAgentToolParam::WebSearch,
                     OpenAI::Beta::PersistedAgentToolParam::ComputerUse,
-                    OpenAI::Beta::PersistedAgentToolParam::Automations
+                    OpenAI::Beta::PersistedAgentToolParam::Automations,
+                    OpenAI::Beta::PersistedAgentToolParam::Memory,
+                    OpenAI::Beta::PersistedAgentToolParam::History
                   )
                 ]
               ),

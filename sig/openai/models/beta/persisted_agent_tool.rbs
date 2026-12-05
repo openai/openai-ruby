@@ -9,6 +9,8 @@ module OpenAI
         | OpenAI::Beta::PersistedAgentTool::WebSearch
         | OpenAI::Beta::PersistedAgentTool::ComputerUse
         | OpenAI::Beta::PersistedAgentTool::Automations
+        | OpenAI::Beta::PersistedAgentTool::Memory
+        | OpenAI::Beta::PersistedAgentTool::History
 
       module PersistedAgentTool
         extend OpenAI::Internal::Type::Union
@@ -350,6 +352,67 @@ module OpenAI
           def initialize: (?type: :automations) -> void
 
           def to_hash: -> { ?type: :automations }
+        end
+
+        type memory =
+          {
+            instructions: String?,
+            store_id: String?,
+            ?type: :memory,
+            ?memory_store_id: String?
+          }
+
+        class Memory < OpenAI::Internal::Type::BaseModel
+          # Additional instructions for this memory store.
+          attr_accessor instructions: String?
+
+          # Share an existing store in this project, or omit to create a store for the
+          # session.
+          attr_accessor store_id: String?
+
+          # The type of the object. Always `memory`.
+          attr_accessor type: :memory
+
+          # Deprecated response alias for `store_id`.
+          attr_accessor memory_store_id: String?
+
+          # @param instructions
+          #   Additional instructions for this memory store.
+          # @param store_id
+          #   Share an existing store in this project, or omit to create a store for the
+          #   session.
+          # @param memory_store_id
+          #   Deprecated response alias for `store_id`.
+          # @param type
+          #   The type of the object. Always `memory`.
+          def initialize: (
+            instructions: String?,
+            store_id: String?,
+            ?memory_store_id: String?,
+            ?type: :memory
+          ) -> void
+
+          def to_hash: -> {
+            instructions: String?,
+            store_id: String?,
+            ?type: :memory,
+            ?memory_store_id: String?
+          }
+        end
+
+        type history = { store_id: String?, ?type: :history }
+
+        class History < OpenAI::Internal::Type::BaseModel
+          attr_accessor store_id: String?
+
+          # The type of the object. Always `history`.
+          attr_accessor type: :history
+
+          # @param type
+          #   The type of the object. Always `history`.
+          def initialize: (store_id: String?, ?type: :history) -> void
+
+          def to_hash: -> { store_id: String?, ?type: :history }
         end
 
         def self?.variants: -> ::Array[OpenAI::Models::Beta::persisted_agent_tool]

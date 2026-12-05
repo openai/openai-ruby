@@ -122,7 +122,9 @@ module OpenAI
                 OpenAI::Beta::PersistedAgentTool::Mcp::OrHash,
                 OpenAI::Beta::PersistedAgentTool::WebSearch::OrHash,
                 OpenAI::Beta::PersistedAgentTool::ComputerUse::OrHash,
-                OpenAI::Beta::PersistedAgentTool::Automations::OrHash
+                OpenAI::Beta::PersistedAgentTool::Automations::OrHash,
+                OpenAI::Beta::PersistedAgentTool::Memory::OrHash,
+                OpenAI::Beta::PersistedAgentTool::History::OrHash
               )
             ],
 

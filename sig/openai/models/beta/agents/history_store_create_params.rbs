@@ -1,0 +1,39 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        type history_store_create_params =
+          {
+            ?metadata: ::Hash[Symbol, String],
+            ?name: String,
+            ?request_options: OpenAI::request_opts
+          }
+
+        class HistoryStoreCreateParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          attr_reader metadata: ::Hash[Symbol, String]?
+
+          def metadata=: (::Hash[Symbol, String]) -> ::Hash[Symbol, String]
+
+          attr_reader name: String?
+
+          def name=: (String) -> String
+
+          def initialize: (
+            ?metadata: ::Hash[Symbol, String],
+            ?name: String,
+            ?request_options: OpenAI::request_opts
+          ) -> void
+
+          def to_hash: -> {
+            ?metadata: ::Hash[Symbol, String],
+            ?name: String,
+            ?request_options: OpenAI::RequestOptions
+          }
+        end
+      end
+    end
+  end
+end

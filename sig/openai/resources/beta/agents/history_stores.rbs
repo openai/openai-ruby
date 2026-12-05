@@ -1,0 +1,42 @@
+module OpenAI
+  module Resources
+    class Beta
+      class Agents
+        class HistoryStores
+          attr_reader sessions: OpenAI::Resources::Beta::Agents::HistoryStores::Sessions
+
+          def create: (
+            ?metadata: ::Hash[Symbol, String],
+            ?name: String,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Beta::Agents::HistoryStore
+
+          def retrieve: (
+            String store_id,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Beta::Agents::HistoryStore
+
+          def update: (
+            String store_id,
+            ?metadata: ::Hash[Symbol, String],
+            ?name: String,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Beta::Agents::HistoryStore
+
+          def list: (
+            ?limit: Integer?,
+            ?page: String?,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Internal::TokenPage[OpenAI::Beta::Agents::HistoryStore]
+
+          def delete: (
+            String store_id,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Beta::Agents::HistoryStoreDeleted
+
+          def initialize: (client: OpenAI::Client) -> void
+        end
+      end
+    end
+  end
+end

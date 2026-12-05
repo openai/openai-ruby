@@ -30,6 +30,12 @@ module OpenAI
         # Lets the agent manage its own scheduled wakeups.
         variant :automations, -> { OpenAI::Beta::PersistedAgentTool::Automations }
 
+        # Enables notes in a project-owned memory store.
+        variant :memory, -> { OpenAI::Beta::PersistedAgentTool::Memory }
+
+        # Search, list, and read indexed session history.
+        variant :history, -> { OpenAI::Beta::PersistedAgentTool::History }
+
         class Function < OpenAI::Internal::Type::BaseModel
           # @!attribute defer_loading
           #   Whether the function is deferred and discovered through tool search.
@@ -373,8 +379,74 @@ module OpenAI
           #     The type of the object. Always `automations`.
         end
 
+        class Memory < OpenAI::Internal::Type::BaseModel
+          # @!attribute instructions
+          #   Additional instructions for this memory store.
+          #
+          #   @return [String, nil]
+          required :instructions, String, nil?: true
+
+          # @!attribute store_id
+          #   Share an existing store in this project, or omit to create a store for the
+          #   session.
+          #
+          #   @return [String, nil]
+          required :store_id, String, nil?: true
+
+          # @!attribute type
+          #   The type of the object. Always `memory`.
+          #
+          #   @return [Symbol, :memory]
+          required :type, const: :memory
+
+          # @!attribute memory_store_id
+          #   @deprecated
+          #
+          #   Deprecated response alias for `store_id`.
+          #
+          #   @return [String, nil]
+          optional :memory_store_id, String, nil?: true
+
+          # @!method initialize(instructions:, store_id:, memory_store_id: nil, type: :memory)
+          #   Enables notes in a project-owned memory store.
+          #
+          #   @param instructions [String, nil]
+          #     Additional instructions for this memory store.
+          #
+          #   @param store_id [String, nil]
+          #     Share an existing store in this project, or omit to create a store for the
+          #     session.
+          #
+          #   @param memory_store_id [String, nil]
+          #     Deprecated response alias for `store_id`.
+          #
+          #   @param type [Symbol, :memory]
+          #     The type of the object. Always `memory`.
+        end
+
+        class History < OpenAI::Internal::Type::BaseModel
+          # @!attribute store_id
+          #
+          #   @return [String, nil]
+          required :store_id, String, nil?: true
+
+          # @!attribute type
+          #   The type of the object. Always `history`.
+          #
+          #   @return [Symbol, :history]
+          required :type, const: :history
+
+          # @!method initialize(store_id:, type: :history)
+          #   Search, list, and read indexed session history.
+          #
+          #   @param store_id [String, nil]
+          #
+          #   @param type [Symbol, :history]
+          #     The type of the object. Always `history`.
+        end
+
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Beta::PersistedAgentTool::Function, OpenAI::Models::Beta::PersistedAgentTool::ToolSearch, OpenAI::Models::Beta::PersistedAgentTool::ProgrammaticToolCalling, OpenAI::Models::Beta::PersistedAgentTool::Mcp, OpenAI::Models::Beta::PersistedAgentTool::WebSearch, OpenAI::Models::Beta::PersistedAgentTool::ComputerUse, OpenAI::Models::Beta::PersistedAgentTool::Automations)]
+        #   @return [Array(OpenAI::Models::Beta::PersistedAgentTool::Function, OpenAI::Models::Beta::PersistedAgentTool::ToolSearch, OpenAI::Models::Beta::PersistedAgentTool::ProgrammaticToolCalling, OpenAI::Models::Beta::PersistedAgentTool::Mcp, OpenAI::Models::Beta::PersistedAgentTool::WebSearch, OpenAI::Models::Beta::PersistedAgentTool::ComputerUse, OpenAI::Models::Beta::PersistedAgentTool::Automations, OpenAI::Models::Beta::PersistedAgentTool::Memory, OpenAI::Models::Beta::PersistedAgentTool::History)]
       end
     end
   end

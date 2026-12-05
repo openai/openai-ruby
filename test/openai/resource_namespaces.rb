@@ -40,6 +40,12 @@ module OpenAI
         module Environments
         end
 
+        module HistoryStores
+        end
+
+        module MemoryStores
+        end
+
         module Sessions
           module Subagents
             module Turns
@@ -69,6 +75,12 @@ module OpenAI
           end
 
           module Environments
+          end
+
+          module HistoryStores
+          end
+
+          module MemoryStores
           end
 
           module Sessions
@@ -145,10 +157,16 @@ module OpenAI
       module Health
       end
 
+      module HistoryStores
+      end
+
       module Jobs
       end
 
       module Live
+      end
+
+      module MemoryStores
       end
 
       module Organization

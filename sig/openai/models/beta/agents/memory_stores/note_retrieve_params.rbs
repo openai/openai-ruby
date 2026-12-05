@@ -1,0 +1,37 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module MemoryStores
+          type note_retrieve_params =
+            {
+              store_id: String,
+              note_id: String,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class NoteRetrieveParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor store_id: String
+
+            attr_accessor note_id: String
+
+            def initialize: (
+              store_id: String,
+              note_id: String,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              store_id: String,
+              note_id: String,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end

@@ -17,7 +17,9 @@ module OpenAI
             OpenAI::Beta::PersistedAgentToolParam::Mcp,
             OpenAI::Beta::PersistedAgentToolParam::WebSearch,
             OpenAI::Beta::PersistedAgentToolParam::ComputerUse,
-            OpenAI::Beta::PersistedAgentToolParam::Automations
+            OpenAI::Beta::PersistedAgentToolParam::Automations,
+            OpenAI::Beta::PersistedAgentToolParam::Memory,
+            OpenAI::Beta::PersistedAgentToolParam::History
           )
         end
 
@@ -632,6 +634,111 @@ module OpenAI
           sig do
             override.returns(
               {type: Symbol}
+            )
+          end
+          def to_hash
+          end
+
+        end
+
+        class Memory < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::PersistedAgentToolParam::Memory,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # The type of the object. Always `memory`.
+          sig { returns(Symbol) }
+          attr_accessor :type
+
+          # Additional instructions for this memory store.
+          sig { returns(T.nilable(String)) }
+          attr_accessor :instructions
+
+          # Share an existing store in this project, or omit to create a store for the
+          # session.
+          sig { returns(T.nilable(String)) }
+          attr_accessor :store_id
+
+          # Enables notes in a project-owned memory store.
+          sig do
+            params(
+
+              instructions: T.nilable(String),
+
+              store_id: T.nilable(String),
+
+              type: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Additional instructions for this memory store.
+            instructions: nil,
+
+            # Share an existing store in this project, or omit to create a store for the
+            # session.
+            store_id: nil,
+
+            # The type of the object. Always `memory`.
+
+            type: :memory
+          )
+          end
+
+          sig do
+            override.returns(
+              {type: Symbol, instructions: T.nilable(String), store_id: T.nilable(String)}
+            )
+          end
+          def to_hash
+          end
+
+        end
+
+        class History < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::PersistedAgentToolParam::History,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # The type of the object. Always `history`.
+          sig { returns(Symbol) }
+          attr_accessor :type
+
+          # Reuse a project-owned history store, or omit to create one.
+          sig { returns(T.nilable(String)) }
+          attr_accessor :store_id
+
+          # Search, list, and read indexed session history.
+          sig do
+            params(
+
+              store_id: T.nilable(String),
+
+              type: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Reuse a project-owned history store, or omit to create one.
+            store_id: nil,
+
+            # The type of the object. Always `history`.
+
+            type: :history
+          )
+          end
+
+          sig do
+            override.returns(
+              {type: Symbol, store_id: T.nilable(String)}
             )
           end
           def to_hash

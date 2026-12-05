@@ -1,0 +1,42 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module MemoryStores
+          type note_create_params =
+            {
+              store_id: String,
+              content: String,
+              path: String,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class NoteCreateParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor store_id: String
+
+            attr_accessor content: String
+
+            attr_accessor path: String
+
+            def initialize: (
+              store_id: String,
+              content: String,
+              path: String,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              store_id: String,
+              content: String,
+              path: String,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end
