@@ -46,12 +46,18 @@ module OpenAI
           attr_writer :end_time
 
           # Group the costs by the specified fields. Supported fields include `project_id`,
-          # `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining
-          # `user_id` with `project_id` grouping or the `project_ids` filter depends on the
-          # organization and requested time range. Unsupported combinations return HTTP 400.
-          # When grouped by `api_source`, results use `agents_api` for attributed Agents API
-          # activity and `unlabeled` for all other activity. Without source grouping,
-          # `api_source` is null.
+          # `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`.
+          # Support for combining `user_id` with `project_id` grouping or the `project_ids`
+          # filter depends on the organization and requested time range. Unsupported
+          # combinations return HTTP 400. When grouped by `api_source`, results use
+          # `agents_api` for attributed Agents API activity and `unlabeled` for all other
+          # activity. Without source grouping, `api_source` is null. When grouped by
+          # `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
+          # applicable window is available. Without window grouping, `completion_window` is
+          # null. Unlabeled does not imply Standard traffic. The field may be omitted when
+          # completion-window reporting is unavailable. Batch's 24h window and legacy Flex
+          # scheduling are not included. Existing line item names and exact-name filters are
+          # unchanged. Keep the same grouping and filters when following `next_page`.
           sig { returns(T.nilable(T::Array[OpenAI::Admin::Organization::UsageCostsParams::GroupBy::OrSymbol])) }
           attr_reader :group_by
 
@@ -130,12 +136,18 @@ module OpenAI
             end_time: nil,
 
             # Group the costs by the specified fields. Supported fields include `project_id`,
-            # `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining
-            # `user_id` with `project_id` grouping or the `project_ids` filter depends on the
-            # organization and requested time range. Unsupported combinations return HTTP 400.
-            # When grouped by `api_source`, results use `agents_api` for attributed Agents API
-            # activity and `unlabeled` for all other activity. Without source grouping,
-            # `api_source` is null.
+            # `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`.
+            # Support for combining `user_id` with `project_id` grouping or the `project_ids`
+            # filter depends on the organization and requested time range. Unsupported
+            # combinations return HTTP 400. When grouped by `api_source`, results use
+            # `agents_api` for attributed Agents API activity and `unlabeled` for all other
+            # activity. Without source grouping, `api_source` is null. When grouped by
+            # `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
+            # applicable window is available. Without window grouping, `completion_window` is
+            # null. Unlabeled does not imply Standard traffic. The field may be omitted when
+            # completion-window reporting is unavailable. Batch's 24h window and legacy Flex
+            # scheduling are not included. Existing line item names and exact-name filters are
+            # unchanged. Keep the same grouping and filters when following `next_page`.
             group_by: nil,
 
             # A limit on the number of buckets to be returned. Limit can range between 1 and
@@ -204,6 +216,10 @@ module OpenAI
             LINE_ITEM = T.let(:line_item, OpenAI::Admin::Organization::UsageCostsParams::GroupBy::TaggedSymbol)
             API_KEY_ID = T.let(:api_key_id, OpenAI::Admin::Organization::UsageCostsParams::GroupBy::TaggedSymbol)
             API_SOURCE = T.let(:api_source, OpenAI::Admin::Organization::UsageCostsParams::GroupBy::TaggedSymbol)
+            COMPLETION_WINDOW = T.let(
+              :completion_window,
+              OpenAI::Admin::Organization::UsageCostsParams::GroupBy::TaggedSymbol
+            )
 
             sig { override.returns(T::Array[OpenAI::Admin::Organization::UsageCostsParams::GroupBy::TaggedSymbol]) }
             def self.values

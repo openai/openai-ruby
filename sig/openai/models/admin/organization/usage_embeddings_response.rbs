@@ -89,6 +89,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageEmbeddingsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?:input_cache_write_12h_tokens => Integer,
                   ?:input_cache_write_30m_tokens => Integer?,
@@ -138,6 +139,8 @@ module OpenAI
                 # When `group_by=batch`, this field tells whether the grouped usage result is
                 # batch or not.
                 attr_accessor batch: bool?
+
+                attr_accessor completion_window: String?
 
                 # The aggregated number of uncached audio input tokens used.
                 attr_reader input_audio_tokens: Integer?
@@ -321,6 +324,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageEmbeddingsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?input_cache_write_12h_tokens: Integer,
                   ?input_cache_write_30m_tokens: Integer?,
@@ -350,6 +354,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageEmbeddingsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?:input_cache_write_12h_tokens => Integer,
                   ?:input_cache_write_30m_tokens => Integer?,

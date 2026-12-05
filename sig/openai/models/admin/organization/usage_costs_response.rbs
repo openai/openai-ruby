@@ -4,14 +4,14 @@ module OpenAI
       module Organization
         type usage_costs_response =
           {
-            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
           }
 
         class UsageCostsResponse < OpenAI::Internal::Type::BaseModel
-          attr_accessor data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data]
+          attr_accessor data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data]
 
           attr_accessor has_more: bool
 
@@ -20,14 +20,14 @@ module OpenAI
           attr_accessor object: :page
 
           def initialize: (
-            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
           ) -> void
 
           def to_hash: -> {
-            data: ::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
+            data: ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
             has_more: bool,
             next_page: String?,
             ?object: :page
@@ -65,17 +65,17 @@ module OpenAI
             }
 
             type result =
-              OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
-              | OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
+              OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
+              | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
 
             module Result
               extend OpenAI::Internal::Type::Union
@@ -89,6 +89,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?:input_cache_write_12h_tokens => Integer,
                   ?:input_cache_write_30m_tokens => Integer?,
@@ -138,6 +139,8 @@ module OpenAI
                 # When `group_by=batch`, this field tells whether the grouped usage result is
                 # batch or not.
                 attr_accessor batch: bool?
+
+                attr_accessor completion_window: String?
 
                 # The aggregated number of uncached audio input tokens used.
                 attr_reader input_audio_tokens: Integer?
@@ -321,6 +324,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?input_cache_write_12h_tokens: Integer,
                   ?input_cache_write_30m_tokens: Integer?,
@@ -350,6 +354,7 @@ module OpenAI
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::api_source?,
                   ?batch: bool?,
+                  ?completion_window: String?,
                   ?input_audio_tokens: Integer,
                   ?:input_cache_write_12h_tokens => Integer,
                   ?:input_cache_write_30m_tokens => Integer?,
@@ -1013,9 +1018,10 @@ module OpenAI
               type organization_costs_result =
                 {
                   ?object: :"organization.costs.result",
-                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
+                  ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
                   ?project_id: String?,
@@ -1029,12 +1035,12 @@ module OpenAI
                 attr_accessor object: :"organization.costs.result"
 
                 # The monetary value in its associated currency.
-                attr_reader amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount?
+                attr_reader amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount?
 
                 # The monetary value in its associated currency.
                 def amount=: (
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
-                ) -> OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                ) -> OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
 
                 # When `group_by=api_key_id`, this field provides the API Key ID of the grouped
                 # costs result.
@@ -1045,6 +1051,11 @@ module OpenAI
                 # attribution, including historical and unknown origins. Unlabeled does not imply
                 # direct API usage. Without source grouping, this field is null.
                 attr_accessor api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?
+
+                # The background completion window for this result. When group_by includes
+                # completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                # does not apply. Otherwise, the value is null.
+                attr_accessor completion_window: String?
 
                 # When `group_by=line_item`, this field provides the line item of the grouped
                 # costs result.
@@ -1090,6 +1101,10 @@ module OpenAI
                 #   activity and `unlabeled` includes all records without published source
                 #   attribution, including historical and unknown origins. Unlabeled does not imply
                 #   direct API usage. Without source grouping, this field is null.
+                # @param completion_window
+                #   The background completion window for this result. When group_by includes
+                #   completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                #   does not apply. Otherwise, the value is null.
                 # @param line_item
                 #   When `group_by=line_item`, this field provides the line item of the grouped
                 #   costs result.
@@ -1118,9 +1133,10 @@ module OpenAI
                 #   When `group_by=user_id`, this field provides the user ID of the grouped costs
                 #   result.
                 def initialize: (
-                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
+                  ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
                   ?project_id: String?,
@@ -1133,9 +1149,10 @@ module OpenAI
 
                 def to_hash: -> {
                   ?object: :"organization.costs.result",
-                  ?amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                  ?amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                   ?api_key_id: String?,
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
+                  ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
                   ?project_id: String?,

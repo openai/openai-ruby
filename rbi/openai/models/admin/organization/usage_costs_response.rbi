@@ -11,12 +11,12 @@ module OpenAI
 
           OrHash = T.type_alias do
             T.any(
-              OpenAI::Admin::Organization::UsageCostsResponse,
+              OpenAI::Models::Admin::Organization::UsageCostsResponse,
               OpenAI::Internal::AnyHash
             )
           end
 
-          sig { returns(T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data]) }
+          sig { returns(T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data]) }
           attr_accessor :data
 
           sig { returns(T::Boolean) }
@@ -31,7 +31,7 @@ module OpenAI
           sig do
             params(
 
-              data: T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data::OrHash],
+              data: T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::OrHash],
 
               has_more: T::Boolean,
 
@@ -56,7 +56,7 @@ module OpenAI
           sig do
             override.returns(
               {
-                data: T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data],
+                data: T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data],
                 has_more: T::Boolean,
                 next_page: T.nilable(String),
                 object: Symbol
@@ -69,7 +69,7 @@ module OpenAI
           class Data < OpenAI::Internal::Type::BaseModel
             OrHash = T.type_alias do
               T.any(
-                OpenAI::Admin::Organization::UsageCostsResponse::Data,
+                OpenAI::Models::Admin::Organization::UsageCostsResponse::Data,
                 OpenAI::Internal::AnyHash
               )
             end
@@ -80,7 +80,7 @@ module OpenAI
             sig { returns(Symbol) }
             attr_accessor :object
 
-            sig { returns(T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::Variants]) }
+            sig { returns(T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::Variants]) }
             attr_accessor :results
 
             sig { returns(Integer) }
@@ -93,17 +93,17 @@ module OpenAI
 
                 results: T::Array[
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::OrHash,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::OrHash
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::OrHash,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::OrHash
                   )
                 ],
 
@@ -130,7 +130,7 @@ module OpenAI
                 {
                   end_time: Integer,
                   object: Symbol,
-                  results: T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::Variants],
+                  results: T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::Variants],
                   start_time: Integer
                 }
               )
@@ -144,24 +144,24 @@ module OpenAI
 
               Variants = T.type_alias {
                 T.any(
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult,
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult,
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult
                 )
               }
 
               class OrganizationUsageCompletionsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -197,7 +197,7 @@ module OpenAI
                 sig {
                   returns(
                     T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                     )
                   )
                 }
@@ -207,6 +207,9 @@ module OpenAI
                 # batch or not.
                 sig { returns(T.nilable(T::Boolean)) }
                 attr_accessor :batch
+
+                sig { returns(T.nilable(String)) }
+                attr_accessor :completion_window
 
                 # The aggregated number of uncached audio input tokens used.
                 sig { returns(T.nilable(Integer)) }
@@ -342,10 +345,12 @@ module OpenAI
                     api_key_id: T.nilable(String),
 
                     api_source: T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::OrSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::OrSymbol
                     ),
 
                     batch: T.nilable(T::Boolean),
+
+                    completion_window: T.nilable(String),
 
                     input_audio_tokens: Integer,
 
@@ -415,6 +420,8 @@ module OpenAI
                   # When `group_by=batch`, this field tells whether the grouped usage result is
                   # batch or not.
                   batch: nil,
+
+                  completion_window: nil,
 
                   # The aggregated number of uncached audio input tokens used.
                   input_audio_tokens: nil,
@@ -493,9 +500,10 @@ module OpenAI
                       output_tokens: Integer,
                       api_key_id: T.nilable(String),
                       api_source: T.nilable(
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                       ),
                       batch: T.nilable(T::Boolean),
+                      completion_window: T.nilable(String),
                       input_audio_tokens: Integer,
                       input_cache_write_12h_tokens: Integer,
                       input_cache_write_30m_tokens: T.nilable(Integer),
@@ -530,24 +538,24 @@ module OpenAI
                   TaggedSymbol = T.type_alias {
                     T.all(
                       Symbol,
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
                     )
                   }
                   OrSymbol = T.type_alias { T.any(Symbol, String) }
 
                   AGENTS_API = T.let(
                     :agents_api,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                   )
                   UNLABELED = T.let(
                     :unlabeled,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                   )
 
                   sig {
                     override.returns(
                       T::Array[
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                       ]
                     )
                   }
@@ -559,7 +567,7 @@ module OpenAI
               class OrganizationUsageEmbeddingsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -664,7 +672,7 @@ module OpenAI
               class OrganizationUsageModerationsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -769,7 +777,7 @@ module OpenAI
               class OrganizationUsageImagesResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -898,7 +906,7 @@ module OpenAI
               class OrganizationUsageAudioSpeechesResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1003,7 +1011,7 @@ module OpenAI
               class OrganizationUsageAudioTranscriptionsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1108,7 +1116,7 @@ module OpenAI
               class OrganizationUsageVectorStoresResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1163,7 +1171,7 @@ module OpenAI
               class OrganizationUsageCodeInterpreterSessionsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1219,7 +1227,7 @@ module OpenAI
               class OrganizationUsageFileSearchesResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1314,7 +1322,7 @@ module OpenAI
               class OrganizationUsageWebSearchesResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1342,7 +1350,7 @@ module OpenAI
                 sig {
                   returns(
                     T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
                     )
                   )
                 }
@@ -1379,7 +1387,7 @@ module OpenAI
                     api_key_id: T.nilable(String),
 
                     api_source: T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::OrSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::OrSymbol
                     ),
 
                     context_level: T.nilable(String),
@@ -1440,7 +1448,7 @@ module OpenAI
                       object: Symbol,
                       api_key_id: T.nilable(String),
                       api_source: T.nilable(
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
                       ),
                       context_level: T.nilable(String),
                       model: T.nilable(String),
@@ -1462,24 +1470,24 @@ module OpenAI
                   TaggedSymbol = T.type_alias {
                     T.all(
                       Symbol,
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
                     )
                   }
                   OrSymbol = T.type_alias { T.any(Symbol, String) }
 
                   AGENTS_API = T.let(
                     :agents_api,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
                   )
                   UNLABELED = T.let(
                     :unlabeled,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
                   )
 
                   sig {
                     override.returns(
                       T::Array[
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource::TaggedSymbol
                       ]
                     )
                   }
@@ -1491,7 +1499,7 @@ module OpenAI
               class OrganizationCostsResult < OpenAI::Internal::Type::BaseModel
                 OrHash = T.type_alias do
                   T.any(
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult,
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult,
                     OpenAI::Internal::AnyHash
                   )
                 end
@@ -1503,7 +1511,7 @@ module OpenAI
                 sig {
                   returns(
                     T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
                     )
                   )
                 }
@@ -1511,7 +1519,7 @@ module OpenAI
 
                 sig {
                   params(
-                    amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount::OrHash
+                    amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount::OrHash
                   )
                     .void
                 }
@@ -1529,11 +1537,17 @@ module OpenAI
                 sig {
                   returns(
                     T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
                     )
                   )
                 }
                 attr_accessor :api_source
+
+                # The background completion window for this result. When group_by includes
+                # completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                # does not apply. Otherwise, the value is null.
+                sig { returns(T.nilable(String)) }
+                attr_accessor :completion_window
 
                 # When `group_by=line_item`, this field provides the line item of the grouped
                 # costs result.
@@ -1580,13 +1594,15 @@ module OpenAI
                 sig do
                   params(
 
-                    amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount::OrHash,
+                    amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount::OrHash,
 
                     api_key_id: T.nilable(String),
 
                     api_source: T.nilable(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::OrSymbol
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::OrSymbol
                     ),
+
+                    completion_window: T.nilable(String),
 
                     line_item: T.nilable(String),
 
@@ -1620,6 +1636,11 @@ module OpenAI
                   # attribution, including historical and unknown origins. Unlabeled does not imply
                   # direct API usage. Without source grouping, this field is null.
                   api_source: nil,
+
+                  # The background completion window for this result. When group_by includes
+                  # completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                  # does not apply. Otherwise, the value is null.
+                  completion_window: nil,
 
                   # When `group_by=line_item`, this field provides the line item of the grouped
                   # costs result.
@@ -1663,11 +1684,12 @@ module OpenAI
                   override.returns(
                     {
                       object: Symbol,
-                      amount: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                      amount: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                       api_key_id: T.nilable(String),
                       api_source: T.nilable(
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
                       ),
+                      completion_window: T.nilable(String),
                       line_item: T.nilable(String),
                       model: T.nilable(String),
                       project_id: T.nilable(String),
@@ -1684,7 +1706,7 @@ module OpenAI
                 class Amount < OpenAI::Internal::Type::BaseModel
                   OrHash = T.type_alias do
                     T.any(
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount,
                       OpenAI::Internal::AnyHash
                     )
                   end
@@ -1744,24 +1766,24 @@ module OpenAI
                   TaggedSymbol = T.type_alias {
                     T.all(
                       Symbol,
-                      OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
                     )
                   }
                   OrSymbol = T.type_alias { T.any(Symbol, String) }
 
                   AGENTS_API = T.let(
                     :agents_api,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
                   )
                   UNLABELED = T.let(
                     :unlabeled,
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
                   )
 
                   sig {
                     override.returns(
                       T::Array[
-                        OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource::TaggedSymbol
                       ]
                     )
                   }
@@ -1771,7 +1793,9 @@ module OpenAI
               end
 
               sig {
-                override.returns(T::Array[OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::Variants])
+                override.returns(
+                  T::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::Variants]
+                )
               }
               def self.variants
               end

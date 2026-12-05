@@ -212,6 +212,9 @@ module OpenAI
                 sig { returns(T.nilable(T::Boolean)) }
                 attr_accessor :batch
 
+                sig { returns(T.nilable(String)) }
+                attr_accessor :completion_window
+
                 # The aggregated number of uncached audio input tokens used.
                 sig { returns(T.nilable(Integer)) }
                 attr_reader :input_audio_tokens
@@ -351,6 +354,8 @@ module OpenAI
 
                     batch: T.nilable(T::Boolean),
 
+                    completion_window: T.nilable(String),
+
                     input_audio_tokens: Integer,
 
                     input_cache_write_12h_tokens: Integer,
@@ -419,6 +424,8 @@ module OpenAI
                   # When `group_by=batch`, this field tells whether the grouped usage result is
                   # batch or not.
                   batch: nil,
+
+                  completion_window: nil,
 
                   # The aggregated number of uncached audio input tokens used.
                   input_audio_tokens: nil,
@@ -500,6 +507,7 @@ module OpenAI
                         OpenAI::Models::Admin::Organization::UsageVectorStoresResponse::Data::Result::OrganizationUsageCompletionsResult::APISource::TaggedSymbol
                       ),
                       batch: T.nilable(T::Boolean),
+                      completion_window: T.nilable(String),
                       input_audio_tokens: Integer,
                       input_cache_write_12h_tokens: Integer,
                       input_cache_write_30m_tokens: T.nilable(Integer),
