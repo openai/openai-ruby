@@ -1,0 +1,45 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module HistoryStores
+          type session_list_params =
+            {
+              store_id: String,
+              ?limit: Integer?,
+              ?page: String?,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class SessionListParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor store_id: String
+
+            attr_accessor limit: Integer?
+
+            # Pass the next cursor from the previous page, even if that page was empty.
+            attr_accessor page: String?
+
+            # @param page
+            #   Pass the next cursor from the previous page, even if that page was empty.
+            def initialize: (
+              store_id: String,
+              ?limit: Integer?,
+              ?page: String?,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              store_id: String,
+              ?limit: Integer?,
+              ?page: String?,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end

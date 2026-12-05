@@ -1,0 +1,38 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        type history_store_list_params =
+          {
+            ?limit: Integer?,
+            ?page: String?,
+            ?request_options: OpenAI::request_opts
+          }
+
+        class HistoryStoreListParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          attr_accessor limit: Integer?
+
+          # Pass the next cursor from the previous page, even if that page was empty.
+          attr_accessor page: String?
+
+          # @param page
+          #   Pass the next cursor from the previous page, even if that page was empty.
+          def initialize: (
+            ?limit: Integer?,
+            ?page: String?,
+            ?request_options: OpenAI::request_opts
+          ) -> void
+
+          def to_hash: -> {
+            ?limit: Integer?,
+            ?page: String?,
+            ?request_options: OpenAI::RequestOptions
+          }
+        end
+      end
+    end
+  end
+end

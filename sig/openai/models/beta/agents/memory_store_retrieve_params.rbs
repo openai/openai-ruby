@@ -1,0 +1,27 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        type memory_store_retrieve_params =
+          { store_id: String, ?request_options: OpenAI::request_opts }
+
+        class MemoryStoreRetrieveParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          attr_accessor store_id: String
+
+          def initialize: (
+            store_id: String,
+            ?request_options: OpenAI::request_opts
+          ) -> void
+
+          def to_hash: -> {
+            store_id: String,
+            ?request_options: OpenAI::RequestOptions
+          }
+        end
+      end
+    end
+  end
+end

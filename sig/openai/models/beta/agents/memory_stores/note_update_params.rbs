@@ -1,0 +1,47 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module MemoryStores
+          type note_update_params =
+            {
+              store_id: String,
+              note_id: String,
+              content: String,
+              expected_revision: Integer,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class NoteUpdateParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor store_id: String
+
+            attr_accessor note_id: String
+
+            attr_accessor content: String
+
+            attr_accessor expected_revision: Integer
+
+            def initialize: (
+              store_id: String,
+              note_id: String,
+              content: String,
+              expected_revision: Integer,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              store_id: String,
+              note_id: String,
+              content: String,
+              expected_revision: Integer,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end

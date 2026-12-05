@@ -1,0 +1,19 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        type history_store_deleted = { id: String, deleted: bool }
+
+        class HistoryStoreDeleted < OpenAI::Internal::Type::BaseModel
+          attr_accessor id: String
+
+          attr_accessor deleted: bool
+
+          def initialize: (id: String, deleted: bool) -> void
+
+          def to_hash: -> { id: String, deleted: bool }
+        end
+      end
+    end
+  end
+end

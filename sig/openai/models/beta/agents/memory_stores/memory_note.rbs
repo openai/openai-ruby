@@ -1,0 +1,51 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module MemoryStores
+          type memory_note =
+            {
+              id: String,
+              content: String,
+              created_at: Integer,
+              path: String,
+              revision: Integer,
+              updated_at: Integer
+            }
+
+          class MemoryNote < OpenAI::Internal::Type::BaseModel
+            attr_accessor id: String
+
+            attr_accessor content: String
+
+            attr_accessor created_at: Integer
+
+            attr_accessor path: String
+
+            attr_accessor revision: Integer
+
+            attr_accessor updated_at: Integer
+
+            def initialize: (
+              id: String,
+              content: String,
+              created_at: Integer,
+              path: String,
+              revision: Integer,
+              updated_at: Integer
+            ) -> void
+
+            def to_hash: -> {
+              id: String,
+              content: String,
+              created_at: Integer,
+              path: String,
+              revision: Integer,
+              updated_at: Integer
+            }
+          end
+        end
+      end
+    end
+  end
+end

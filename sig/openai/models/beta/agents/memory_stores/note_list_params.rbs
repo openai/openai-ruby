@@ -1,0 +1,42 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module MemoryStores
+          type note_list_params =
+            {
+              store_id: String,
+              ?after: String?,
+              ?limit: Integer?,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class NoteListParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor store_id: String
+
+            attr_accessor after: String?
+
+            attr_accessor limit: Integer?
+
+            def initialize: (
+              store_id: String,
+              ?after: String?,
+              ?limit: Integer?,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              store_id: String,
+              ?after: String?,
+              ?limit: Integer?,
+              ?request_options: OpenAI::RequestOptions
+            }
+          end
+        end
+      end
+    end
+  end
+end

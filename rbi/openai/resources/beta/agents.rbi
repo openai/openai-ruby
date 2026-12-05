@@ -19,6 +19,12 @@ module OpenAI
         sig { returns(OpenAI::Resources::Beta::Agents::Sessions) }
         attr_reader :sessions
 
+        sig { returns(OpenAI::Resources::Beta::Agents::HistoryStores) }
+        attr_reader :history_stores
+
+        sig { returns(OpenAI::Resources::Beta::Agents::MemoryStores) }
+        attr_reader :memory_stores
+
         # Creates a reusable agent without storing credentials. See
         # [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
         sig {
@@ -42,7 +48,9 @@ module OpenAI
                   OpenAI::Beta::PersistedAgentToolParam::Mcp::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::WebSearch::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::ComputerUse::OrHash,
-                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash
+                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::Memory::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::History::OrHash
                 )
               ]
             ),
@@ -116,7 +124,9 @@ module OpenAI
                   OpenAI::Beta::PersistedAgentToolParam::Mcp::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::WebSearch::OrHash,
                   OpenAI::Beta::PersistedAgentToolParam::ComputerUse::OrHash,
-                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash
+                  OpenAI::Beta::PersistedAgentToolParam::Automations::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::Memory::OrHash,
+                  OpenAI::Beta::PersistedAgentToolParam::History::OrHash
                 )
               ]
             ),

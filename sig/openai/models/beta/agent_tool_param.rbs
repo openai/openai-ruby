@@ -9,6 +9,8 @@ module OpenAI
         | OpenAI::Beta::AgentToolParam::WebSearch
         | OpenAI::Beta::AgentToolParam::ComputerUse
         | OpenAI::Beta::AgentToolParam::Automations
+        | OpenAI::Beta::AgentToolParam::Memory
+        | OpenAI::Beta::AgentToolParam::History
 
       module AgentToolParam
         extend OpenAI::Internal::Type::Union
@@ -385,6 +387,58 @@ module OpenAI
           def initialize: (?type: :automations) -> void
 
           def to_hash: -> { ?type: :automations }
+        end
+
+        type memory =
+          { ?type: :memory, ?instructions: String?, ?store_id: String? }
+
+        class Memory < OpenAI::Internal::Type::BaseModel
+          # The type of the object. Always `memory`.
+          attr_accessor type: :memory
+
+          # Additional instructions for this memory store.
+          attr_accessor instructions: String?
+
+          # Share an existing store in this project, or omit to create a store for the
+          # session.
+          attr_accessor store_id: String?
+
+          # @param instructions
+          #   Additional instructions for this memory store.
+          # @param store_id
+          #   Share an existing store in this project, or omit to create a store for the
+          #   session.
+          # @param type
+          #   The type of the object. Always `memory`.
+          def initialize: (
+            ?instructions: String?,
+            ?store_id: String?,
+            ?type: :memory
+          ) -> void
+
+          def to_hash: -> {
+            ?type: :memory,
+            ?instructions: String?,
+            ?store_id: String?
+          }
+        end
+
+        type history = { ?type: :history, ?store_id: String? }
+
+        class History < OpenAI::Internal::Type::BaseModel
+          # The type of the object. Always `history`.
+          attr_accessor type: :history
+
+          # Reuse a project-owned history store, or omit to create one.
+          attr_accessor store_id: String?
+
+          # @param store_id
+          #   Reuse a project-owned history store, or omit to create one.
+          # @param type
+          #   The type of the object. Always `history`.
+          def initialize: (?store_id: String?, ?type: :history) -> void
+
+          def to_hash: -> { ?type: :history, ?store_id: String? }
         end
 
         def self?.variants: -> ::Array[OpenAI::Models::Beta::agent_tool_param]

@@ -1,0 +1,20 @@
+module OpenAI
+  module Resources
+    class Beta
+      class Agents
+        class HistoryStores
+          class Sessions
+            def list: (
+              String store_id,
+              ?limit: Integer?,
+              ?page: String?,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Internal::TokenPage[OpenAI::Beta::AgentSession]
+
+            def initialize: (client: OpenAI::Client) -> void
+          end
+        end
+      end
+    end
+  end
+end

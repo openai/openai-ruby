@@ -311,7 +311,9 @@ module OpenAI
                   OpenAI::Beta::AgentTool::Mcp::OrHash,
                   OpenAI::Beta::AgentTool::WebSearch::OrHash,
                   OpenAI::Beta::AgentTool::ComputerUse::OrHash,
-                  OpenAI::Beta::AgentTool::Automations::OrHash
+                  OpenAI::Beta::AgentTool::Automations::OrHash,
+                  OpenAI::Beta::AgentTool::Memory::OrHash,
+                  OpenAI::Beta::AgentTool::History::OrHash
                 )
               ],
 

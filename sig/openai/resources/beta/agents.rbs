@@ -10,6 +10,10 @@ module OpenAI
 
         attr_reader sessions: OpenAI::Resources::Beta::Agents::Sessions
 
+        attr_reader history_stores: OpenAI::Resources::Beta::Agents::HistoryStores
+
+        attr_reader memory_stores: OpenAI::Resources::Beta::Agents::MemoryStores
+
         def create: (
           model: String,
           ?compaction: OpenAI::Beta::AgentCreateParams::Compaction?,

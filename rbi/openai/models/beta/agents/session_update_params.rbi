@@ -181,7 +181,9 @@ module OpenAI
                       OpenAI::Beta::AgentToolParam::Mcp,
                       OpenAI::Beta::AgentToolParam::WebSearch,
                       OpenAI::Beta::AgentToolParam::ComputerUse,
-                      OpenAI::Beta::AgentToolParam::Automations
+                      OpenAI::Beta::AgentToolParam::Automations,
+                      OpenAI::Beta::AgentToolParam::Memory,
+                      OpenAI::Beta::AgentToolParam::History
                     )
                   ]
                 )
@@ -208,7 +210,9 @@ module OpenAI
                       OpenAI::Beta::AgentToolParam::Mcp::OrHash,
                       OpenAI::Beta::AgentToolParam::WebSearch::OrHash,
                       OpenAI::Beta::AgentToolParam::ComputerUse::OrHash,
-                      OpenAI::Beta::AgentToolParam::Automations::OrHash
+                      OpenAI::Beta::AgentToolParam::Automations::OrHash,
+                      OpenAI::Beta::AgentToolParam::Memory::OrHash,
+                      OpenAI::Beta::AgentToolParam::History::OrHash
                     )
                   ]
                 )
@@ -249,7 +253,9 @@ module OpenAI
                         OpenAI::Beta::AgentToolParam::Mcp,
                         OpenAI::Beta::AgentToolParam::WebSearch,
                         OpenAI::Beta::AgentToolParam::ComputerUse,
-                        OpenAI::Beta::AgentToolParam::Automations
+                        OpenAI::Beta::AgentToolParam::Automations,
+                        OpenAI::Beta::AgentToolParam::Memory,
+                        OpenAI::Beta::AgentToolParam::History
                       )
                     ]
                   )
