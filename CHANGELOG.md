@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/openai/openai-ruby/compare/v1.6.0...v1.7.0) (2026-12-05)
+
+
+### Features
+
+* **api:** group Completions usage and costs by completion window ([#1140](https://github.com/openai/openai-ruby/issues/1140)) ([2dcad5f](https://github.com/openai/openai-ruby/commit/2dcad5f1f56746d11266c9fa4e652ee55eb59b9f))
+
 ## [1.6.0](https://github.com/openai/openai-ruby/compare/v1.5.0...v1.6.0) (2026-12-05)
 
 
