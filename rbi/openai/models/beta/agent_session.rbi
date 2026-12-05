@@ -65,8 +65,8 @@ module OpenAI
         sig { returns(OpenAI::Beta::AgentSession::Status::TaggedSymbol) }
         attr_accessor :status
 
-        # Best-effort token usage for the session, or null if unknown. Recorded usage may
-        # change.
+        # Best-effort token usage for the session, including its subagents, or null if
+        # unknown. Recorded usage may change.
         sig { returns(T.nilable(OpenAI::Beta::TokenUsage)) }
         attr_reader :usage
 
@@ -172,8 +172,8 @@ module OpenAI
           # The current status of the session.
           status:,
 
-          # Best-effort token usage for the session, or null if unknown. Recorded usage may
-          # change.
+          # Best-effort token usage for the session, including its subagents, or null if
+          # unknown. Recorded usage may change.
           usage:,
 
           # The IDs of vaults made available to the session.
@@ -1139,7 +1139,8 @@ module OpenAI
             )
           end
 
-          # Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          # Best-effort recorded spend for the session, including its subagents, floored to
+          # whole USD cents. Null when unavailable.
           sig { returns(T.nilable(Integer)) }
           attr_accessor :consumed
 
@@ -1160,7 +1161,8 @@ module OpenAI
           end
           def self.new(
 
-            # Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+            # Best-effort recorded spend for the session, including its subagents, floored to
+            # whole USD cents. Null when unavailable.
             consumed:,
 
             # The configured positive limit in USD cents, or null when unlimited.
