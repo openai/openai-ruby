@@ -20,7 +20,8 @@ class OpenAI::Test::Resources::Beta::Agents::Sessions::SubagentsTest < OpenAI::T
           opened_at: Integer,
           parent_agent_id: String,
           session_id: String,
-          status: OpenAI::Beta::Subagent::Status
+          status: OpenAI::Beta::Subagent::Status,
+          usage: OpenAI::Beta::TokenUsage | nil
         }
     end
   end
@@ -50,7 +51,8 @@ class OpenAI::Test::Resources::Beta::Agents::Sessions::SubagentsTest < OpenAI::T
           opened_at: Integer,
           parent_agent_id: String,
           session_id: String,
-          status: OpenAI::Beta::Subagent::Status
+          status: OpenAI::Beta::Subagent::Status,
+          usage: OpenAI::Beta::TokenUsage | nil
         }
     end
   end

@@ -55,8 +55,8 @@ module OpenAI
         # The current status of the session.
         attr_accessor status: OpenAI::Models::Beta::AgentSession::status
 
-        # Best-effort token usage for the session, or null if unknown. Recorded usage may
-        # change.
+        # Best-effort token usage for the session, including its subagents, or null if
+        # unknown. Recorded usage may change.
         attr_accessor usage: OpenAI::Beta::TokenUsage?
 
         # The IDs of vaults made available to the session.
@@ -97,8 +97,8 @@ module OpenAI
         # @param status
         #   The current status of the session.
         # @param usage
-        #   Best-effort token usage for the session, or null if unknown. Recorded usage may
-        #   change.
+        #   Best-effort token usage for the session, including its subagents, or null if
+        #   unknown. Recorded usage may change.
         # @param vault_ids
         #   The IDs of vaults made available to the session.
         # @param prompt_cache_options
@@ -693,14 +693,16 @@ module OpenAI
         type spend_control = { consumed: Integer?, limit: Integer? }
 
         class SpendControl < OpenAI::Internal::Type::BaseModel
-          # Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          # Best-effort recorded spend for the session, including its subagents, floored to
+          # whole USD cents. Null when unavailable.
           attr_accessor consumed: Integer?
 
           # The configured positive limit in USD cents, or null when unlimited.
           attr_accessor limit: Integer?
 
           # @param consumed
-          #   Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          #   Best-effort recorded spend for the session, including its subagents, floored to
+          #   whole USD cents. Null when unavailable.
           # @param limit
           #   The configured positive limit in USD cents, or null when unlimited.
           def initialize: (consumed: Integer?, limit: Integer?) -> void

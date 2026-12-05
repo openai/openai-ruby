@@ -11,7 +11,8 @@ module OpenAI
           opened_at: Integer,
           parent_agent_id: String,
           session_id: String,
-          status: OpenAI::Models::Beta::Subagent::status
+          status: OpenAI::Models::Beta::Subagent::status,
+          ?usage: OpenAI::Beta::TokenUsage?
         }
 
       class Subagent < OpenAI::Internal::Type::BaseModel
@@ -45,6 +46,11 @@ module OpenAI
         # The current status of the subagent.
         attr_accessor status: OpenAI::Models::Beta::Subagent::status
 
+        # Best-effort token usage across this subagent's own turns, including turns after
+        # a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+        # subagents have their own subtotals. Session usage already includes these tokens.
+        attr_accessor usage: OpenAI::Beta::TokenUsage?
+
         # @param id
         #   The ID of the subagent.
         # @param closed_at
@@ -64,6 +70,10 @@ module OpenAI
         #   The ID of the session that owns the subagent.
         # @param status
         #   The current status of the subagent.
+        # @param usage
+        #   Best-effort token usage across this subagent's own turns, including turns after
+        #   a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+        #   subagents have their own subtotals. Session usage already includes these tokens.
         # @param object
         #   The object type. Always `agent.session.subagent`.
         def initialize: (
@@ -75,6 +85,7 @@ module OpenAI
           parent_agent_id: String,
           session_id: String,
           status: OpenAI::Models::Beta::Subagent::status,
+          ?usage: OpenAI::Beta::TokenUsage?,
           ?object: :"agent.session.subagent"
         ) -> void
 
@@ -87,7 +98,8 @@ module OpenAI
           opened_at: Integer,
           parent_agent_id: String,
           session_id: String,
-          status: OpenAI::Models::Beta::Subagent::status
+          status: OpenAI::Models::Beta::Subagent::status,
+          ?usage: OpenAI::Beta::TokenUsage?
         }
 
         type status = :active | :closed

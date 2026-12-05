@@ -70,8 +70,9 @@ module OpenAI
             required :subagent_id, String, nil?: true
 
             # @!attribute usage
-            #   Best-effort token usage for the turn, or null if unknown. Recorded usage may
-            #   change.
+            #   Best-effort token usage for the turn, or null if unknown. A root turn includes
+            #   usage from subagent turns attributed to it. A subagent turn reports its own
+            #   usage. Recorded usage may change.
             #
             #   @return [OpenAI::Models::Beta::TokenUsage, nil]
             required :usage, -> { OpenAI::Beta::TokenUsage }, nil?: true
@@ -120,8 +121,9 @@ module OpenAI
             #     The ID of the subagent that ran the turn, if applicable.
             #
             #   @param usage [OpenAI::Models::Beta::TokenUsage, nil]
-            #     Best-effort token usage for the turn, or null if unknown. Recorded usage may
-            #     change.
+            #     Best-effort token usage for the turn, or null if unknown. A root turn includes
+            #     usage from subagent turns attributed to it. A subagent turn reports its own
+            #     usage. Recorded usage may change.
             #
             #   @param prompt_cache_options [OpenAI::Models::Beta::Agents::Sessions::Turn::PromptCacheOptions, nil]
             #     Prompt cache lifetime selected when this turn started, including an inherited

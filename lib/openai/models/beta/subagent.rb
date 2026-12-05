@@ -67,7 +67,15 @@ module OpenAI
         #   @return [Symbol, OpenAI::Models::Beta::Subagent::Status]
         required :status, enum: -> { OpenAI::Beta::Subagent::Status }
 
-        # @!method initialize(id:, closed_at:, instructions:, name:, opened_at:, parent_agent_id:, session_id:, status:, object: :"agent.session.subagent")
+        # @!attribute usage
+        #   Best-effort token usage across this subagent's own turns, including turns after
+        #   a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+        #   subagents have their own subtotals. Session usage already includes these tokens.
+        #
+        #   @return [OpenAI::Models::Beta::TokenUsage, nil]
+        optional :usage, -> { OpenAI::Beta::TokenUsage }, nil?: true
+
+        # @!method initialize(id:, closed_at:, instructions:, name:, opened_at:, parent_agent_id:, session_id:, status:, usage: nil, object: :"agent.session.subagent")
         #   A subagent created within a session.
         #
         #   @param id [String]
@@ -96,6 +104,11 @@ module OpenAI
         #
         #   @param status [Symbol, OpenAI::Models::Beta::Subagent::Status]
         #     The current status of the subagent.
+        #
+        #   @param usage [OpenAI::Models::Beta::TokenUsage, nil]
+        #     Best-effort token usage across this subagent's own turns, including turns after
+        #     a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+        #     subagents have their own subtotals. Session usage already includes these tokens.
         #
         #   @param object [Symbol, :"agent.session.subagent"]
         #     The object type. Always `agent.session.subagent`.

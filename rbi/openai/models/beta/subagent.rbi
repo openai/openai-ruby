@@ -53,6 +53,15 @@ module OpenAI
         sig { returns(OpenAI::Beta::Subagent::Status::TaggedSymbol) }
         attr_accessor :status
 
+        # Best-effort token usage across this subagent's own turns, including turns after
+        # a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+        # subagents have their own subtotals. Session usage already includes these tokens.
+        sig { returns(T.nilable(OpenAI::Beta::TokenUsage)) }
+        attr_reader :usage
+
+        sig { params(usage: T.nilable(OpenAI::Beta::TokenUsage::OrHash)).void }
+        attr_writer :usage
+
         # A subagent created within a session.
         sig do
           params(
@@ -74,6 +83,8 @@ module OpenAI
             session_id: String,
 
             status: OpenAI::Beta::Subagent::Status::OrSymbol,
+
+            usage: T.nilable(OpenAI::Beta::TokenUsage::OrHash),
 
             object: Symbol
           )
@@ -108,6 +119,11 @@ module OpenAI
           # The current status of the subagent.
           status:,
 
+          # Best-effort token usage across this subagent's own turns, including turns after
+          # a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+          # subagents have their own subtotals. Session usage already includes these tokens.
+          usage: nil,
+
           # The object type. Always `agent.session.subagent`.
 
           object: :"agent.session.subagent"
@@ -125,7 +141,8 @@ module OpenAI
               opened_at: Integer,
               parent_agent_id: String,
               session_id: String,
-              status: OpenAI::Beta::Subagent::Status::TaggedSymbol
+              status: OpenAI::Beta::Subagent::Status::TaggedSymbol,
+              usage: T.nilable(OpenAI::Beta::TokenUsage)
             }
           )
         end
