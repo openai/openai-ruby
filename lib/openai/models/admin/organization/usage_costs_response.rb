@@ -11,7 +11,7 @@ module OpenAI
           #   @return [Array<OpenAI::Models::Admin::Organization::UsageCostsResponse::Data>]
           required(
             :data,
-            -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Admin::Organization::UsageCostsResponse::Data] }
+            -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data] }
           )
 
           # @!attribute has_more
@@ -52,7 +52,9 @@ module OpenAI
             required(
               :results,
               -> {
-                OpenAI::Internal::Type::ArrayOf[union: OpenAI::Admin::Organization::UsageCostsResponse::Data::Result]
+                OpenAI::Internal::Type::ArrayOf[
+                  union: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result
+                ]
               }
             )
 
@@ -77,35 +79,39 @@ module OpenAI
               variant(
                 :"organization.usage.completions.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult
                 }
               )
 
               # The aggregated embeddings usage details of the specific time bucket.
               variant(
                 :"organization.usage.embeddings.result",
-                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult }
+                -> {
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageEmbeddingsResult
+                }
               )
 
               # The aggregated moderations usage details of the specific time bucket.
               variant(
                 :"organization.usage.moderations.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageModerationsResult
                 }
               )
 
               # The aggregated images usage details of the specific time bucket.
               variant(
                 :"organization.usage.images.result",
-                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult }
+                -> {
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageImagesResult
+                }
               )
 
               # The aggregated audio speeches usage details of the specific time bucket.
               variant(
                 :"organization.usage.audio_speeches.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioSpeechesResult
                 }
               )
 
@@ -113,7 +119,7 @@ module OpenAI
               variant(
                 :"organization.usage.audio_transcriptions.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageAudioTranscriptionsResult
                 }
               )
 
@@ -121,7 +127,7 @@ module OpenAI
               variant(
                 :"organization.usage.vector_stores.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageVectorStoresResult
                 }
               )
 
@@ -129,7 +135,7 @@ module OpenAI
               variant(
                 :"organization.usage.code_interpreter_sessions.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCodeInterpreterSessionsResult
                 }
               )
 
@@ -137,7 +143,7 @@ module OpenAI
               variant(
                 :"organization.usage.file_searches.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageFileSearchesResult
                 }
               )
 
@@ -145,14 +151,14 @@ module OpenAI
               variant(
                 :"organization.usage.web_searches.result",
                 -> {
-                  OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
+                  OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult
                 }
               )
 
               # The aggregated costs details of the specific time bucket.
               variant(
                 :"organization.costs.result",
-                -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult }
+                -> { OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult }
               )
 
               class OrganizationUsageCompletionsResult < OpenAI::Internal::Type::BaseModel
@@ -200,7 +206,7 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageCompletionsResult::APISource
                   },
                   nil?: true
                 )
@@ -211,6 +217,11 @@ module OpenAI
                 #
                 #   @return [Boolean, nil]
                 optional :batch, OpenAI::Internal::Type::Boolean, nil?: true
+
+                # @!attribute completion_window
+                #
+                #   @return [String, nil]
+                optional :completion_window, String, nil?: true
 
                 # @!attribute input_audio_tokens
                 #   The aggregated number of uncached audio input tokens used.
@@ -330,7 +341,7 @@ module OpenAI
                 #   @return [String, nil]
                 optional :user_id, String, nil?: true
 
-                # @!method initialize(input_tokens:, num_model_requests:, output_tokens:, api_key_id: nil, api_source: nil, batch: nil, input_audio_tokens: nil, input_cache_write_12h_tokens: nil, input_cache_write_30m_tokens: nil, input_cache_write_tokens: nil, input_cached_audio_tokens: nil, input_cached_image_tokens: nil, input_cached_text_tokens: nil, input_cached_tokens: nil, input_image_tokens: nil, input_text_tokens: nil, input_uncached_tokens: nil, model: nil, output_audio_tokens: nil, output_image_tokens: nil, output_text_tokens: nil, project_id: nil, service_tier: nil, user_id: nil, object: :"organization.usage.completions.result")
+                # @!method initialize(input_tokens:, num_model_requests:, output_tokens:, api_key_id: nil, api_source: nil, batch: nil, completion_window: nil, input_audio_tokens: nil, input_cache_write_12h_tokens: nil, input_cache_write_30m_tokens: nil, input_cache_write_tokens: nil, input_cached_audio_tokens: nil, input_cached_image_tokens: nil, input_cached_text_tokens: nil, input_cached_tokens: nil, input_image_tokens: nil, input_text_tokens: nil, input_uncached_tokens: nil, model: nil, output_audio_tokens: nil, output_image_tokens: nil, output_text_tokens: nil, project_id: nil, service_tier: nil, user_id: nil, object: :"organization.usage.completions.result")
                 #   The aggregated completions usage details of the specific time bucket.
                 #
                 #   @param input_tokens [Integer]
@@ -359,6 +370,8 @@ module OpenAI
                 #   @param batch [Boolean, nil]
                 #     When `group_by=batch`, this field tells whether the grouped usage result is
                 #     batch or not.
+                #
+                #   @param completion_window [String, nil]
                 #
                 #   @param input_audio_tokens [Integer]
                 #     The aggregated number of uncached audio input tokens used.
@@ -1000,7 +1013,7 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationUsageWebSearchesResult::APISource
                   },
                   nil?: true
                 )
@@ -1099,7 +1112,9 @@ module OpenAI
                 #   @return [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount, nil]
                 optional(
                   :amount,
-                  -> { OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount }
+                  -> {
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount
+                  }
                 )
 
                 # @!attribute api_key_id
@@ -1119,10 +1134,18 @@ module OpenAI
                 optional(
                   :api_source,
                   enum: -> {
-                    OpenAI::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::APISource
                   },
                   nil?: true
                 )
+
+                # @!attribute completion_window
+                #   The background completion window for this result. When group_by includes
+                #   completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                #   does not apply. Otherwise, the value is null.
+                #
+                #   @return [String, nil]
+                optional :completion_window, String, nil?: true
 
                 # @!attribute line_item
                 #   When `group_by=line_item`, this field provides the line item of the grouped
@@ -1185,7 +1208,7 @@ module OpenAI
                 #   @return [String, nil]
                 optional :user_id, String, nil?: true
 
-                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, line_item: nil, model: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
+                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, completion_window: nil, line_item: nil, model: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
                 #   The aggregated costs details of the specific time bucket.
                 #
                 #   @param amount [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount]
@@ -1200,6 +1223,11 @@ module OpenAI
                 #     activity and `unlabeled` includes all records without published source
                 #     attribution, including historical and unknown origins. Unlabeled does not imply
                 #     direct API usage. Without source grouping, this field is null.
+                #
+                #   @param completion_window [String, nil]
+                #     The background completion window for this result. When group_by includes
+                #     completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+                #     does not apply. Otherwise, the value is null.
                 #
                 #   @param line_item [String, nil]
                 #     When `group_by=line_item`, this field provides the line item of the grouped

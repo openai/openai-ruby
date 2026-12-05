@@ -42,11 +42,18 @@ module OpenAI
           optional :end_time, Integer
 
           # @!attribute group_by
-          #   Group the usage data by the specified fields. Support fields include
+          #   Group the usage data by the specified fields. Supported fields include
           #   `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`,
-          #   `api_source` or any combination of them. When grouped by `api_source`, results
-          #   use `agents_api` for attributed Agents API activity and `unlabeled` for all
-          #   other activity. Without source grouping, `api_source` is null.
+          #   `api_source`, `completion_window` or any combination of them. When grouped by
+          #   `api_source`, results use `agents_api` for attributed Agents API activity and
+          #   `unlabeled` for all other activity. Without source grouping, `api_source` is
+          #   null. When grouped by `completion_window`, results use `2h`, `8h`, or
+          #   `unlabeled` when no known or applicable window is available. Without window
+          #   grouping, `completion_window` is null. Unlabeled does not imply Standard
+          #   traffic. The field may be omitted when completion-window reporting is
+          #   unavailable. Completion window is separate from `service_tier`; Batch's 24h
+          #   window and legacy Flex scheduling are not included. Keep the same grouping and
+          #   filters when following `next_page`.
           #
           #   @return [Array<Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::GroupBy>, nil]
           optional(
@@ -108,11 +115,18 @@ module OpenAI
           #     End time (Unix seconds) of the query time range, exclusive.
           #
           #   @param group_by [Array<Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::GroupBy>]
-          #     Group the usage data by the specified fields. Support fields include
+          #     Group the usage data by the specified fields. Supported fields include
           #     `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`,
-          #     `api_source` or any combination of them. When grouped by `api_source`, results
-          #     use `agents_api` for attributed Agents API activity and `unlabeled` for all
-          #     other activity. Without source grouping, `api_source` is null.
+          #     `api_source`, `completion_window` or any combination of them. When grouped by
+          #     `api_source`, results use `agents_api` for attributed Agents API activity and
+          #     `unlabeled` for all other activity. Without source grouping, `api_source` is
+          #     null. When grouped by `completion_window`, results use `2h`, `8h`, or
+          #     `unlabeled` when no known or applicable window is available. Without window
+          #     grouping, `completion_window` is null. Unlabeled does not imply Standard
+          #     traffic. The field may be omitted when completion-window reporting is
+          #     unavailable. Completion window is separate from `service_tier`; Batch's 24h
+          #     window and legacy Flex scheduling are not included. Keep the same grouping and
+          #     filters when following `next_page`.
           #
           #   @param limit [Integer]
           #     Specifies the number of buckets to return.
@@ -159,6 +173,7 @@ module OpenAI
             BATCH = :batch
             SERVICE_TIER = :service_tier
             API_SOURCE = :api_source
+            COMPLETION_WINDOW = :completion_window
 
             # @!method self.values
             #   @return [Array<Symbol>]

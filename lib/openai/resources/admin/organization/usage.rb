@@ -195,11 +195,18 @@ module OpenAI
           #   End time (Unix seconds) of the query time range, exclusive.
           #
           # @param group_by [Array<Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::GroupBy>]
-          #   Group the usage data by the specified fields. Support fields include
+          #   Group the usage data by the specified fields. Supported fields include
           #   `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`,
-          #   `api_source` or any combination of them. When grouped by `api_source`, results
-          #   use `agents_api` for attributed Agents API activity and `unlabeled` for all
-          #   other activity. Without source grouping, `api_source` is null.
+          #   `api_source`, `completion_window` or any combination of them. When grouped by
+          #   `api_source`, results use `agents_api` for attributed Agents API activity and
+          #   `unlabeled` for all other activity. Without source grouping, `api_source` is
+          #   null. When grouped by `completion_window`, results use `2h`, `8h`, or
+          #   `unlabeled` when no known or applicable window is available. Without window
+          #   grouping, `completion_window` is null. Unlabeled does not imply Standard
+          #   traffic. The field may be omitted when completion-window reporting is
+          #   unavailable. Completion window is separate from `service_tier`; Batch's 24h
+          #   window and legacy Flex scheduling are not included. Keep the same grouping and
+          #   filters when following `next_page`.
           #
           # @param limit [Integer]
           #   Specifies the number of buckets to return.
@@ -258,12 +265,18 @@ module OpenAI
           #
           # @param group_by [Array<Symbol, OpenAI::Models::Admin::Organization::UsageCostsParams::GroupBy>]
           #   Group the costs by the specified fields. Supported fields include `project_id`,
-          #   `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining
-          #   `user_id` with `project_id` grouping or the `project_ids` filter depends on the
-          #   organization and requested time range. Unsupported combinations return HTTP 400.
-          #   When grouped by `api_source`, results use `agents_api` for attributed Agents API
-          #   activity and `unlabeled` for all other activity. Without source grouping,
-          #   `api_source` is null.
+          #   `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`.
+          #   Support for combining `user_id` with `project_id` grouping or the `project_ids`
+          #   filter depends on the organization and requested time range. Unsupported
+          #   combinations return HTTP 400. When grouped by `api_source`, results use
+          #   `agents_api` for attributed Agents API activity and `unlabeled` for all other
+          #   activity. Without source grouping, `api_source` is null. When grouped by
+          #   `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
+          #   applicable window is available. Without window grouping, `completion_window` is
+          #   null. Unlabeled does not imply Standard traffic. The field may be omitted when
+          #   completion-window reporting is unavailable. Batch's 24h window and legacy Flex
+          #   scheduling are not included. Existing line item names and exact-name filters are
+          #   unchanged. Keep the same grouping and filters when following `next_page`.
           #
           # @param limit [Integer]
           #   A limit on the number of buckets to be returned. Limit can range between 1 and
@@ -292,7 +305,7 @@ module OpenAI
               method: :get,
               path: "organization/costs",
               query: query,
-              model: OpenAI::Admin::Organization::UsageCostsResponse,
+              model: OpenAI::Models::Admin::Organization::UsageCostsResponse,
               security: {admin_api_key_auth: true},
               options: options
             )
