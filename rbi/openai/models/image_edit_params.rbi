@@ -112,6 +112,14 @@ module OpenAI
       sig { returns(T.nilable(T.any(String, OpenAI::ImageModel::OrSymbol))) }
       attr_accessor :model
 
+      # Controls content filtering for GPT Image edits. Use `auto` for standard
+      # filtering or `low` for less restrictive filtering.
+      sig { returns(T.nilable(OpenAI::ImageEditParams::Moderation::OrSymbol)) }
+      attr_reader :moderation
+
+      sig { params(moderation: OpenAI::ImageEditParams::Moderation::OrSymbol).void }
+      attr_writer :moderation
+
       # The number of images to generate. Must be between 1 and 10.
       sig { returns(T.nilable(Integer)) }
       attr_accessor :n
@@ -214,6 +222,8 @@ module OpenAI
           mask: OpenAI::Internal::FileInput,
 
           model: T.nilable(T.any(String, OpenAI::ImageModel::OrSymbol)),
+
+          moderation: OpenAI::ImageEditParams::Moderation::OrSymbol,
 
           n: T.nilable(Integer),
 
@@ -322,6 +332,10 @@ module OpenAI
         # `gpt-image-2.5-flare` instead.
         model: nil,
 
+        # Controls content filtering for GPT Image edits. Use `auto` for standard
+        # filtering or `low` for less restrictive filtering.
+        moderation: nil,
+
         # The number of images to generate. Must be between 1 and 10.
         n: nil,
 
@@ -403,6 +417,7 @@ module OpenAI
             markup: OpenAI::Internal::FileInput,
             mask: OpenAI::Internal::FileInput,
             model: T.nilable(T.any(String, OpenAI::ImageModel::OrSymbol)),
+            moderation: OpenAI::ImageEditParams::Moderation::OrSymbol,
             n: T.nilable(Integer),
             output_compression: T.nilable(Integer),
             output_format: T.nilable(OpenAI::ImageEditParams::OutputFormat::OrSymbol),
@@ -521,6 +536,22 @@ module OpenAI
         def self.variants
         end
 
+      end
+
+      # Controls content filtering for GPT Image edits. Use `auto` for standard
+      # filtering or `low` for less restrictive filtering.
+      module Moderation
+        extend OpenAI::Internal::Type::Enum
+
+        TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::ImageEditParams::Moderation) }
+        OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+        AUTO = T.let(:auto, OpenAI::ImageEditParams::Moderation::TaggedSymbol)
+        LOW = T.let(:low, OpenAI::ImageEditParams::Moderation::TaggedSymbol)
+
+        sig { override.returns(T::Array[OpenAI::ImageEditParams::Moderation::TaggedSymbol]) }
+        def self.values
+        end
       end
 
       # The format in which the generated images are returned. This parameter is only
