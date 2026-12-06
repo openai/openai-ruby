@@ -56,6 +56,21 @@ Use the Responses API to define function tools, run the requested calls, and pas
 the results back to the model. See the [function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
 and the [runnable WebSocket tool workflow](examples/responses/websocket_workflows.rb).
 
+### Agents session access programs (beta)
+
+Read the explicit selection with `session.access_programs&.cyber`. The reader
+returns `nil` when the session uses the model default. The raw hash in
+`session[:access_programs]` and `session.to_h` keeps its original strings.
+
+```ruby
+session = openai.beta.agents.sessions.retrieve(session_id)
+program = session.access_programs&.cyber
+```
+
+Pass `access_programs: {cyber: :standard}` to `sessions.create` or `sessions.update`
+to select a program. On update, omit `access_programs:` to keep the current
+selection. Pass `nil` or `{cyber: nil}` to restore the model default.
+
 ### Agents final output (beta)
 
 Collect final output from an Agents creation stream:

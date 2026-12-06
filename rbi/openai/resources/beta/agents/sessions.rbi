@@ -40,6 +40,7 @@ module OpenAI
                 OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
                 OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
               ),
+              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
@@ -57,6 +58,9 @@ module OpenAI
           def create(
             # An inline execution environment or a reference to an environment template.
             environment:,
+            # Cyber access program for all turns in this session. Omit to use the model
+            # default.
+            access_programs: nil,
             # Agent configuration. With `agent_id`, supplied fields override the saved agent
             # for this session. Without `agent_id`, `model` is required.
             agent: nil,
@@ -103,6 +107,7 @@ module OpenAI
                 OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
                 OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
               ),
+              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
               tool_handlers: T::Hash[String, OpenAI::Helpers::Agents::ToolHandler],
@@ -122,6 +127,9 @@ module OpenAI
           def create_streaming(
             # An inline execution environment or a reference to an environment template.
             environment:,
+            # Cyber access program for all turns in this session. Omit to use the model
+            # default.
+            access_programs: nil,
             # Agent configuration. With `agent_id`, supplied fields override the saved agent
             # for this session. Without `agent_id`, `model` is required.
             agent: nil,
@@ -178,6 +186,7 @@ module OpenAI
           sig {
             params(
               session_id: String,
+              access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::OrHash),
               agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent::OrHash,
               metadata: T.nilable(T::Hash[Symbol, String]),
               prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions::OrHash),
@@ -191,6 +200,8 @@ module OpenAI
           def update(
             # The ID of the session.
             session_id,
+            # Cyber program for subsequent turns. Send null to restore the model default.
+            access_programs: nil,
             # Agent settings to update on this session. Omitted fields stay unchanged.
             agent: nil,
             # Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.

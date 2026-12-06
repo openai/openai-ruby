@@ -17,6 +17,13 @@ module OpenAI
           #   @return [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           required :environment, union: -> { OpenAI::Beta::EnvironmentParam }
 
+          # @!attribute access_programs
+          #   Cyber access program for all turns in this session. Omit to use the model
+          #   default.
+          #
+          #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms, nil]
+          optional :access_programs, -> { OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms }
+
           # @!attribute agent
           #   Agent configuration. With `agent_id`, supplied fields override the saved agent
           #   for this session. Without `agent_id`, `model` is required.
@@ -89,9 +96,13 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(environment:, agent: nil, agent_id: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #   @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #     An inline execution environment or a reference to an environment template.
+          #
+          #   @param access_programs [OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms]
+          #     Cyber access program for all turns in this session. Omit to use the model
+          #     default.
           #
           #   @param agent [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent]
           #     Agent configuration. With `agent_id`, supplied fields override the saved agent
@@ -129,6 +140,38 @@ module OpenAI
           #     The IDs of vaults made available to the session.
           #
           #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # @!attribute cyber
+            #   Selects a cyber access program compatible with the model. Daybreak requires
+            #   access to the selected tier. Omit to use the model default.
+            #
+            #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::Cyber, nil]
+            optional :cyber, enum: -> { OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::Cyber }
+
+            # @!method initialize(cyber: nil)
+            #   Cyber access program for all turns in this session. Omit to use the model
+            #   default.
+            #
+            #   @param cyber [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::Cyber]
+            #     Selects a cyber access program compatible with the model. Daybreak requires
+            #     access to the selected tier. Omit to use the model default.
+
+            # Selects a cyber access program compatible with the model. Daybreak requires
+            # access to the selected tier. Omit to use the model default.
+            #
+            # @see OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms#cyber
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD = :standard
+              DAYBREAK_BLUE = :daybreak_blue
+              DAYBREAK_RED = :daybreak_red
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+          end
 
           class Agent < OpenAI::Internal::Type::BaseModel
             # @!attribute compaction

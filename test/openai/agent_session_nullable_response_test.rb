@@ -57,6 +57,59 @@ class OpenAI::Test::AgentSessionNullableResponseTest < Minitest::Test
     end
   end
 
+  def test_session_access_programs
+    selected = {access_programs: {cyber: "daybreak_blue"}}
+    [
+      [{metadata: {purpose: "test"}}, selected],
+      [{metadata: {purpose: "test"}, access_programs: {}}, selected],
+      [{access_programs: nil}, {}],
+      [{access_programs: {cyber: nil}}, {}],
+      [{access_programs: {cyber: "standard"}}, {access_programs: {cyber: "standard"}}]
+    ].each do |fields, response|
+      request = stub_request(:post, "https://example.test/v1/agents/sessions/session_synthetic")
+        .with { |sent| JSON.parse(sent.body, symbolize_names: true) == fields }
+        .to_return_json(body: response)
+
+      session = @client.beta.agents.sessions.update("session_synthetic", **fields)
+
+      assert_requested(request, times: 1)
+      if response.key?(:access_programs)
+        raw = session[:access_programs]
+        cyber = response.dig(:access_programs, :cyber)
+        assert_equal(cyber.to_sym, session.access_programs.cyber)
+        assert_instance_of(Hash, raw)
+        assert_same(raw, session[:access_programs])
+        assert_equal(cyber, raw.fetch(:cyber))
+        assert_equal(cyber, session.to_h.dig(:access_programs, :cyber))
+      else
+        assert_nil(session.access_programs)
+        refute(session.to_h.key?(:access_programs))
+      end
+
+      WebMock.reset!
+    end
+  end
+
+  def test_reading_access_programs_preserves_unknown_values_and_missing_fields
+    future = {cyber: "future_program", other: true}
+    [{access_programs: future}, {access_programs: nil}, {access_programs: {}}, {}].each do |fields|
+      request = stub_request(:get, "https://example.test/v1/agents/sessions/session_synthetic")
+        .to_return_json(body: fields)
+
+      session = @client.beta.agents.sessions.retrieve("session_synthetic")
+      if fields[:access_programs] == future
+        assert_equal("future_program", session.access_programs.cyber)
+      else
+        assert_nil(session.access_programs)
+      end
+
+      assert_equal(fields, session.to_h.slice(:access_programs))
+      assert_equal(fields, JSON.parse(session.to_json, symbolize_names: true).slice(:access_programs))
+      assert_requested(request, times: 1)
+      WebMock.reset!
+    end
+  end
+
   def test_session_prompt_cache_options
     [{prompt_cache_options: {ttl: "12h"}}, {prompt_cache_options: nil}, {}].each do |payload|
       request = stub_request(:get, "https://example.test/v1/agents/sessions/session_synthetic")

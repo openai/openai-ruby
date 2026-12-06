@@ -5,6 +5,7 @@ module OpenAI
         type session_update_params =
           {
             session_id: String,
+            ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
@@ -19,6 +20,9 @@ module OpenAI
           include OpenAI::Internal::Type::RequestParameters
 
           attr_accessor session_id: String
+
+          # Cyber program for subsequent turns. Send null to restore the model default.
+          attr_accessor access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?
 
           # Agent settings to update on this session. Omitted fields stay unchanged.
           attr_reader agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent?
@@ -55,6 +59,8 @@ module OpenAI
           # them.
           attr_accessor vault_ids: ::Array[String]?
 
+          # @param access_programs
+          #   Cyber program for subsequent turns. Send null to restore the model default.
           # @param agent
           #   Agent settings to update on this session. Omitted fields stay unchanged.
           # @param metadata
@@ -75,6 +81,7 @@ module OpenAI
           #   them.
           def initialize: (
             session_id: String,
+            ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
@@ -86,6 +93,7 @@ module OpenAI
 
           def to_hash: -> {
             session_id: String,
+            ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
@@ -94,6 +102,40 @@ module OpenAI
             ?vault_ids: ::Array[String]?,
             ?request_options: OpenAI::RequestOptions
           }
+
+          type access_programs =
+            {
+              ?cyber: OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::cyber?
+            }
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # Cyber access program for subsequent turns. Omit to keep the current selection or
+            # send null to restore the model default.
+            attr_accessor cyber: OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::cyber?
+
+            # @param cyber
+            #   Cyber access program for subsequent turns. Omit to keep the current selection or
+            #   send null to restore the model default.
+            def initialize: (
+              ?cyber: OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::cyber?
+            ) -> void
+
+            def to_hash: -> {
+              ?cyber: OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::cyber?
+            }
+
+            type cyber = :standard | :daybreak_blue | :daybreak_red
+
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD: :standard
+              DAYBREAK_BLUE: :daybreak_blue
+              DAYBREAK_RED: :daybreak_red
+
+              def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::cyber]
+            end
+          end
 
           type agent =
             {

@@ -5,6 +5,7 @@ module OpenAI
         type session_create_params =
           {
             environment: OpenAI::Models::Beta::environment_param,
+            ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -23,6 +24,16 @@ module OpenAI
 
           # An inline execution environment or a reference to an environment template.
           attr_accessor environment: OpenAI::Models::Beta::environment_param
+
+          # Cyber access program for all turns in this session. Omit to use the model
+          # default.
+          attr_reader access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms?
+
+          # Cyber access program for all turns in this session. Omit to use the model
+          # default.
+          def access_programs=: (
+            OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms
+          ) -> OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms
 
           # Agent configuration. With `agent_id`, supplied fields override the saved agent
           # for this session. Without `agent_id`, `model` is required.
@@ -81,6 +92,9 @@ module OpenAI
 
           # @param environment
           #   An inline execution environment or a reference to an environment template.
+          # @param access_programs
+          #   Cyber access program for all turns in this session. Omit to use the model
+          #   default.
           # @param agent
           #   Agent configuration. With `agent_id`, supplied fields override the saved agent
           #   for this session. Without `agent_id`, `model` is required.
@@ -109,6 +123,7 @@ module OpenAI
           #   The IDs of vaults made available to the session.
           def initialize: (
             environment: OpenAI::Models::Beta::environment_param,
+            ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -123,6 +138,7 @@ module OpenAI
 
           def to_hash: -> {
             environment: OpenAI::Models::Beta::environment_param,
+            ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -134,6 +150,46 @@ module OpenAI
             ?vault_ids: ::Array[String]?,
             ?request_options: OpenAI::RequestOptions
           }
+
+          type access_programs =
+            {
+              ?cyber: OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber
+            }
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # Selects a cyber access program compatible with the model. Daybreak requires
+            # access to the selected tier. Omit to use the model default.
+            attr_reader cyber: OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber?
+
+            # Selects a cyber access program compatible with the model. Daybreak requires
+            # access to the selected tier. Omit to use the model default.
+            def cyber=: (
+              OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber
+            ) -> OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber
+
+            # @param cyber
+            #   Selects a cyber access program compatible with the model. Daybreak requires
+            #   access to the selected tier. Omit to use the model default.
+            def initialize: (
+              ?cyber: OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber
+            ) -> void
+
+            def to_hash: -> {
+              ?cyber: OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber
+            }
+
+            type cyber = :standard | :daybreak_blue | :daybreak_red
+
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD: :standard
+              DAYBREAK_BLUE: :daybreak_blue
+              DAYBREAK_RED: :daybreak_red
+
+              def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms::cyber]
+            end
+          end
 
           type agent =
             {

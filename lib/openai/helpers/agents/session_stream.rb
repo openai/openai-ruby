@@ -2,6 +2,7 @@
 
 require_relative "../beta/agents/tool_dispatcher"
 require_relative "../beta/agents/result"
+require_relative "session"
 
 module OpenAI
   module Helpers
