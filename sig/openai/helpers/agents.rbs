@@ -52,6 +52,10 @@ module OpenAI
   end
   module Models
     module Beta
+      class AgentSession
+        def access_programs: -> OpenAI::Models::Beta::AgentSessionAccessPrograms?
+      end
+
       class AgentSessionMessage
         def output_text: -> String
       end

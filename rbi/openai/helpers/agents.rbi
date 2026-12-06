@@ -82,6 +82,12 @@ module OpenAI
 
   module Models
     module Beta
+      class AgentSession < OpenAI::Internal::Type::BaseModel
+        sig { returns(T.nilable(OpenAI::Models::Beta::AgentSessionAccessPrograms)) }
+        def access_programs
+        end
+      end
+
       class AgentSessionMessage < OpenAI::Internal::Type::BaseModel
         sig { returns(String) }
         def output_text

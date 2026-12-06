@@ -1,0 +1,35 @@
+module OpenAI
+  module Models
+    module Beta
+      type agent_session_access_programs =
+        { cyber: OpenAI::Models::Beta::AgentSessionAccessPrograms::cyber }
+
+      class AgentSessionAccessPrograms < OpenAI::Internal::Type::BaseModel
+        # The cyber access program explicitly selected for this session.
+        attr_accessor cyber: OpenAI::Models::Beta::AgentSessionAccessPrograms::cyber
+
+        # @param cyber
+        #   The cyber access program explicitly selected for this session.
+        def initialize: (
+          cyber: OpenAI::Models::Beta::AgentSessionAccessPrograms::cyber
+        ) -> void
+
+        def to_hash: -> {
+          cyber: OpenAI::Models::Beta::AgentSessionAccessPrograms::cyber
+        }
+
+        type cyber = :standard | :daybreak_blue | :daybreak_red
+
+        module Cyber
+          extend OpenAI::Internal::Type::Enum
+
+          STANDARD: :standard
+          DAYBREAK_BLUE: :daybreak_blue
+          DAYBREAK_RED: :daybreak_red
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::AgentSessionAccessPrograms::cyber]
+        end
+      end
+    end
+  end
+end

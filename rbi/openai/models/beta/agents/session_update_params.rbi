@@ -22,6 +22,15 @@ module OpenAI
           sig { returns(String) }
           attr_accessor :session_id
 
+          # Cyber program for subsequent turns. Send null to restore the model default.
+          sig { returns(T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms)) }
+          attr_reader :access_programs
+
+          sig {
+            params(access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::OrHash)).void
+          }
+          attr_writer :access_programs
+
           # Agent settings to update on this session. Omitted fields stay unchanged.
           sig { returns(T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::Agent)) }
           attr_reader :agent
@@ -76,6 +85,8 @@ module OpenAI
 
               session_id: String,
 
+              access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::OrHash),
+
               agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent::OrHash,
 
               metadata: T.nilable(T::Hash[Symbol, String]),
@@ -95,6 +106,9 @@ module OpenAI
           def self.new(
 
             session_id:,
+
+            # Cyber program for subsequent turns. Send null to restore the model default.
+            access_programs: nil,
 
             # Agent settings to update on this session. Omitted fields stay unchanged.
             agent: nil,
@@ -128,6 +142,7 @@ module OpenAI
             override.returns(
               {
                 session_id: String,
+                access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms),
                 agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
                 metadata: T.nilable(T::Hash[Symbol, String]),
                 prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions),
@@ -139,6 +154,77 @@ module OpenAI
             )
           end
           def to_hash
+          end
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # Cyber access program for subsequent turns. Omit to keep the current selection or
+            # send null to restore the model default.
+            sig { returns(T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::OrSymbol)) }
+            attr_accessor :cyber
+
+            # Cyber program for subsequent turns. Send null to restore the model default.
+            sig do
+              params(
+
+                cyber: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::OrSymbol)
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # Cyber access program for subsequent turns. Omit to keep the current selection or
+              # send null to restore the model default.
+
+              cyber: nil
+            )
+            end
+
+            sig do
+              override.returns(
+                {cyber: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::OrSymbol)}
+              )
+            end
+            def to_hash
+            end
+
+            # Cyber access program for subsequent turns. Omit to keep the current selection or
+            # send null to restore the model default.
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              TaggedSymbol = T.type_alias {
+                T.all(Symbol, OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber)
+              }
+              OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+              STANDARD = T.let(
+                :standard,
+                OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+              DAYBREAK_BLUE = T.let(
+                :daybreak_blue,
+                OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+              DAYBREAK_RED = T.let(
+                :daybreak_red,
+                OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+
+              sig {
+                override.returns(
+                  T::Array[OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber::TaggedSymbol]
+                )
+              }
+              def self.values
+              end
+            end
           end
 
           class Agent < OpenAI::Internal::Type::BaseModel

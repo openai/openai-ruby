@@ -14,6 +14,18 @@ module OpenAI
           #   @return [String]
           required :session_id, String
 
+          # @!attribute access_programs
+          #   Cyber program for subsequent turns. Send null to restore the model default.
+          #
+          #   @return [OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms, nil]
+          optional(
+            :access_programs,
+            -> {
+              OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms
+            },
+            nil?: true
+          )
+
           # @!attribute agent
           #   Agent settings to update on this session. Omitted fields stay unchanged.
           #
@@ -66,8 +78,11 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(session_id:, agent: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
+          # @!method initialize(session_id:, access_programs: nil, agent: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
           #   @param session_id [String]
+          #
+          #   @param access_programs [OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms, nil]
+          #     Cyber program for subsequent turns. Send null to restore the model default.
           #
           #   @param agent [OpenAI::Models::Beta::Agents::SessionUpdateParams::Agent]
           #     Agent settings to update on this session. Omitted fields stay unchanged.
@@ -94,6 +109,43 @@ module OpenAI
           #     them.
           #
           #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # @!attribute cyber
+            #   Cyber access program for subsequent turns. Omit to keep the current selection or
+            #   send null to restore the model default.
+            #
+            #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber, nil]
+            optional(
+              :cyber,
+              enum: -> {
+                OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber
+              },
+              nil?: true
+            )
+
+            # @!method initialize(cyber: nil)
+            #   Cyber program for subsequent turns. Send null to restore the model default.
+            #
+            #   @param cyber [Symbol, OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms::Cyber, nil]
+            #     Cyber access program for subsequent turns. Omit to keep the current selection or
+            #     send null to restore the model default.
+
+            # Cyber access program for subsequent turns. Omit to keep the current selection or
+            # send null to restore the model default.
+            #
+            # @see OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms#cyber
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD = :standard
+              DAYBREAK_BLUE = :daybreak_blue
+              DAYBREAK_RED = :daybreak_red
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+          end
 
           class Agent < OpenAI::Internal::Type::BaseModel
             # @!attribute model

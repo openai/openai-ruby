@@ -17,6 +17,7 @@ module OpenAI
 
           def create: (
             environment: OpenAI::Models::Beta::environment_param,
+            ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -31,6 +32,7 @@ module OpenAI
 
           def create_streaming: (
             environment: OpenAI::Models::Beta::environment_param,
+            ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
             ?tool_handlers: ::Hash[String, OpenAI::Helpers::Agents::tool_handler],
@@ -52,6 +54,7 @@ module OpenAI
 
           def update: (
             String session_id,
+            ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
