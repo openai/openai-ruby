@@ -75,8 +75,8 @@ module OpenAI
         required :status, enum: -> { OpenAI::Beta::AgentSession::Status }
 
         # @!attribute usage
-        #   Best-effort token usage for the session, or null if unknown. Recorded usage may
-        #   change.
+        #   Best-effort token usage for the session, including its subagents, or null if
+        #   unknown. Recorded usage may change.
         #
         #   @return [OpenAI::Models::Beta::TokenUsage, nil]
         required :usage, -> { OpenAI::Beta::TokenUsage }, nil?: true
@@ -135,8 +135,8 @@ module OpenAI
         #     The current status of the session.
         #
         #   @param usage [OpenAI::Models::Beta::TokenUsage, nil]
-        #     Best-effort token usage for the session, or null if unknown. Recorded usage may
-        #     change.
+        #     Best-effort token usage for the session, including its subagents, or null if
+        #     unknown. Recorded usage may change.
         #
         #   @param vault_ids [Array<String>]
         #     The IDs of vaults made available to the session.
@@ -734,7 +734,8 @@ module OpenAI
         # @see OpenAI::Models::Beta::AgentSession#spend_control
         class SpendControl < OpenAI::Internal::Type::BaseModel
           # @!attribute consumed
-          #   Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          #   Best-effort recorded spend for the session, including its subagents, floored to
+          #   whole USD cents. Null when unavailable.
           #
           #   @return [Integer, nil]
           required :consumed, Integer, nil?: true
@@ -750,7 +751,8 @@ module OpenAI
           #   an unlimited session. Consumption is null when unavailable.
           #
           #   @param consumed [Integer, nil]
-          #     Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          #     Best-effort recorded spend for the session, including its subagents, floored to
+          #     whole USD cents. Null when unavailable.
           #
           #   @param limit [Integer, nil]
           #     The configured positive limit in USD cents, or null when unlimited.
