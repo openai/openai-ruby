@@ -3711,7 +3711,7 @@
     },
     "lib/openai/models/image_edit_params.rb": {
       "mode": "100644",
-      "sha256": "5804dcf1f280292a0acd6930cba0fe32632963af84c5e61dcb669204618533d3"
+      "sha256": "9ac2ec49fd3ab0c2a34d6c2881350456f1feb717196f76eb850ea27e0202058c"
     },
     "lib/openai/models/image_edit_partial_image_event.rb": {
       "mode": "100644",
@@ -6251,7 +6251,7 @@
     },
     "lib/openai/resources/images.rb": {
       "mode": "100644",
-      "sha256": "ecc364c5417f67269050501ec9b2495dbc54d566968ab1556b1dd5d23e45703b"
+      "sha256": "a10c16f788bb95e77c679cca16015ab615c4cc7bf6c8994288f8acf2b62a6b38"
     },
     "lib/openai/resources/live.rb": {
       "mode": "100644",
@@ -10071,7 +10071,7 @@
     },
     "rbi/openai/models/image_edit_params.rbi": {
       "mode": "100644",
-      "sha256": "0bef9ab7064722471ee2127af4147e4aab2711a463f56d3bbd375e70c7c3a112"
+      "sha256": "63369095e2c90e25f0090c3338959b395bd655911194863396e6348eaf899ac6"
     },
     "rbi/openai/models/image_edit_partial_image_event.rbi": {
       "mode": "100644",
@@ -12611,7 +12611,7 @@
     },
     "rbi/openai/resources/images.rbi": {
       "mode": "100644",
-      "sha256": "cfd62800fb9a6ec5ce02162520d5dd463f4ae2aca6baf4658ad59d1775297fa2"
+      "sha256": "b43e25e5b78027894769a03929d666e5dce175ad930fb0fce3ed3273b2ba74c1"
     },
     "rbi/openai/resources/live.rbi": {
       "mode": "100644",
@@ -16431,7 +16431,7 @@
     },
     "sig/openai/models/image_edit_params.rbs": {
       "mode": "100644",
-      "sha256": "6705d774c2a4c0620d70cf2b64d9e66931c6a164e6fd2e4a71a4ccd4301d46d5"
+      "sha256": "666becc874f5ec408f1c08343844b9d6a2bc5b4419ec22981dd7b726ab575130"
     },
     "sig/openai/models/image_edit_partial_image_event.rbs": {
       "mode": "100644",
@@ -18971,7 +18971,7 @@
     },
     "sig/openai/resources/images.rbs": {
       "mode": "100644",
-      "sha256": "0b5f06af0a6d3129851494bc0e6a67dbfbc32e4cecb4d8f40eb0bb9bf68fa1b2"
+      "sha256": "cf77dcf955ec098bb4acc8fdfce7eb981d0b2ee5432aec86bac2b34b20f421af"
     },
     "sig/openai/resources/live.rbs": {
       "mode": "100644",

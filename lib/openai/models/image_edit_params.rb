@@ -120,6 +120,13 @@ module OpenAI
       #   @return [String, Symbol, OpenAI::Models::ImageModel, nil]
       optional :model, union: -> { OpenAI::ImageEditParams::Model }, nil?: true
 
+      # @!attribute moderation
+      #   Controls content filtering for GPT Image edits. Use `auto` for standard
+      #   filtering or `low` for less restrictive filtering.
+      #
+      #   @return [Symbol, OpenAI::Models::ImageEditParams::Moderation, nil]
+      optional :moderation, enum: -> { OpenAI::ImageEditParams::Moderation }
+
       # @!attribute n
       #   The number of images to generate. Must be between 1 and 10.
       #
@@ -218,7 +225,7 @@ module OpenAI
       #   @return [String, nil]
       optional :user, String
 
-      # @!method initialize(image:, prompt:, background: nil, complexity: nil, frame_count: nil, frame_duration_ms: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, svg: nil, user: nil, request_options: {})
+      # @!method initialize(image:, prompt:, background: nil, complexity: nil, frame_count: nil, frame_duration_ms: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, moderation: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, svg: nil, user: nil, request_options: {})
       #   @param image [Pathname, StringIO, IO, String, OpenAI::FilePart, Array<Pathname, StringIO, IO, String, OpenAI::FilePart>]
       #     The image(s) to edit. Must be a supported image file or an array of images.
       #
@@ -299,6 +306,10 @@ module OpenAI
       #
       #     `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
       #     `gpt-image-2.5-flare` instead.
+      #
+      #   @param moderation [Symbol, OpenAI::Models::ImageEditParams::Moderation]
+      #     Controls content filtering for GPT Image edits. Use `auto` for standard
+      #     filtering or `low` for less restrictive filtering.
       #
       #   @param n [Integer, nil]
       #     The number of images to generate. Must be between 1 and 10.
@@ -462,6 +473,18 @@ module OpenAI
 
         # @!method self.variants
         #   @return [Array(String, Symbol, OpenAI::Models::ImageModel)]
+      end
+
+      # Controls content filtering for GPT Image edits. Use `auto` for standard
+      # filtering or `low` for less restrictive filtering.
+      module Moderation
+        extend OpenAI::Internal::Type::Enum
+
+        AUTO = :auto
+        LOW = :low
+
+        # @!method self.values
+        #   @return [Array<Symbol>]
       end
 
       # The format in which the generated images are returned. This parameter is only

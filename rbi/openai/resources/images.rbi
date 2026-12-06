@@ -65,6 +65,7 @@ module OpenAI
           markup: OpenAI::Internal::FileInput,
           mask: OpenAI::Internal::FileInput,
           model: T.nilable(T.any(String, OpenAI::ImageModel::OrSymbol)),
+          moderation: OpenAI::ImageEditParams::Moderation::OrSymbol,
           n: T.nilable(Integer),
           output_compression: T.nilable(Integer),
           output_format: T.nilable(OpenAI::ImageEditParams::OutputFormat::OrSymbol),
@@ -152,6 +153,9 @@ module OpenAI
         # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
         # `gpt-image-2.5-flare` instead.
         model: nil,
+        # Controls content filtering for GPT Image edits. Use `auto` for standard
+        # filtering or `low` for less restrictive filtering.
+        moderation: nil,
         # The number of images to generate. Must be between 1 and 10.
         n: nil,
         # The compression level (0-100%) for the generated images. This parameter is only
@@ -229,6 +233,7 @@ module OpenAI
           markup: OpenAI::Internal::FileInput,
           mask: OpenAI::Internal::FileInput,
           model: T.nilable(T.any(String, OpenAI::ImageModel::OrSymbol)),
+          moderation: OpenAI::ImageEditParams::Moderation::OrSymbol,
           n: T.nilable(Integer),
           output_compression: T.nilable(Integer),
           output_format: T.nilable(OpenAI::ImageEditParams::OutputFormat::OrSymbol),
@@ -316,6 +321,9 @@ module OpenAI
         # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
         # `gpt-image-2.5-flare` instead.
         model: nil,
+        # Controls content filtering for GPT Image edits. Use `auto` for standard
+        # filtering or `low` for less restrictive filtering.
+        moderation: nil,
         # The number of images to generate. Must be between 1 and 10.
         n: nil,
         # The compression level (0-100%) for the generated images. This parameter is only

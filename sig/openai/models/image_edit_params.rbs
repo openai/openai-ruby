@@ -12,6 +12,7 @@ module OpenAI
         ?markup: OpenAI::Internal::file_input,
         ?mask: OpenAI::Internal::file_input,
         ?model: OpenAI::Models::ImageEditParams::model?,
+        ?moderation: OpenAI::Models::ImageEditParams::moderation,
         ?n: Integer?,
         ?output_compression: Integer?,
         ?output_format: OpenAI::Models::ImageEditParams::output_format?,
@@ -130,6 +131,16 @@ module OpenAI
       # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
       # `gpt-image-2.5-flare` instead.
       attr_accessor model: OpenAI::Models::ImageEditParams::model?
+
+      # Controls content filtering for GPT Image edits. Use `auto` for standard
+      # filtering or `low` for less restrictive filtering.
+      attr_reader moderation: OpenAI::Models::ImageEditParams::moderation?
+
+      # Controls content filtering for GPT Image edits. Use `auto` for standard
+      # filtering or `low` for less restrictive filtering.
+      def moderation=: (
+        OpenAI::Models::ImageEditParams::moderation
+      ) -> OpenAI::Models::ImageEditParams::moderation
 
       # The number of images to generate. Must be between 1 and 10.
       attr_accessor n: Integer?
@@ -272,6 +283,9 @@ module OpenAI
       #
       #   `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
       #   `gpt-image-2.5-flare` instead.
+      # @param moderation
+      #   Controls content filtering for GPT Image edits. Use `auto` for standard
+      #   filtering or `low` for less restrictive filtering.
       # @param n
       #   The number of images to generate. Must be between 1 and 10.
       # @param output_compression
@@ -337,6 +351,7 @@ module OpenAI
         ?markup: OpenAI::Internal::file_input,
         ?mask: OpenAI::Internal::file_input,
         ?model: OpenAI::Models::ImageEditParams::model?,
+        ?moderation: OpenAI::Models::ImageEditParams::moderation,
         ?n: Integer?,
         ?output_compression: Integer?,
         ?output_format: OpenAI::Models::ImageEditParams::output_format?,
@@ -361,6 +376,7 @@ module OpenAI
         ?markup: OpenAI::Internal::file_input,
         ?mask: OpenAI::Internal::file_input,
         ?model: OpenAI::Models::ImageEditParams::model?,
+        ?moderation: OpenAI::Models::ImageEditParams::moderation,
         ?n: Integer?,
         ?output_compression: Integer?,
         ?output_format: OpenAI::Models::ImageEditParams::output_format?,
@@ -426,6 +442,17 @@ module OpenAI
         extend OpenAI::Internal::Type::Union
 
         def self?.variants: -> ::Array[OpenAI::Models::ImageEditParams::model]
+      end
+
+      type moderation = :auto | :low
+
+      module Moderation
+        extend OpenAI::Internal::Type::Enum
+
+        AUTO: :auto
+        LOW: :low
+
+        def self?.values: -> ::Array[OpenAI::Models::ImageEditParams::moderation]
       end
 
       type output_format = :png | :webp | :jpeg | :gif | :svg
