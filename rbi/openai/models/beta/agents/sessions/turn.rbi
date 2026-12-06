@@ -63,8 +63,9 @@ module OpenAI
             sig { returns(T.nilable(String)) }
             attr_accessor :subagent_id
 
-            # Best-effort token usage for the turn, or null if unknown. Recorded usage may
-            # change.
+            # Best-effort token usage for the turn, or null if unknown. A root turn includes
+            # usage from subagent turns attributed to it. A subagent turn reports its own
+            # usage. Recorded usage may change.
             sig { returns(T.nilable(OpenAI::Beta::TokenUsage)) }
             attr_reader :usage
 
@@ -143,8 +144,9 @@ module OpenAI
               # The ID of the subagent that ran the turn, if applicable.
               subagent_id:,
 
-              # Best-effort token usage for the turn, or null if unknown. Recorded usage may
-              # change.
+              # Best-effort token usage for the turn, or null if unknown. A root turn includes
+              # usage from subagent turns attributed to it. A subagent turn reports its own
+              # usage. Recorded usage may change.
               usage:,
 
               # Prompt cache lifetime selected when this turn started, including an inherited
