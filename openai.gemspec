@@ -27,10 +27,13 @@ Gem::Specification.new do |s|
   ] +
     [
       "examples/audio/record_and_play.rb",
+      "examples/bedrock_runtime.rb",
+      "examples/live/webrtc.rb",
       "examples/responses/websocket_workflows.rb",
       "examples/mtls_custom_http_client.rb",
       "examples/x509_workload_identity.rb",
       "examples/realtime/README.md",
+      "examples/realtime/SIP.md",
       "examples/realtime/browser/README.md",
       "examples/realtime/browser/server.rb",
       "examples/realtime/browser/index.html",
@@ -40,6 +43,7 @@ Gem::Specification.new do |s|
       "examples/realtime/image_input.rb",
       "examples/realtime/mcp_approval.rb",
       "examples/realtime/sideband.rb",
+      "examples/realtime/sip_webhook.rb",
       "examples/realtime/websocket_transcription.rb",
       "examples/realtime/websocket_text.rb",
       "examples/realtime/websocket_voice_turn.rb"
@@ -49,6 +53,7 @@ Gem::Specification.new do |s|
     "VERSIONING.md",
     "azure.md",
     "bedrock.md",
+    "docs/MIGRATION_1.0.0.md",
     "vertex.md",
     "realtime.md",
     "local-audio.md",

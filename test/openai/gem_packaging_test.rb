@@ -2,6 +2,7 @@
 
 require "rubygems/package"
 require "open3"
+require "pathname"
 require "rbconfig"
 require "tmpdir"
 require "uri"
@@ -11,19 +12,21 @@ require_relative "test_helper"
 class OpenAI::Test::GemPackagingTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
 
-  def test_packages_every_relative_readme_link
-    readme = File.read(File.expand_path("../../README.md", __dir__))
-    relative_links = readme.scan(/\[[^\]]+\]\(([^\s)]+)(?:\s+[^)]*)?\)/).flatten.filter_map do |target|
-      uri = URI.parse(target)
-      uri.path if uri.relative? && uri.host.nil? && !uri.path.empty?
-    end
-
+  def test_packages_every_relative_documentation_link
     Dir.mktmpdir("openai-gem-packaging-test") do |directory|
       gem_file = File.join(directory, "openai.gem")
       build_gem(gem_file)
       package = Gem::Package.new(gem_file)
 
-      assert_empty(relative_links - package.contents, "README links are missing from the built gem")
+      package.extract_files(directory, "*.md")
+      links = package.contents.grep(/\.md\z/).to_h do |path|
+        [path, relative_links(directory, path)]
+      end
+
+      links.each do |path, targets|
+        assert_empty(targets - package.contents, "#{path} links to files missing from the built gem")
+      end
+
       assert_includes(package.contents, "docs/architecture/security-model.md")
       assert_includes(package.contents, "examples/realtime/function_calling.rb")
       assert_includes(package.contents, "examples/realtime/image_input.rb")
@@ -41,7 +44,7 @@ class OpenAI::Test::GemPackagingTest < Minitest::Test
       refute_includes(voice_turn_source, "require \"base64\"")
       refute_match(/\bBase64\./, voice_turn_source)
 
-      linked_guides = relative_links.select { File.extname(_1) == ".md" }
+      linked_guides = links.fetch("README.md").grep(/\.md\z/)
       assert_empty(linked_guides - package.spec.extra_rdoc_files, "README guides are missing from RDoc")
     end
   end
@@ -90,6 +93,16 @@ class OpenAI::Test::GemPackagingTest < Minitest::Test
   end
 
   private
+
+  def relative_links(directory, path)
+    markdown = File.read(File.join(directory, path))
+    markdown.scan(/\[[^\]]+\]\(([^\s)]+)(?:\s+[^)]*)?\)/).flatten.filter_map do |target|
+      uri = URI.parse(target)
+      next unless uri.relative? && uri.host.nil? && !uri.path.empty?
+
+      Pathname(path).dirname.join(uri.path).cleanpath.to_s
+    end
+  end
 
   def build_gem(gem_file)
     # RubyGems reads gemspec paths relative to the process-wide working

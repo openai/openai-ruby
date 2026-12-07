@@ -1,8 +1,10 @@
 # OpenAI Ruby API library
 
-The OpenAI Ruby library provides convenient access to the OpenAI REST API from any Ruby 3.3.0+ application. It ships with comprehensive types & docstrings in Yard, RBS, and RBI – [see below](https://github.com/openai/openai-ruby#Sorbet) for usage with Sorbet. The standard library's `net/http` is used as the HTTP transport, with connection pooling via the `connection_pool` gem.
+The OpenAI Ruby library provides convenient access to the OpenAI REST API from any Ruby 3.3.0+ application. It includes YARD documentation, RBS signatures for [Steep](#steep), and RBI definitions for [Sorbet](#sorbet). The standard library's `net/http` is used as the HTTP transport, with connection pooling via the `connection_pool` gem.
 
 ## Documentation
+
+If you're upgrading from 0.x, see the [Ruby 1.0 migration guide](docs/MIGRATION_1.0.0.md).
 
 Documentation for releases of this gem can be found [on RubyDoc](https://gemdocs.org/gems/openai).
 
@@ -1358,6 +1360,34 @@ By default, each `OpenAI::Client` creates its own HTTP connection pool with a si
 When all available connections from the pool are checked out, requests wait for a new connection to become available, with queue time counting towards the request timeout.
 
 Unless otherwise specified, other classes in the SDK do not have locks protecting their underlying data structure.
+
+## Steep
+
+[Steep](https://github.com/soutaro/steep) checks your code against the RBS signatures
+in the gem. With `openai` and `steep` in your bundle, save this as `Steepfile`.
+It loads the standard library signatures that the SDK types use.
+
+```ruby
+target :app do
+  check "example.rb"
+  library "openai"
+  %w[date erb json net-http openssl pathname securerandom time uri].each { |name| library name }
+end
+```
+
+Save this as `example.rb`.
+
+```ruby
+require "openai"
+
+client = OpenAI::Client.new(api_key: "test")
+client.with_options(max_retries: 2)
+```
+
+Run `bundle exec steep check`. The example should pass. Change `2` to `"two"`
+and run it again. Steep should report `Ruby::ArgumentTypeMismatch`. If both pass,
+check that Steep loads the signatures and checks the file. For your application,
+replace `example.rb` in the `check` line with your source path.
 
 ## Sorbet
 
