@@ -17,7 +17,7 @@ To use this gem, install via Bundler by adding the following to your application
 <!-- x-release-please-start-version -->
 
 ```ruby
-gem "openai", "~> 1.7.0"
+gem "openai", "~> 1.8.0"
 ```
 
 <!-- x-release-please-end -->
