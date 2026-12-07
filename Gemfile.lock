@@ -111,7 +111,7 @@ GEM
     protocol-url (0.11.0)
     protocol-websocket (0.21.1)
       protocol-http (~> 0.2)
-    public_suffix (7.1.0)
+    public_suffix (7.0.5)
     racc (1.8.1)
     rack (3.2.9)
     rainbow (3.1.1)
