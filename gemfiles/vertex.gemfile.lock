@@ -231,7 +231,7 @@ DEPENDENCIES
   async-websocket
   cgi
   googleauth (~> 1)
-  json (< 3)
+  json (< 4)
   minitest (~> 6.0)
   minitest-hooks (>= 1.5.4)
   minitest-mock (~> 5.27)
