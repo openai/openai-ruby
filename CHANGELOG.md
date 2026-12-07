@@ -121,7 +121,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **api:** Ruby 1.0 requires Ruby 3.3.0 or later. See the [Ruby SDK 1.0 migration guide](https://github.com/openai/openai-ruby/blob/v1.0.0/docs/MIGRATION_1.0.0.md) for code and type changes.
+* **api:** Ruby 1.0 requires Ruby 3.3.0 or later. See the [Ruby SDK 1.0 migration guide](https://github.com/openai/openai-ruby/blob/main/docs/MIGRATION_1.0.0.md) for code and type changes.
     - **Assistants and Threads.** Removed `client.beta.assistants`, `client.beta.threads`, and their SDK types. Use Responses and Conversations.
     - **Videos.** Removed `client.videos`, its SDK types, the Sora 2 model constants, and `/v1/videos` as a Batch endpoint.
     - **Retired Chat Completions models.** Replace `GPT_4_VISION_PREVIEW`, `GPT_3_5_TURBO_0613`, and `GPT_3_5_TURBO_16K_0613` with a supported model ID.
