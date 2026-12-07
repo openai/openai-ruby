@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.8.0](https://github.com/openai/openai-ruby/compare/v1.7.0...v1.8.0) (2026-12-07)
+
+
+### Features
+
+* **api:** add moderation options to image edits ([#1144](https://github.com/openai/openai-ruby/issues/1144)) ([54e46eb](https://github.com/openai/openai-ruby/commit/54e46ebf5665067659a8e1aedad73ff0701aa526))
+* **api:** add subagent token usage ([#1138](https://github.com/openai/openai-ruby/issues/1138)) ([0346de3](https://github.com/openai/openai-ruby/commit/0346de37d532bdc472aad21d77862bded841ca49))
+* **api:** support cyber access programs on agent sessions ([#1142](https://github.com/openai/openai-ruby/issues/1142)) ([e6b767b](https://github.com/openai/openai-ruby/commit/e6b767bf1d0a444dce2dd68be1855710b0522bce))
+
+
+### Bug Fixes
+
+* package linked Ruby guides and document Steep setup ([#1152](https://github.com/openai/openai-ruby/issues/1152)) ([9c39879](https://github.com/openai/openai-ruby/commit/9c3987973b0e42325846b4c6befee128383bd07a))
+
+
+### Chores
+
+* **api:** mask the signing secret in the external storage example ([#1150](https://github.com/openai/openai-ruby/issues/1150)) ([f23fc93](https://github.com/openai/openai-ruby/commit/f23fc9302eec10afc6eb763a06329c63605498fc))
+* **deps-dev:** bump the development-dependencies group with 2 updates ([#1145](https://github.com/openai/openai-ruby/issues/1145)) ([b0d7abf](https://github.com/openai/openai-ruby/commit/b0d7abf61d2a8e92be27c29f45c5a7cdd3463a90))
+* **deps-dev:** bump webmock from 3.38.0 to 4.0.0 ([#1148](https://github.com/openai/openai-ruby/issues/1148)) ([022fef7](https://github.com/openai/openai-ruby/commit/022fef7a3aa41315b911bddc70d803fbb976f8d7))
+* **deps:** bump ruby/setup-ruby from 1.347.0 to 1.348.0 ([#1149](https://github.com/openai/openai-ruby/issues/1149)) ([ac4c7b5](https://github.com/openai/openai-ruby/commit/ac4c7b516f79f2063575a55d2ab8b393ef446b2e))
+* **deps:** bump yard from 0.9.45 to 0.9.46 in /docs in the production-dependencies group ([#1147](https://github.com/openai/openai-ruby/issues/1147)) ([7e99d36](https://github.com/openai/openai-ruby/commit/7e99d364b598d472c8847b236268afdfb1921a57))
+
+
+### Documentation
+
+* update the Ruby 1.0 migration guide and changelog link ([#1151](https://github.com/openai/openai-ruby/issues/1151)) ([6ad2343](https://github.com/openai/openai-ruby/commit/6ad2343fcb472296097e3a3492d10b6c5ff29cb3))
+
 ## [1.7.0](https://github.com/openai/openai-ruby/compare/v1.6.0...v1.7.0) (2026-12-05)
 
 
