@@ -1,5 +1,7 @@
 # Ruby SDK 1.0 migration guide
 
+Ruby SDK 1.0 requires Ruby 3.3.0 or later, the same minimum as SDK 0.130.0.
+
 ## Compaction output
 
 GA compaction output now uses `OpenAI::Responses::ResponseItem`. Beta compaction output now uses `OpenAI::Beta::BetaResponseItem`. A compacted history may contain retained user, system or developer messages as well as output items and compaction records. Ordinary Responses output types are unchanged.
@@ -83,21 +85,26 @@ the supplied symbol and JSON serialization sends a string.
 
 Remove `client.videos` calls, video polling and download jobs, video resource
 type annotations, and Batch inputs targeting `/v1/videos`. The Videos API and
-Sora 2 model IDs have been retired. For stored `video.completed` or
-`video.failed` webhook events, read the video ID with `event[:data][:id]`.
+Sora 2 model IDs have been retired.
+
+As in SDK 0.130.0, `client.webhooks.unwrap` returns a hash for stored
+`video.completed` and `video.failed` events. Read the video ID with
+`event[:data][:id]`.
 
 ## Assistants
 
-Create a Conversation to keep state across Responses requests. Move assistant
-instructions and tools to a prompt or pass them in the request. Copy any
-retained messages and tool results into the new conversation and store its ID
-for subsequent requests. Create a new conversation for each thread you migrate.
+Create one conversation for each thread you migrate. Copy the messages and
+tool results you want to keep, then save the conversation ID for later requests.
+
+Keep the assistant’s instructions and tool definitions in your application.
+Pass them on each Responses request.
 
 ```ruby
 conversation = client.conversations.create
 response = client.responses.create(
   model: model,
   instructions: instructions,
+  tools: tools,
   conversation: conversation.id,
   input: question
 )
