@@ -13,6 +13,28 @@ class OpenAI::Test::RBSCompatibilityTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
   FIXTURES = File.join(ROOT, "test/fixtures/rbs_compatibility")
 
+  def test_readme_steep_setup_checks_sdk_arguments
+    readme = File.read(File.join(ROOT, "README.md"))
+    section = readme.split("## Steep\n", 2).fetch(1).split(/^## /, 2).first
+    steepfile, example = section.scan(/```ruby\n(.*?)```/m).flatten
+
+    Dir.mktmpdir("openai-readme-steep") do |directory|
+      File.write(File.join(directory, "Steepfile"), steepfile)
+      path = File.join(directory, "example.rb")
+      command = %w[steep check --no-daemon -j1]
+
+      File.write(path, example)
+      output, status = Open3.capture2e(*command, chdir: directory)
+      assert_predicate(status, :success?, output)
+
+      # Without the standard library signatures, even an invalid call can pass.
+      File.write(path, example.sub("max_retries: 2", "max_retries: \"two\""))
+      output, status = Open3.capture2e(*command, chdir: directory)
+      refute_predicate(status, :success?, output)
+      assert_includes(output, "Ruby::ArgumentTypeMismatch")
+    end
+  end
+
   def test_shipped_signatures_accept_valid_consumers_and_reject_invalid_consumers
     fixtures = Dir.glob(File.join(FIXTURES, "*.rb.txt"))
     expectations = YAML.safe_load_file(File.join(FIXTURES, "expectations.yml"))
