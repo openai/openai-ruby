@@ -52,6 +52,15 @@ module OpenAI
       #   @return [OpenAI::Models::ImageEditCompletedEvent::Usage]
       required :usage, -> { OpenAI::ImageEditCompletedEvent::Usage }
 
+      # @!attribute model
+      #   The image model ID for this request. For some model names, the API returns a
+      #   dated version. For example, requesting `gpt-image-2` returns
+      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #   the endpoint’s default model ID.
+      #
+      #   @return [String, nil]
+      optional :model, String
+
       # @!attribute safety_identifier
       #   The effective safety identifier used for safety monitoring and abuse detection.
       #   This is the non-empty `safety_identifier` from the request, or the deprecated
@@ -60,7 +69,7 @@ module OpenAI
       #   @return [String, nil]
       optional :safety_identifier, String, nil?: true
 
-      # @!method initialize(b64_json:, background:, created_at:, output_format:, quality:, size:, usage:, safety_identifier: nil, type: :"image_edit.completed")
+      # @!method initialize(b64_json:, background:, created_at:, output_format:, quality:, size:, usage:, model: nil, safety_identifier: nil, type: :"image_edit.completed")
       #   Emitted when image editing has completed and the final image is available.
       #
       #   @param b64_json [String]
@@ -84,6 +93,12 @@ module OpenAI
       #   @param usage [OpenAI::Models::ImageEditCompletedEvent::Usage]
       #     For the GPT image models only, the token usage information for the image
       #     generation.
+      #
+      #   @param model [String]
+      #     The image model ID for this request. For some model names, the API returns a
+      #     dated version. For example, requesting `gpt-image-2` returns
+      #     `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #     the endpoint’s default model ID.
       #
       #   @param safety_identifier [String, nil]
       #     The effective safety identifier used for safety monitoring and abuse detection.

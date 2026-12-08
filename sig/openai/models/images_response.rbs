@@ -5,6 +5,7 @@ module OpenAI
         created: Integer,
         ?background: OpenAI::Models::ImagesResponse::background,
         ?data: ::Array[OpenAI::Image],
+        ?model: String,
         ?output_format: OpenAI::Models::ImagesResponse::output_format,
         ?quality: OpenAI::Models::ImagesResponse::quality,
         ?safety_identifier: String?,
@@ -32,6 +33,18 @@ module OpenAI
 
       # The list of generated images.
       def data=: (::Array[OpenAI::Image]) -> ::Array[OpenAI::Image]
+
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      attr_reader model: String?
+
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      def model=: (String) -> String
 
       # The output format of the generated or edited image.
       attr_reader output_format: OpenAI::Models::ImagesResponse::output_format?
@@ -87,6 +100,11 @@ module OpenAI
       #   `opaque`.
       # @param data
       #   The list of generated images.
+      # @param model
+      #   The image model ID for this request. For some model names, the API returns a
+      #   dated version. For example, requesting `gpt-image-2` returns
+      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #   the endpoint’s default model ID.
       # @param output_format
       #   The output format of the generated or edited image.
       # @param quality
@@ -106,6 +124,7 @@ module OpenAI
         created: Integer,
         ?background: OpenAI::Models::ImagesResponse::background,
         ?data: ::Array[OpenAI::Image],
+        ?model: String,
         ?output_format: OpenAI::Models::ImagesResponse::output_format,
         ?quality: OpenAI::Models::ImagesResponse::quality,
         ?safety_identifier: String?,
@@ -118,6 +137,7 @@ module OpenAI
         created: Integer,
         ?background: OpenAI::Models::ImagesResponse::background,
         ?data: ::Array[OpenAI::Image],
+        ?model: String,
         ?output_format: OpenAI::Models::ImagesResponse::output_format,
         ?quality: OpenAI::Models::ImagesResponse::quality,
         ?safety_identifier: String?,

@@ -31,6 +31,16 @@ module OpenAI
       sig { params(data: T::Array[OpenAI::Image::OrHash]).void }
       attr_writer :data
 
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      sig { returns(T.nilable(String)) }
+      attr_reader :model
+
+      sig { params(model: String).void }
+      attr_writer :model
+
       # The output format of the generated or edited image.
       sig { returns(T.nilable(OpenAI::ImagesResponse::OutputFormat::TaggedSymbol)) }
       attr_reader :output_format
@@ -83,6 +93,8 @@ module OpenAI
 
           data: T::Array[OpenAI::Image::OrHash],
 
+          model: String,
+
           output_format: OpenAI::ImagesResponse::OutputFormat::OrSymbol,
 
           quality: OpenAI::ImagesResponse::Quality::OrSymbol,
@@ -108,6 +120,12 @@ module OpenAI
 
         # The list of generated images.
         data: nil,
+
+        # The image model ID for this request. For some model names, the API returns a
+        # dated version. For example, requesting `gpt-image-2` returns
+        # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+        # the endpoint’s default model ID.
+        model: nil,
 
         # The output format of the generated or edited image.
         output_format: nil,
@@ -139,6 +157,7 @@ module OpenAI
             created: Integer,
             background: OpenAI::ImagesResponse::Background::TaggedSymbol,
             data: T::Array[OpenAI::Image],
+            model: String,
             output_format: OpenAI::ImagesResponse::OutputFormat::TaggedSymbol,
             quality: OpenAI::ImagesResponse::Quality::TaggedSymbol,
             safety_identifier: T.nilable(String),

@@ -49282,6 +49282,8 @@ components:
           - jpeg
         usage:
           $ref: '#/components/schemas/ImagesUsage'
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - type
       - b64_json
@@ -49473,6 +49475,8 @@ components:
           - jpeg
         usage:
           $ref: '#/components/schemas/ImagesUsage'
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - type
       - b64_json
@@ -49862,6 +49866,8 @@ components:
         svg_usage:
           $ref: '#/components/schemas/SvgUsage'
           description: Token usage for SVG authoring, separate from image rendering usage.
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - created
       x-oaiMeta:
@@ -113261,6 +113267,9 @@ components:
       enum:
       - auto
       - low
+    model:
+      description: The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+      type: string
     CostsResultWithDimensions:
       type: object
       description: The aggregated costs details of the specific time bucket.
