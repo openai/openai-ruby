@@ -881,22 +881,31 @@ module OpenAI
           }
 
         class Image < OpenAI::Internal::Type::BaseModel
-          # Controls image context optimization. Defaults to `auto`, which uses the model,
-          # transport, and input to select a policy. Use `enabled` to require compression
-          # support or `disabled` to turn it off.
+          # Controls image context compression. The default, `auto`, depends on the model,
+          # transport, and input. WebSocket and HTTP requests can represent the same tool
+          # images differently, reducing prompt cache reuse. When replaying history with the
+          # same model, pass the `enabled` or `disabled` value from the earlier response's
+          # `image.context_compression` field, if present. Models that don't support
+          # compression reject `enabled`.
           attr_reader context_compression: OpenAI::Models::Beta::ResponseCreateParams::Image::context_compression?
 
-          # Controls image context optimization. Defaults to `auto`, which uses the model,
-          # transport, and input to select a policy. Use `enabled` to require compression
-          # support or `disabled` to turn it off.
+          # Controls image context compression. The default, `auto`, depends on the model,
+          # transport, and input. WebSocket and HTTP requests can represent the same tool
+          # images differently, reducing prompt cache reuse. When replaying history with the
+          # same model, pass the `enabled` or `disabled` value from the earlier response's
+          # `image.context_compression` field, if present. Models that don't support
+          # compression reject `enabled`.
           def context_compression=: (
             OpenAI::Models::Beta::ResponseCreateParams::Image::context_compression
           ) -> OpenAI::Models::Beta::ResponseCreateParams::Image::context_compression
 
           # @param context_compression
-          #   Controls image context optimization. Defaults to `auto`, which uses the model,
-          #   transport, and input to select a policy. Use `enabled` to require compression
-          #   support or `disabled` to turn it off.
+          #   Controls image context compression. The default, `auto`, depends on the model,
+          #   transport, and input. WebSocket and HTTP requests can represent the same tool
+          #   images differently, reducing prompt cache reuse. When replaying history with the
+          #   same model, pass the `enabled` or `disabled` value from the earlier response's
+          #   `image.context_compression` field, if present. Models that don't support
+          #   compression reject `enabled`.
           def initialize: (
             ?context_compression: OpenAI::Models::Beta::ResponseCreateParams::Image::context_compression
           ) -> void
