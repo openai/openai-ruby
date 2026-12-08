@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.8.1](https://github.com/openai/openai-ruby/compare/v1.8.0...v1.8.1) (2026-12-08)
+
+
+### Chores
+
+* **api:** fix the Ruby ChatKit thread deletion example ([#1153](https://github.com/openai/openai-ruby/issues/1153)) ([a6dcf30](https://github.com/openai/openai-ruby/commit/a6dcf304e1f391997958171a7fe9ff1138dffbfc))
+* **api:** use native constants for fixed schema values ([#1156](https://github.com/openai/openai-ruby/issues/1156)) ([e520e5f](https://github.com/openai/openai-ruby/commit/e520e5f8dd3dfb5844584c20f0c23fdfbc471233))
+
+
+### Documentation
+
+* clarify how to reuse compacted response history ([b9d11e8](https://github.com/openai/openai-ruby/commit/b9d11e81d9a3ffb6d617e5a66679c25d236b877a))
+
 ## [1.8.0](https://github.com/openai/openai-ruby/compare/v1.7.0...v1.8.0) (2026-12-07)
 
 
