@@ -28,8 +28,9 @@ module OpenAI
         sig { returns(Symbol) }
         attr_accessor :object
 
-        # The compacted list of output items. This is a list of all user messages,
-        # followed by a single compaction item.
+        # The compacted history can include retained messages, tool calls, other output
+        # items, and compaction records. To continue the conversation, pass the entire
+        # array as input in its original order.
         sig { returns(T::Array[OpenAI::Beta::BetaResponseItem::Variants]) }
         attr_accessor :output
 
@@ -123,8 +124,9 @@ module OpenAI
           # Unix timestamp (in seconds) when the compacted conversation was created.
           created_at:,
 
-          # The compacted list of output items. This is a list of all user messages,
-          # followed by a single compaction item.
+          # The compacted history can include retained messages, tool calls, other output
+          # items, and compaction records. To continue the conversation, pass the entire
+          # array as input in its original order.
           output:,
 
           # Token accounting for the compaction pass, including cached, reasoning, and total

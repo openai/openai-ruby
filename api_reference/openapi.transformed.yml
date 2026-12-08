@@ -82403,7 +82403,7 @@ components:
           x-stainless-const: true
         output:
           type: array
-          description: The compacted list of output items. This is a list of all user messages, followed by a single compaction item.
+          description: The compacted history can include retained messages, tool calls, other output items, and compaction records. To continue the conversation, pass the entire array as input in its original order.
           items:
             $ref: '#/components/schemas/ItemResource'
         created_at:
@@ -105313,7 +105313,7 @@ components:
           x-stainless-const: true
         output:
           type: array
-          description: The compacted list of output items. This is a list of all user messages, followed by a single compaction item.
+          description: The compacted history can include retained messages, tool calls, other output items, and compaction records. To continue the conversation, pass the entire array as input in its original order.
           items:
             $ref: '#/components/schemas/BetaItemResource'
         created_at:

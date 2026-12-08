@@ -1999,7 +1999,7 @@
     },
     "lib/openai/models/beta/beta_compacted_response.rb": {
       "mode": "100644",
-      "sha256": "4bf4ee67d96f79fc8d83f416bf4b35e88e3ea001979b4295717c91c9cd5ec92d"
+      "sha256": "9fa7ddf851606d00348fa17dc86d90e9fb4c1d498d245a373afad2f42557ecf3"
     },
     "lib/openai/models/beta/beta_computer_action.rb": {
       "mode": "100644",
@@ -4715,7 +4715,7 @@
     },
     "lib/openai/models/responses/compacted_response.rb": {
       "mode": "100644",
-      "sha256": "175ba388d237fb1566aa485892f4b03f8253b090e377fff2819d3c4cd1ec4127"
+      "sha256": "a66e98031219d764a893d00eeea63b74006337ccb87b50fe0cad224d65928b40"
     },
     "lib/openai/models/responses/computer_action.rb": {
       "mode": "100644",
@@ -8359,7 +8359,7 @@
     },
     "rbi/openai/models/beta/beta_compacted_response.rbi": {
       "mode": "100644",
-      "sha256": "547b0f9b7df7b9d0de5340e11292f4f78edde9ab3e39a73dded72047905c2d89"
+      "sha256": "3c05e2f7c8a89eeae278eb5fc8a87c5ac6f2db0aa5822f832314dcfec2594801"
     },
     "rbi/openai/models/beta/beta_computer_action.rbi": {
       "mode": "100644",
@@ -11075,7 +11075,7 @@
     },
     "rbi/openai/models/responses/compacted_response.rbi": {
       "mode": "100644",
-      "sha256": "27b1e39e5f5b732baccd9b251ebf39b39a33be2bc05929b93fb2b924b8d00939"
+      "sha256": "4c1f7aabcf85c5a924a32db543ae7ae97b41815547128e24885da84414a895ce"
     },
     "rbi/openai/models/responses/computer_action.rbi": {
       "mode": "100644",
@@ -14719,7 +14719,7 @@
     },
     "sig/openai/models/beta/beta_compacted_response.rbs": {
       "mode": "100644",
-      "sha256": "797677c759dac0208b0e3e27cddebcc898583e83a6f550e7a146c38d58c7726c"
+      "sha256": "3d885f5cacb0f5dc2945c38a9d0085f54a358222f574cb5ee48baac651dc172f"
     },
     "sig/openai/models/beta/beta_computer_action.rbs": {
       "mode": "100644",
@@ -17435,7 +17435,7 @@
     },
     "sig/openai/models/responses/compacted_response.rbs": {
       "mode": "100644",
-      "sha256": "095c6be828ff54b38dc882a24e6f02db4cad7a3bebee0b88aae918e756b9eb6d"
+      "sha256": "935456cecb364c93e39cb6f15cec42cb06c6e4a8c9bfbe05a17a7b2b09c63970"
     },
     "sig/openai/models/responses/computer_action.rbs": {
       "mode": "100644",
