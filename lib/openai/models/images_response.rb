@@ -23,6 +23,15 @@ module OpenAI
       #   @return [Array<OpenAI::Models::Image>, nil]
       optional :data, -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Image] }
 
+      # @!attribute model
+      #   The image model ID for this request. For some model names, the API returns a
+      #   dated version. For example, requesting `gpt-image-2` returns
+      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #   the endpoint’s default model ID.
+      #
+      #   @return [String, nil]
+      optional :model, String
+
       # @!attribute output_format
       #   The output format of the generated or edited image.
       #
@@ -62,7 +71,7 @@ module OpenAI
       #   @return [OpenAI::Models::ImagesResponse::Usage, nil]
       optional :usage, -> { OpenAI::ImagesResponse::Usage }
 
-      # @!method initialize(created:, background: nil, data: nil, output_format: nil, quality: nil, safety_identifier: nil, size: nil, svg_usage: nil, usage: nil)
+      # @!method initialize(created:, background: nil, data: nil, model: nil, output_format: nil, quality: nil, safety_identifier: nil, size: nil, svg_usage: nil, usage: nil)
       #   The response from the image generation endpoint.
       #
       #   @param created [Integer]
@@ -74,6 +83,12 @@ module OpenAI
       #
       #   @param data [Array<OpenAI::Models::Image>]
       #     The list of generated images.
+      #
+      #   @param model [String]
+      #     The image model ID for this request. For some model names, the API returns a
+      #     dated version. For example, requesting `gpt-image-2` returns
+      #     `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #     the endpoint’s default model ID.
       #
       #   @param output_format [Symbol, OpenAI::Models::ImagesResponse::OutputFormat]
       #     The output format of the generated or edited image.

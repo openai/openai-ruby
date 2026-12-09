@@ -10,6 +10,7 @@ module OpenAI
         size: OpenAI::Models::ImageGenCompletedEvent::size,
         ?type: :"image_generation.completed",
         usage: OpenAI::ImageGenCompletedEvent::Usage,
+        ?model: String,
         ?safety_identifier: String?
       }
 
@@ -44,6 +45,18 @@ module OpenAI
       # generation.
       attr_accessor usage: OpenAI::ImageGenCompletedEvent::Usage
 
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      attr_reader model: String?
+
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      def model=: (String) -> String
+
       # The effective safety identifier used for safety monitoring and abuse detection.
       # This is the non-empty `safety_identifier` from the request, or the deprecated
       # `user` value when `safety_identifier` is omitted, null, or empty.
@@ -64,6 +77,11 @@ module OpenAI
       # @param usage
       #   For the GPT image models only, the token usage information for the image
       #   generation.
+      # @param model
+      #   The image model ID for this request. For some model names, the API returns a
+      #   dated version. For example, requesting `gpt-image-2` returns
+      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      #   the endpoint’s default model ID.
       # @param safety_identifier
       #   The effective safety identifier used for safety monitoring and abuse detection.
       #   This is the non-empty `safety_identifier` from the request, or the deprecated
@@ -78,6 +96,7 @@ module OpenAI
         quality: OpenAI::Models::ImageGenCompletedEvent::quality,
         size: OpenAI::Models::ImageGenCompletedEvent::size,
         usage: OpenAI::ImageGenCompletedEvent::Usage,
+        ?model: String,
         ?safety_identifier: String?,
         ?type: :"image_generation.completed"
       ) -> void
@@ -91,6 +110,7 @@ module OpenAI
         size: OpenAI::Models::ImageGenCompletedEvent::size,
         ?type: :"image_generation.completed",
         usage: OpenAI::ImageGenCompletedEvent::Usage,
+        ?model: String,
         ?safety_identifier: String?
       }
 

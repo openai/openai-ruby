@@ -51,6 +51,16 @@ module OpenAI
       sig { params(usage: OpenAI::ImageGenCompletedEvent::Usage::OrHash).void }
       attr_writer :usage
 
+      # The image model ID for this request. For some model names, the API returns a
+      # dated version. For example, requesting `gpt-image-2` returns
+      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+      # the endpoint’s default model ID.
+      sig { returns(T.nilable(String)) }
+      attr_reader :model
+
+      sig { params(model: String).void }
+      attr_writer :model
+
       # The effective safety identifier used for safety monitoring and abuse detection.
       # This is the non-empty `safety_identifier` from the request, or the deprecated
       # `user` value when `safety_identifier` is omitted, null, or empty.
@@ -74,6 +84,8 @@ module OpenAI
           size: T.any(String, OpenAI::ImageGenCompletedEvent::Size::OrSymbol),
 
           usage: OpenAI::ImageGenCompletedEvent::Usage::OrHash,
+
+          model: String,
 
           safety_identifier: T.nilable(String),
 
@@ -105,6 +117,12 @@ module OpenAI
         # generation.
         usage:,
 
+        # The image model ID for this request. For some model names, the API returns a
+        # dated version. For example, requesting `gpt-image-2` returns
+        # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+        # the endpoint’s default model ID.
+        model: nil,
+
         # The effective safety identifier used for safety monitoring and abuse detection.
         # This is the non-empty `safety_identifier` from the request, or the deprecated
         # `user` value when `safety_identifier` is omitted, null, or empty.
@@ -127,6 +145,7 @@ module OpenAI
             size: T.any(String, OpenAI::ImageGenCompletedEvent::Size::OrSymbol),
             type: Symbol,
             usage: OpenAI::ImageGenCompletedEvent::Usage,
+            model: String,
             safety_identifier: T.nilable(String)
           }
         )
