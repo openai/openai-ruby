@@ -58,6 +58,41 @@ class DiagnosticRedactionTest < Minitest::Test
     assert_equal("fake-diagnostic-credential", response.deep_to_h.dig(:api_key, :value))
   end
 
+  def test_container_domain_secret_models_redact_diagnostics
+    models = [
+      OpenAI::Models::Responses::ContainerNetworkPolicyDomainSecret,
+      OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret
+    ]
+    models.each do |model|
+      secret = model.new(domain: "example.com", name: "visible metadata", value: "fake-diagnostic-credential")
+
+      assert_redacted(secret)
+      assert_equal("fake-diagnostic-credential", secret.value)
+      assert_equal("fake-diagnostic-credential", secret.deep_to_h.fetch(:value))
+    end
+  end
+
+  def test_container_domain_secrets_are_redacted_inside_raw_policies
+    models = [OpenAI::Models::Responses::ContainerAuto, OpenAI::Models::Beta::BetaContainerAuto]
+    models.each do |model|
+      container = model.new(
+        "network_policy" => {
+          "type" => "allowlist",
+          "allowed_domains" => ["example.com"],
+          "domain_secrets" => [
+            {"domain" => "example.com", "name" => "visible metadata", "value" => "fake-diagnostic-credential"}
+          ]
+        }
+      )
+
+      assert_redacted(container)
+      assert_equal(
+        "fake-diagnostic-credential",
+        container.deep_to_h.dig("network_policy", "domain_secrets", 0, "value")
+      )
+    end
+  end
+
   def test_url_diagnostics_redact_query_credentials_and_live_session_ids
     url = URI("https://example.com/v1/l%69ve/x/../sessions/fake-session-id/fork?safe=1;access_token=fake-token")
     logging = OpenAI::Internal::Logging

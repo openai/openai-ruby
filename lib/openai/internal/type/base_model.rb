@@ -8,6 +8,8 @@ module OpenAI
         extend OpenAI::Internal::Type::Converter
         extend OpenAI::Internal::Util::SorbetRuntimeSupport
 
+        DOMAIN_SECRET_FIELDS = {value: true}.freeze
+
         # The generated models own the wire fields. This SDK policy governs only
         # diagnostics, including the raw nested hash returned before coercion.
         DIAGNOSTIC_SECRETS = {
@@ -23,10 +25,12 @@ module OpenAI
           }.freeze,
           "OpenAI::Models::Realtime::ClientSecretCreateResponse" => {value: true}.freeze,
           "OpenAI::Models::Realtime::RealtimeTranslationClientSecretCreateResponse" => {value: true}.freeze,
-          "OpenAI::Models::Beta::ChatKit::ChatSession" => {client_secret: true}.freeze
+          "OpenAI::Models::Beta::ChatKit::ChatSession" => {client_secret: true}.freeze,
+          "OpenAI::Models::Responses::ContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS,
+          "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
 
-        private_constant :DIAGNOSTIC_SECRETS
+        private_constant :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
 
         class << self
           # @api private
@@ -436,7 +440,7 @@ module OpenAI
                 if convert
                   fields = x.class.known_fields
                   x.to_h.to_h do |key, val|
-                    secret = diagnostic_secret(secrets, key)
+                    secret = diagnostic_secret(secrets, key) if redact_signing_secrets
                     if secret == true
                       [key, "[REDACTED]"]
                     else
@@ -451,7 +455,7 @@ module OpenAI
                 end
 
               in Hash
-                if secrets
+                if secrets || (redact_signing_secrets && (x.key?(:domain_secrets) || x.key?("domain_secrets")))
                   x.to_h do |key, val|
                     secret = diagnostic_secret(secrets, key)
                     [key, secret == true ? "[REDACTED]" : rec.call(val, secret)]
@@ -461,7 +465,11 @@ module OpenAI
                 end
 
               in Array
-                x.map(&rec)
+                if secrets
+                  x.map { rec.call(_1, secrets) }
+                else
+                  x.map(&rec)
+                end
               else
                 x
               end
@@ -478,6 +486,8 @@ module OpenAI
           end
 
           private def diagnostic_secret(secrets, key)
+            # A containing model can still hold the unconverted array of JSON hashes.
+            return DOMAIN_SECRET_FIELDS if key == :domain_secrets || key == "domain_secrets"
             return if secrets.nil?
 
             secrets[key] || secrets.find { |name, _| name.to_s == key }&.last

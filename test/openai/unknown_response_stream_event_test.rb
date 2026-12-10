@@ -249,6 +249,25 @@ class OpenAI::Test::UnknownResponseStreamEventTest < Minitest::Test
     stream&.close
   end
 
+  def test_stream_error_url_hides_credentials_sent_with_the_request
+    query = {"access_token" => "fake-query-credential", "safe" => "visible"}
+    event = {type: UNKNOWN_TYPE, error: {message: "fake-private-data"}}
+    request = stub_stream(:post, "/responses", events: [event], query: query)
+
+    stream = @client.responses.stream_raw(
+      input: "hello",
+      model: "gpt-4o",
+      request_options: {extra_query: query}
+    )
+    error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
+
+    assert_requested(request, times: 1)
+    assert_equal({"access_token" => "[REDACTED]", "safe" => "visible"}, URI.decode_www_form(error.url.query).to_h)
+    refute_includes(error.url.to_s, "fake-query-credential")
+  ensure
+    stream&.close
+  end
+
   def test_malformed_stream_event_uses_the_safe_response_read_error
     stub_request(:post, "http://localhost/responses").to_return(
       status: 200,

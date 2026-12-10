@@ -33,7 +33,7 @@ module OpenAI
               in {error: _} if @stream_mode != :events
                 raise(
                   OpenAI::Errors::APIStatusError.for(
-                    url: @url,
+                    url: OpenAI::Internal::Logging.sanitized_uri(@url),
                     status: status,
                     headers: nil,
                     body: nil,
