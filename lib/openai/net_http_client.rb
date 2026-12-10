@@ -313,21 +313,21 @@ module OpenAI
 
       rescue ConnectionConfigurationError => e
         raise e.original, cause: e.original.cause
-      rescue Timeout::Error
+      rescue Timeout::Error => error
         raise(
           OpenAI::Errors::APITimeoutError.new(
             url: url,
-            request: req,
             request_may_have_been_sent: request_may_have_been_sent
-          )
+          ),
+          cause: diagnostic_cause(error)
         )
-      rescue *NETWORK_ERRORS
+      rescue *NETWORK_ERRORS => error
         raise(
           OpenAI::Errors::APIConnectionError.new(
             url: url,
-            request: req,
             request_may_have_been_sent: request_may_have_been_sent
-          )
+          ),
+          cause: diagnostic_cause(error)
         )
       end
 
@@ -342,6 +342,16 @@ module OpenAI
         headers: response.each_header.to_h,
         body: body
       )
+    end
+
+    # Keep the failure category without retaining the original exception or its
+    # message, which can carry remote text or reference the connection.
+    private def diagnostic_cause(error)
+      return SystemCallError.new("Network request failed", error.errno) if error.instance_of?(SystemCallError)
+
+      error.class.new
+    rescue ArgumentError
+      nil
     end
 
     # @param size [Integer]

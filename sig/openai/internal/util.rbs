@@ -143,6 +143,8 @@ module OpenAI
 
       def self?.force_charset!: (String content_type, text: String) -> void
 
+      def self?.parse_response_json: (String json) -> Object
+
       def self?.decode_content: (
         ::Hash[String, String] headers,
         stream: Enumerable[String],

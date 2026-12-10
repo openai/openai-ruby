@@ -761,6 +761,15 @@ module OpenAI
         end
 
         # @api private
+        # @param json [String]
+        # @return [Object]
+        def parse_response_json(json)
+          JSON.parse(json, symbolize_names: true)
+        rescue JSON::ParserError
+          raise JSON::ParserError, "Error reading response: invalid JSON", cause: nil
+        end
+
+        # @api private
         #
         # Assumes each chunk in stream has `Encoding::BINARY`.
         #
@@ -779,9 +788,9 @@ module OpenAI
             return nil if json.empty?
 
             begin
-              JSON.parse(json, symbolize_names: true)
-            rescue JSON::ParserError => e
-              raise e unless suppress_error
+              parse_response_json(json)
+            rescue JSON::ParserError
+              raise unless suppress_error
               json
             end
 
@@ -791,7 +800,7 @@ module OpenAI
               lines.each do
                 next if _1.empty?
 
-                y << JSON.parse(_1, symbolize_names: true)
+                y << parse_response_json(_1)
               end
             end
 

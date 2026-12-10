@@ -225,18 +225,62 @@ class OpenAI::Test::UnknownResponseStreamEventTest < Minitest::Test
     assert_predicate(event.data, :frozen?)
     assert_predicate(event.data.fetch(:details), :frozen?)
     assert_predicate(event.data.fetch(:details).fetch(:source), :frozen?)
+    assert_equal(unknown_event, event.to_h)
+    [event.inspect, event.to_s, [event].inspect].each do |diagnostic|
+      refute_includes(diagnostic, UNKNOWN_TYPE.to_s)
+      refute_includes(diagnostic, ":details")
+    end
+
   ensure
     stream&.close
   end
 
   def test_api_error_envelopes_are_not_treated_as_unknown_events
-    event = {type: UNKNOWN_TYPE, error: {message: "synthetic streaming failure"}}
+    event = {type: UNKNOWN_TYPE, error: {message: "Invalid request: missing required field: fake-private-data"}}
     stub_stream(:post, "/responses", events: [event])
 
     stream = @client.responses.stream_raw(input: "hello", model: "gpt-4o")
     error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
 
-    assert_equal("synthetic streaming failure", error.message)
+    assert_equal("An error occurred during streaming", error.message)
+    refute_includes(error.full_message, "fake-private-data")
+    assert_nil(error.body)
+  ensure
+    stream&.close
+  end
+
+  def test_stream_error_url_hides_credentials_sent_with_the_request
+    query = {"access_token" => "fake-query-credential", "safe" => "visible"}
+    event = {type: UNKNOWN_TYPE, error: {message: "fake-private-data"}}
+    request = stub_stream(:post, "/responses", events: [event], query: query)
+
+    stream = @client.responses.stream_raw(
+      input: "hello",
+      model: "gpt-4o",
+      request_options: {extra_query: query}
+    )
+    error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
+
+    assert_requested(request, times: 1)
+    assert_equal({"access_token" => "[REDACTED]", "safe" => "visible"}, URI.decode_www_form(error.url.query).to_h)
+    refute_includes(error.url.to_s, "fake-query-credential")
+  ensure
+    stream&.close
+  end
+
+  def test_malformed_stream_event_uses_the_safe_response_read_error
+    stub_request(:post, "http://localhost/responses").to_return(
+      status: 200,
+      headers: {"Content-Type" => "text/event-stream"},
+      body: "data: #{JSON.generate(unknown_event)}\n\ndata: {fake-private-data\n\n"
+    )
+
+    stream = @client.responses.stream_raw(input: "hello", model: "gpt-4o")
+    error = assert_raises(JSON::ParserError) { stream.to_a }
+
+    assert_equal("Error reading response: invalid JSON", error.message)
+    refute_includes(error.full_message, "fake-private-data")
+    assert_nil(error.cause)
   ensure
     stream&.close
   end

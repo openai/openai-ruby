@@ -25,7 +25,7 @@ module OpenAI
               &.each do |content|
                 next unless content[:type] == "output_text"
                 begin
-                  parsed = JSON.parse(content.fetch(:text), symbolize_names: true)
+                  parsed = OpenAI::Internal::Util.parse_response_json(content.fetch(:text))
                 rescue JSON::ParserError => e
                   parsed = e
                 end
@@ -39,7 +39,7 @@ module OpenAI
             next unless output[:type] == "function_call"
             next if (model = tool_models[output.fetch(:name)]).nil?
             begin
-              parsed = JSON.parse(output.fetch(:arguments), symbolize_names: true)
+              parsed = OpenAI::Internal::Util.parse_response_json(output.fetch(:arguments))
             rescue JSON::ParserError => e
               parsed = e
             end

@@ -29,27 +29,19 @@ module OpenAI
               consume = true
               next
             in {data: String => data}
-              case JSON.parse(data, symbolize_names: true)
-              in {error: error} if @stream_mode != :events
-                message = case error
-                in String
-                  error
-                in {message: String => m}
-                  m
-                else
-                  "An error occurred during streaming"
-                end
-
-                err = OpenAI::Errors::APIStatusError.for(
-                  url: @url,
-                  status: status,
-                  headers: headers,
-                  body: data,
-                  request: nil,
-                  response: @response,
-                  message: message
+              case OpenAI::Internal::Util.parse_response_json(data)
+              in {error: _} if @stream_mode != :events
+                raise(
+                  OpenAI::Errors::APIStatusError.for(
+                    url: OpenAI::Internal::Logging.sanitized_uri(@url),
+                    status: status,
+                    headers: nil,
+                    body: nil,
+                    request: nil,
+                    response: nil,
+                    message: "An error occurred during streaming"
+                  )
                 )
-                raise err
               in decoded
                 unwrapped = OpenAI::Internal::Util.dig(decoded, @unwrap)
                 # Some providers emit transport heartbeats as JSON events. They are not

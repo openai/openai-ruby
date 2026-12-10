@@ -326,7 +326,9 @@ class OpenAI::Test::Resources::Responses::StreamingTest < Minitest::Test
     end
 
     assert_equal(200, error.status)
-    assert_equal("Invalid request: missing required field", error.message)
+    assert_equal("An error occurred during streaming", error.message)
+    refute_includes(error.full_message, "Invalid request: missing required field")
+    assert_nil(error.body)
   end
 
   def test_text_method

@@ -22,13 +22,13 @@ class WorkloadIdentityErrorHeadersTest < Minitest::Test
     super
   end
 
-  def test_oauth_exchange_errors_expose_string_headers_and_request_ids
+  def test_oauth_exchange_errors_keep_retry_controls_and_omit_issuer_request_ids
     [400, 401, 403].each do |status|
       error = exchange_error(
         status,
         headers: {
           "Content-Type" => "application/json",
-          "X-Request-ID" => "req_synthetic_#{status}",
+          "X-Request-ID" => "synthetic-subject-token",
           "Retry-After" => "2"
         }
       )
@@ -36,25 +36,27 @@ class WorkloadIdentityErrorHeadersTest < Minitest::Test
       assert_instance_of(OpenAI::Errors::OAuthError, error)
       assert_equal(status, error.status)
       assert_equal(:invalid_grant, error.error_code)
-      assert_equal("req_synthetic_#{status}", error.request_id)
+      assert_nil(error.request_id)
+      refute_includes(error.full_message, "synthetic-subject-token")
       assert_equal("2", error.headers.fetch("retry-after"))
       assert(error.headers.all? { |name, value| name.is_a?(String) && name == name.downcase && value.is_a?(String) })
     end
   end
 
-  def test_non_oauth_exchange_errors_expose_string_headers_and_request_ids
+  def test_non_oauth_exchange_errors_keep_retry_controls_and_omit_issuer_request_ids
     error = exchange_error(
       500,
       headers: {
         "Content-Type" => "application/json",
-        "X-Request-ID" => "req_synthetic_500",
+        "X-Request-ID" => "synthetic-subject-token",
         "Retry-After" => "2"
       }
     )
 
     assert_instance_of(OpenAI::Errors::APIError, error)
     assert_equal(500, error.status)
-    assert_equal("req_synthetic_500", error.request_id)
+    assert_nil(error.request_id)
+    refute_includes(error.full_message, "synthetic-subject-token")
     assert_equal("2", error.headers.fetch("retry-after"))
     assert(error.headers.all? { |name, value| name.is_a?(String) && name == name.downcase && value.is_a?(String) })
   end
@@ -71,7 +73,7 @@ class WorkloadIdentityErrorHeadersTest < Minitest::Test
       .to_return(
         status: status,
         headers: headers,
-        body: JSON.generate(error: "invalid_grant", error_description: "Synthetic token exchange failure")
+        body: JSON.generate(error: "invalid_grant", error_description: "synthetic-subject-token")
       )
     provider = OpenAI::Auth::SubjectTokenProviders::K8sServiceAccountTokenProvider.new
     identity = OpenAI::Auth::WorkloadIdentity.new(

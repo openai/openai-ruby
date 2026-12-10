@@ -109,7 +109,9 @@ class OpenAI::Test::AgentStreamErrorDeliveryTest < Minitest::Test
       assert_instance_of(CustomStream, stream)
       assert(stream.initialized)
       error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
-      assert_equal("Session reported an error.", error.message)
+      assert_equal("An error occurred during streaming", error.message)
+      refute_includes(error.full_message, "Session reported an error.")
+      assert_nil(error.body)
       assert_equal(1, @server.body.reads)
       stream.close
     end

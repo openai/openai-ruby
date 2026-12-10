@@ -63,6 +63,18 @@ class LoggingSecurityTest < Minitest::Test
     end
   end
 
+  def test_query_redaction_handles_semicolons_as_both_value_text_and_delimiters
+    logging = OpenAI::Internal::Logging
+    target = "/probe?access_token=fake-prefix;fake-suffix=hidden&safe=visible;client_secret=fake-token"
+    expected = "/probe?access_token=%5BREDACTED%5D&safe=visible&client_secret=%5BREDACTED%5D"
+
+    assert_equal(expected, logging.safe_path(URI("https://example.com#{target}")))
+    assert_equal(
+      "/probe?access_token=[REDACTED]&safe=visible;client_secret=[REDACTED]",
+      logging.safe_websocket_target(target, sensitive_query_parameter: nil)
+    )
+  end
+
   def test_url_sanitization_removes_plain_and_percent_encoded_fragments_without_mutating_urls
     urls = {
       "https://user:password@example.com/probe?safe=visible&access_token=fake-query-secret" \

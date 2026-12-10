@@ -793,7 +793,7 @@ class WorkloadIdentityTest < Minitest::Test
 
     assert_equal(401, error.status)
     assert_equal("invalid_client", error.error_code)
-    assert_match(/Invalid client credentials/, error.message)
+    assert_equal("invalid_client", error.message)
   end
 
   def test_workload_identity_client_initialization

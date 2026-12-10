@@ -46,7 +46,7 @@ module OpenAI
       private_constant :TraceSafeHeaders
 
       # HTTP/1 tracing observes the request target passed to #write_request.
-      # Keep that target redacted while restoring the real call ID only at the
+      # Keep that target redacted while restoring the real target only at the
       # private connection's first serialized request-line boundary.
       class TraceSafeRequestStream
         def initialize(stream, trace_request_line:, wire_request_line:)
@@ -74,17 +74,11 @@ module OpenAI
 
       module TraceSafeRequestWriter
         def write_request(authority, method, target, version, headers)
-          return super unless @sensitive_query_parameter
-
-          trace_target = target.gsub(/([?&])([^&=]+)(?:=[^&]*)?/) do |parameter|
-            separator = Regexp.last_match(1)
-            name = Regexp.last_match(2)
-            if URI.decode_www_form_component(name) == @sensitive_query_parameter
-              "#{separator}#{name}=[REDACTED]"
-            else
-              parameter
-            end
-          end
+          trace_target = OpenAI::Internal::Logging.safe_websocket_target(
+            target,
+            sensitive_query_parameter: @sensitive_query_parameter
+          )
+          return super if trace_target == target
 
           original_stream = @stream
           @stream = TraceSafeRequestStream.new(
@@ -93,9 +87,11 @@ module OpenAI
             wire_request_line: "#{method} #{target} #{version}\r\n"
           )
 
-          super(authority, method, trace_target, version, headers)
-        ensure
-          @stream = original_stream
+          begin
+            super(authority, method, trace_target, version, headers)
+          ensure
+            @stream = original_stream
+          end
         end
       end
 
@@ -229,16 +225,21 @@ module OpenAI
           options[:ssl_context] = build_tls_context(url)
         end
 
-        sideband = sensitive_query?(url)
-        endpoint_url = url.dup
-        endpoint_url.query = nil if sideband
+        # Async traces the pooled endpoint separately from the HTTP request line.
+        # Keep the actual request target out of that endpoint's diagnostic state.
+        request_url = url.normalize
+        request_target = request_url.path
+        request_target = "/" if request_target.empty?
+        request_target = "#{request_target}?#{url.query}" if url.query
 
-        endpoint = ::Async::HTTP::Endpoint.parse(
-          endpoint_url.to_s,
-          **options
-        )
-        request_target = endpoint.path
-        request_target = "#{request_target}?#{url.query}" if sideband
+        endpoint_url = url.dup
+        endpoint_url.user = nil
+        endpoint_url.password = nil
+        endpoint_url.path = "/"
+        endpoint_url.query = nil
+        endpoint_url.fragment = nil
+
+        endpoint = ::Async::HTTP::Endpoint.parse(endpoint_url.to_s, **options)
         proxy_client = nil
         if (proxy = proxy_uri(url))
           proxy_endpoint = ::Async::HTTP::Endpoint.parse(proxy_url(proxy).to_s)
@@ -256,16 +257,12 @@ module OpenAI
         # remain installed on the socket and would otherwise terminate healthy idle
         # sessions after the ordinary HTTP request timeout.
         ::Kernel.Sync() do
-          client_options = if sideband
-            {
-              protocol: TraceSafeProtocol.new(
-                endpoint.protocol,
-                sensitive_query_parameter: @sensitive_query_parameter
-              )
-            }
-          else
-            {}
-          end
+          client_options = {
+            protocol: TraceSafeProtocol.new(
+              endpoint.protocol,
+              sensitive_query_parameter: @sensitive_query_parameter
+            )
+          }
 
           client = nil
           connection = nil
@@ -322,12 +319,6 @@ module OpenAI
 
       private def build_socket(connection, url:)
         Socket.new(connection, url: url, error_factory: @error_factory)
-      end
-
-      private def sensitive_query?(url)
-        return false unless @sensitive_query_parameter && url.query
-
-        URI.decode_www_form(url.query).any? { |name, _value| name == @sensitive_query_parameter }
       end
 
       private def build_tls_context(url)

@@ -60,7 +60,7 @@ module OpenAI
           @on_response&.call(response, @first_request_url || @url, @request_url)
           log(:debug) do
             "[openai] response received log_id=#{id} attempt=#{@attempts} " \
-              "status=#{response.status} request_id=#{safe_field(response.headers["x-request-id"])} " \
+              "status=#{response.status} request_id=#{request_id_field(response.headers["x-request-id"])} " \
               "duration_ms=#{attempt_duration_ms} " \
               "headers=#{OpenAI::Internal::Logging.format_headers(response.headers)}"
           end
@@ -110,7 +110,7 @@ module OpenAI
           log(:info) do
             "[openai] request complete log_id=#{id} method=#{@method} " \
               "path=#{OpenAI::Internal::Logging.safe_path(@url)} " \
-              "status=#{response.status} request_id=#{safe_field(response.headers["x-request-id"])} " \
+              "status=#{response.status} request_id=#{request_id_field(response.headers["x-request-id"])} " \
               "attempts=#{@attempts} duration_ms=#{duration_ms}"
           end
         end
@@ -127,7 +127,7 @@ module OpenAI
           log(:error) do
             "[openai] request failed log_id=#{id} method=#{@method} " \
               "path=#{OpenAI::Internal::Logging.safe_path(@url)} " \
-              "status=#{status || "none"} request_id=#{safe_field(request_id)} " \
+              "status=#{status || "none"} request_id=#{request_id_field(request_id)} " \
               "error=#{error.class} attempts=#{@attempts} duration_ms=#{duration_ms}"
           end
         end
@@ -159,7 +159,12 @@ module OpenAI
           !@logger.nil? && OpenAI::Internal::Logging.enabled?(@log_level, event_level)
         end
 
-        private def safe_field(value) = OpenAI::Internal::Logging.safe_field(value)
+        private def request_id_field(value)
+          return "none" if value.nil?
+
+          text = value.to_s
+          text.match?(/\A[[:alnum:]_.:-]+\z/) ? text : text.dump
+        end
 
         private def log(event_level)
           return unless enabled?(event_level)
@@ -343,72 +348,106 @@ module OpenAI
           format_text_body(body, content_type: content_type, total_bytes: total_bytes)
         end
 
-        private def sanitized_uri(url)
+        # @api private
+        # @param url [URI::Generic]
+        # @return [URI::Generic]
+        def sanitized_uri(url)
           uri = url.dup
           uri.user = nil
           uri.password = nil
           uri.fragment = nil
-          realtime_route = sanitize_realtime_path!(uri)
-          return uri if uri.query.nil?
+          sensitive_route = sanitize_route!(uri)
+          if uri.query
+            query = sanitized_query(uri.query, redact_call_ids: sensitive_route)
+            uri.query = query && URI.encode_www_form(URI.decode_www_form(query.tr(";", "&")))
+          end
 
-          uri.query = sanitized_query(uri.query, redact_call_ids: realtime_route)
           uri
         end
 
-        private def sanitize_realtime_path!(uri)
-          segments = uri.path.split("/", -1)
+        # @api private
+        # Trace only. The transport writes the original target to the socket.
+        def safe_websocket_target(target, sensitive_query_parameter:)
+          path, separator, query = target.partition("?")
+          uri = URI(path)
+          sensitive_route = sanitize_route!(uri)
+          return uri.path if separator.empty?
+
+          safe_query = sanitized_query(
+            query,
+            redact_call_ids: sensitive_route,
+            extra_key: sensitive_query_parameter,
+            replacement: "[REDACTED]"
+          )
+          safe_query.nil? ? uri.path : "#{uri.path}?#{safe_query}"
+        rescue ArgumentError, URI::Error
+          "[URL OMITTED]"
+        end
+
+        private def sanitize_route!(uri)
+          segments = uri.path.to_s.split("/", -1)
           normalized = segments.map { URI::RFC2396_PARSER.unescape(_1) }
+          indexes = []
           effective_indexes = []
           normalized.each_with_index do |segment, index|
             next if segment.empty? || segment == "."
 
-            segment == ".." ? effective_indexes.pop : effective_indexes << index
-          end
-
-          realtime_route = redact_realtime_segments!(segments, normalized, normalized.each_index)
-          effective_route = redact_realtime_segments!(segments, normalized, effective_indexes)
-          realtime_route ||= effective_route
-
-          uri.path = segments.join("/") if realtime_route
-          realtime_route
-        end
-
-        private def redact_realtime_segments!(segments, normalized, indexes)
-          realtime_route = false
-          expecting_calls = false
-          expecting_call_id = false
-
-          indexes.each do |index|
-            segment = normalized[index]
-            next if segment.empty? || %w[. ..].include?(segment)
-
-            if expecting_call_id
-              segments[index] = "%5BREDACTED%5D"
-              expecting_call_id = false
-            end
-
-            if segment == "realtime"
-              realtime_route = true
-              expecting_calls = true
-            elsif expecting_calls
-              expecting_call_id = segment == "calls"
-              expecting_calls = false
+            if segment == ".."
+              indexes << index
+              effective_indexes.pop
+            else
+              indexes << index
+              effective_indexes << index
             end
           end
 
-          realtime_route
+          redact_route_segments!(segments, normalized, indexes)
+          redact_route_segments!(segments, normalized, effective_indexes)
+          sensitive_route = normalized.any? { |segment| segment == "realtime" || segment == "live" }
+          uri.path = segments.join("/") if sensitive_route
+          sensitive_route
         end
 
-        private def sanitized_query(query, redact_call_ids: false)
-          pairs = URI.decode_www_form(query).map do |name, value|
-            sensitive = SENSITIVE_QUERY_KEY.match?(name) ||
-              (redact_call_ids && sensitive_call_id?(name))
-            [name, sensitive ? "[REDACTED]" : value]
+        private def redact_route_segments!(segments, normalized, indexes)
+          indexes.each_cons(3) do |first, second, identifier|
+            route = [normalized[first], normalized[second]]
+            if (route == ["realtime", "calls"] || route == ["live", "sessions"]) &&
+                normalized[identifier] != ".."
+              segments[identifier] = "%5BREDACTED%5D"
+            end
           end
+        end
 
-          URI.encode_www_form(pairs)
+        private def sanitized_query(query, redact_call_ids:, extra_key: nil, replacement: "%5BREDACTED%5D")
+          query
+            .split("&", -1)
+            .map do |field|
+              # A semicolon may delimit a parameter or be part of its value.
+              # Mask the entire ampersand-delimited field when its key is sensitive.
+              redacted = redact_query_field(field, redact_call_ids:, extra_key:, replacement:)
+              next redacted unless redacted.equal?(field) && field.include?(";")
+
+              field
+                .split(";", -1)
+                .map do |subfield|
+                  redact_query_field(subfield, redact_call_ids:, extra_key:, replacement:)
+                end
+                .join(";")
+            end
+            .join("&")
         rescue ArgumentError
           nil
+        end
+
+        private def redact_query_field(field, redact_call_ids:, extra_key:, replacement:)
+          key, equals, = field.partition("=")
+          return field if equals.empty?
+
+          name = URI.decode_www_form_component(key)
+          sensitive = SENSITIVE_QUERY_KEY.match?(name) ||
+            name == extra_key ||
+            (redact_call_ids && sensitive_call_id?(name))
+          sensitive ? "#{key}=#{replacement}" : field
         end
 
         private def sensitive_call_id?(name)

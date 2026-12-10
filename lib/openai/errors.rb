@@ -62,9 +62,8 @@ module OpenAI
 
         message = [
           "Failed to parse #{cls}.#{method} from #{value.class} to #{target.inspect}.",
-          "To get the unparsed API response, use #{cls}[#{method.inspect}].",
-          cause && "Cause: #{cause.message}"
-        ].filter(&:itself).join(" ")
+          "To get the unparsed API response, use #{cls}[#{method.inspect}]."
+        ].join(" ")
 
         @cause = cause
         super(message)
@@ -171,7 +170,8 @@ module OpenAI
         request_may_have_been_sent: true
       )
         @request_may_have_been_sent = request_may_have_been_sent
-        super(url:, status:, headers:, body:, request:, response:, message:)
+        safe_url = OpenAI::Internal::Logging.sanitized_uri(url)
+        super(url: safe_url, status:, headers:, body:, request:, response:, message:)
       end
     end
 
