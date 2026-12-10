@@ -440,7 +440,7 @@ module OpenAI
                 if convert
                   fields = x.class.known_fields
                   x.to_h.to_h do |key, val|
-                    secret = diagnostic_secret(secrets, key) if redact_signing_secrets
+                    secret = redact_signing_secrets ? diagnostic_secret(secrets, key) : nil
                     if secret == true
                       [key, "[REDACTED]"]
                     else
