@@ -83,7 +83,7 @@ class OpenAI::Test::WorkloadIdentityErrorTypesTest < Minitest::Test
       assert_equal(401, error.status)
       assert_equal("OAuth2 authentication error", error.message)
       assert_nil(error.error_code)
-      assert_equal("invalid_client", error.body)
+      assert_nil(error.body)
     end
 
     assert_requested(:post, "https://auth.openai.com/oauth/token", times: 1)

@@ -360,6 +360,25 @@ class LoggingTest < Minitest::Test
     assert_equal("req_good\\nforged", OpenAI::Internal::Logging.safe_field("req_good\nforged"))
   end
 
+  def test_request_ids_are_quoted_as_one_log_field
+    logger = CapturingLogger.new
+    context = OpenAI::Internal::Logging::Context.new(
+      logger: logger,
+      log_level: :info,
+      on_retry: nil,
+      method: :get,
+      url: URI("https://example.com")
+    )
+    response = OpenAI::HTTPClient::Response.new(
+      status: 200,
+      headers: {"x-request-id" => "fake level=error"},
+      body: ""
+    )
+    context.completed(response)
+
+    assert_includes(logger.events.map(&:last).join, "request_id=\"fake level=error\"")
+  end
+
   def test_uri_valued_headers_are_sanitized_or_omitted
     headers = OpenAI::Internal::Logging.format_headers(
       "Location" => "https://user:password@example.com/file?sig=azure-secret&safe=visible",

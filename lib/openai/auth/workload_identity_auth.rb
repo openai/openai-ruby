@@ -348,16 +348,24 @@ module OpenAI
 
       private def handle_token_response(response)
         body = parse_response_body(response)
+        status = Integer(response.code, 10)
 
         case response
         in Net::HTTPBadRequest | Net::HTTPUnauthorized | Net::HTTPForbidden
-          raise(
-            OpenAI::Errors::OAuthError.new(
-              status: Integer(response.code, 10),
-              body: body,
-              headers: response.each_header.to_h
-            )
-          )
+          error = OpenAI::Internal::Util.dig(body, :error)
+          safe_body = case error
+          when
+              "invalid_client",
+              "invalid_grant",
+              "invalid_request",
+              "invalid_subject_token",
+              "token_exchange_server_error",
+              "unauthorized_client",
+              "unsupported_grant_type"
+            {error: error}
+          end
+
+          raise OpenAI::Errors::OAuthError.new(status: status, body: safe_body, headers: retry_headers(response))
         in Net::HTTPSuccess
           {
             id: body&.dig(:access_token),
@@ -366,14 +374,38 @@ module OpenAI
         else
           raise(
             OpenAI::Errors::APIError.new(
-              url: @token_exchange_url,
-              status: Integer(response.code, 10),
-              headers: response.each_header.to_h,
-              body: body,
-              message: "Token exchange failed with status #{response.code}"
+              url: OpenAI::Internal::Logging.sanitized_uri(@token_exchange_url),
+              status: status,
+              headers: retry_headers(response),
+              message: "Token exchange failed with status #{status}"
             )
           )
         end
+      end
+
+      # Issuer-provided text and correlation IDs can contain credential material.
+      # Keep only well-formed retry controls needed by the request layer.
+      private def retry_headers(response)
+        headers = {}
+        if (milliseconds = response["retry-after-ms"]) && milliseconds.match?(/\A\d{1,9}(?:\.\d{1,3})?\z/)
+          headers["retry-after-ms"] = milliseconds
+        end
+
+        if (delay = response["retry-after"])
+          headers["retry-after"] = if delay.match?(/\A\d{1,9}(?:\.\d{1,3})?\z/)
+            delay
+          else
+            begin
+              Time.httpdate(delay).httpdate
+            rescue ArgumentError
+              nil
+            end
+          end
+        end
+
+        should_retry = response["x-should-retry"]
+        headers["x-should-retry"] = should_retry if %w[true false].include?(should_retry)
+        headers.compact
       end
 
       private def parse_response_body(response)

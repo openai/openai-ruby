@@ -31,6 +31,10 @@ module OpenAI
         # @return [Hash{Symbol=>Object}]
         def to_h = @data
 
+        def inspect = "#<#{self.class}>"
+
+        alias_method :to_s, :inspect
+
         private def freeze_json(value)
           case value
           when Hash

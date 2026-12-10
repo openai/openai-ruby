@@ -225,6 +225,12 @@ class OpenAI::Test::UnknownResponseStreamEventTest < Minitest::Test
     assert_predicate(event.data, :frozen?)
     assert_predicate(event.data.fetch(:details), :frozen?)
     assert_predicate(event.data.fetch(:details).fetch(:source), :frozen?)
+    assert_equal(unknown_event, event.to_h)
+    [event.inspect, event.to_s, [event].inspect].each do |diagnostic|
+      refute_includes(diagnostic, UNKNOWN_TYPE.to_s)
+      refute_includes(diagnostic, ":details")
+    end
+
   ensure
     stream&.close
   end
@@ -236,7 +242,9 @@ class OpenAI::Test::UnknownResponseStreamEventTest < Minitest::Test
     stream = @client.responses.stream_raw(input: "hello", model: "gpt-4o")
     error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
 
-    assert_equal("synthetic streaming failure", error.message)
+    assert_equal("An error occurred during streaming", error.message)
+    refute_includes(error.full_message, "synthetic streaming failure")
+    assert_nil(error.body)
   ensure
     stream&.close
   end

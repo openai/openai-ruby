@@ -271,6 +271,10 @@ module OpenAI
       MULTIPART_CONTENT = T.let(%r{\Amultipart/form-data[ \t]*(?:;|\z)}i, Regexp)
 
       class << self
+        sig { params(json: String).returns(T.anything) }
+        def parse_response_json(json)
+        end
+
         # @api private
         sig do
           params(query: OpenAI::Internal::AnyHash).returns(

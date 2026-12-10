@@ -146,9 +146,9 @@ module OpenAI
               raise(
                 OpenAI::Errors::APIConnectionError.new(
                   url: url,
-                  response: response_headers,
                   message: message
-                )
+                ),
+                cause: nil
               )
             end
 
@@ -165,9 +165,9 @@ module OpenAI
               raise(
                 OpenAI::Errors::APIConnectionError.new(
                   url: url,
-                  response: response_headers,
                   message: message
-                )
+                ),
+                cause: nil
               )
             else
               nil
@@ -221,9 +221,9 @@ module OpenAI
               raise(
                 OpenAI::Errors::APIConnectionError.new(
                   url: location,
-                  response: response_headers,
                   message: message
-                )
+                ),
+                cause: nil
               )
             end
 
@@ -727,7 +727,7 @@ module OpenAI
             self.class.reap_connection!(status, stream: stream)
 
             message = "Failed to complete the request within #{self.class::MAX_REDIRECTS} redirects."
-            raise OpenAI::Errors::APIConnectionError.new(url: url, response: http_response, message: message)
+            raise OpenAI::Errors::APIConnectionError.new(url: url, message: message)
           in 300..399
             self.class.reap_connection!(status, stream: stream)
 

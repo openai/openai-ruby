@@ -8,6 +8,26 @@ module OpenAI
         extend OpenAI::Internal::Type::Converter
         extend OpenAI::Internal::Util::SorbetRuntimeSupport
 
+        # The generated models own the wire fields. This SDK policy governs only
+        # diagnostics, including the raw nested hash returned before coercion.
+        DIAGNOSTIC_SECRETS = {
+          "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
+          "OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse" => {
+            api_key: {value: true}.freeze
+          }.freeze,
+          "OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse::APIKey" => {
+            value: true
+          }.freeze,
+          "OpenAI::Models::Admin::Organization::Projects::ServiceAccounts::APIKeyCreateResponse" => {
+            value: true
+          }.freeze,
+          "OpenAI::Models::Realtime::ClientSecretCreateResponse" => {value: true}.freeze,
+          "OpenAI::Models::Realtime::RealtimeTranslationClientSecretCreateResponse" => {value: true}.freeze,
+          "OpenAI::Models::Beta::ChatKit::ChatSession" => {client_secret: true}.freeze
+        }.freeze
+
+        private_constant :DIAGNOSTIC_SECRETS
+
         class << self
           # @api private
           #
@@ -114,7 +134,8 @@ module OpenAI
                     target: target,
                     value: @data.fetch(name_sym),
                     cause: e
-                  )
+                  ),
+                  cause: nil
                 )
               else
                 Kernel.then do
@@ -138,7 +159,8 @@ module OpenAI
                       target: target,
                       value: value,
                       cause: e
-                    )
+                    ),
+                    cause: nil
                   )
                 end
               end
@@ -403,22 +425,41 @@ module OpenAI
           #
           # @return [Hash{Symbol=>Object}]
           def recursively_to_h(model, convert:, redact_signing_secrets: false)
-            rec = -> (x) do
+            rec = -> (x, secrets = nil) do
               result = case x
               in OpenAI::Internal::Type::BaseModel
+                if redact_signing_secrets && secrets.nil?
+                  owner = x.class.ancestors.find { DIAGNOSTIC_SECRETS.key?(_1.name) }
+                  secrets = DIAGNOSTIC_SECRETS[owner.name] if owner
+                end
+
                 if convert
                   fields = x.class.known_fields
                   x.to_h.to_h do |key, val|
-                    [key, rec.call(fields.key?(key) ? x.public_send(key) : val)]
+                    secret = secrets&.[](key)
+                    if secret == true
+                      [key, "[REDACTED]"]
+                    else
+                      [key, rec.call(fields.key?(key) ? x.public_send(key) : val, secret)]
+                    end
+
                   rescue OpenAI::Errors::ConversionError
-                    [key, rec.call(val)]
+                    [key, rec.call(val, secret)]
                   end
                 else
-                  rec.call(x.to_h)
+                  rec.call(x.to_h, secrets)
                 end
 
               in Hash
-                x.transform_values(&rec)
+                if secrets
+                  x.to_h do |key, val|
+                    secret = secrets[key] || secrets.find { |name, _| name.to_s == key }&.last
+                    [key, secret == true ? "[REDACTED]" : rec.call(val, secret)]
+                  end
+                else
+                  x.transform_values(&rec)
+                end
+
               in Array
                 x.map(&rec)
               else

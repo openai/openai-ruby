@@ -68,6 +68,37 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
     refute_includes(traced_target, "signature")
   end
 
+  def test_generic_websocket_traces_hide_live_session_ids_and_query_credentials
+    Traces::Backend::Capture.spans.clear
+    wire_target = nil
+    handler = -> (_connection) { nil }
+
+    with_server(
+      handler,
+      wrap: lambda { |websocket|
+        lambda do |request|
+          wire_target = request.path
+          websocket.call(request)
+        end
+      }
+    ) do |url|
+      url.path = "/v1/live/sessions/fake-session-id/sideband"
+      url.query = "safe=1;access_token=fake-query-token"
+      transport = OpenAI::Realtime::Transports::AsyncWebSocket.new
+      transport.open(url: url, headers: {}, timeout: 2) { |_socket| nil }
+    end
+
+    assert_equal("/v1/live/sessions/fake-session-id/sideband?safe=1;access_token=fake-query-token", wire_target)
+    assert_equal(
+      "/v1/live/sessions/%5BREDACTED%5D/sideband?safe=1;access_token=[REDACTED]",
+      traced_request_target(method: "GET")
+    )
+    Traces::Backend::Capture.spans.each do |span|
+      refute_includes(span.attributes.to_s, "fake-query-token")
+      refute_includes(span.attributes.to_s, "fake-session-id")
+    end
+  end
+
   def test_sideband_traces_redact_call_identifiers_and_credentials
     wire_headers = nil
     wire_target = nil

@@ -1040,7 +1040,7 @@ class HTTPClientTest < Minitest::Test
 
   def test_net_http_client_wraps_malformed_responses_as_connection_errors
     [Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Zlib::DataError].each do |error_class|
-      connection = StubNetHTTP.new(use_ssl: true, request_error: error_class.new("malformed"))
+      connection = StubNetHTTP.new(use_ssl: true, request_error: error_class.new("fake-private-response"))
       client_class = Class.new(OpenAI::NetHTTPClient) do
         define_method(:connect) { |**| connection }
         private(:connect)
@@ -1059,6 +1059,8 @@ class HTTPClientTest < Minitest::Test
       end
 
       assert_instance_of(error_class, error.cause)
+      refute_includes(error.full_message, "fake-private-response")
+      assert_nil(error.instance_variable_get(:@request))
     end
   end
 
