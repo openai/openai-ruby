@@ -436,7 +436,7 @@ module OpenAI
                 if convert
                   fields = x.class.known_fields
                   x.to_h.to_h do |key, val|
-                    secret = secrets&.[](key)
+                    secret = diagnostic_secret(secrets, key)
                     if secret == true
                       [key, "[REDACTED]"]
                     else
@@ -453,7 +453,7 @@ module OpenAI
               in Hash
                 if secrets
                   x.to_h do |key, val|
-                    secret = secrets[key] || secrets.find { |name, _| name.to_s == key }&.last
+                    secret = diagnostic_secret(secrets, key)
                     [key, secret == true ? "[REDACTED]" : rec.call(val, secret)]
                   end
                 else
@@ -475,6 +475,12 @@ module OpenAI
             end
 
             rec.call(model)
+          end
+
+          private def diagnostic_secret(secrets, key)
+            return if secrets.nil?
+
+            secrets[key] || secrets.find { |name, _| name.to_s == key }&.last
           end
         end
 

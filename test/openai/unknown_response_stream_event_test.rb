@@ -236,15 +236,32 @@ class OpenAI::Test::UnknownResponseStreamEventTest < Minitest::Test
   end
 
   def test_api_error_envelopes_are_not_treated_as_unknown_events
-    event = {type: UNKNOWN_TYPE, error: {message: "synthetic streaming failure"}}
+    event = {type: UNKNOWN_TYPE, error: {message: "Invalid request: missing required field: fake-private-data"}}
     stub_stream(:post, "/responses", events: [event])
 
     stream = @client.responses.stream_raw(input: "hello", model: "gpt-4o")
     error = assert_raises(OpenAI::Errors::APIStatusError) { stream.to_a }
 
     assert_equal("An error occurred during streaming", error.message)
-    refute_includes(error.full_message, "synthetic streaming failure")
+    refute_includes(error.full_message, "fake-private-data")
     assert_nil(error.body)
+  ensure
+    stream&.close
+  end
+
+  def test_malformed_stream_event_uses_the_safe_response_read_error
+    stub_request(:post, "http://localhost/responses").to_return(
+      status: 200,
+      headers: {"Content-Type" => "text/event-stream"},
+      body: "data: #{JSON.generate(unknown_event)}\n\ndata: {fake-private-data\n\n"
+    )
+
+    stream = @client.responses.stream_raw(input: "hello", model: "gpt-4o")
+    error = assert_raises(JSON::ParserError) { stream.to_a }
+
+    assert_equal("Error reading response: invalid JSON", error.message)
+    refute_includes(error.full_message, "fake-private-data")
+    assert_nil(error.cause)
   ensure
     stream&.close
   end

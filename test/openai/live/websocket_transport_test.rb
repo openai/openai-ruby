@@ -242,8 +242,8 @@ class OpenAI::Test::LiveWebSocketTransportTest < Minitest::Test
       assert_raises(OpenAI::Errors::LiveConnectionError) { api.live.connect { flunk } }
     end
 
-    assert_equal("fake-live-user:fake-live-secret", requested.userinfo)
-    assert_equal("http://fake-live-user:fake-live-secret@127.0.0.1:12345/v1", source_url)
+    assert_nil(requested.userinfo)
+    assert_equal(source_url, api.base_url.to_s)
     assert_nil(error.url.userinfo)
     assert_nil(error.cause)
     assert_equal("/v1/live/sessions", error.url.path)

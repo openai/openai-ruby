@@ -13,16 +13,16 @@ class OpenAI::Test::WebhookReadmeDispatchTest < Minitest::Test
   WEBHOOK_ID = "wh_synthetic_readme_dispatch"
   WEBHOOK_SECRET = "synthetic readme webhook secret"
 
-  def test_unwrap_handler_dispatches_typed_response_events_and_retains_fallback
+  def test_unwrap_handler_prints_fixed_messages_without_event_data
     completed = dispatch("response.completed")
     failed = dispatch("response.failed")
     fallback = dispatch("response.cancelled")
 
-    assert_match(/\AResponse completed:/, completed)
-    assert_match(/\AResponse failed:/, failed)
-    assert_equal("Unhandled event type: response.cancelled\n", fallback)
-    assert_equal("Unhandled event type: video.completed\n", dispatch("video.completed"))
-    assert_equal("Unhandled event type: video.failed\n", dispatch("video.failed"))
+    assert_equal("Response completed\n", completed)
+    assert_equal("Response failed\n", failed)
+    assert_equal("Unhandled webhook event\n", fallback)
+    assert_equal("Unhandled webhook event\n", dispatch("video.completed"))
+    assert_equal("Unhandled webhook event\n", dispatch("video.failed"))
   end
 
   private

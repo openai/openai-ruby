@@ -420,20 +420,34 @@ module OpenAI
 
         private def sanitized_query(query, redact_call_ids:, extra_key: nil, replacement: "%5BREDACTED%5D")
           query
-            .split(/([&;])/, -1)
-            .map do |pair|
-              key, equals, = pair.partition("=")
-              next pair if equals.empty?
+            .split("&", -1)
+            .map do |field|
+              # A semicolon may delimit a parameter or be part of its value.
+              # Mask the entire ampersand-delimited field when its key is sensitive.
+              redacted = redact_query_field(field, redact_call_ids:, extra_key:, replacement:)
+              next redacted unless redacted.equal?(field) && field.include?(";")
 
-              name = URI.decode_www_form_component(key)
-              sensitive = SENSITIVE_QUERY_KEY.match?(name) ||
-                name == extra_key ||
-                (redact_call_ids && sensitive_call_id?(name))
-              sensitive ? "#{key}=#{replacement}" : pair
+              field
+                .split(";", -1)
+                .map do |subfield|
+                  redact_query_field(subfield, redact_call_ids:, extra_key:, replacement:)
+                end
+                .join(";")
             end
-            .join
+            .join("&")
         rescue ArgumentError
           nil
+        end
+
+        private def redact_query_field(field, redact_call_ids:, extra_key:, replacement:)
+          key, equals, = field.partition("=")
+          return field if equals.empty?
+
+          name = URI.decode_www_form_component(key)
+          sensitive = SENSITIVE_QUERY_KEY.match?(name) ||
+            name == extra_key ||
+            (redact_call_ids && sensitive_call_id?(name))
+          sensitive ? "#{key}=#{replacement}" : field
         end
 
         private def sensitive_call_id?(name)

@@ -36,6 +36,16 @@ class DiagnosticRedactionTest < Minitest::Test
     assert_includes(ordinary.inspect, "ordinary value")
   end
 
+  def test_string_keyed_models_hide_credentials_from_all_diagnostics
+    model = OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse
+    data = JSON.parse("{\"value\":\"fake-diagnostic-credential\",\"description\":\"visible metadata\"}")
+    response = model.new(data)
+
+    assert_redacted(response)
+    assert_equal("fake-diagnostic-credential", response.deep_to_h.fetch("value"))
+    assert_equal("fake-diagnostic-credential", data.fetch("value"))
+  end
+
   def test_service_account_hides_raw_and_typed_nested_credentials
     model = OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse
     response = OpenAI::Internal::Type::Converter.coerce(

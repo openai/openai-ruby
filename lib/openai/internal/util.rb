@@ -766,7 +766,7 @@ module OpenAI
         def parse_response_json(json)
           JSON.parse(json, symbolize_names: true)
         rescue JSON::ParserError
-          raise JSON::ParserError, "Invalid JSON in API response", cause: nil
+          raise JSON::ParserError, "Error reading response: invalid JSON", cause: nil
         end
 
         # @api private
