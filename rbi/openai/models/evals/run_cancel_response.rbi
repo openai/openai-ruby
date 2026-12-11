@@ -1252,6 +1252,7 @@ module OpenAI
                       OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                       OpenAI::Responses::Tool::Mcp::OrHash,
                       OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                      OpenAI::Responses::ClockTool::OrHash,
                       OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                       OpenAI::Responses::Tool::ImageGeneration::OrHash,
                       OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -1260,6 +1261,7 @@ module OpenAI
                       OpenAI::Responses::NamespaceTool::OrHash,
                       OpenAI::Responses::ToolSearchTool::OrHash,
                       OpenAI::Responses::ApplyPatchTool::OrHash,
+                      OpenAI::Responses::ResponseVideoReadTool::OrHash,
                       OpenAI::Responses::WebSearchTool::OrHash,
                       OpenAI::Responses::WebSearchPreviewTool::OrHash
                     )
@@ -1297,6 +1299,7 @@ module OpenAI
                       OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                       OpenAI::Responses::Tool::Mcp::OrHash,
                       OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                      OpenAI::Responses::ClockTool::OrHash,
                       OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                       OpenAI::Responses::Tool::ImageGeneration::OrHash,
                       OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -1305,6 +1308,7 @@ module OpenAI
                       OpenAI::Responses::NamespaceTool::OrHash,
                       OpenAI::Responses::ToolSearchTool::OrHash,
                       OpenAI::Responses::ApplyPatchTool::OrHash,
+                      OpenAI::Responses::ResponseVideoReadTool::OrHash,
                       OpenAI::Responses::WebSearchTool::OrHash,
                       OpenAI::Responses::WebSearchPreviewTool::OrHash
                     )

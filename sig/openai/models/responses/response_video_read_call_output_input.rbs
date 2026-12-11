@@ -1,0 +1,72 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_read_call_output_input =
+        {
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::output,
+          ?status: :completed,
+          ?type: :video_read_call_output,
+          ?id: String?
+        }
+
+      class ResponseVideoReadCallOutputInput < OpenAI::Internal::Type::BaseModel
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::execution
+
+        # Return a diagnostic string if the requested media could not be read.
+        attr_accessor output: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::output
+
+        # The tool finished processing the call and returned media or a diagnostic.
+        attr_accessor status: :completed
+
+        attr_accessor type: :video_read_call_output
+
+        attr_accessor id: String?
+
+        # @param output
+        #   Return a diagnostic string if the requested media could not be read.
+        # @param status
+        #   The tool finished processing the call and returned media or a diagnostic.
+        def initialize: (
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::output,
+          ?id: String?,
+          ?status: :completed,
+          ?type: :video_read_call_output
+        ) -> void
+
+        def to_hash: -> {
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::output,
+          ?status: :completed,
+          ?type: :video_read_call_output,
+          ?id: String?
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::execution]
+        end
+
+        type output = OpenAI::Responses::ResponseVideoMediaInput | String
+
+        module Output
+          extend OpenAI::Internal::Type::Union
+
+          def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponseVideoReadCallOutputInput::output]
+        end
+      end
+    end
+  end
+end

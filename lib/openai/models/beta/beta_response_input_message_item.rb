@@ -11,11 +11,12 @@ module OpenAI
         required :id, String
 
         # @!attribute content
-        #   A list of one or many input items to the model, containing different content
-        #   types.
         #
-        #   @return [Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile>]
-        required :content, -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseInputContent] }
+        #   @return [Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile, OpenAI::Models::Beta::BetaResponseReturnedInputAudio, OpenAI::Models::Beta::BetaResponseReturnedVideoReference>]
+        required(
+          :content,
+          -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseReturnedInputContent] }
+        )
 
         # @!attribute role
         #   The role of the message input. One of `user`, `system`, or `developer`.
@@ -43,12 +44,14 @@ module OpenAI
         optional :status, enum: -> { OpenAI::Beta::BetaResponseInputMessageItem::Status }
 
         # @!method initialize(id:, content:, role:, agent: nil, status: nil, type: :message)
+        #   A message input to the model with a role indicating instruction following
+        #   hierarchy. Instructions given with the `developer` or `system` role take
+        #   precedence over instructions given with the `user` role.
+        #
         #   @param id [String]
         #     The unique ID of the message input.
         #
-        #   @param content [Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile>]
-        #     A list of one or many input items to the model, containing different content
-        #     types.
+        #   @param content [Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile, OpenAI::Models::Beta::BetaResponseReturnedInputAudio, OpenAI::Models::Beta::BetaResponseReturnedVideoReference>]
         #
         #   @param role [Symbol, OpenAI::Models::Beta::BetaResponseInputMessageItem::Role]
         #     The role of the message input. One of `user`, `system`, or `developer`.

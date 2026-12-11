@@ -1,0 +1,15 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_input_video_reference =
+        OpenAI::Responses::ResponseClientVideoReference
+        | OpenAI::Responses::ResponseHostedVideoReference
+
+      module ResponseInputVideoReference
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::response_input_video_reference]
+      end
+    end
+  end
+end

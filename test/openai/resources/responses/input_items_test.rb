@@ -21,7 +21,7 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
     assert_pattern do
       case row
       in (
-        OpenAI::Responses::ResponseInputMessageItem | OpenAI::Responses::ResponseOutputMessage | OpenAI::Responses::ResponseFileSearchToolCall | OpenAI::Responses::ResponseComputerToolCall | OpenAI::Responses::ResponseComputerToolCallOutputItem | OpenAI::Responses::ResponseFunctionWebSearch | OpenAI::Responses::ResponseFunctionToolCallItem | OpenAI::Responses::ResponseFunctionToolCallOutputItem | OpenAI::Responses::ResponseToolSearchCall | OpenAI::Responses::ResponseToolSearchOutputItem | OpenAI::Responses::ResponseItem::AdditionalTools | OpenAI::Responses::ResponseConfigurationUpdateItem | OpenAI::Responses::ResponseReasoningItem | OpenAI::Responses::ResponseItem::Program | OpenAI::Responses::ResponseItem::ProgramOutput | OpenAI::Responses::ResponseCompactionItem | OpenAI::Responses::ResponseItem::ImageGenerationCall | OpenAI::Responses::ResponseCodeInterpreterToolCall | OpenAI::Responses::ResponseItem::LocalShellCall | OpenAI::Responses::ResponseItem::LocalShellCallOutput | OpenAI::Responses::ResponseFunctionShellToolCall | OpenAI::Responses::ResponseFunctionShellToolCallOutput | OpenAI::Responses::ResponseApplyPatchToolCall | OpenAI::Responses::ResponseApplyPatchToolCallOutput | OpenAI::Responses::ResponseItem::McpListTools | OpenAI::Responses::ResponseItem::McpApprovalRequest | OpenAI::Responses::ResponseItem::McpApprovalResponse | OpenAI::Responses::ResponseItem::McpCall | OpenAI::Responses::ResponseCustomToolCallItem | OpenAI::Responses::ResponseCustomToolCallOutputItem
+        OpenAI::Responses::ResponseInputMessageItem | OpenAI::Responses::ResponseOutputMessage | OpenAI::Responses::ResponseFileSearchToolCall | OpenAI::Responses::ResponseComputerToolCall | OpenAI::Responses::ResponseComputerToolCallOutputItem | OpenAI::Responses::ResponseFunctionWebSearch | OpenAI::Responses::ResponseFunctionToolCallItem | OpenAI::Responses::ResponseFunctionToolCallOutputItem | OpenAI::Responses::ResponseToolSearchCall | OpenAI::Responses::ResponseToolSearchOutputItem | OpenAI::Responses::ResponseItem::AdditionalTools | OpenAI::Responses::ResponseConfigurationUpdateItem | OpenAI::Responses::ResponseReasoningItem | OpenAI::Responses::ResponseReasoningDeadline | OpenAI::Responses::ResponseCurrentTimeReminder | OpenAI::Responses::ResponseClockCall | OpenAI::Responses::ResponseClockCallOutput | OpenAI::Responses::ResponseItem::Program | OpenAI::Responses::ResponseItem::ProgramOutput | OpenAI::Responses::ResponseCompactionItem | OpenAI::Responses::ResponseItem::ImageGenerationCall | OpenAI::Responses::ResponseCodeInterpreterToolCall | OpenAI::Responses::ResponseItem::LocalShellCall | OpenAI::Responses::ResponseItem::LocalShellCallOutput | OpenAI::Responses::ResponseFunctionShellToolCall | OpenAI::Responses::ResponseFunctionShellToolCallOutput | OpenAI::Responses::ResponseApplyPatchToolCall | OpenAI::Responses::ResponseApplyPatchToolCallOutput | OpenAI::Responses::ResponseItem::McpListTools | OpenAI::Responses::ResponseItem::McpApprovalRequest | OpenAI::Responses::ResponseItem::McpApprovalResponse | OpenAI::Responses::ResponseItem::McpCall | OpenAI::Responses::ResponseCustomToolCallItem | OpenAI::Responses::ResponseCustomToolCallOutputItem | OpenAI::Responses::ResponseVideoMetadataCall | OpenAI::Responses::ResponseVideoReadCall | OpenAI::Responses::ResponseVideoMetadataCallOutput | OpenAI::Responses::ResponseVideoReadCallOutput
       )
         nil
       end
@@ -33,7 +33,7 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
         {
             type: :message,
             id: String,
-            content: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseInputContent]),
+            content: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseReturnedInputContent]),
             role: OpenAI::Responses::ResponseInputMessageItem::Role,
             status: OpenAI::Responses::ResponseInputMessageItem::Status | nil
           } | {
@@ -98,13 +98,13 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
             call_id: String | nil,
             execution: OpenAI::Responses::ResponseToolSearchOutputItem::Execution,
             status: OpenAI::Responses::ResponseToolSearchOutputItem::Status,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool]),
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool]),
             created_by: String | nil
           } | {
             type: :additional_tools,
             id: String,
             role: OpenAI::Responses::ResponseItem::AdditionalTools::Role,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool])
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool])
           } | {
             type: :configuration_update,
             id: String,
@@ -117,7 +117,22 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
             content: ^(OpenAI::Internal::Type::ArrayOf[OpenAI::Responses::ResponseReasoningItem::Content]) | nil,
             encrypted_content: String | nil,
             status: OpenAI::Responses::ResponseReasoningItem::Status | nil
-          } | {type: :program, id: String, call_id: String, code: String, fingerprint: String} | {
+          } | {
+            type: :reasoning_deadline,
+            id: String,
+            deadline: String,
+            reason: OpenAI::Responses::ResponseReasoningDeadline::Reason
+          } | {type: :current_time_reminder, id: String, current_time: String} | {
+            type: :clock_call,
+            id: String,
+            call_id: String
+          } | {type: :clock_call_output, id: String, call_id: String, output: String} | {
+            type: :program,
+            id: String,
+            call_id: String,
+            code: String,
+            fingerprint: String
+          } | {
             type: :program_output,
             id: String,
             call_id: String,
@@ -212,6 +227,39 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
             error: OpenAI::Responses::McpToolCallError | nil,
             output: String | nil,
             status: OpenAI::Responses::ResponseItem::McpCall::Status | nil
+          } | {
+            type: :video_metadata_call,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Responses::ResponseVideoMetadataCall::Execution,
+            file_id: String | nil,
+            video_id: String | nil
+          } | {
+            type: :video_read_call,
+            id: String,
+            call_id: String,
+            status: OpenAI::Responses::ResponseVideoReadCall::Status,
+            compression: Float | nil,
+            end_seconds: Float | nil,
+            execution: OpenAI::Responses::ResponseVideoReadCall::Execution | nil,
+            file_id: String | nil,
+            frames: OpenAI::Responses::ResponseVideoFrameOptions | nil,
+            modalities: ^(OpenAI::Internal::Type::ArrayOf[enum: OpenAI::Responses::ResponseVideoReadCall::Modality]) | nil,
+            start_seconds: Float | nil,
+            video_id: String | nil
+          } | {
+            type: :video_metadata_call_output,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Responses::ResponseVideoMetadataCallOutput::Execution,
+            output: OpenAI::Responses::ResponseVideoMetadataCallOutput::Output
+          } | {
+            type: :video_read_call_output,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Responses::ResponseVideoReadCallOutput::Execution,
+            status: OpenAI::Responses::ResponseVideoReadCallOutput::Status,
+            output: OpenAI::Responses::ResponseVideoReadCallOutput::Output | nil
           }
       )
         nil

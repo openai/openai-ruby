@@ -1,0 +1,21 @@
+module OpenAI
+  module Models
+    module BetaResponseMediaInputItem = Beta::BetaResponseMediaInputItem
+
+    module Beta
+      type beta_response_media_input_item =
+        OpenAI::Beta::BetaResponseMediaUserMessage
+        | OpenAI::Models::Beta::beta_response_input_item
+        | OpenAI::Beta::BetaResponseVideoMetadataCallInput
+        | OpenAI::Beta::BetaResponseVideoReadCallInput
+        | OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput
+        | OpenAI::Beta::BetaResponseVideoReadCallOutputInput
+
+      module BetaResponseMediaInputItem
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_media_input_item]
+      end
+    end
+  end
+end

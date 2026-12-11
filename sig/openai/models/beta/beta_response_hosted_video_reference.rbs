@@ -1,0 +1,33 @@
+module OpenAI
+  module Models
+    class BetaResponseHostedVideoReference = Beta::BetaResponseHostedVideoReference
+
+    module Beta
+      type beta_response_hosted_video_reference =
+        { ?execution: :server, file_id: String, ?type: :input_video_reference }
+
+      class BetaResponseHostedVideoReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor execution: :server
+
+        # The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
+        attr_accessor file_id: String
+
+        attr_accessor type: :input_video_reference
+
+        # @param file_id
+        #   The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
+        def initialize: (
+          file_id: String,
+          ?execution: :server,
+          ?type: :input_video_reference
+        ) -> void
+
+        def to_hash: -> {
+          ?execution: :server,
+          file_id: String,
+          ?type: :input_video_reference
+        }
+      end
+    end
+  end
+end

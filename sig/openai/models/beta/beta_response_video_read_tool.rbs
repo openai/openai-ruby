@@ -1,0 +1,46 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoReadTool = Beta::BetaResponseVideoReadTool
+
+    module Beta
+      type beta_response_video_read_tool =
+        {
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadTool::execution,
+          ?type: :video_read
+        }
+
+      class BetaResponseVideoReadTool < OpenAI::Internal::Type::BaseModel
+        # Where to read the video source.
+        attr_accessor execution: OpenAI::Models::Beta::BetaResponseVideoReadTool::execution
+
+        # The tool type. Always `video_read`.
+        attr_accessor type: :video_read
+
+        # @param execution
+        #   Where to read the video source.
+        # @param type
+        #   The tool type. Always `video_read`.
+        def initialize: (
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadTool::execution,
+          ?type: :video_read
+        ) -> void
+
+        def to_hash: -> {
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadTool::execution,
+          ?type: :video_read
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadTool::execution]
+        end
+      end
+    end
+  end
+end

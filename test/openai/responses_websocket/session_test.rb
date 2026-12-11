@@ -317,6 +317,602 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
     end
   end
 
+  def test_buffer_commands_and_acknowledgments_use_the_named_lane
+    audio = {type: "input_audio", format: {type: "audio/wav"}}
+    events = [
+      [
+        {type: "content_part_buffer.create", buffer_id: "b", content: audio},
+        {type: "content_part_buffer.created", buffer_id: "b", content: audio, expires_at: 123}
+      ],
+      [
+        {type: "content_part_buffer.append", buffer_id: "b", data: "AA=="},
+        {type: "content_part_buffer.appended", buffer_id: "b", expires_at: 123}
+      ],
+      [{type: "content_part_buffer.delete", buffer_id: "b"}, {type: "content_part_buffer.deleted", buffer_id: "b"}]
+    ]
+    handler = lambda do |socket, _request|
+      events.each do |command, ack|
+        assert_equal(JSON.parse(JSON.generate(command.merge(stream_id: "voice"))), read(socket))
+        write(socket, **ack, stream_id: "voice")
+      end
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        events.each do |command, ack|
+          lane.send_event(command)
+          event = lane.receive
+          assert_equal(ack[:type], event.type.to_s)
+          assert_equal("voice", event.stream_id)
+          refute(command.key?(:stream_id))
+          assert_raises(ArgumentError) { lane.send_event(command.merge(stream_id: "other")) }
+        end
+      end
+    end
+  end
+
+  def test_buffer_error_before_response_created_keeps_the_pending_lane_reserved
+    send_created = Async::Queue.new
+    cases = [nil, "other", "expired"].product([true, false])
+    handler = lambda do |socket, _request|
+      cases.each_with_index do |(_reference, include_id), i|
+        assert_equal("content_part_buffer.delete", read(socket)["type"])
+        assert_equal("response.create", read(socket)["type"])
+        write(
+          socket,
+          type: "error",
+          stream_id: "voice",
+          error: {
+            type: "invalid_request_error",
+            code: "buffer_not_found",
+            message: "missing",
+            param: "buffer_id",
+            **(include_id ? {details: {buffer_id: "expired"}} : {})
+          }
+        )
+        send_created.dequeue
+        write(socket, type: "response.created", stream_id: "voice", sequence_number: 0, response: {id: "resp_#{i}"})
+        terminal(socket, "voice", id: "resp_#{i}")
+      end
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        cases.each_with_index do |(reference, include_id), i|
+          ref = {type: "content_part_buffer_reference", buffer_id: reference}
+          input = reference ? [{role: "user", content: [ref]}] : "text"
+          lane.send_event(type: "content_part_buffer.delete", buffer_id: "expired")
+          lane.send_event(type: "response.create", input: input)
+          error = lane.receive.error
+          assert_equal("buffer_not_found", error.code)
+          assert_equal("expired", error.details.buffer_id) if include_id
+          assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "second") }
+          send_created.enqueue(true)
+          assert_equal("resp_#{i}", lane.get_final_response.id)
+        end
+      end
+    end
+  end
+
+  def test_buffer_command_cannot_hide_a_subsequent_create_rejection
+    [nil, "voice"].each { |stream_id| assert_buffer_create_rejection(stream_id) }
+  end
+
+  private def assert_buffer_create_rejection(stream_id)
+    error = {
+      type: "error",
+      error: {type: "invalid_request_error", code: "buffer_not_found", message: "missing", param: "buffer_id"}
+    }
+    ack = {type: "content_part_buffer.deleted", buffer_id: "b"}
+    if stream_id
+      error[:stream_id] = stream_id
+      ack[:stream_id] = stream_id
+    end
+
+    handler = lambda do |socket, _request|
+      [ack, error].each do |reply|
+        assert_equal("content_part_buffer.delete", read(socket)["type"])
+        assert_equal("response.create", read(socket)["type"])
+        write(socket, **reply)
+        write(socket, **error)
+      end
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = stream_id ? session.lane(stream_id) : session.default
+        ref = {type: "content_part_buffer_reference", buffer_id: "b"}
+        [ack, error].each do |reply|
+          lane.send_event(type: "content_part_buffer.delete", buffer_id: "b")
+          lane.send_event(type: "response.create", input: [{role: "user", content: [ref]}])
+          assert_equal(reply[:type], lane.receive.type.to_s)
+          assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }
+        end
+      end
+    end
+  end
+
+  def test_answered_steer_cannot_leave_a_phantom_buffer_command
+    handler = lambda do |socket, _request|
+      assert_equal("response.steer", read(socket)["type"])
+      write(
+        socket,
+        type: "response.steer.failed",
+        stream_id: "neighbor",
+        sequence_number: 1,
+        steer: {previous_response_id: "resp_neighbor", input: "change"},
+        error: {type: "invalid_request_error", code: "invalid_input", message: "bad steer"}
+      )
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(socket, type: "error", error: {type: "invalid_request_error", code: "invalid_value", message: "bad audio"})
+      assert_equal("response.create", read(socket)["type"])
+      write(
+        socket,
+        type: "error",
+        error: {
+          type: "invalid_request_error",
+          code: "buffer_not_found",
+          message: "missing",
+          details: {buffer_id: "missing"}
+        }
+      )
+      assert_equal("retry", read(socket)["input"])
+      terminal(socket, nil, id: "resp_retry")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        neighbor = session.lane("neighbor")
+        neighbor.send_event(type: "response.steer", previous_response_id: "resp_neighbor", input: "change")
+        assert_equal("response.steer.failed", neighbor.receive.type.to_s)
+        lane = session.default
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+        assert_equal("invalid_value", lane.receive.error.code)
+        ref = {type: "content_part_buffer_reference", buffer_id: "missing"}
+        lane.send_event(type: "response.create", input: [{role: "user", content: [ref]}])
+        rejection = lane.receive
+        assert_equal("buffer_not_found", rejection.error.code)
+        assert_same(rejection, assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }.event)
+        lane.send_event(type: "response.create", input: "retry")
+        assert_equal("resp_retry", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_plain_rejection_releases_the_only_outstanding_steer
+    handler = lambda do |socket, _request|
+      assert_equal("response.steer", read(socket)["type"])
+      write(
+        socket,
+        type: "error",
+        error: {type: "invalid_request_error", code: "bad_command", param: "previous_response_id", message: "missing"}
+      )
+      assert_equal("response.create", read(socket)["type"])
+      write(socket, type: "response.created", response: {id: "resp_active", status: "in_progress", output: []})
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(socket, type: "error", error: {type: "invalid_request_error", code: "invalid_value", message: "bad audio"})
+      terminal(socket, nil, id: "resp_active")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.default
+        session.lane("neighbor").send_event(type: "response.steer", previous_response_id: "missing", input: "change")
+        assert_equal("previous_response_id", lane.receive.error.param)
+        lane.send_event(type: "response.create", input: "next")
+        assert_equal("response.created", lane.receive.type.to_s)
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+        assert_equal("invalid_value", lane.receive.error.code)
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "too early") }
+        assert_equal("resp_active", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_steer_rejection_behind_queued_completion_leaves_the_result_intact
+    handler = lambda do |socket, _request|
+      assert_equal("response.create", read(socket)["type"])
+      assert_equal("response.steer", read(socket)["type"])
+      terminal(socket, nil, id: "resp_first")
+      write(
+        socket,
+        type: "error",
+        error: {type: "invalid_request_error", code: "bad_command", param: "previous_response_id", message: "missing"}
+      )
+      write(socket, type: "response.future", stream_id: "neighbor", marker: "queued")
+      assert_equal("response.create", read(socket)["type"])
+      write(socket, type: "response.created", response: {id: "resp_next", status: "in_progress", output: []})
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(socket, type: "error", error: {type: "invalid_request_error", code: "invalid_value", message: "bad audio"})
+      terminal(socket, nil, id: "resp_next")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.default
+        neighbor = session.lane("neighbor")
+        lane.send_event(type: "response.create", input: "first")
+        neighbor.send_event(type: "response.steer", previous_response_id: "missing", input: "change")
+        assert_equal("queued", neighbor.receive.to_h[:marker])
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "too early") }
+        assert_equal("response.completed", lane.receive.type.to_s)
+        assert_equal("previous_response_id", lane.receive.error.param)
+        assert_equal("resp_first", lane.get_final_response.id)
+
+        lane.send_event(type: "response.create", input: "next")
+        assert_equal("response.created", lane.receive.type.to_s)
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+        assert_equal("invalid_value", lane.receive.error.code)
+        assert_equal("resp_next", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_queued_steer_rejection_cannot_release_a_later_create
+    handler = lambda do |socket, _request|
+      assert_equal("response.steer", read(socket)["type"])
+      write(
+        socket,
+        type: "error",
+        error: {type: "invalid_request_error", code: "bad_command", param: "previous_response_id", message: "missing"}
+      )
+      write(socket, type: "response.future", stream_id: "neighbor", marker: "queued")
+      assert_equal("response.create", read(socket)["type"])
+      # Hold response.created until the client has checked the reservation.
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(socket, type: "response.created", response: {id: "resp_next", status: "in_progress", output: []})
+      terminal(socket, nil, id: "resp_next")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.default
+        neighbor = session.lane("neighbor")
+        neighbor.send_event(type: "response.steer", previous_response_id: "missing", input: "change")
+        assert_equal("queued", neighbor.receive.to_h[:marker])
+        lane.send_event(type: "response.create", input: "next")
+        assert_equal("previous_response_id", lane.receive.error.param)
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "too early") }
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+        assert_equal("resp_next", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_second_steer_keeps_an_idle_buffer_error_ambiguous
+    assert_idle_buffer_error_with_unanswered_steer(ambiguous: true)
+    assert_idle_buffer_error_with_unanswered_steer(ambiguous: true, details: "diagnostic")
+  end
+
+  def test_empty_buffer_details_keep_the_default_lane_usable_with_an_unanswered_steer
+    assert_idle_buffer_error_with_unanswered_steer(ambiguous: false, details: {})
+  end
+
+  private def assert_idle_buffer_error_with_unanswered_steer(ambiguous:, **context)
+    handler = lambda do |socket, _request|
+      2.times { assert_equal("response.steer", read(socket)["type"]) }
+      steer = {id: "s1", previous_response_id: "resp_neighbor"}
+      write(socket, type: "response.steer.accepted", stream_id: "neighbor", sequence_number: 1, steer: steer)
+      write(
+        socket,
+        type: "response.steer.failed",
+        stream_id: "neighbor",
+        sequence_number: 2,
+        steer: steer.merge(input: "first"),
+        error: {type: "invalid_request_error", code: "successor_creation_failed", message: "failed"}
+      )
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(
+        socket,
+        type: "error",
+        error: {type: "invalid_request_error", code: "invalid_value", message: "bad audio", param: nil, **context}
+      )
+      unless ambiguous
+        assert_equal("next", read(socket)["input"])
+        terminal(socket, nil, id: "resp_next")
+      end
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        neighbor = session.lane("neighbor")
+        %w[first second].each do |input|
+          neighbor.send_event(type: "response.steer", previous_response_id: "resp_neighbor", input: input)
+        end
+
+        lane = session.default
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+        error = lane.receive
+        assert_equal("invalid_value", error[:error][:code])
+        if ambiguous
+          blocked = assert_raises(OpenAI::Responses::RequestError) { lane.send_event(type: "response.create") }
+          assert_same(error, blocked.event)
+        else
+          lane.send_event(type: "response.create", input: "next")
+          assert_equal("resp_next", lane.get_final_response.id)
+        end
+
+        assert_equal("response.steer.accepted", neighbor.receive.type.to_s)
+        assert_equal("response.steer.failed", neighbor.receive.type.to_s)
+      end
+    end
+  end
+
+  def test_empty_buffer_details_do_not_release_an_unanswered_steer
+    handler = lambda do |socket, _request|
+      assert_equal("response.create", read(socket)["type"])
+      assert_equal("response.steer", read(socket)["type"])
+      terminal(socket, "neighbor")
+      write(
+        socket,
+        type: "error",
+        error: {type: "invalid_request_error", code: "invalid_value", message: "late error", details: {}}
+      )
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        neighbor = session.lane("neighbor")
+        neighbor.send_event(type: "response.create", input: "first")
+        neighbor.send_event(type: "response.steer", previous_response_id: "resp_neighbor", input: "change")
+        assert_equal("resp_neighbor", neighbor.get_final_response.id)
+        assert_equal("invalid_value", session.default.receive.error.code)
+        assert_raises(OpenAI::Responses::SessionError) { neighbor.send_event(type: "response.create", input: "next") }
+      end
+    end
+  end
+
+  def test_buffer_error_during_a_response_does_not_complete_or_release_the_lane
+    [{details: {buffer_id: "missing"}}, {details: {}}, {}].each do |context|
+      assert_buffer_error_preserves_active_response(context)
+    end
+
+    assert_buffer_error_preserves_active_response({param: "data", code: "invalid_value", details: {expires_at: 123}})
+    assert_buffer_error_preserves_active_response({param: "data", code: "invalid_value"})
+    assert_buffer_error_preserves_active_response({param: nil, code: "invalid_value"})
+  end
+
+  private def assert_buffer_error_preserves_active_response(context)
+    handler = lambda do |socket, _request|
+      assert_equal("response.create", read(socket)["type"])
+      write(socket, type: "response.created", stream_id: "voice", sequence_number: 0, response: {id: "resp_voice"})
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      write(
+        socket,
+        type: "error",
+        stream_id: "voice",
+        error: {
+          type: "invalid_request_error",
+          code: "buffer_not_found",
+          message: "missing",
+          param: "buffer_id",
+          **context
+        }.compact
+      )
+      terminal(socket, "voice")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        lane.send_event(type: "response.create", input: "first")
+        assert_equal("response.created", lane.receive.type.to_s)
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "missing", data: "AA==", stream_id: "voice")
+        error = lane.receive.error
+        param = context.fetch(:param, "buffer_id")
+        param ? assert_equal(param, error.param) : assert_nil(error.param)
+        assert_equal("missing", error.details.buffer_id) if context.dig(:details, :buffer_id)
+        assert_equal(123, error.details.expires_at) if context.dig(:details, :expires_at)
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "second") }
+        assert_equal("resp_voice", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_malformed_buffer_reference_is_rejected_before_reserving_or_writing_a_create
+    handler = lambda do |socket, _request|
+      assert_equal("first", read(socket)["input"])
+      terminal(socket, "voice", id: "resp_first")
+      assert_equal("retry", read(socket)["input"])
+      terminal(socket, "voice", id: "resp_retry")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        lane.send_event(type: "response.create", input: "first")
+        assert_equal("response.completed", lane.receive.type.to_s)
+        [{}, {buffer_id: nil}, {buffer_id: ""}, {buffer_id: 42}].each do |fields|
+          ref = {type: :content_part_buffer_reference, **fields}
+          assert_raises(OpenAI::Errors::ResponsesClientEventError) do
+            lane.send_event(type: "response.create", input: [{role: "user", content: [ref]}])
+          end
+        end
+
+        assert_equal("resp_first", lane.get_final_response.id)
+        lane.send_event(type: "response.create", input: "retry")
+        assert_equal("resp_retry", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_symbolic_buffer_id_matches_the_create_rejection_on_the_wire
+    handler = lambda do |socket, _request|
+      assert_equal("clip", read(socket).dig("input", 0, "content", 0, "buffer_id"))
+      write(
+        socket,
+        type: "error",
+        stream_id: "voice",
+        error: {
+          type: "invalid_request_error",
+          code: "buffer_not_found",
+          message: "missing",
+          details: {buffer_id: "clip"}
+        }
+      )
+      assert_equal("retry", read(socket)["input"])
+      terminal(socket, "voice")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        ref = {type: :content_part_buffer_reference, buffer_id: :clip}
+        lane.send_event(type: "response.create", input: [{role: "user", content: [ref]}])
+        assert_equal("buffer_not_found", lane.receive.error.code)
+        lane.send_event(type: "response.create", input: "retry")
+        assert_equal("resp_voice", lane.get_final_response.id)
+      end
+    end
+  end
+
+  def test_buffer_failure_does_not_replace_a_create_rejection
+    handler = lambda do |socket, _request|
+      assert_equal("response.create", read(socket)["type"])
+      assert_equal("content_part_buffer.delete", read(socket)["type"])
+      %w[previous_response_id buffer_id].each do |param|
+        write(
+          socket,
+          type: "error",
+          stream_id: "voice",
+          error: {type: "invalid_request_error", message: "missing", param: param}
+        )
+      end
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        lane.send_event(type: "response.create", previous_response_id: "missing")
+        lane.send_event(type: "content_part_buffer.delete", buffer_id: "missing")
+        rejection = lane.receive
+        assert_equal("previous_response_id", rejection.error.param)
+        assert_equal("buffer_id", lane.receive.error.param)
+        assert_same(rejection, assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }.event)
+      end
+    end
+  end
+
+  def test_unrecognized_buffer_error_details_do_not_stop_the_shared_reader
+    handler = lambda do |socket, _request|
+      assert_equal("voice", read(socket)["stream_id"])
+      assert_equal("other", read(socket)["stream_id"])
+      write(
+        socket,
+        type: "error",
+        stream_id: "voice",
+        error: {type: "invalid_request_error", message: "missing", details: "diagnostic"}
+      )
+      terminal(socket, "other")
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        other = session.lane("other")
+        lane.send_event(type: "response.create", input: "first")
+        other.send_event(type: "response.create", input: "second")
+        assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }
+        assert_equal("resp_other", other.get_final_response.id)
+      end
+    end
+  end
+
+  def test_buffer_command_does_not_mask_an_earlier_create_or_sequenced_error
+    [false, true].each do |accepted|
+      handler = lambda do |socket, _request|
+        assert_equal("response.create", read(socket)["type"])
+        if accepted
+          write(socket, type: "response.created", stream_id: "voice", sequence_number: 0, response: {id: "resp_voice"})
+        end
+
+        assert_equal("content_part_buffer.append", read(socket)["type"])
+        write(
+          socket,
+          type: "error",
+          stream_id: "voice",
+          error: {type: "invalid_request_error", code: "invalid_value", message: "invalid request"},
+          **(accepted ? {sequence_number: 1} : {})
+        )
+      end
+
+      with_server(handler) do |client|
+        OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+          lane = session.lane("voice")
+          lane.send_event(type: "response.create", input: "first")
+          assert_equal("response.created", lane.receive.type.to_s) if accepted
+          lane.send_event(type: "content_part_buffer.append", buffer_id: "b", data: "AA==")
+          rejection = assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }
+          assert_equal("invalid_value", rejection.event.error.code)
+        end
+      end
+    end
+  end
+
+  def test_late_buffer_error_keeps_the_final_response_and_required_tool_output
+    [{details: {buffer_id: "missing"}}, {}].each do |context|
+      assert_late_buffer_error_keeps_final_response(context)
+    end
+  end
+
+  private def assert_late_buffer_error_keeps_final_response(context)
+    error = {
+      type: "error",
+      stream_id: "voice",
+      error: {
+        type: "invalid_request_error",
+        code: "buffer_not_found",
+        message: "missing",
+        param: "buffer_id",
+        **context
+      }
+    }
+    handler = lambda do |socket, _request|
+      assert_equal("response.create", read(socket)["type"])
+      write(socket, type: "response.created", stream_id: "voice", sequence_number: 0, response: {id: "resp_voice"})
+      assert_equal("response.steer", read(socket)["type"])
+      assert_equal("content_part_buffer.append", read(socket)["type"])
+      call = {type: "function_call", call_id: "call_1", name: "lookup", arguments: "{}", status: "completed"}
+      write(
+        socket,
+        type: "response.completed",
+        stream_id: "voice",
+        sequence_number: 1,
+        response: {id: "resp_voice", status: "completed", output: [call]}
+      )
+      write(socket, **error)
+      assert_equal("call_1", read(socket).dig("input", 0, "call_id"))
+      terminal(socket, "voice", id: "resp_next")
+      assert_equal("missing", read(socket).dig("input", 0, "content", 0, "buffer_id"))
+      write(socket, **error)
+    end
+
+    with_server(handler) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits) do |session|
+        lane = session.lane("voice")
+        lane.send_event(type: "response.create", input: "first")
+        assert_equal("response.created", lane.receive.type.to_s)
+        lane.send_event(type: "response.steer", previous_response_id: "resp_voice", input: "follow up")
+        lane.send_event(type: "content_part_buffer.append", buffer_id: "missing", data: "AA==")
+        assert_equal("response.completed", lane.receive.type.to_s)
+        assert_equal("buffer_not_found", lane.receive.error.code)
+        assert_equal("resp_voice", lane.get_final_response.id)
+
+        # Pending steering admits the required tool output, but not a new turn.
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create", input: "other") }
+        result = {type: "function_call_output", call_id: "call_1", output: "ok"}
+        lane.send_event(type: "response.create", previous_response_id: "resp_voice", input: [result])
+        assert_equal("resp_next", lane.get_final_response.id)
+
+        ref = {type: "content_part_buffer_reference", buffer_id: "missing"}
+        lane.send_event(type: "response.create", input: [{role: "user", content: [ref]}])
+        assert_raises(OpenAI::Responses::RequestError) { lane.get_final_response }
+      end
+    end
+  end
+
   def test_interleaved_lanes_continuation_and_raw_unknown_events
     handler = lambda do |socket, _request|
       first, second = [read(socket), read(socket)]
@@ -1166,7 +1762,39 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
     assert_early_steering_required_input(nil, false, owned_tools: true)
   end
 
-  private def assert_early_steering_required_input(stream_id, approval, uncertain: false, owned_tools: false)
+  def test_early_steering_client_video_metadata_on_default_lane
+    assert_early_steering_required_input(nil, false, video: "video_metadata_call")
+  end
+
+  def test_early_steering_client_video_metadata_on_named_lane
+    assert_early_steering_required_input("steering", false, video: "video_metadata_call")
+  end
+
+  def test_early_steering_client_video_metadata_without_execution
+    assert_early_steering_required_input("steering", false, video: "video_metadata_call", omit_execution: true)
+  end
+
+  def test_early_steering_client_video_read_on_default_lane
+    assert_early_steering_required_input(nil, false, video: "video_read_call")
+  end
+
+  def test_early_steering_client_video_read_on_named_lane
+    assert_early_steering_required_input("steering", false, video: "video_read_call")
+  end
+
+  def test_early_steering_client_video_read_without_call_execution
+    assert_early_steering_required_input("steering", false, video: "video_read_call", omit_call_execution: true)
+  end
+
+  private def assert_early_steering_required_input(
+    stream_id,
+    approval,
+    uncertain: false,
+    owned_tools: false,
+    video: nil,
+    omit_execution: false,
+    omit_call_execution: false
+  )
     fixture = JSON.parse(File.read(File.join(__dir__, "fixtures/websocket_scenarios.json")), symbolize_names: true)
     tools = [
       {
@@ -1196,6 +1824,8 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
       tools << {type: "shell", environment: {type: "container_reference", container_id: "cntr_fixture"}}
     end
 
+    tools = [{type: "video_read", execution: "client"}] if video
+
     response = fixture.fetch(:scenarios).first.fetch(:turns).first.fetch(:frames).first.fetch(:response).merge(
       id: "resp_parent",
       status: "in_progress",
@@ -1210,18 +1840,35 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
       model: "synthetic-fixture-model",
       tools: tools
     )
-    item = if approval
+    item = if video
+      {type: video, id: "video_1", call_id: "call_1", execution: "client", video_id: "clip"}.tap do |call|
+        call[:status] = "completed" if video == "video_read_call"
+      end
+    elsif approval
       {type: "mcp_approval_request", id: "approval_1", arguments: "{}", name: "lookup", server_label: "fake"}
     else
       {type: "function_call", id: "fc_1", call_id: "call_1", name: "lookup", arguments: "{}", status: "completed"}
     end
 
-    item.delete(:status) if stream_id.nil? && !approval
-    result = if approval
+    item.delete(:execution) if omit_call_execution
+    item.delete(:status) if stream_id.nil? && !approval && !video
+    result = if video
+      output = if video == "video_metadata_call"
+        {duration_seconds: 1.0, width: 320, height: 240, source_fps: 24.0, has_audio: false}
+      else
+        "Synthetic video read diagnostic"
+      end
+
+      {type: "#{video}_output", call_id: "call_1", execution: "client", output: output}.tap do |data|
+        data[:status] = "completed" if video == "video_read_call"
+      end
+    elsif approval
       {type: "mcp_approval_response", approval_request_id: "approval_1", approve: stream_id.nil?}
     else
       {type: "function_call_output", call_id: "call_1", output: "{\"found\":true}"}
     end
+
+    result.delete(:execution) if omit_execution
 
     resume = {
       type: "response.create",
@@ -1248,6 +1895,11 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
       output: "done",
       status: "completed"
     }
+    if video
+      fulfilled_call = item.merge(id: "video_done", call_id: "call_done")
+      fulfilled_result = result.merge(id: "out_done", call_id: "call_done")
+    end
+
     hosted_search = {
       type: "tool_search_call",
       id: "search_hosted",
@@ -1265,6 +1917,27 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
       status: "completed"
     }
     parent_output = [item, fulfilled_call, fulfilled_result]
+    if video
+      parent_output <<
+        item.reject { |key, _| key == :video_id }.merge(
+          id: "video_hosted",
+          call_id: "call_hosted",
+          execution: "server",
+          file_id: "file-video"
+        )
+      if video == "video_read_call"
+        parent_output << item.merge(id: "video_pending", call_id: "call_pending", status: "in_progress")
+        if omit_call_execution
+          parent_output <<
+            item
+              .reject { |key, _| key == :video_id }
+              .merge(id: "video_file", call_id: "call_file", file_id: "file-video")
+          parent_output << item.merge(id: "video_mixed", call_id: "call_mixed", file_id: "file-video")
+          parent_output << item.merge(id: "video_server", call_id: "call_server", execution: "server")
+        end
+      end
+    end
+
     if owned_tools
       parent_output << hosted_search.merge(id: "search_client", call_id: "call_search_client", execution: "client")
       parent_output << hosted_shell.merge(id: "shell_local", call_id: "call_shell_local", environment: {type: "local"})
@@ -1368,6 +2041,45 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
           [result, result],
           [result, {role: "user", content: "unrelated"}]
         ]
+        if video
+          other_type = video == "video_read_call" ? "video_metadata_call_output" : "video_read_call_output"
+          invalid_inputs += [
+            [result.except(:output)],
+            [result.merge(output: nil)],
+            [result.merge(output: 42)],
+            [result.merge(execution: "server")],
+            [result.merge(execution: nil)],
+            [result.merge(type: other_type)],
+            [result.merge(call_id: "call_hosted")]
+          ]
+          if video == "video_read_call"
+            invalid_inputs += [
+              [result.merge(call_id: "call_pending")],
+              [result.except(:execution)],
+              [result.except(:status)],
+              [result.merge(status: "in_progress")]
+            ]
+            if omit_call_execution
+              invalid_inputs += %w[call_file call_mixed call_server].map { |id| [result.merge(call_id: id)] }
+            end
+          else
+            metadata = result.fetch(:output)
+            [
+              [OpenAI::Responses::ResponseVideoMetadataCallOutputInput, OpenAI::Responses::ResponseVideoMetadataInput],
+              [OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput, OpenAI::Beta::BetaResponseVideoMetadataInput]
+            ].each do |output_type, metadata_type|
+              missing_fps = metadata_type.new(**metadata.except(:source_fps))
+              invalid_inputs << [output_type.new(call_id: "call_1", output: "unavailable")]
+              invalid_inputs << [output_type.new(call_id: "call_1", output: missing_fps)]
+            end
+
+            invalid_inputs << [result.merge(output: "unavailable")]
+            [nil, 0, -1, "24"].each do |fps|
+              invalid_inputs << [result.merge(output: metadata.merge(source_fps: fps))]
+            end
+          end
+        end
+
         unless owned_tools
           invalid_inputs += [
             [{type: "tool_search_output", call_id: "call_search_hosted", execution: "client", tools: []}],
@@ -1774,7 +2486,7 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
   end
 
   def test_ambiguous_unscoped_error_fails_only_the_default_lane
-    [false, true].product([false, true]).each do |created, send_on_neighbor|
+    [false, true].product([false, true], [false, true]).each do |created, send_on_neighbor, deleting|
       handler = lambda do |socket, _request|
         assert_equal("response.create", read(socket)["type"])
         if created
@@ -1786,12 +2498,14 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
         end
 
         assert_equal("response.steer", read(socket)["type"])
+        assert_equal("content_part_buffer.delete", read(socket)["type"]) if deleting
         write(
           socket,
           type: "error",
           status: 400,
           error: {type: "invalid_request_error", code: "bad_command", message: "Synthetic raw command"}
         )
+        write(socket, type: "content_part_buffer.deleted", buffer_id: "clip") if deleting
         terminal(socket, nil, id: "resp_parent")
         assert_equal("neighbor", read(socket)["stream_id"])
         terminal(socket, "neighbor")
@@ -1805,6 +2519,7 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
           assert_equal("response.created", lane.receive.type.to_s) if created
           sender = send_on_neighbor ? neighbor : lane
           sender.send_event(type: "response.steer", input: "Missing parent")
+          lane.send_event(type: "content_part_buffer.delete", buffer_id: "clip") if deleting
           event = lane.receive
           assert_equal("error", event.type.to_s)
           error = assert_raises(OpenAI::Responses::RequestError) do

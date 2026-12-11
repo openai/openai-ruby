@@ -7,7 +7,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Responses::ResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Responses::ResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Responses::tool],
+          tools: ::Array[OpenAI::Models::Responses::replay_tool],
           ?type: :tool_search_output,
           ?created_by: String
         }
@@ -26,7 +26,7 @@ module OpenAI
         attr_accessor status: OpenAI::Models::Responses::ResponseToolSearchOutputItem::status
 
         # The loaded tool definitions returned by tool search.
-        attr_accessor tools: ::Array[OpenAI::Models::Responses::tool]
+        attr_accessor tools: ::Array[OpenAI::Models::Responses::replay_tool]
 
         # The type of the item. Always `tool_search_output`.
         attr_accessor type: :tool_search_output
@@ -56,7 +56,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Responses::ResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Responses::ResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Responses::tool],
+          tools: ::Array[OpenAI::Models::Responses::replay_tool],
           ?created_by: String,
           ?type: :tool_search_output
         ) -> void
@@ -66,7 +66,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Responses::ResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Responses::ResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Responses::tool],
+          tools: ::Array[OpenAI::Models::Responses::replay_tool],
           ?type: :tool_search_output,
           ?created_by: String
         }

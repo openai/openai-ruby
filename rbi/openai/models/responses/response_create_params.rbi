@@ -77,15 +77,13 @@ module OpenAI
         sig { returns(T.nilable(T::Array[OpenAI::Responses::ResponseIncludable::OrSymbol])) }
         attr_accessor :include
 
-        # Text, image, or file inputs to the model, used to generate a response.
-        #
-        # Learn more:
-        #
-        # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-        # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-        # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-        # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-        # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+        # Text, image, file, audio, or video inputs used to generate a response. Audio
+        # parts are accepted only in a user message's content array. For each
+        # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+        # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+        # video, set the same `execution` on `video_read` and each new
+        # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+        # client execution.
         sig { returns(T.nilable(OpenAI::Responses::ResponseCreateParams::Input::Variants)) }
         attr_reader :input
 
@@ -121,7 +119,7 @@ module OpenAI
         sig { returns(T.nilable(T::Hash[Symbol, String])) }
         attr_accessor :metadata
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -374,6 +372,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool,
                   OpenAI::Responses::Tool::Mcp,
                   OpenAI::Responses::Tool::CodeInterpreter,
+                  OpenAI::Responses::ClockTool,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling,
                   OpenAI::Responses::Tool::ImageGeneration,
                   OpenAI::Responses::Tool::LocalShell,
@@ -382,6 +381,7 @@ module OpenAI
                   OpenAI::Responses::NamespaceTool,
                   OpenAI::Responses::ToolSearchTool,
                   OpenAI::Responses::ApplyPatchTool,
+                  OpenAI::Responses::ResponseVideoReadTool,
                   OpenAI::Responses::WebSearchTool,
                   OpenAI::Responses::WebSearchPreviewTool
                 )
@@ -401,6 +401,7 @@ module OpenAI
                 OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                 OpenAI::Responses::Tool::Mcp::OrHash,
                 OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
                 OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Responses::Tool::ImageGeneration::OrHash,
                 OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -409,6 +410,7 @@ module OpenAI
                 OpenAI::Responses::NamespaceTool::OrHash,
                 OpenAI::Responses::ToolSearchTool::OrHash,
                 OpenAI::Responses::ApplyPatchTool::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
                 OpenAI::Responses::WebSearchTool::OrHash,
                 OpenAI::Responses::WebSearchPreviewTool::OrHash
               )
@@ -534,6 +536,7 @@ module OpenAI
                 OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                 OpenAI::Responses::Tool::Mcp::OrHash,
                 OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
                 OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Responses::Tool::ImageGeneration::OrHash,
                 OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -542,6 +545,7 @@ module OpenAI
                 OpenAI::Responses::NamespaceTool::OrHash,
                 OpenAI::Responses::ToolSearchTool::OrHash,
                 OpenAI::Responses::ApplyPatchTool::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
                 OpenAI::Responses::WebSearchTool::OrHash,
                 OpenAI::Responses::WebSearchPreviewTool::OrHash
               )
@@ -605,15 +609,13 @@ module OpenAI
           #   in the zero data retention program).
           include: nil,
 
-          # Text, image, or file inputs to the model, used to generate a response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Text, image, file, audio, or video inputs used to generate a response. Audio
+          # parts are accepted only in a user message's content array. For each
+          # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+          # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+          # video, set the same `execution` on `video_read` and each new
+          # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+          # client execution.
           input: nil,
 
           # A system (or developer) message inserted into the model's context.
@@ -641,7 +643,7 @@ module OpenAI
           # a maximum length of 512 characters.
           metadata: nil,
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -878,6 +880,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool,
                   OpenAI::Responses::Tool::Mcp,
                   OpenAI::Responses::Tool::CodeInterpreter,
+                  OpenAI::Responses::ClockTool,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling,
                   OpenAI::Responses::Tool::ImageGeneration,
                   OpenAI::Responses::Tool::LocalShell,
@@ -886,6 +889,7 @@ module OpenAI
                   OpenAI::Responses::NamespaceTool,
                   OpenAI::Responses::ToolSearchTool,
                   OpenAI::Responses::ApplyPatchTool,
+                  OpenAI::Responses::ResponseVideoReadTool,
                   OpenAI::Responses::WebSearchTool,
                   OpenAI::Responses::WebSearchPreviewTool
                 )
@@ -1238,23 +1242,32 @@ module OpenAI
           end
         end
 
-        # Text, image, or file inputs to the model, used to generate a response.
-        #
-        # Learn more:
-        #
-        # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-        # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-        # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-        # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-        # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+        # Text, image, file, audio, or video inputs used to generate a response. Audio
+        # parts are accepted only in a user message's content array. For each
+        # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+        # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+        # video, set the same `execution` on `video_read` and each new
+        # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+        # client execution.
         module Input
           extend OpenAI::Internal::Type::Union
 
-          Variants = T.type_alias { T.any(String, T::Array[OpenAI::Responses::ResponseInputItem::Variants]) }
+          Variants = T.type_alias {
+            T.any(
+              String,
+              T::Array[OpenAI::Responses::ResponseInputItem::Variants],
+              T::Array[OpenAI::Responses::ResponseMediaInputItem::Variants]
+            )
+          }
 
           sig { override.returns(T::Array[OpenAI::Responses::ResponseCreateParams::Input::Variants]) }
           def self.variants
           end
+
+          ResponseMediaInputItemArray = T.let(
+            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseMediaInputItem],
+            OpenAI::Internal::Type::Converter
+          )
 
         end
 

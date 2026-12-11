@@ -23,7 +23,7 @@ module OpenAI
         optional :agent, -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent }, nil?: true
 
         # @!attribute reasoning
-        #   Updates to reasoning configuration. Only effort is supported.
+        #   Update the reasoning settings.
         #
         #   @return [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning, nil]
         optional :reasoning, -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning }
@@ -45,7 +45,7 @@ module OpenAI
         #     The agent that produced this item.
         #
         #   @param reasoning [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning]
-        #     Updates to reasoning configuration. Only effort is supported.
+        #     Update the reasoning settings.
         #
         #   @param text [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Text]
         #     The text output configuration for subsequent responses.
@@ -81,12 +81,22 @@ module OpenAI
             nil?: true
           )
 
-          # @!method initialize(effort: nil)
-          #   Updates to reasoning configuration. Only effort is supported.
+          # @!attribute experimental
+          #
+          #   @return [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental, nil]
+          optional(
+            :experimental,
+            -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental }
+          )
+
+          # @!method initialize(effort: nil, experimental: nil)
+          #   Update the reasoning settings.
           #
           #   @param effort [Symbol, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Effort, nil]
           #     The reasoning effort to use for subsequent responses until another configuration
           #     update replaces it.
+          #
+          #   @param experimental [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental]
 
           # The reasoning effort to use for subsequent responses until another configuration
           # update replaces it.
@@ -105,6 +115,48 @@ module OpenAI
 
             # @!method self.values
             #   @return [Array<Symbol>]
+          end
+
+          # @see OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning#experimental
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # @!attribute persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            #
+            #   @return [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent, nil]
+            optional(
+              :persistent,
+              -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent }
+            )
+
+            # @!method initialize(persistent: nil)
+            #   @param persistent [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent]
+            #     To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #     tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #     instructions keep the existing deadline. A new user turn after a final answer
+            #     starts another 24 hours.
+
+            # @see OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental#persistent
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # @!attribute deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              #
+              #   @return [Symbol, :"24h"]
+              required :deadline, const: :"24h"
+
+              # @!method initialize(deadline: :"24h")
+              #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              #   instructions keep the existing deadline. A new user turn after a final answer
+              #   starts another 24 hours.
+              #
+              #   @param deadline [Symbol, :"24h"]
+              #     Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #     `reasoning_deadline` item records the exact UTC cutoff.
+            end
           end
         end
 

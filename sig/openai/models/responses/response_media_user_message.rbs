@@ -1,0 +1,56 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_media_user_message =
+        {
+          content: ::Array[OpenAI::Models::Responses::response_user_input_content],
+          role: OpenAI::Models::Responses::ResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Responses::ResponseMediaUserMessage::type_
+        }
+
+      class ResponseMediaUserMessage < OpenAI::Internal::Type::BaseModel
+        attr_accessor content: ::Array[OpenAI::Models::Responses::response_user_input_content]
+
+        attr_accessor role: OpenAI::Models::Responses::ResponseMediaUserMessage::role
+
+        attr_reader type: OpenAI::Models::Responses::ResponseMediaUserMessage::type_?
+
+        def type=: (
+          OpenAI::Models::Responses::ResponseMediaUserMessage::type_
+        ) -> OpenAI::Models::Responses::ResponseMediaUserMessage::type_
+
+        def initialize: (
+          content: ::Array[OpenAI::Models::Responses::response_user_input_content],
+          role: OpenAI::Models::Responses::ResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Responses::ResponseMediaUserMessage::type_
+        ) -> void
+
+        def to_hash: -> {
+          content: ::Array[OpenAI::Models::Responses::response_user_input_content],
+          role: OpenAI::Models::Responses::ResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Responses::ResponseMediaUserMessage::type_
+        }
+
+        type role = :user
+
+        module Role
+          extend OpenAI::Internal::Type::Enum
+
+          USER: :user
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseMediaUserMessage::role]
+        end
+
+        type type_ = :message
+
+        module Type
+          extend OpenAI::Internal::Type::Enum
+
+          MESSAGE: :message
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseMediaUserMessage::type_]
+        end
+      end
+    end
+  end
+end

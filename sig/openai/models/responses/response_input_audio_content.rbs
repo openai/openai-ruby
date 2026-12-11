@@ -1,0 +1,15 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_input_audio_content =
+        OpenAI::Responses::ResponseInputAudioURL
+        | OpenAI::Responses::ResponseInputAudioFile
+
+      module ResponseInputAudioContent
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::response_input_audio_content]
+      end
+    end
+  end
+end

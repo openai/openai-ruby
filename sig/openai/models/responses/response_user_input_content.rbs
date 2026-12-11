@@ -1,0 +1,20 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_user_input_content =
+        OpenAI::Responses::ResponseInputTextContent
+        | OpenAI::Responses::ResponseInputImageContent
+        | OpenAI::Responses::ResponseInputFileContent
+        | OpenAI::Responses::ResponseInputAudioURL
+        | OpenAI::Responses::ResponseInputAudioFile
+        | OpenAI::Responses::ResponseClientVideoReference
+        | OpenAI::Responses::ResponseHostedVideoReference
+
+      module ResponseUserInputContent
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::response_user_input_content]
+      end
+    end
+  end
+end

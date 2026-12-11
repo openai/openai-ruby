@@ -1,0 +1,17 @@
+module OpenAI
+  module Models
+    module BetaResponseInputVideoReference = Beta::BetaResponseInputVideoReference
+
+    module Beta
+      type beta_response_input_video_reference =
+        OpenAI::Beta::BetaResponseClientVideoReference
+        | OpenAI::Beta::BetaResponseHostedVideoReference
+
+      module BetaResponseInputVideoReference
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_input_video_reference]
+      end
+    end
+  end
+end

@@ -11,8 +11,10 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Responses::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Responses::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Responses::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
           ?request_options: OpenAI::request_opts
         }
 
@@ -20,7 +22,7 @@ module OpenAI
         extend OpenAI::Internal::Type::RequestParameters::Converter
         include OpenAI::Internal::Type::RequestParameters
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -35,7 +37,7 @@ module OpenAI
           OpenAI::Responses::ResponseCompactParams::Image
         ) -> OpenAI::Responses::ResponseCompactParams::Image
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         attr_accessor input: OpenAI::Models::Responses::ResponseCompactParams::input?
 
         # A system (or developer) message inserted into the model's context. When used
@@ -67,6 +69,9 @@ module OpenAI
         # How long to retain a prompt cache entry created by this request.
         attr_accessor prompt_cache_retention: OpenAI::Models::Responses::ResponseCompactParams::prompt_cache_retention?
 
+        # Configuration options for reasoning behavior.
+        attr_accessor reasoning: OpenAI::Reasoning?
+
         # A stable identifier used for safety monitoring and abuse detection.
         attr_accessor safety_identifier: String?
 
@@ -88,8 +93,11 @@ module OpenAI
         # the parameter.
         attr_accessor service_tier: OpenAI::Models::Responses::ResponseCompactParams::service_tier?
 
+        # A list of tools that the model may call while generating the response.
+        attr_accessor tools: ::Array[OpenAI::Models::Responses::tool]?
+
         # @param model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -97,7 +105,7 @@ module OpenAI
         # @param image
         #   Request level image options.
         # @param input
-        #   Text, image, or file inputs to the model, used to generate a response
+        #   The input items to compact.
         # @param instructions
         #   A system (or developer) message inserted into the model's context. When used
         #   along with `previous_response_id`, the instructions from a previous response
@@ -122,6 +130,8 @@ module OpenAI
         #   for current details.
         # @param prompt_cache_retention
         #   How long to retain a prompt cache entry created by this request.
+        # @param reasoning
+        #   Configuration options for reasoning behavior.
         # @param safety_identifier
         #   A stable identifier used for safety monitoring and abuse detection.
         # @param service_tier
@@ -141,6 +151,8 @@ module OpenAI
         #   include the `service_tier` value based on the processing mode actually used to
         #   serve the request. This response value may be different from the value set in
         #   the parameter.
+        # @param tools
+        #   A list of tools that the model may call while generating the response.
         def initialize: (
           model: OpenAI::Models::Responses::ResponseCompactParams::model?,
           ?image: OpenAI::Responses::ResponseCompactParams::Image,
@@ -150,8 +162,10 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Responses::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Responses::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Responses::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
           ?request_options: OpenAI::request_opts
         ) -> void
 
@@ -164,14 +178,17 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Responses::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Responses::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Responses::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
           ?request_options: OpenAI::RequestOptions
         }
 
         type model =
           :"gpt-6-astra"
           | :"gpt-6.2-astra"
+          | :"gpt-6.3-astra"
           | :"gpt-6.1-sol"
           | :"gpt-6.2-sol"
           | :"gpt-6.1-terra"
@@ -286,6 +303,9 @@ module OpenAI
           | :"gpt-6.1-sol-healthcare"
           | :"gpt-6.2-astra-healthcare"
           | :"gpt-6.2-sol-healthcare"
+          | :"gpt-6.3-astra-healthcare"
+          | :"gpt-6.1-terra-healthcare"
+          | :"gpt-6-luna-healthcare"
           | String
 
         module Model
@@ -295,6 +315,7 @@ module OpenAI
 
           GPT_6_ASTRA: :"gpt-6-astra"
           GPT_6_2_ASTRA: :"gpt-6.2-astra"
+          GPT_6_3_ASTRA: :"gpt-6.3-astra"
           GPT_6_1_SOL: :"gpt-6.1-sol"
           GPT_6_2_SOL: :"gpt-6.2-sol"
           GPT_6_1_TERRA: :"gpt-6.1-terra"
@@ -409,6 +430,9 @@ module OpenAI
           GPT_6_1_SOL_HEALTHCARE: :"gpt-6.1-sol-healthcare"
           GPT_6_2_ASTRA_HEALTHCARE: :"gpt-6.2-astra-healthcare"
           GPT_6_2_SOL_HEALTHCARE: :"gpt-6.2-sol-healthcare"
+          GPT_6_3_ASTRA_HEALTHCARE: :"gpt-6.3-astra-healthcare"
+          GPT_6_1_TERRA_HEALTHCARE: :"gpt-6.1-terra-healthcare"
+          GPT_6_LUNA_HEALTHCARE: :"gpt-6-luna-healthcare"
         end
 
         type image =
@@ -464,14 +488,16 @@ module OpenAI
         end
 
         type input =
-          String | ::Array[OpenAI::Models::Responses::response_input_item]
+          String
+          | OpenAI::Models::Responses::response_input
+          | ::Array[OpenAI::Models::Responses::response_media_input_item]
 
         module Input
           extend OpenAI::Internal::Type::Union
 
           def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponseCompactParams::input]
 
-          ResponseInputItemArray: OpenAI::Internal::Type::Converter
+          ResponseMediaInputItemArray: OpenAI::Internal::Type::Converter
         end
 
         type prompt_cache_options =

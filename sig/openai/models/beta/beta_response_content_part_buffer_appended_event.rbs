@@ -1,0 +1,51 @@
+module OpenAI
+  module Models
+    class BetaResponseContentPartBufferAppendedEvent = Beta::BetaResponseContentPartBufferAppendedEvent
+
+    module Beta
+      type beta_response_content_part_buffer_appended_event =
+        {
+          buffer_id: String,
+          expires_at: Integer,
+          ?type: :"content_part_buffer.appended",
+          ?stream_id: String
+        }
+
+      class BetaResponseContentPartBufferAppendedEvent < OpenAI::Internal::Type::BaseModel
+        # The buffer identifier, scoped to this WebSocket connection and lane.
+        attr_accessor buffer_id: String
+
+        # Unix timestamp in seconds when this unused buffer expires.
+        attr_accessor expires_at: Integer
+
+        attr_accessor type: :"content_part_buffer.appended"
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        attr_reader stream_id: String?
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        def stream_id=: (String) -> String
+
+        # @param buffer_id
+        #   The buffer identifier, scoped to this WebSocket connection and lane.
+        # @param expires_at
+        #   Unix timestamp in seconds when this unused buffer expires.
+        # @param stream_id
+        #   The WebSocket lane. Omit this field to use the default lane.
+        def initialize: (
+          buffer_id: String,
+          expires_at: Integer,
+          ?stream_id: String,
+          ?type: :"content_part_buffer.appended"
+        ) -> void
+
+        def to_hash: -> {
+          buffer_id: String,
+          expires_at: Integer,
+          ?type: :"content_part_buffer.appended",
+          ?stream_id: String
+        }
+      end
+    end
+  end
+end

@@ -1,0 +1,132 @@
+module OpenAI
+  module Models
+    class BetaResponseWebsocketUserMessage = Beta::BetaResponseWebsocketUserMessage
+
+    module Beta
+      type beta_response_websocket_user_message =
+        {
+          content: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::role,
+          ?agent: OpenAI::Beta::BetaResponseWebsocketUserMessage::Agent?,
+          ?status: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_
+        }
+
+      class BetaResponseWebsocketUserMessage < OpenAI::Internal::Type::BaseModel
+        attr_accessor content: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::content
+
+        attr_accessor role: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::role
+
+        # The agent that produced this item.
+        attr_accessor agent: OpenAI::Beta::BetaResponseWebsocketUserMessage::Agent?
+
+        # The status of the item, populated when items are returned via API.
+        attr_reader status: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status?
+
+        # The status of the item, populated when items are returned via API.
+        def status=: (
+          OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status
+        ) -> OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status
+
+        attr_reader type: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_?
+
+        def type=: (
+          OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_
+        ) -> OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_
+
+        # @param agent
+        #   The agent that produced this item.
+        # @param status
+        #   The status of the item, populated when items are returned via API.
+        def initialize: (
+          content: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::role,
+          ?agent: OpenAI::Beta::BetaResponseWebsocketUserMessage::Agent?,
+          ?status: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_
+        ) -> void
+
+        def to_hash: -> {
+          content: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::role,
+          ?agent: OpenAI::Beta::BetaResponseWebsocketUserMessage::Agent?,
+          ?status: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_
+        }
+
+        type content =
+          String
+          | ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::Content::content_part]
+
+        module Content
+          extend OpenAI::Internal::Type::Union
+
+          type content_part =
+            OpenAI::Beta::BetaResponseInputTextContent
+            | OpenAI::Beta::BetaResponseInputImageContent
+            | OpenAI::Beta::BetaResponseInputFileContent
+            | OpenAI::Beta::BetaResponseInputAudioURL
+            | OpenAI::Beta::BetaResponseInputAudioFile
+            | OpenAI::Beta::BetaResponseClientVideoReference
+            | OpenAI::Beta::BetaResponseHostedVideoReference
+            | OpenAI::Beta::BetaResponseContentPartBufferReference
+
+          module ContentPart
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::Content::content_part]
+          end
+
+          def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::content]
+
+          ContentPartsArray: OpenAI::Internal::Type::Converter
+        end
+
+        type role = :user
+
+        module Role
+          extend OpenAI::Internal::Type::Enum
+
+          USER: :user
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::role]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+
+        type status = :in_progress | :completed | :incomplete
+
+        module Status
+          extend OpenAI::Internal::Type::Enum
+
+          IN_PROGRESS: :in_progress
+          COMPLETED: :completed
+          INCOMPLETE: :incomplete
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::status]
+        end
+
+        type type_ = :message
+
+        module Type
+          extend OpenAI::Internal::Type::Enum
+
+          MESSAGE: :message
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseWebsocketUserMessage::type_]
+        end
+      end
+    end
+  end
+end

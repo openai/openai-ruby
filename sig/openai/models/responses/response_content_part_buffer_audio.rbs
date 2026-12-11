@@ -1,0 +1,34 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_content_part_buffer_audio =
+        {
+          format_: OpenAI::Models::Responses::response_input_audio_format,
+          ?type: :input_audio
+        }
+
+      class ResponseContentPartBufferAudio < OpenAI::Internal::Type::BaseModel
+        # Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+        # use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+        # must be mono, signed 16-bit little-endian.
+        attr_accessor format_: OpenAI::Models::Responses::response_input_audio_format
+
+        attr_accessor type: :input_audio
+
+        # @param format_
+        #   Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+        #   use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+        #   must be mono, signed 16-bit little-endian.
+        def initialize: (
+          format_: OpenAI::Models::Responses::response_input_audio_format,
+          ?type: :input_audio
+        ) -> void
+
+        def to_hash: -> {
+          format_: OpenAI::Models::Responses::response_input_audio_format,
+          ?type: :input_audio
+        }
+      end
+    end
+  end
+end

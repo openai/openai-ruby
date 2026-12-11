@@ -24,6 +24,10 @@ module OpenAI
             OpenAI::Beta::BetaResponseComputerToolCall,
             OpenAI::Beta::BetaResponseComputerToolCallOutputItem,
             OpenAI::Beta::BetaResponseReasoningItem,
+            OpenAI::Beta::BetaResponseReasoningDeadline,
+            OpenAI::Beta::BetaResponseCurrentTimeReminder,
+            OpenAI::Beta::BetaResponseClockCall,
+            OpenAI::Beta::BetaResponseClockCallOutput,
             OpenAI::Beta::BetaResponseOutputItem::Program,
             OpenAI::Beta::BetaResponseOutputItem::ProgramOutput,
             OpenAI::Beta::BetaResponseToolSearchCall,
@@ -43,7 +47,11 @@ module OpenAI
             OpenAI::Beta::BetaResponseOutputItem::McpApprovalRequest,
             OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse,
             OpenAI::Beta::BetaResponseCustomToolCall,
-            OpenAI::Beta::BetaResponseCustomToolCallOutputItem
+            OpenAI::Beta::BetaResponseCustomToolCallOutputItem,
+            OpenAI::Beta::BetaResponseVideoMetadataCall,
+            OpenAI::Beta::BetaResponseVideoMetadataCallOutput,
+            OpenAI::Beta::BetaResponseVideoReadCall,
+            OpenAI::Beta::BetaResponseVideoReadCallOutput
           )
         end
 
@@ -1267,7 +1275,7 @@ module OpenAI
           attr_accessor :role
 
           # The additional tool definitions made available at this item.
-          sig { returns(T::Array[OpenAI::Beta::BetaTool::Variants]) }
+          sig { returns(T::Array[OpenAI::Beta::BetaReplayTool::Variants]) }
           attr_accessor :tools
 
           # The type of the item. Always `additional_tools`.
@@ -1340,7 +1348,7 @@ module OpenAI
               {
                 id: String,
                 role: OpenAI::Beta::BetaResponseOutputItem::AdditionalTools::Role::TaggedSymbol,
-                tools: T::Array[OpenAI::Beta::BetaTool::Variants],
+                tools: T::Array[OpenAI::Beta::BetaReplayTool::Variants],
                 type: Symbol,
                 agent: OpenAI::Beta::BetaResponseOutputItem::AdditionalTools::Agent
               }

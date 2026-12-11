@@ -173,7 +173,7 @@ module OpenAI
       # @api private
       def encode_client_event(event, response_create: false)
         create_type = OpenAI::Responses::ResponsesClientEvent::ResponseCreate if response_create
-        validate_event_tree!(event, target: create_type)
+        validate_event_tree!(event, target: create_type, validate_constants: false)
         payload = if response_create
           OpenAI::Internal::Type::Converter.dump(create_type, event)
         elsif event.is_a?(Hash)
@@ -226,93 +226,6 @@ module OpenAI
         return if @owner_thread == Thread.current.object_id
 
         raise connection_error("Responses WebSocket connections are single-owner.")
-      end
-
-      private def validate_event_tree!(value, target: nil)
-        active = {}.compare_by_identity
-        pending = [[value, false, target]]
-        until pending.empty?
-          value, exiting, target = pending.pop
-          if exiting
-            active.delete(value)
-            next
-          end
-
-          # Use the serializer's selected type, so unknown extension hashes keep their
-          # wire keys even when they resemble Ruby aliases in another model.
-          while target.is_a?(OpenAI::Internal::Type::Union)
-            target = target.variant_for_dump(value)
-          end
-
-          children = case value
-          when OpenAI::Internal::Type::BaseModel
-            data = value.to_h
-            reject_duplicate_serialized_model_keys!(value.class, data)
-            unless target.is_a?(Class) && target <= OpenAI::Internal::Type::BaseModel
-              target = value.class
-            end
-
-            [[data, target]]
-          when Hash
-            reject_duplicate_semantic_keys!(value)
-            if target.is_a?(Class) && target <= OpenAI::Internal::Type::BaseModel
-              reject_duplicate_serialized_model_keys!(target, value, skip_coerce: true)
-              value.map do |key, child|
-                name = key.is_a?(String) ? key.to_sym : key
-                field = target.known_fields[name]
-                field = nil if field && field.fetch(:mode) == :coerce
-                [child, field && field.fetch(:type_fn).call]
-              end
-            elsif target.is_a?(OpenAI::Internal::Type::HashOf)
-              item_type = target.item_type
-              value.values.map { [_1, item_type] }
-            else
-              value.values.map { [_1, nil] }
-            end
-
-          when Array
-            item_type = target.is_a?(OpenAI::Internal::Type::ArrayOf) ? target.item_type : nil
-            value.map { [_1, item_type] }
-          else
-            next
-          end
-
-          guard_cycle!(value, active)
-          pending << [value, true, nil]
-          children.reverse_each { |child, child_type| pending << [child, false, child_type] }
-        end
-
-        nil
-      end
-
-      private def reject_duplicate_serialized_model_keys!(model, data, skip_coerce: false)
-        serialized_keys = data.keys.filter_map do |key|
-          name = key.is_a?(String) ? key.to_sym : key
-          field = model.known_fields[name]
-          next if skip_coerce && field && field.fetch(:mode) == :coerce
-          field ? field.fetch(:api_name) : name
-        end
-
-        return if serialized_keys.map(&:to_s).uniq.length == serialized_keys.length
-
-        raise OpenAI::Errors::ResponsesClientEventError.new
-      end
-
-      private def guard_cycle!(value, active)
-        raise OpenAI::Errors::ResponsesClientEventError.new if active.key?(value)
-
-        active[value] = true
-      end
-
-      private def reject_duplicate_semantic_keys!(payload)
-        keys = payload.keys
-        unless keys.all? { |key| key.is_a?(String) || key.is_a?(Symbol) }
-          raise OpenAI::Errors::ResponsesClientEventError.new
-        end
-
-        return if keys.map(&:to_s).uniq.length == keys.length
-
-        raise OpenAI::Errors::ResponsesClientEventError.new
       end
 
       private def normalize_event_keys(value)

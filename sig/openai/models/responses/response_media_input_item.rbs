@@ -1,0 +1,19 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_media_input_item =
+        OpenAI::Responses::ResponseMediaUserMessage
+        | OpenAI::Models::Responses::response_input_item
+        | OpenAI::Responses::ResponseVideoMetadataCallInput
+        | OpenAI::Responses::ResponseVideoReadCallInput
+        | OpenAI::Responses::ResponseVideoMetadataCallOutputInput
+        | OpenAI::Responses::ResponseVideoReadCallOutputInput
+
+      module ResponseMediaInputItem
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::response_media_input_item]
+      end
+    end
+  end
+end

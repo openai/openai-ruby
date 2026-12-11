@@ -11,11 +11,12 @@ module OpenAI
         required :id, String
 
         # @!attribute content
-        #   A list of one or many input items to the model, containing different content
-        #   types.
         #
-        #   @return [Array<OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile>]
-        required :content, -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseInputContent] }
+        #   @return [Array<OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile, OpenAI::Models::Responses::ResponseReturnedInputAudio, OpenAI::Models::Responses::ResponseReturnedVideoReference>]
+        required(
+          :content,
+          -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseReturnedInputContent] }
+        )
 
         # @!attribute role
         #   The role of the message input. One of `user`, `system`, or `developer`.
@@ -37,12 +38,14 @@ module OpenAI
         optional :status, enum: -> { OpenAI::Responses::ResponseInputMessageItem::Status }
 
         # @!method initialize(id:, content:, role:, status: nil, type: :message)
+        #   A message input to the model with a role indicating instruction following
+        #   hierarchy. Instructions given with the `developer` or `system` role take
+        #   precedence over instructions given with the `user` role.
+        #
         #   @param id [String]
         #     The unique ID of the message input.
         #
-        #   @param content [Array<OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile>]
-        #     A list of one or many input items to the model, containing different content
-        #     types.
+        #   @param content [Array<OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile, OpenAI::Models::Responses::ResponseReturnedInputAudio, OpenAI::Models::Responses::ResponseReturnedVideoReference>]
         #
         #   @param role [Symbol, OpenAI::Models::Responses::ResponseInputMessageItem::Role]
         #     The role of the message input. One of `user`, `system`, or `developer`.

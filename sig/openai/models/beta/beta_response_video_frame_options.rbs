@@ -1,0 +1,83 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoFrameOptions = Beta::BetaResponseVideoFrameOptions
+
+    module Beta
+      type beta_response_video_frame_options =
+        {
+          fps: Float,
+          ?crop: OpenAI::Beta::BetaResponseVideoFrameOptions::Crop?,
+          ?size: OpenAI::Beta::BetaResponseVideoFrameOptions::Size?
+        }
+
+      class BetaResponseVideoFrameOptions < OpenAI::Internal::Type::BaseModel
+        # The requested frame sampling rate in frames per second.
+        attr_accessor fps: Float
+
+        # A rectangle in full-resolution display pixels measured from the top-left corner
+        # of the source. Apply the crop before resizing.
+        attr_accessor crop: OpenAI::Beta::BetaResponseVideoFrameOptions::Crop?
+
+        # The output frame dimensions in pixels after cropping.
+        attr_accessor size: OpenAI::Beta::BetaResponseVideoFrameOptions::Size?
+
+        # @param fps
+        #   The requested frame sampling rate in frames per second.
+        # @param crop
+        #   A rectangle in full-resolution display pixels measured from the top-left corner
+        #   of the source. Apply the crop before resizing.
+        # @param size
+        #   The output frame dimensions in pixels after cropping.
+        def initialize: (
+          fps: Float,
+          ?crop: OpenAI::Beta::BetaResponseVideoFrameOptions::Crop?,
+          ?size: OpenAI::Beta::BetaResponseVideoFrameOptions::Size?
+        ) -> void
+
+        def to_hash: -> {
+          fps: Float,
+          ?crop: OpenAI::Beta::BetaResponseVideoFrameOptions::Crop?,
+          ?size: OpenAI::Beta::BetaResponseVideoFrameOptions::Size?
+        }
+
+        type crop = { height: Integer, width: Integer, x: Integer, y_: Integer }
+
+        class Crop < OpenAI::Internal::Type::BaseModel
+          attr_accessor height: Integer
+
+          attr_accessor width: Integer
+
+          attr_accessor x: Integer
+
+          attr_accessor y_: Integer
+
+          def initialize: (
+            height: Integer,
+            width: Integer,
+            x: Integer,
+            y_: Integer
+          ) -> void
+
+          def to_hash: -> {
+            height: Integer,
+            width: Integer,
+            x: Integer,
+            y_: Integer
+          }
+        end
+
+        type size = { height: Integer, width: Integer }
+
+        class Size < OpenAI::Internal::Type::BaseModel
+          attr_accessor height: Integer
+
+          attr_accessor width: Integer
+
+          def initialize: (height: Integer, width: Integer) -> void
+
+          def to_hash: -> { height: Integer, width: Integer }
+        end
+      end
+    end
+  end
+end

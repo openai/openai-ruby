@@ -1,0 +1,85 @@
+module OpenAI
+  module Models
+    class BetaResponseReasoningDeadline = Beta::BetaResponseReasoningDeadline
+
+    module Beta
+      type beta_response_reasoning_deadline =
+        {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadline::reason,
+          ?type: :reasoning_deadline,
+          ?agent: OpenAI::Beta::BetaResponseReasoningDeadline::Agent
+        }
+
+      class BetaResponseReasoningDeadline < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor deadline: String
+
+        # `activated` starts persistent reasoning, `turn_start` renews it for a new user
+        # turn after a final answer, and `updated` records an explicit renewal.
+        attr_accessor reason: OpenAI::Models::Beta::BetaResponseReasoningDeadline::reason
+
+        attr_accessor type: :reasoning_deadline
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseReasoningDeadline::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseReasoningDeadline::Agent
+        ) -> OpenAI::Beta::BetaResponseReasoningDeadline::Agent
+
+        # @param deadline
+        #   RFC 3339 timestamp in UTC.
+        # @param reason
+        #   `activated` starts persistent reasoning, `turn_start` renews it for a new user
+        #   turn after a final answer, and `updated` records an explicit renewal.
+        # @param agent
+        #   The agent that produced this item.
+        def initialize: (
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadline::reason,
+          ?agent: OpenAI::Beta::BetaResponseReasoningDeadline::Agent,
+          ?type: :reasoning_deadline
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadline::reason,
+          ?type: :reasoning_deadline,
+          ?agent: OpenAI::Beta::BetaResponseReasoningDeadline::Agent
+        }
+
+        type reason = :activated | :turn_start | :updated
+
+        module Reason
+          extend OpenAI::Internal::Type::Enum
+
+          ACTIVATED: :activated
+          TURN_START: :turn_start
+          UPDATED: :updated
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseReasoningDeadline::reason]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+      end
+    end
+  end
+end

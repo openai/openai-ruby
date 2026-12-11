@@ -103,36 +103,42 @@ module OpenAI
         event
       end
 
-      private def validate_event_tree!(event, json_only: false, strict_keys: true)
+      private def validate_event_tree!(
+        event,
+        target: nil,
+        json_only: false,
+        strict_keys: true,
+        validate_constants: true
+      )
         ancestors = {}.compare_by_identity
-        pending = [[event, false]]
+        pending = [[event, false, target]]
         until pending.empty?
-          value, exiting = pending.pop
+          value, exiting, target = pending.pop
           if exiting
             ancestors.delete(value)
             next
           end
 
+          # Match the serializer before it can overwrite two keys with the same
+          # wire name. Unknown extension hashes retain their original keys.
+          while target.is_a?(OpenAI::Internal::Type::Union)
+            target = target.variant_for_dump(value)
+          end
+
           children = case value
           when OpenAI::Internal::Type::BaseModel
             raise ArgumentError if json_only
-            data = value.to_h
-            validate_model_fields!(value)
-            [data]
-          when Hash
-            if strict_keys
-              keys = {}
-              value.each_key do |key|
-                raise ArgumentError unless key.is_a?(String) || key.is_a?(Symbol)
-                name = key.to_s
-                raise ArgumentError if keys.key?(name)
-                keys[name] = true
-              end
+            validate_model_fields!(value, validate_constants: validate_constants)
+            unless target.is_a?(Class) && target <= OpenAI::Internal::Type::BaseModel
+              target = value.class
             end
 
-            value.values
+            [[value.to_h, target]]
+          when Hash
+            event_hash_children(value, target, strict_keys: strict_keys)
           when Array
-            value
+            item_type = target.is_a?(OpenAI::Internal::Type::ArrayOf) ? target.item_type : nil
+            value.map { [_1, item_type] }
           when NilClass, TrueClass, FalseClass, String, Integer, Float, Symbol
             next
           else
@@ -142,12 +148,37 @@ module OpenAI
 
           raise ArgumentError if ancestors.key?(value)
           ancestors[value] = true
-          pending << [value, true]
-          children.each { |child| pending << [child, false] }
+          pending << [value, true, nil]
+          children.each { |child, type| pending << [child, false, type] }
         end
       end
 
-      private def validate_model_fields!(model)
+      private def event_hash_children(value, target, strict_keys:)
+        return value.values.map { [_1, nil] } unless strict_keys
+
+        fields = target.known_fields if target.is_a?(Class) && target <= OpenAI::Internal::Type::BaseModel
+        item_type = target.item_type if target.is_a?(OpenAI::Internal::Type::HashOf)
+        keys = {}
+        wire_keys = {}
+        value.map do |key, child|
+          raise ArgumentError unless key.is_a?(String) || key.is_a?(Symbol)
+          raise ArgumentError if keys.key?(key.to_s)
+          keys[key.to_s] = true
+
+          next [child, item_type] unless fields
+
+          name = key.is_a?(String) ? key.to_sym : key
+          field = fields[name]
+          next [child, nil] if field && field.fetch(:mode) == :coerce
+
+          wire_name = (field ? field.fetch(:api_name) : name).to_s
+          raise ArgumentError if wire_keys.key?(wire_name)
+          wire_keys[wire_name] = true
+          [child, field && field.fetch(:type_fn).call]
+        end
+      end
+
+      private def validate_model_fields!(model, validate_constants: true)
         names = {}
         model.to_h.each do |name, actual|
           key = name.is_a?(String) ? name.to_sym : name
@@ -155,7 +186,7 @@ module OpenAI
           serialized_name = field ? field.fetch(:api_name).to_s : key.to_s
           raise ArgumentError if names.key?(serialized_name)
           names[serialized_name] = true
-          next unless field
+          next unless validate_constants && field
           const = field.fetch(:const)
           next if const == OpenAI::Internal::OMIT
           if const.is_a?(Symbol)

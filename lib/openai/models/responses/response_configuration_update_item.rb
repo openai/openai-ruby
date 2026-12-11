@@ -53,12 +53,66 @@ module OpenAI
           #   @return [Symbol, OpenAI::Models::ReasoningEffort, nil]
           optional :effort, enum: -> { OpenAI::ReasoningEffort }, nil?: true
 
-          # @!method initialize(effort: nil)
+          # @!attribute experimental
+          #
+          #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental, nil]
+          optional :experimental, -> { OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental }
+
+          # @!method initialize(effort: nil, experimental: nil)
           #   The reasoning configuration applied by this update.
           #
           #   @param effort [Symbol, OpenAI::Models::ReasoningEffort, nil]
           #     The reasoning effort used for subsequent responses until another configuration
           #     update replaces it.
+          #
+          #   @param experimental [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental]
+
+          # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning#experimental
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # @!attribute persistent
+            #   The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            #   the conversation gives the exact UTC cutoff.
+            #
+            #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent]
+            required(
+              :persistent,
+              -> { OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent }
+            )
+
+            # @!method initialize(persistent:)
+            #   @param persistent [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent]
+            #     The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            #     the conversation gives the exact UTC cutoff.
+
+            # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental#persistent
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # @!attribute deadline
+              #
+              #   @return [Symbol, OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline]
+              required(
+                :deadline,
+                enum: -> {
+                  OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline
+                }
+              )
+
+              # @!method initialize(deadline:)
+              #   The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+              #   the conversation gives the exact UTC cutoff.
+              #
+              #   @param deadline [Symbol, OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline]
+
+              # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent#deadline
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H = :"24h"
+
+                # @!method self.values
+                #   @return [Array<Symbol>]
+              end
+            end
+          end
         end
 
         # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItem#text

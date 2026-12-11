@@ -13,7 +13,7 @@ module OpenAI
           ?reasoning: OpenAI::Reasoning?,
           ?text: OpenAI::Responses::InputTokenCountParams::Text?,
           ?tool_choice: OpenAI::Models::Responses::InputTokenCountParams::tool_choice?,
-          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
+          ?tools: ::Array[OpenAI::Models::Responses::response_context_tool]?,
           ?truncation: OpenAI::Models::Responses::InputTokenCountParams::truncation,
           ?request_options: OpenAI::request_opts
         }
@@ -28,7 +28,7 @@ module OpenAI
         # response completes.
         attr_accessor conversation: OpenAI::Models::Responses::InputTokenCountParams::conversation?
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to count.
         attr_accessor input: OpenAI::Models::Responses::InputTokenCountParams::input?
 
         # A system (or developer) message inserted into the model's context. When used
@@ -88,7 +88,7 @@ module OpenAI
 
         # An array of tools the model may call while generating a response. You can
         # specify which tool to use by setting the `tool_choice` parameter.
-        attr_accessor tools: ::Array[OpenAI::Models::Responses::tool]?
+        attr_accessor tools: ::Array[OpenAI::Models::Responses::response_context_tool]?
 
         # The truncation strategy to use for the model response.
         #
@@ -120,7 +120,7 @@ module OpenAI
         #   items from this response are automatically added to this conversation after this
         #   response completes.
         # @param input
-        #   Text, image, or file inputs to the model, used to generate a response
+        #   The input items to count.
         # @param instructions
         #   A system (or developer) message inserted into the model's context. When used
         #   along with `previous_response_id`, the instructions from a previous response
@@ -179,7 +179,7 @@ module OpenAI
           ?text: OpenAI::Responses::InputTokenCountParams::Text?,
           ?tool_choice: (OpenAI::Models::Responses::InputTokenCountParams::tool_choice
           | { type: :programmatic_tool_calling })?,
-          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
+          ?tools: ::Array[OpenAI::Models::Responses::response_context_tool]?,
           ?truncation: OpenAI::Models::Responses::InputTokenCountParams::truncation,
           ?request_options: OpenAI::request_opts
         ) -> void
@@ -195,7 +195,7 @@ module OpenAI
           ?reasoning: OpenAI::Reasoning?,
           ?text: OpenAI::Responses::InputTokenCountParams::Text?,
           ?tool_choice: OpenAI::Models::Responses::InputTokenCountParams::tool_choice?,
-          ?tools: ::Array[OpenAI::Models::Responses::tool]?,
+          ?tools: ::Array[OpenAI::Models::Responses::response_context_tool]?,
           ?truncation: OpenAI::Models::Responses::InputTokenCountParams::truncation,
           ?request_options: OpenAI::RequestOptions
         }

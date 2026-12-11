@@ -94,11 +94,22 @@ module OpenAI
           sig { returns(T.nilable(OpenAI::ReasoningEffort::OrSymbol)) }
           attr_accessor :effort
 
+          sig { returns(T.nilable(OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental)) }
+          attr_reader :experimental
+
+          sig {
+            params(experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::OrHash)
+              .void
+          }
+          attr_writer :experimental
+
           # The reasoning configuration applied by this update.
           sig do
             params(
 
-              effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol)
+              effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol),
+
+              experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::OrHash
             )
               .returns(T.attached_class)
           end
@@ -106,19 +117,136 @@ module OpenAI
 
             # The reasoning effort used for subsequent responses until another configuration
             # update replaces it.
+            effort: nil,
 
-            effort: nil
+            experimental: nil
           )
           end
 
           sig do
             override.returns(
-              {effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol)}
+              {
+                effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol),
+                experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+              }
             )
           end
           def to_hash
           end
 
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            # the conversation gives the exact UTC cutoff.
+            sig { returns(OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent) }
+            attr_reader :persistent
+
+            sig {
+              params(
+                persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::OrHash
+              )
+                .void
+            }
+            attr_writer :persistent
+
+            sig do
+              params(
+
+                persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::OrHash
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+              # the conversation gives the exact UTC cutoff.
+
+              persistent:
+            )
+            end
+
+            sig do
+              override.returns(
+                {persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent}
+              )
+            end
+            def to_hash
+            end
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              sig {
+                returns(
+                  OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                )
+              }
+              attr_accessor :deadline
+
+              # The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+              # the conversation gives the exact UTC cutoff.
+              sig do
+                params(
+
+                  deadline: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                deadline:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {
+                    deadline: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                  }
+                )
+              end
+              def to_hash
+              end
+
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                TaggedSymbol = T.type_alias {
+                  T.all(
+                    Symbol,
+                    OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline
+                  )
+                }
+                OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                DEADLINE_24H = T.let(
+                  :"24h",
+                  OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                )
+
+                sig {
+                  override.returns(
+                    T::Array[
+                      OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                    ]
+                  )
+                }
+                def self.values
+                end
+              end
+            end
+          end
         end
 
         class Text < OpenAI::Internal::Type::BaseModel

@@ -19,6 +19,9 @@ module OpenAI
             OpenAI::Beta::BetaResponseSteerFailedEvent,
             OpenAI::Beta::BetaResponseInjectCreatedEvent,
             OpenAI::Beta::BetaResponseInjectFailedEvent,
+            OpenAI::Beta::BetaResponseContentPartBufferCreatedEvent,
+            OpenAI::Beta::BetaResponseContentPartBufferAppendedEvent,
+            OpenAI::Beta::BetaResponseContentPartBufferDeletedEvent,
             OpenAI::Beta::BetaResponsesServerEvent::BetaResponseAudioWsDelta,
             OpenAI::Beta::BetaResponsesServerEvent::BetaResponseAudioWsDone,
             OpenAI::Beta::BetaResponsesServerEvent::BetaResponseAudioTranscriptWsDelta,
@@ -2182,6 +2185,10 @@ module OpenAI
                 OpenAI::Beta::BetaResponseComputerToolCall::OrHash,
                 OpenAI::Beta::BetaResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Beta::BetaResponseReasoningItem::OrHash,
+                OpenAI::Beta::BetaResponseReasoningDeadline::OrHash,
+                OpenAI::Beta::BetaResponseCurrentTimeReminder::OrHash,
+                OpenAI::Beta::BetaResponseClockCall::OrHash,
+                OpenAI::Beta::BetaResponseClockCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::Program::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Beta::BetaResponseToolSearchCall::OrHash,
@@ -2201,7 +2208,11 @@ module OpenAI
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Beta::BetaResponseCustomToolCall::OrHash,
-                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
               ),
 
               output_index: Integer,
@@ -2292,6 +2303,10 @@ module OpenAI
                 OpenAI::Beta::BetaResponseComputerToolCall::OrHash,
                 OpenAI::Beta::BetaResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Beta::BetaResponseReasoningItem::OrHash,
+                OpenAI::Beta::BetaResponseReasoningDeadline::OrHash,
+                OpenAI::Beta::BetaResponseCurrentTimeReminder::OrHash,
+                OpenAI::Beta::BetaResponseClockCall::OrHash,
+                OpenAI::Beta::BetaResponseClockCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::Program::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Beta::BetaResponseToolSearchCall::OrHash,
@@ -2311,7 +2326,11 @@ module OpenAI
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Beta::BetaResponseCustomToolCall::OrHash,
-                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
               ),
 
               output_index: Integer,
@@ -4809,7 +4828,7 @@ module OpenAI
           attr_writer :status
 
           # The WebSocket lane that emitted this event. This field is present when the
-          # originating `response.create` event supplied a `stream_id`.
+          # originating client event supplied a `stream_id`.
           sig { returns(T.nilable(String)) }
           attr_reader :stream_id
 
@@ -4849,7 +4868,7 @@ module OpenAI
             status: nil,
 
             # The WebSocket lane that emitted this event. This field is present when the
-            # originating `response.create` event supplied a `stream_id`.
+            # originating client event supplied a `stream_id`.
             stream_id: nil,
 
             # The type of the event. Always `error`.
@@ -4897,6 +4916,15 @@ module OpenAI
             sig { returns(String) }
             attr_accessor :type
 
+            # Optional context for a content buffer error.
+            sig { returns(T.nilable(OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Details)) }
+            attr_reader :details
+
+            sig {
+              params(details: OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Details::OrHash).void
+            }
+            attr_writer :details
+
             # The response headers that were emitted with the error, if any.
             sig { returns(T.nilable(T::Hash[Symbol, String])) }
             attr_reader :headers
@@ -4929,6 +4957,8 @@ module OpenAI
 
                 type: String,
 
+                details: OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Details::OrHash,
+
                 headers: T::Hash[Symbol, String],
 
                 misalignment: OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Misalignment::OrHash
@@ -4949,6 +4979,9 @@ module OpenAI
               # The error type that was emitted.
               type:,
 
+              # Optional context for a content buffer error.
+              details: nil,
+
               # The response headers that were emitted with the error, if any.
               headers: nil,
 
@@ -4963,6 +4996,7 @@ module OpenAI
                   message: String,
                   param: T.nilable(String),
                   type: String,
+                  details: T.nilable(OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Details),
                   headers: T.nilable(T::Hash[Symbol, String]),
                   misalignment: T.nilable(
                     OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Misalignment
@@ -4971,6 +5005,59 @@ module OpenAI
               )
             end
             def to_hash
+            end
+
+            class Details < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::BetaResponsesServerEvent::BetaResponseWsError::Error::Details,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The affected buffer, when known.
+              sig { returns(T.nilable(String)) }
+              attr_reader :buffer_id
+
+              sig { params(buffer_id: String).void }
+              attr_writer :buffer_id
+
+              # Unix expiration timestamp, present only if the buffer remains live.
+              sig { returns(T.nilable(Integer)) }
+              attr_reader :expires_at
+
+              sig { params(expires_at: Integer).void }
+              attr_writer :expires_at
+
+              # Optional context for a content buffer error.
+              sig do
+                params(
+
+                  buffer_id: String,
+
+                  expires_at: Integer
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The affected buffer, when known.
+                buffer_id: nil,
+
+                # Unix expiration timestamp, present only if the buffer remains live.
+
+                expires_at: nil
+              )
+              end
+
+              sig do
+                override.returns(
+                  {buffer_id: T.nilable(String), expires_at: T.nilable(Integer)}
+                )
+              end
+              def to_hash
+              end
+
             end
 
             class Misalignment < OpenAI::Internal::Type::BaseModel

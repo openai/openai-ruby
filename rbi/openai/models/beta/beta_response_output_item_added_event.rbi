@@ -58,6 +58,10 @@ module OpenAI
               OpenAI::Beta::BetaResponseComputerToolCall::OrHash,
               OpenAI::Beta::BetaResponseComputerToolCallOutputItem::OrHash,
               OpenAI::Beta::BetaResponseReasoningItem::OrHash,
+              OpenAI::Beta::BetaResponseReasoningDeadline::OrHash,
+              OpenAI::Beta::BetaResponseCurrentTimeReminder::OrHash,
+              OpenAI::Beta::BetaResponseClockCall::OrHash,
+              OpenAI::Beta::BetaResponseClockCallOutput::OrHash,
               OpenAI::Beta::BetaResponseOutputItem::Program::OrHash,
               OpenAI::Beta::BetaResponseOutputItem::ProgramOutput::OrHash,
               OpenAI::Beta::BetaResponseToolSearchCall::OrHash,
@@ -77,7 +81,11 @@ module OpenAI
               OpenAI::Beta::BetaResponseOutputItem::McpApprovalRequest::OrHash,
               OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse::OrHash,
               OpenAI::Beta::BetaResponseCustomToolCall::OrHash,
-              OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash
+              OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash,
+              OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
+              OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
+              OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
+              OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
             ),
 
             output_index: Integer,

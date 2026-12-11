@@ -1,0 +1,62 @@
+module OpenAI
+  module Models
+    class BetaResponseReturnedVideoReference = Beta::BetaResponseReturnedVideoReference
+
+    module Beta
+      type beta_response_returned_video_reference =
+        {
+          execution: OpenAI::Models::Beta::BetaResponseReturnedVideoReference::execution,
+          ?type: :input_video_reference,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+      class BetaResponseReturnedVideoReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor execution: OpenAI::Models::Beta::BetaResponseReturnedVideoReference::execution
+
+        attr_accessor type: :input_video_reference
+
+        # The uploaded file ID returned for server execution.
+        attr_reader file_id: String?
+
+        # The uploaded file ID returned for server execution.
+        def file_id=: (String) -> String
+
+        # The local identifier returned for client execution.
+        attr_reader video_id: String?
+
+        # The local identifier returned for client execution.
+        def video_id=: (String) -> String
+
+        # @param file_id
+        #   The uploaded file ID returned for server execution.
+        # @param video_id
+        #   The local identifier returned for client execution.
+        def initialize: (
+          execution: OpenAI::Models::Beta::BetaResponseReturnedVideoReference::execution,
+          ?file_id: String,
+          ?video_id: String,
+          ?type: :input_video_reference
+        ) -> void
+
+        def to_hash: -> {
+          execution: OpenAI::Models::Beta::BetaResponseReturnedVideoReference::execution,
+          ?type: :input_video_reference,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseReturnedVideoReference::execution]
+        end
+      end
+    end
+  end
+end

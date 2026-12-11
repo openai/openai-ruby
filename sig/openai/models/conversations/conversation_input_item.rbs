@@ -1,0 +1,45 @@
+module OpenAI
+  module Models
+    module Conversations
+      type conversation_input_item =
+        OpenAI::Responses::EasyInputMessage
+        | OpenAI::Responses::ResponseInputItem::Message
+        | OpenAI::Responses::ResponseOutputMessage
+        | OpenAI::Responses::ResponseFileSearchToolCall
+        | OpenAI::Responses::ResponseComputerToolCall
+        | OpenAI::Responses::ResponseInputItem::ComputerCallOutput
+        | OpenAI::Responses::ResponseFunctionWebSearch
+        | OpenAI::Responses::ResponseFunctionToolCall
+        | OpenAI::Responses::ResponseInputItem::FunctionCallOutput
+        | OpenAI::Responses::ResponseInputItem::ToolSearchCall
+        | OpenAI::Responses::ResponseToolSearchOutputItemParam
+        | OpenAI::Responses::ResponseInputItem::AdditionalTools
+        | OpenAI::Responses::ResponseReasoningItem
+        | OpenAI::Responses::ResponseCompactionItemParam
+        | OpenAI::Responses::ResponseInputItem::ImageGenerationCall
+        | OpenAI::Responses::ResponseCodeInterpreterToolCall
+        | OpenAI::Responses::ResponseInputItem::LocalShellCall
+        | OpenAI::Responses::ResponseInputItem::LocalShellCallOutput
+        | OpenAI::Responses::ResponseInputItem::ShellCall
+        | OpenAI::Responses::ResponseInputItem::ShellCallOutput
+        | OpenAI::Responses::ResponseInputItem::ApplyPatchCall
+        | OpenAI::Responses::ResponseInputItem::ApplyPatchCallOutput
+        | OpenAI::Responses::ResponseInputItem::McpListTools
+        | OpenAI::Responses::ResponseInputItem::McpApprovalRequest
+        | OpenAI::Responses::ResponseInputItem::McpApprovalResponse
+        | OpenAI::Responses::ResponseInputItem::McpCall
+        | OpenAI::Responses::ResponseCustomToolCallOutput
+        | OpenAI::Responses::ResponseCustomToolCall
+        | OpenAI::Responses::ResponseInputItem::CompactionTrigger
+        | OpenAI::Responses::ResponseInputItem::ItemReference
+        | OpenAI::Responses::ResponseInputItem::Program
+        | OpenAI::Responses::ResponseInputItem::ProgramOutput
+
+      module ConversationInputItem
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Conversations::conversation_input_item]
+      end
+    end
+  end
+end

@@ -1,0 +1,45 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_metadata_input =
+        {
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float?
+        }
+
+      class ResponseVideoMetadataInput < OpenAI::Internal::Type::BaseModel
+        attr_accessor duration_seconds: Float
+
+        attr_accessor has_audio: bool
+
+        attr_accessor height: Integer
+
+        attr_accessor width: Integer
+
+        # The source frame rate. Required for client-executed metadata calls.
+        attr_accessor source_fps: Float?
+
+        # @param source_fps
+        #   The source frame rate. Required for client-executed metadata calls.
+        def initialize: (
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float?
+        ) -> void
+
+        def to_hash: -> {
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float?
+        }
+      end
+    end
+  end
+end

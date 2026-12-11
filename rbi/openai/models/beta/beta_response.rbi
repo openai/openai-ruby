@@ -60,7 +60,7 @@ module OpenAI
         sig { returns(T.nilable(T::Hash[Symbol, String])) }
         attr_accessor :metadata
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -403,6 +403,10 @@ module OpenAI
                 OpenAI::Beta::BetaResponseComputerToolCall::OrHash,
                 OpenAI::Beta::BetaResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Beta::BetaResponseReasoningItem::OrHash,
+                OpenAI::Beta::BetaResponseReasoningDeadline::OrHash,
+                OpenAI::Beta::BetaResponseCurrentTimeReminder::OrHash,
+                OpenAI::Beta::BetaResponseClockCall::OrHash,
+                OpenAI::Beta::BetaResponseClockCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::Program::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Beta::BetaResponseToolSearchCall::OrHash,
@@ -422,7 +426,11 @@ module OpenAI
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Beta::BetaResponseCustomToolCall::OrHash,
-                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
               )
             ],
 
@@ -450,6 +458,7 @@ module OpenAI
                 OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
                 OpenAI::Beta::BetaTool::Mcp::OrHash,
                 OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                OpenAI::Beta::BetaClockTool::OrHash,
                 OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
                 OpenAI::Beta::BetaTool::LocalShell::OrHash,
@@ -458,6 +467,7 @@ module OpenAI
                 OpenAI::Beta::BetaNamespaceTool::OrHash,
                 OpenAI::Beta::BetaToolSearchTool::OrHash,
                 OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
                 OpenAI::Beta::BetaWebSearchTool::OrHash,
                 OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
               )
@@ -552,7 +562,7 @@ module OpenAI
           # a maximum length of 512 characters.
           metadata:,
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -944,6 +954,10 @@ module OpenAI
             MAX_MESSAGES = T.let(:max_messages, OpenAI::Beta::BetaResponse::IncompleteDetails::Reason::TaggedSymbol)
             CONTENT_FILTER = T.let(:content_filter, OpenAI::Beta::BetaResponse::IncompleteDetails::Reason::TaggedSymbol)
             STEERED = T.let(:steered, OpenAI::Beta::BetaResponse::IncompleteDetails::Reason::TaggedSymbol)
+            REASONING_DEADLINE_EXCEEDED = T.let(
+              :reasoning_deadline_exceeded,
+              OpenAI::Beta::BetaResponse::IncompleteDetails::Reason::TaggedSymbol
+            )
 
             sig { override.returns(T::Array[OpenAI::Beta::BetaResponse::IncompleteDetails::Reason::TaggedSymbol]) }
             def self.values
@@ -972,7 +986,7 @@ module OpenAI
 
         end
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -994,6 +1008,7 @@ module OpenAI
 
           GPT_6_ASTRA = T.let(:"gpt-6-astra", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_2_ASTRA = T.let(:"gpt-6.2-astra", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
+          GPT_6_3_ASTRA = T.let(:"gpt-6.3-astra", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_1_SOL = T.let(:"gpt-6.1-sol", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_2_SOL = T.let(:"gpt-6.2-sol", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_1_TERRA = T.let(:"gpt-6.1-terra", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
@@ -1143,6 +1158,9 @@ module OpenAI
           GPT_6_1_SOL_HEALTHCARE = T.let(:"gpt-6.1-sol-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_2_ASTRA_HEALTHCARE = T.let(:"gpt-6.2-astra-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
           GPT_6_2_SOL_HEALTHCARE = T.let(:"gpt-6.2-sol-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
+          GPT_6_3_ASTRA_HEALTHCARE = T.let(:"gpt-6.3-astra-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
+          GPT_6_1_TERRA_HEALTHCARE = T.let(:"gpt-6.1-terra-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
+          GPT_6_LUNA_HEALTHCARE = T.let(:"gpt-6-luna-healthcare", OpenAI::Beta::BetaResponse::Model::TaggedSymbol)
 
         end
 
@@ -2270,6 +2288,13 @@ module OpenAI
           sig { returns(T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Effort::TaggedSymbol)) }
           attr_accessor :effort
 
+          # Experimental reasoning capabilities.
+          sig { returns(T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Experimental)) }
+          attr_reader :experimental
+
+          sig { params(experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental::OrHash).void }
+          attr_writer :experimental
+
           # **Deprecated:** use `summary` instead.
           #
           # A summary of the reasoning performed by the model. This can be useful for
@@ -2305,6 +2330,8 @@ module OpenAI
 
               effort: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Effort::OrSymbol),
 
+              experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental::OrHash,
+
               generate_summary: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::GenerateSummary::OrSymbol),
 
               mode: T.any(String, OpenAI::Beta::BetaResponse::Reasoning::Mode::OrSymbol),
@@ -2330,6 +2357,9 @@ module OpenAI
             # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
             # model-specific support.
             effort: nil,
+
+            # Experimental reasoning capabilities.
+            experimental: nil,
 
             # **Deprecated:** use `summary` instead.
             #
@@ -2359,6 +2389,7 @@ module OpenAI
               {
                 context: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Context::TaggedSymbol),
                 effort: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Effort::TaggedSymbol),
+                experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental,
                 generate_summary: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::GenerateSummary::TaggedSymbol),
                 mode: OpenAI::Beta::BetaResponse::Reasoning::Mode::Variants,
                 summary: T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Summary::TaggedSymbol)
@@ -2411,6 +2442,118 @@ module OpenAI
 
             sig { override.returns(T::Array[OpenAI::Beta::BetaResponse::Reasoning::Effort::TaggedSymbol]) }
             def self.values
+            end
+          end
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::BetaResponse::Reasoning::Experimental,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            sig { returns(T.nilable(OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent)) }
+            attr_reader :persistent
+
+            sig { params(persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::OrHash).void }
+            attr_writer :persistent
+
+            # Experimental reasoning capabilities.
+            sig do
+              params(
+
+                persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::OrHash
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+
+              persistent: nil
+            )
+            end
+
+            sig do
+              override.returns(
+                {persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent}
+              )
+            end
+            def to_hash
+            end
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              sig { returns(OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol) }
+              attr_accessor :deadline
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              sig do
+                params(
+
+                  deadline: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+
+                deadline:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {deadline: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol}
+                )
+              end
+              def to_hash
+              end
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                TaggedSymbol = T.type_alias {
+                  T.all(Symbol, OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline)
+                }
+                OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                DEADLINE_24H = T.let(
+                  :"24h",
+                  OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                )
+
+                sig {
+                  override.returns(
+                    T::Array[OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol]
+                  )
+                }
+                def self.values
+                end
+              end
             end
           end
 

@@ -118,13 +118,13 @@ class OpenAI::Test::Resources::Conversations::ItemsTest < OpenAI::Test::Resource
             call_id: String | nil,
             execution: OpenAI::Responses::ResponseToolSearchOutputItem::Execution,
             status: OpenAI::Responses::ResponseToolSearchOutputItem::Status,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool]),
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool]),
             created_by: String | nil
           } | {
             type: :additional_tools,
             id: String,
             role: OpenAI::Conversations::ConversationItem::AdditionalTools::Role,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool])
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool])
           } | {
             type: :configuration_update,
             id: String,
@@ -343,13 +343,13 @@ class OpenAI::Test::Resources::Conversations::ItemsTest < OpenAI::Test::Resource
             call_id: String | nil,
             execution: OpenAI::Responses::ResponseToolSearchOutputItem::Execution,
             status: OpenAI::Responses::ResponseToolSearchOutputItem::Status,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool]),
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool]),
             created_by: String | nil
           } | {
             type: :additional_tools,
             id: String,
             role: OpenAI::Conversations::ConversationItem::AdditionalTools::Role,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::Tool])
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ReplayTool])
           } | {
             type: :configuration_update,
             id: String,

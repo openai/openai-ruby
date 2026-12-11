@@ -6,7 +6,7 @@ class OpenAI::Test::Resources::Chat::CompletionsTest < OpenAI::Test::ResourceTes
   def test_create_required_params
     response = @openai.chat.completions.create(
       messages: [{content: "Say hello in one sentence.", role: :user}],
-      model: :"gpt-6.2-astra"
+      model: :"gpt-6.3-astra"
     )
 
     assert_pattern do

@@ -26,7 +26,7 @@ module OpenAI
           sig { returns(T.nilable(T.any(String, OpenAI::Beta::BetaResponseConversationParam))) }
           attr_accessor :conversation
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to count.
           sig { returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Input::Variants)) }
           attr_accessor :input
 
@@ -122,6 +122,7 @@ module OpenAI
                     OpenAI::Beta::BetaComputerUsePreviewTool,
                     OpenAI::Beta::BetaTool::Mcp,
                     OpenAI::Beta::BetaTool::CodeInterpreter,
+                    OpenAI::Beta::BetaClockTool,
                     OpenAI::Beta::BetaTool::ProgrammaticToolCalling,
                     OpenAI::Beta::BetaTool::ImageGeneration,
                     OpenAI::Beta::BetaTool::LocalShell,
@@ -204,6 +205,7 @@ module OpenAI
                     OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
                     OpenAI::Beta::BetaTool::Mcp::OrHash,
                     OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                    OpenAI::Beta::BetaClockTool::OrHash,
                     OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
                     OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
                     OpenAI::Beta::BetaTool::LocalShell::OrHash,
@@ -234,7 +236,7 @@ module OpenAI
             # response completes.
             conversation: nil,
 
-            # Text, image, or file inputs to the model, used to generate a response
+            # The input items to count.
             input: nil,
 
             # A system (or developer) message inserted into the model's context. When used
@@ -333,6 +335,7 @@ module OpenAI
                       OpenAI::Beta::BetaComputerUsePreviewTool,
                       OpenAI::Beta::BetaTool::Mcp,
                       OpenAI::Beta::BetaTool::CodeInterpreter,
+                      OpenAI::Beta::BetaClockTool,
                       OpenAI::Beta::BetaTool::ProgrammaticToolCalling,
                       OpenAI::Beta::BetaTool::ImageGeneration,
                       OpenAI::Beta::BetaTool::LocalShell,
@@ -370,7 +373,7 @@ module OpenAI
 
           end
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to count.
           module Input
             extend OpenAI::Internal::Type::Union
 
@@ -438,6 +441,15 @@ module OpenAI
             sig { returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Effort::OrSymbol)) }
             attr_accessor :effort
 
+            # Experimental reasoning capabilities.
+            sig { returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental)) }
+            attr_reader :experimental
+
+            sig {
+              params(experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::OrHash).void
+            }
+            attr_writer :experimental
+
             # **Deprecated:** use `summary` instead.
             #
             # A summary of the reasoning performed by the model. This can be useful for
@@ -482,6 +494,8 @@ module OpenAI
 
                 effort: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Effort::OrSymbol),
 
+                experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::OrHash,
+
                 generate_summary: T.nilable(
                   OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::GenerateSummary::OrSymbol
                 ),
@@ -509,6 +523,9 @@ module OpenAI
               # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
               # model-specific support.
               effort: nil,
+
+              # Experimental reasoning capabilities.
+              experimental: nil,
 
               # **Deprecated:** use `summary` instead.
               #
@@ -538,6 +555,7 @@ module OpenAI
                 {
                   context: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Context::OrSymbol),
                   effort: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Effort::OrSymbol),
+                  experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental,
                   generate_summary: T.nilable(
                     OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::GenerateSummary::OrSymbol
                   ),
@@ -610,6 +628,136 @@ module OpenAI
                 )
               }
               def self.values
+              end
+            end
+
+            class Experimental < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              sig {
+                returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent))
+              }
+              attr_reader :persistent
+
+              sig {
+                params(
+                  persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::OrHash
+                )
+                  .void
+              }
+              attr_writer :persistent
+
+              # Experimental reasoning capabilities.
+              sig do
+                params(
+
+                  persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::OrHash
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+                # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+                # instructions keep the existing deadline. A new user turn after a final answer
+                # starts another 24 hours.
+
+                persistent: nil
+              )
+              end
+
+              sig do
+                override.returns(
+                  {persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent}
+                )
+              end
+              def to_hash
+              end
+
+              class Persistent < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+                sig {
+                  returns(
+                    OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                  )
+                }
+                attr_accessor :deadline
+
+                # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+                # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+                # instructions keep the existing deadline. A new user turn after a final answer
+                # starts another 24 hours.
+                sig do
+                  params(
+
+                    deadline: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                  # `reasoning_deadline` item records the exact UTC cutoff.
+
+                  deadline:
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {
+                      deadline: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                    }
+                  )
+                end
+                def to_hash
+                end
+
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+                module Deadline
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(
+                      Symbol,
+                      OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline
+                    )
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  DEADLINE_24H = T.let(
+                    :"24h",
+                    OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                      ]
+                    )
+                  }
+                  def self.values
+                  end
+                end
               end
             end
 

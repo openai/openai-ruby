@@ -1,0 +1,33 @@
+module OpenAI
+  module Models
+    class BetaResponseCurrentTimeReminderParam = Beta::BetaResponseCurrentTimeReminderParam
+
+    module Beta
+      type beta_response_current_time_reminder_param =
+        { id: String, current_time: String, ?type: :current_time_reminder }
+
+      class BetaResponseCurrentTimeReminderParam < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor current_time: String
+
+        attr_accessor type: :current_time_reminder
+
+        # @param current_time
+        #   RFC 3339 timestamp in UTC.
+        def initialize: (
+          id: String,
+          current_time: String,
+          ?type: :current_time_reminder
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          current_time: String,
+          ?type: :current_time_reminder
+        }
+      end
+    end
+  end
+end

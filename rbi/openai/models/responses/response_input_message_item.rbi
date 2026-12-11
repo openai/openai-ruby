@@ -18,9 +18,19 @@ module OpenAI
         sig { returns(String) }
         attr_accessor :id
 
-        # A list of one or many input items to the model, containing different content
-        # types.
-        sig { returns(T::Array[OpenAI::Responses::ResponseInputContent::Variants]) }
+        sig {
+          returns(
+            T::Array[
+              T.any(
+                OpenAI::Responses::ResponseInputText,
+                OpenAI::Responses::ResponseInputImage,
+                OpenAI::Responses::ResponseInputFile,
+                OpenAI::Responses::ResponseReturnedInputAudio,
+                OpenAI::Responses::ResponseReturnedVideoReference
+              )
+            ]
+          )
+        }
         attr_accessor :content
 
         # The role of the message input. One of `user`, `system`, or `developer`.
@@ -39,6 +49,9 @@ module OpenAI
         sig { params(status: OpenAI::Responses::ResponseInputMessageItem::Status::OrSymbol).void }
         attr_writer :status
 
+        # A message input to the model with a role indicating instruction following
+        # hierarchy. Instructions given with the `developer` or `system` role take
+        # precedence over instructions given with the `user` role.
         sig do
           params(
 
@@ -48,7 +61,9 @@ module OpenAI
               T.any(
                 OpenAI::Responses::ResponseInputText::OrHash,
                 OpenAI::Responses::ResponseInputImage::OrHash,
-                OpenAI::Responses::ResponseInputFile::OrHash
+                OpenAI::Responses::ResponseInputFile::OrHash,
+                OpenAI::Responses::ResponseReturnedInputAudio::OrHash,
+                OpenAI::Responses::ResponseReturnedVideoReference::OrHash
               )
             ],
 
@@ -65,8 +80,6 @@ module OpenAI
           # The unique ID of the message input.
           id:,
 
-          # A list of one or many input items to the model, containing different content
-          # types.
           content:,
 
           # The role of the message input. One of `user`, `system`, or `developer`.
@@ -86,7 +99,15 @@ module OpenAI
           override.returns(
             {
               id: String,
-              content: T::Array[OpenAI::Responses::ResponseInputContent::Variants],
+              content: T::Array[
+                T.any(
+                  OpenAI::Responses::ResponseInputText,
+                  OpenAI::Responses::ResponseInputImage,
+                  OpenAI::Responses::ResponseInputFile,
+                  OpenAI::Responses::ResponseReturnedInputAudio,
+                  OpenAI::Responses::ResponseReturnedVideoReference
+                )
+              ],
               role: OpenAI::Responses::ResponseInputMessageItem::Role::TaggedSymbol,
               type: Symbol,
               status: OpenAI::Responses::ResponseInputMessageItem::Status::TaggedSymbol

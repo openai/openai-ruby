@@ -1,0 +1,65 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoMedia = Beta::BetaResponseVideoMedia
+
+    module Beta
+      type beta_response_video_media =
+        {
+          ?audio: OpenAI::Beta::BetaResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]
+        }
+
+      class BetaResponseVideoMedia < OpenAI::Internal::Type::BaseModel
+        attr_reader audio: OpenAI::Beta::BetaResponseVideoMedia::Audio?
+
+        def audio=: (
+          OpenAI::Beta::BetaResponseVideoMedia::Audio
+        ) -> OpenAI::Beta::BetaResponseVideoMedia::Audio
+
+        attr_reader frames: ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]?
+
+        def frames=: (
+          ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]
+        ) -> ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]
+
+        def initialize: (
+          ?audio: OpenAI::Beta::BetaResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]
+        ) -> void
+
+        def to_hash: -> {
+          ?audio: OpenAI::Beta::BetaResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Beta::BetaResponseVideoMedia::Frame]
+        }
+
+        type audio = { start_seconds: Float, ?audio_url: String }
+
+        class Audio < OpenAI::Internal::Type::BaseModel
+          attr_accessor start_seconds: Float
+
+          attr_reader audio_url: String?
+
+          def audio_url=: (String) -> String
+
+          def initialize: (start_seconds: Float, ?audio_url: String) -> void
+
+          def to_hash: -> { start_seconds: Float, ?audio_url: String }
+        end
+
+        type frame = { timestamp_seconds: Float, ?image_url: String }
+
+        class Frame < OpenAI::Internal::Type::BaseModel
+          attr_accessor timestamp_seconds: Float
+
+          attr_reader image_url: String?
+
+          def image_url=: (String) -> String
+
+          def initialize: (timestamp_seconds: Float, ?image_url: String) -> void
+
+          def to_hash: -> { timestamp_seconds: Float, ?image_url: String }
+        end
+      end
+    end
+  end
+end

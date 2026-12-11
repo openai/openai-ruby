@@ -14,7 +14,7 @@ module OpenAI
           )
         end
 
-        # Text, image, or audio input to the model, used to generate a response. Can also
+        # Text, image, or file input to the model, used to generate a response. Can also
         # contain previous assistant responses.
         sig { returns(OpenAI::Responses::EasyInputMessage::Content::Variants) }
         attr_accessor :content
@@ -58,7 +58,7 @@ module OpenAI
         end
         def self.new(
 
-          # Text, image, or audio input to the model, used to generate a response. Can also
+          # Text, image, or file input to the model, used to generate a response. Can also
           # contain previous assistant responses.
           content:,
 
@@ -91,7 +91,7 @@ module OpenAI
         def to_hash
         end
 
-        # Text, image, or audio input to the model, used to generate a response. Can also
+        # Text, image, or file input to the model, used to generate a response. Can also
         # contain previous assistant responses.
         module Content
           extend OpenAI::Internal::Type::Union

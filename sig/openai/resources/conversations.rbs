@@ -4,7 +4,7 @@ module OpenAI
       attr_reader items: OpenAI::Resources::Conversations::Items
 
       def create: (
-        ?items: ::Array[OpenAI::Models::Responses::response_input_item]?,
+        ?items: ::Array[OpenAI::Models::Conversations::conversation_input_item]?,
         ?metadata: OpenAI::Models::metadata?,
         ?safety_identifier: String?,
         ?request_options: OpenAI::request_opts

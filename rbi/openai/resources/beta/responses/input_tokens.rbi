@@ -47,6 +47,7 @@ module OpenAI
                     OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
                     OpenAI::Beta::BetaTool::Mcp::OrHash,
                     OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                    OpenAI::Beta::BetaClockTool::OrHash,
                     OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
                     OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
                     OpenAI::Beta::BetaTool::LocalShell::OrHash,
@@ -72,8 +73,7 @@ module OpenAI
             # items and output items from this response are automatically added to this
             # conversation after this response completes.
             conversation: nil,
-            # Body param: Text, image, or file inputs to the model, used to generate a
-            # response
+            # Body param: The input items to count.
             input: nil,
             # Body param: A system (or developer) message inserted into the model's context.
             # When used along with `previous_response_id`, the instructions from a previous

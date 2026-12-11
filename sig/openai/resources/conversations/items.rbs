@@ -4,7 +4,7 @@ module OpenAI
       class Items
         def create: (
           String conversation_id,
-          items: ::Array[OpenAI::Models::Responses::response_input_item],
+          items: ::Array[OpenAI::Models::Conversations::conversation_input_item],
           ?include: ::Array[OpenAI::Models::Responses::response_includable],
           ?request_options: OpenAI::request_opts
         ) -> OpenAI::Conversations::ConversationItemList

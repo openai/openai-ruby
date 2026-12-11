@@ -29,6 +29,10 @@ module OpenAI
             OpenAI::Beta::BetaResponseItem::AdditionalTools,
             OpenAI::Beta::BetaResponseConfigurationUpdateItem,
             OpenAI::Beta::BetaResponseReasoningItem,
+            OpenAI::Beta::BetaResponseReasoningDeadline,
+            OpenAI::Beta::BetaResponseCurrentTimeReminder,
+            OpenAI::Beta::BetaResponseClockCall,
+            OpenAI::Beta::BetaResponseClockCallOutput,
             OpenAI::Beta::BetaResponseItem::Program,
             OpenAI::Beta::BetaResponseItem::ProgramOutput,
             OpenAI::Beta::BetaResponseCompactionItem,
@@ -45,7 +49,11 @@ module OpenAI
             OpenAI::Beta::BetaResponseItem::McpApprovalResponse,
             OpenAI::Beta::BetaResponseItem::McpCall,
             OpenAI::Beta::BetaResponseCustomToolCallItem,
-            OpenAI::Beta::BetaResponseCustomToolCallOutputItem
+            OpenAI::Beta::BetaResponseCustomToolCallOutputItem,
+            OpenAI::Beta::BetaResponseVideoMetadataCall,
+            OpenAI::Beta::BetaResponseVideoReadCall,
+            OpenAI::Beta::BetaResponseVideoMetadataCallOutput,
+            OpenAI::Beta::BetaResponseVideoReadCallOutput
           )
         end
 
@@ -971,7 +979,7 @@ module OpenAI
           attr_accessor :role
 
           # The additional tool definitions made available at this item.
-          sig { returns(T::Array[OpenAI::Beta::BetaTool::Variants]) }
+          sig { returns(T::Array[OpenAI::Beta::BetaReplayTool::Variants]) }
           attr_accessor :tools
 
           # The type of the item. Always `additional_tools`.
@@ -1044,7 +1052,7 @@ module OpenAI
               {
                 id: String,
                 role: OpenAI::Beta::BetaResponseItem::AdditionalTools::Role::TaggedSymbol,
-                tools: T::Array[OpenAI::Beta::BetaTool::Variants],
+                tools: T::Array[OpenAI::Beta::BetaReplayTool::Variants],
                 type: Symbol,
                 agent: OpenAI::Beta::BetaResponseItem::AdditionalTools::Agent
               }

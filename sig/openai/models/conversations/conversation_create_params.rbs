@@ -3,7 +3,7 @@ module OpenAI
     module Conversations
       type conversation_create_params =
         {
-          ?items: ::Array[OpenAI::Models::Responses::response_input_item]?,
+          ?items: ::Array[OpenAI::Models::Conversations::conversation_input_item]?,
           ?metadata: OpenAI::Models::metadata?,
           ?safety_identifier: String?,
           ?request_options: OpenAI::request_opts
@@ -15,7 +15,7 @@ module OpenAI
 
         # Initial items to include in the conversation context. You may add up to 20 items
         # at a time.
-        attr_accessor items: ::Array[OpenAI::Models::Responses::response_input_item]?
+        attr_accessor items: ::Array[OpenAI::Models::Conversations::conversation_input_item]?
 
         # Set of 16 key-value pairs that can be attached to an object. This can be useful
         # for storing additional information about the object in a structured format.
@@ -39,14 +39,14 @@ module OpenAI
         # @param safety_identifier
         #   A stable identifier used for safety monitoring and abuse detection.
         def initialize: (
-          ?items: ::Array[OpenAI::Models::Responses::response_input_item]?,
+          ?items: ::Array[OpenAI::Models::Conversations::conversation_input_item]?,
           ?metadata: OpenAI::Models::metadata?,
           ?safety_identifier: String?,
           ?request_options: OpenAI::request_opts
         ) -> void
 
         def to_hash: -> {
-          ?items: ::Array[OpenAI::Models::Responses::response_input_item]?,
+          ?items: ::Array[OpenAI::Models::Conversations::conversation_input_item]?,
           ?metadata: OpenAI::Models::metadata?,
           ?safety_identifier: String?,
           ?request_options: OpenAI::RequestOptions

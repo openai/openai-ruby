@@ -1,0 +1,20 @@
+module OpenAI
+  module Models
+    class BetaClockTool = Beta::BetaClockTool
+
+    module Beta
+      type beta_clock_tool = { ?type: :clock }
+
+      class BetaClockTool < OpenAI::Internal::Type::BaseModel
+        # The tool type. Always `clock`.
+        attr_accessor type: :clock
+
+        # @param type
+        #   The tool type. Always `clock`.
+        def initialize: (?type: :clock) -> void
+
+        def to_hash: -> { ?type: :clock }
+      end
+    end
+  end
+end

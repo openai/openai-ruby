@@ -73,7 +73,7 @@ module OpenAI
         # a maximum length of 512 characters.
         attr_accessor metadata: OpenAI::Models::metadata?
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -388,7 +388,7 @@ module OpenAI
         #   Keys are strings with a maximum length of 64 characters. Values are strings with
         #   a maximum length of 512 characters.
         # @param model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -729,7 +729,11 @@ module OpenAI
           }
 
           type reason =
-            :max_output_tokens | :max_messages | :content_filter | :steered
+            :max_output_tokens
+            | :max_messages
+            | :content_filter
+            | :steered
+            | :reasoning_deadline_exceeded
 
           module Reason
             extend OpenAI::Internal::Type::Enum
@@ -738,6 +742,7 @@ module OpenAI
             MAX_MESSAGES: :max_messages
             CONTENT_FILTER: :content_filter
             STEERED: :steered
+            REASONING_DEADLINE_EXCEEDED: :reasoning_deadline_exceeded
 
             def self?.values: -> ::Array[OpenAI::Models::Responses::Response::IncompleteDetails::reason]
           end

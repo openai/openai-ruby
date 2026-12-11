@@ -1,0 +1,33 @@
+module OpenAI
+  module Models
+    class BetaResponseClientVideoReference = Beta::BetaResponseClientVideoReference
+
+    module Beta
+      type beta_response_client_video_reference =
+        { ?execution: :client, ?type: :input_video_reference, video_id: String }
+
+      class BetaResponseClientVideoReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor execution: :client
+
+        attr_accessor type: :input_video_reference
+
+        # The client video ID, 1 to 64 UTF-8 bytes.
+        attr_accessor video_id: String
+
+        # @param video_id
+        #   The client video ID, 1 to 64 UTF-8 bytes.
+        def initialize: (
+          video_id: String,
+          ?execution: :client,
+          ?type: :input_video_reference
+        ) -> void
+
+        def to_hash: -> {
+          ?execution: :client,
+          ?type: :input_video_reference,
+          video_id: String
+        }
+      end
+    end
+  end
+end

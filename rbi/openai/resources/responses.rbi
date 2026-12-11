@@ -100,6 +100,7 @@ module OpenAI
               OpenAI::Responses::ComputerUsePreviewTool::OrHash,
               OpenAI::Responses::Tool::Mcp::OrHash,
               OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+              OpenAI::Responses::ClockTool::OrHash,
               OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
               OpenAI::Responses::Tool::ImageGeneration::OrHash,
               OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -108,6 +109,7 @@ module OpenAI
               OpenAI::Responses::NamespaceTool::OrHash,
               OpenAI::Responses::ToolSearchTool::OrHash,
               OpenAI::Responses::ApplyPatchTool::OrHash,
+              OpenAI::Responses::ResponseVideoReadTool::OrHash,
               OpenAI::Responses::WebSearchTool::OrHash,
               OpenAI::Responses::WebSearchPreviewTool::OrHash
             )
@@ -159,15 +161,13 @@ module OpenAI
         #   the `store` parameter is set to `false`, or when an organization is enrolled
         #   in the zero data retention program).
         include: nil,
-        # Text, image, or file inputs to the model, used to generate a response.
-        #
-        # Learn more:
-        #
-        # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-        # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-        # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-        # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-        # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+        # Text, image, file, audio, or video inputs used to generate a response. Audio
+        # parts are accepted only in a user message's content array. For each
+        # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+        # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+        # video, set the same `execution` on `video_read` and each new
+        # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+        # client execution.
         input: nil,
         # A system (or developer) message inserted into the model's context.
         #
@@ -190,7 +190,7 @@ module OpenAI
         # Keys are strings with a maximum length of 64 characters. Values are strings with
         # a maximum length of 512 characters.
         metadata: nil,
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -422,6 +422,7 @@ module OpenAI
               OpenAI::Responses::ComputerUsePreviewTool::OrHash,
               OpenAI::Responses::Tool::Mcp::OrHash,
               OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+              OpenAI::Responses::ClockTool::OrHash,
               OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
               OpenAI::Responses::Tool::ImageGeneration::OrHash,
               OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -430,6 +431,7 @@ module OpenAI
               OpenAI::Responses::NamespaceTool::OrHash,
               OpenAI::Responses::ToolSearchTool::OrHash,
               OpenAI::Responses::ApplyPatchTool::OrHash,
+              OpenAI::Responses::ResponseVideoReadTool::OrHash,
               OpenAI::Responses::WebSearchTool::OrHash,
               OpenAI::Responses::WebSearchPreviewTool::OrHash
             )
@@ -485,15 +487,13 @@ module OpenAI
         #   the `store` parameter is set to `false`, or when an organization is enrolled
         #   in the zero data retention program).
         include: nil,
-        # Text, image, or file inputs to the model, used to generate a response.
-        #
-        # Learn more:
-        #
-        # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-        # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-        # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-        # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-        # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+        # Text, image, file, audio, or video inputs used to generate a response. Audio
+        # parts are accepted only in a user message's content array. For each
+        # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+        # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+        # video, set the same `execution` on `video_read` and each new
+        # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+        # client execution.
         input: nil,
         # A system (or developer) message inserted into the model's context.
         #
@@ -516,7 +516,7 @@ module OpenAI
         # Keys are strings with a maximum length of 64 characters. Values are strings with
         # a maximum length of 512 characters.
         metadata: nil,
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -814,14 +814,39 @@ module OpenAI
           prompt_cache_key: T.nilable(String),
           prompt_cache_options: T.nilable(OpenAI::Responses::ResponseCompactParams::PromptCacheOptions::OrHash),
           prompt_cache_retention: T.nilable(OpenAI::Responses::ResponseCompactParams::PromptCacheRetention::OrSymbol),
+          reasoning: T.nilable(OpenAI::Reasoning::OrHash),
           safety_identifier: T.nilable(String),
           service_tier: T.nilable(OpenAI::Responses::ResponseCompactParams::ServiceTier::OrSymbol),
+          tools: T.nilable(
+            T::Array[
+              T.any(
+                OpenAI::Responses::FunctionTool::OrHash,
+                OpenAI::Responses::FileSearchTool::OrHash,
+                OpenAI::Responses::ComputerTool::OrHash,
+                OpenAI::Responses::ComputerUsePreviewTool::OrHash,
+                OpenAI::Responses::Tool::Mcp::OrHash,
+                OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
+                OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
+                OpenAI::Responses::Tool::ImageGeneration::OrHash,
+                OpenAI::Responses::Tool::LocalShell::OrHash,
+                OpenAI::Responses::FunctionShellTool::OrHash,
+                OpenAI::Responses::CustomTool::OrHash,
+                OpenAI::Responses::NamespaceTool::OrHash,
+                OpenAI::Responses::ToolSearchTool::OrHash,
+                OpenAI::Responses::ApplyPatchTool::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
+                OpenAI::Responses::WebSearchTool::OrHash,
+                OpenAI::Responses::WebSearchPreviewTool::OrHash
+              )
+            ]
+          ),
           request_options: OpenAI::RequestOptions::OrHash
         )
           .returns(OpenAI::Responses::CompactedResponse)
       }
       def compact(
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -829,7 +854,7 @@ module OpenAI
         model:,
         # Request level image options.
         image: nil,
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         input: nil,
         # A system (or developer) message inserted into the model's context. When used
         # along with `previous_response_id`, the instructions from a previous response
@@ -855,6 +880,8 @@ module OpenAI
         prompt_cache_options: nil,
         # How long to retain a prompt cache entry created by this request.
         prompt_cache_retention: nil,
+        # Configuration options for reasoning behavior.
+        reasoning: nil,
         # A stable identifier used for safety monitoring and abuse detection.
         safety_identifier: nil,
         # Specifies the processing type used for serving the request. - If set to 'auto',
@@ -874,6 +901,8 @@ module OpenAI
         # serve the request. This response value may be different from the value set in
         # the parameter.
         service_tier: nil,
+        # A list of tools that the model may call while generating the response.
+        tools: nil,
         request_options: {}
       )
       end
@@ -950,6 +979,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                   OpenAI::Responses::Tool::Mcp::OrHash,
                   OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                  OpenAI::Responses::ClockTool::OrHash,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                   OpenAI::Responses::Tool::ImageGeneration::OrHash,
                   OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -958,6 +988,7 @@ module OpenAI
                   OpenAI::Responses::NamespaceTool::OrHash,
                   OpenAI::Responses::ToolSearchTool::OrHash,
                   OpenAI::Responses::ApplyPatchTool::OrHash,
+                  OpenAI::Responses::ResponseVideoReadTool::OrHash,
                   OpenAI::Responses::WebSearchTool::OrHash,
                   OpenAI::Responses::WebSearchPreviewTool::OrHash
                 )

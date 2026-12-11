@@ -17,7 +17,7 @@ module OpenAI
           )
         end
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -32,7 +32,7 @@ module OpenAI
         sig { params(image: OpenAI::Beta::ResponseCompactParams::Image::OrHash).void }
         attr_writer :image
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Input::Variants)) }
         attr_accessor :input
 
@@ -75,6 +75,13 @@ module OpenAI
         sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheRetention::OrSymbol)) }
         attr_accessor :prompt_cache_retention
 
+        # Configuration options for reasoning behavior.
+        sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning)) }
+        attr_reader :reasoning
+
+        sig { params(reasoning: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::OrHash)).void }
+        attr_writer :reasoning
+
         # A stable identifier used for safety monitoring and abuse detection.
         sig { returns(T.nilable(String)) }
         attr_accessor :safety_identifier
@@ -97,6 +104,37 @@ module OpenAI
         # the parameter.
         sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::ServiceTier::OrSymbol)) }
         attr_accessor :service_tier
+
+        # A list of tools that the model may call while generating the response.
+        sig {
+          returns(
+            T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Beta::BetaFunctionTool,
+                  OpenAI::Beta::BetaFileSearchTool,
+                  OpenAI::Beta::BetaComputerTool,
+                  OpenAI::Beta::BetaComputerUsePreviewTool,
+                  OpenAI::Beta::BetaTool::Mcp,
+                  OpenAI::Beta::BetaTool::CodeInterpreter,
+                  OpenAI::Beta::BetaClockTool,
+                  OpenAI::Beta::BetaTool::ProgrammaticToolCalling,
+                  OpenAI::Beta::BetaTool::ImageGeneration,
+                  OpenAI::Beta::BetaTool::LocalShell,
+                  OpenAI::Beta::BetaFunctionShellTool,
+                  OpenAI::Beta::BetaCustomTool,
+                  OpenAI::Beta::BetaNamespaceTool,
+                  OpenAI::Beta::BetaToolSearchTool,
+                  OpenAI::Beta::BetaApplyPatchTool,
+                  OpenAI::Beta::BetaResponseVideoReadTool,
+                  OpenAI::Beta::BetaWebSearchTool,
+                  OpenAI::Beta::BetaWebSearchPreviewTool
+                )
+              ]
+            )
+          )
+        }
+        attr_accessor :tools
 
         sig { returns(T.nilable(T::Array[OpenAI::Beta::ResponseCompactParams::Beta::OrSymbol])) }
         attr_reader :betas
@@ -123,9 +161,36 @@ module OpenAI
 
             prompt_cache_retention: T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheRetention::OrSymbol),
 
+            reasoning: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::OrHash),
+
             safety_identifier: T.nilable(String),
 
             service_tier: T.nilable(OpenAI::Beta::ResponseCompactParams::ServiceTier::OrSymbol),
+
+            tools: T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Beta::BetaFunctionTool::OrHash,
+                  OpenAI::Beta::BetaFileSearchTool::OrHash,
+                  OpenAI::Beta::BetaComputerTool::OrHash,
+                  OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
+                  OpenAI::Beta::BetaTool::Mcp::OrHash,
+                  OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                  OpenAI::Beta::BetaClockTool::OrHash,
+                  OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
+                  OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
+                  OpenAI::Beta::BetaTool::LocalShell::OrHash,
+                  OpenAI::Beta::BetaFunctionShellTool::OrHash,
+                  OpenAI::Beta::BetaCustomTool::OrHash,
+                  OpenAI::Beta::BetaNamespaceTool::OrHash,
+                  OpenAI::Beta::BetaToolSearchTool::OrHash,
+                  OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                  OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
+                  OpenAI::Beta::BetaWebSearchTool::OrHash,
+                  OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
+                )
+              ]
+            ),
 
             betas: T::Array[OpenAI::Beta::ResponseCompactParams::Beta::OrSymbol],
 
@@ -135,7 +200,7 @@ module OpenAI
         end
         def self.new(
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -145,7 +210,7 @@ module OpenAI
           # Request level image options.
           image: nil,
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to compact.
           input: nil,
 
           # A system (or developer) message inserted into the model's context. When used
@@ -177,6 +242,9 @@ module OpenAI
           # How long to retain a prompt cache entry created by this request.
           prompt_cache_retention: nil,
 
+          # Configuration options for reasoning behavior.
+          reasoning: nil,
+
           # A stable identifier used for safety monitoring and abuse detection.
           safety_identifier: nil,
 
@@ -198,6 +266,9 @@ module OpenAI
           # the parameter.
           service_tier: nil,
 
+          # A list of tools that the model may call while generating the response.
+          tools: nil,
+
           betas: nil,
 
           request_options: {}
@@ -215,8 +286,33 @@ module OpenAI
               prompt_cache_key: T.nilable(String),
               prompt_cache_options: T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheOptions),
               prompt_cache_retention: T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheRetention::OrSymbol),
+              reasoning: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning),
               safety_identifier: T.nilable(String),
               service_tier: T.nilable(OpenAI::Beta::ResponseCompactParams::ServiceTier::OrSymbol),
+              tools: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::BetaFunctionTool,
+                    OpenAI::Beta::BetaFileSearchTool,
+                    OpenAI::Beta::BetaComputerTool,
+                    OpenAI::Beta::BetaComputerUsePreviewTool,
+                    OpenAI::Beta::BetaTool::Mcp,
+                    OpenAI::Beta::BetaTool::CodeInterpreter,
+                    OpenAI::Beta::BetaClockTool,
+                    OpenAI::Beta::BetaTool::ProgrammaticToolCalling,
+                    OpenAI::Beta::BetaTool::ImageGeneration,
+                    OpenAI::Beta::BetaTool::LocalShell,
+                    OpenAI::Beta::BetaFunctionShellTool,
+                    OpenAI::Beta::BetaCustomTool,
+                    OpenAI::Beta::BetaNamespaceTool,
+                    OpenAI::Beta::BetaToolSearchTool,
+                    OpenAI::Beta::BetaApplyPatchTool,
+                    OpenAI::Beta::BetaResponseVideoReadTool,
+                    OpenAI::Beta::BetaWebSearchTool,
+                    OpenAI::Beta::BetaWebSearchPreviewTool
+                  )
+                ]
+              ),
               betas: T::Array[OpenAI::Beta::ResponseCompactParams::Beta::OrSymbol],
               request_options: OpenAI::RequestOptions
             }
@@ -225,7 +321,7 @@ module OpenAI
         def to_hash
         end
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -247,6 +343,7 @@ module OpenAI
 
           GPT_6_ASTRA = T.let(:"gpt-6-astra", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_2_ASTRA = T.let(:"gpt-6.2-astra", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
+          GPT_6_3_ASTRA = T.let(:"gpt-6.3-astra", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_1_SOL = T.let(:"gpt-6.1-sol", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_2_SOL = T.let(:"gpt-6.2-sol", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_1_TERRA = T.let(:"gpt-6.1-terra", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
@@ -466,6 +563,18 @@ module OpenAI
             :"gpt-6.2-sol-healthcare",
             OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol
           )
+          GPT_6_3_ASTRA_HEALTHCARE = T.let(
+            :"gpt-6.3-astra-healthcare",
+            OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol
+          )
+          GPT_6_1_TERRA_HEALTHCARE = T.let(
+            :"gpt-6.1-terra-healthcare",
+            OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol
+          )
+          GPT_6_LUNA_HEALTHCARE = T.let(
+            :"gpt-6-luna-healthcare",
+            OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol
+          )
 
         end
 
@@ -546,18 +655,24 @@ module OpenAI
           end
         end
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         module Input
           extend OpenAI::Internal::Type::Union
 
-          Variants = T.type_alias { T.any(String, T::Array[OpenAI::Beta::BetaResponseInputItem::Variants]) }
+          Variants = T.type_alias {
+            T.any(
+              String,
+              T::Array[OpenAI::Beta::BetaResponseInputItem::Variants],
+              T::Array[OpenAI::Beta::BetaResponseMediaInputItem::Variants]
+            )
+          }
 
           sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Input::Variants]) }
           def self.variants
           end
 
-          BetaResponseInputItemArray = T.let(
-            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseInputItem],
+          BetaResponseMediaInputItemArray = T.let(
+            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseMediaInputItem],
             OpenAI::Internal::Type::Converter
           )
 
@@ -697,6 +812,379 @@ module OpenAI
 
           sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::PromptCacheRetention::TaggedSymbol]) }
           def self.values
+          end
+        end
+
+        class Reasoning < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::ResponseCompactParams::Reasoning,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # Controls which reasoning items are rendered back to the model on later turns. If
+          # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          # model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          # When returned on a response, this is the effective reasoning context mode used
+          # for the response.
+          sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Context::OrSymbol)) }
+          attr_accessor :context
+
+          # Constrains effort on reasoning for reasoning models. Currently supported values
+          # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          # reasoning effort can result in faster responses and fewer tokens used on
+          # reasoning in a response. Not all reasoning models support every value. See the
+          # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          # model-specific support.
+          sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::OrSymbol)) }
+          attr_accessor :effort
+
+          # Experimental reasoning capabilities.
+          sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental)) }
+          attr_reader :experimental
+
+          sig { params(experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::OrHash).void }
+          attr_writer :experimental
+
+          # **Deprecated:** use `summary` instead.
+          #
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::OrSymbol)) }
+          attr_accessor :generate_summary
+
+          # Controls the reasoning execution mode for the request.
+          #
+          # When returned on a response, this is the effective execution mode.
+          sig { returns(T.nilable(T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::OrSymbol))) }
+          attr_reader :mode
+
+          sig { params(mode: T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::OrSymbol)).void }
+          attr_writer :mode
+
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          #
+          # `concise` is supported for `computer-use-preview` models and all reasoning
+          # models after `gpt-5`.
+          sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::OrSymbol)) }
+          attr_accessor :summary
+
+          # Configuration options for reasoning behavior.
+          sig do
+            params(
+
+              context: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Context::OrSymbol),
+
+              effort: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::OrSymbol),
+
+              experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::OrHash,
+
+              generate_summary: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::OrSymbol),
+
+              mode: T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::OrSymbol),
+
+              summary: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::OrSymbol)
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Controls which reasoning items are rendered back to the model on later turns. If
+            # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+            # model family defaults to `all_turns`; earlier models default to `current_turn`.
+            #
+            # When returned on a response, this is the effective reasoning context mode used
+            # for the response.
+            context: nil,
+
+            # Constrains effort on reasoning for reasoning models. Currently supported values
+            # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+            # reasoning effort can result in faster responses and fewer tokens used on
+            # reasoning in a response. Not all reasoning models support every value. See the
+            # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+            # model-specific support.
+            effort: nil,
+
+            # Experimental reasoning capabilities.
+            experimental: nil,
+
+            # **Deprecated:** use `summary` instead.
+            #
+            # A summary of the reasoning performed by the model. This can be useful for
+            # debugging and understanding the model's reasoning process. One of `auto`,
+            # `concise`, or `detailed`.
+            generate_summary: nil,
+
+            # Controls the reasoning execution mode for the request.
+            #
+            # When returned on a response, this is the effective execution mode.
+            mode: nil,
+
+            # A summary of the reasoning performed by the model. This can be useful for
+            # debugging and understanding the model's reasoning process. One of `auto`,
+            # `concise`, or `detailed`.
+            #
+            # `concise` is supported for `computer-use-preview` models and all reasoning
+            # models after `gpt-5`.
+
+            summary: nil
+          )
+          end
+
+          sig do
+            override.returns(
+              {
+                context: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Context::OrSymbol),
+                effort: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::OrSymbol),
+                experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental,
+                generate_summary: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::OrSymbol),
+                mode: T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::OrSymbol),
+                summary: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::OrSymbol)
+              }
+            )
+          end
+          def to_hash
+          end
+
+          # Controls which reasoning items are rendered back to the model on later turns. If
+          # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          # model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          # When returned on a response, this is the effective reasoning context mode used
+          # for the response.
+          module Context
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::Context) }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            AUTO = T.let(:auto, OpenAI::Beta::ResponseCompactParams::Reasoning::Context::TaggedSymbol)
+            CURRENT_TURN = T.let(:current_turn, OpenAI::Beta::ResponseCompactParams::Reasoning::Context::TaggedSymbol)
+            ALL_TURNS = T.let(:all_turns, OpenAI::Beta::ResponseCompactParams::Reasoning::Context::TaggedSymbol)
+
+            sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Reasoning::Context::TaggedSymbol]) }
+            def self.values
+            end
+          end
+
+          # Constrains effort on reasoning for reasoning models. Currently supported values
+          # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          # reasoning effort can result in faster responses and fewer tokens used on
+          # reasoning in a response. Not all reasoning models support every value. See the
+          # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          # model-specific support.
+          module Effort
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort) }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            NONE = T.let(:none, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            MINIMAL = T.let(:minimal, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            LOW = T.let(:low, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            MEDIUM = T.let(:medium, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            HIGH = T.let(:high, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            XHIGH = T.let(:xhigh, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+            MAX = T.let(:max, OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol)
+
+            sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Reasoning::Effort::TaggedSymbol]) }
+            def self.values
+            end
+          end
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent)) }
+            attr_reader :persistent
+
+            sig {
+              params(persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::OrHash).void
+            }
+            attr_writer :persistent
+
+            # Experimental reasoning capabilities.
+            sig do
+              params(
+
+                persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::OrHash
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+
+              persistent: nil
+            )
+            end
+
+            sig do
+              override.returns(
+                {persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent}
+              )
+            end
+            def to_hash
+            end
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              sig {
+                returns(OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol)
+              }
+              attr_accessor :deadline
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              sig do
+                params(
+
+                  deadline: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+
+                deadline:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {
+                    deadline: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline::OrSymbol
+                  }
+                )
+              end
+              def to_hash
+              end
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                TaggedSymbol = T.type_alias {
+                  T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline)
+                }
+                OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                DEADLINE_24H = T.let(
+                  :"24h",
+                  OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                )
+
+                sig {
+                  override.returns(
+                    T::Array[
+                      OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline::TaggedSymbol
+                    ]
+                  )
+                }
+                def self.values
+                end
+              end
+            end
+          end
+
+          # **Deprecated:** use `summary` instead.
+          #
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          module GenerateSummary
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias {
+              T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary)
+            }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            AUTO = T.let(:auto, OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::TaggedSymbol)
+            CONCISE = T.let(:concise, OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::TaggedSymbol)
+            DETAILED = T.let(:detailed, OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::TaggedSymbol)
+
+            sig {
+              override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary::TaggedSymbol])
+            }
+            def self.values
+            end
+          end
+
+          # Controls the reasoning execution mode for the request.
+          #
+          # When returned on a response, this is the effective execution mode.
+          module Mode
+            extend OpenAI::Internal::Type::Union
+
+            Variants = T.type_alias {
+              T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::TaggedSymbol)
+            }
+
+            sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::Variants]) }
+            def self.variants
+            end
+
+            TaggedSymbol = T.type_alias do
+              T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode)
+            end
+
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            STANDARD = T.let(:standard, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::TaggedSymbol)
+            PRO = T.let(:pro, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::TaggedSymbol)
+
+          end
+
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          #
+          # `concise` is supported for `computer-use-preview` models and all reasoning
+          # models after `gpt-5`.
+          module Summary
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Beta::ResponseCompactParams::Reasoning::Summary) }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            AUTO = T.let(:auto, OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::TaggedSymbol)
+            CONCISE = T.let(:concise, OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::TaggedSymbol)
+            DETAILED = T.let(:detailed, OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::TaggedSymbol)
+
+            sig { override.returns(T::Array[OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::TaggedSymbol]) }
+            def self.values
+            end
           end
         end
 

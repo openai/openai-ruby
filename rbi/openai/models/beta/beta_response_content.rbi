@@ -16,6 +16,8 @@ module OpenAI
             OpenAI::Beta::BetaResponseInputText,
             OpenAI::Beta::BetaResponseInputImage,
             OpenAI::Beta::BetaResponseInputFile,
+            OpenAI::Beta::BetaResponseReturnedInputAudio,
+            OpenAI::Beta::BetaResponseReturnedVideoReference,
             OpenAI::Beta::BetaResponseOutputText,
             OpenAI::Beta::BetaResponseOutputRefusal,
             OpenAI::Beta::BetaResponseContent::ReasoningText

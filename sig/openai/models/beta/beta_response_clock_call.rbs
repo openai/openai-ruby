@@ -1,0 +1,60 @@
+module OpenAI
+  module Models
+    class BetaResponseClockCall = Beta::BetaResponseClockCall
+
+    module Beta
+      type beta_response_clock_call =
+        {
+          id: String,
+          call_id: String,
+          ?type: :clock_call,
+          ?agent: OpenAI::Beta::BetaResponseClockCall::Agent
+        }
+
+      class BetaResponseClockCall < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor type: :clock_call
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseClockCall::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseClockCall::Agent
+        ) -> OpenAI::Beta::BetaResponseClockCall::Agent
+
+        # @param agent
+        #   The agent that produced this item.
+        def initialize: (
+          id: String,
+          call_id: String,
+          ?agent: OpenAI::Beta::BetaResponseClockCall::Agent,
+          ?type: :clock_call
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          ?type: :clock_call,
+          ?agent: OpenAI::Beta::BetaResponseClockCall::Agent
+        }
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+      end
+    end
+  end
+end

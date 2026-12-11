@@ -30,7 +30,7 @@ module OpenAI
       end
 
       private def encode_client_event(event)
-        validate_event_tree!(event)
+        validate_event_tree!(event, target: @client_event)
         event_type(event, message: client_event_error_message) if event.is_a?(Hash)
         payload = @client_event ? OpenAI::Internal::Type::Converter.dump(@client_event, event) : event
         type = event_type(payload, message: client_event_error_message)

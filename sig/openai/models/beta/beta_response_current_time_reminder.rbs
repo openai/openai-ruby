@@ -1,0 +1,63 @@
+module OpenAI
+  module Models
+    class BetaResponseCurrentTimeReminder = Beta::BetaResponseCurrentTimeReminder
+
+    module Beta
+      type beta_response_current_time_reminder =
+        {
+          id: String,
+          current_time: String,
+          ?type: :current_time_reminder,
+          ?agent: OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent
+        }
+
+      class BetaResponseCurrentTimeReminder < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor current_time: String
+
+        attr_accessor type: :current_time_reminder
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent
+        ) -> OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent
+
+        # @param current_time
+        #   RFC 3339 timestamp in UTC.
+        # @param agent
+        #   The agent that produced this item.
+        def initialize: (
+          id: String,
+          current_time: String,
+          ?agent: OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent,
+          ?type: :current_time_reminder
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          current_time: String,
+          ?type: :current_time_reminder,
+          ?agent: OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent
+        }
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+      end
+    end
+  end
+end

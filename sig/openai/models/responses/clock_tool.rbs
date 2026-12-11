@@ -1,0 +1,18 @@
+module OpenAI
+  module Models
+    module Responses
+      type clock_tool = { ?type: :clock }
+
+      class ClockTool < OpenAI::Internal::Type::BaseModel
+        # The tool type. Always `clock`.
+        attr_accessor type: :clock
+
+        # @param type
+        #   The tool type. Always `clock`.
+        def initialize: (?type: :clock) -> void
+
+        def to_hash: -> { ?type: :clock }
+      end
+    end
+  end
+end

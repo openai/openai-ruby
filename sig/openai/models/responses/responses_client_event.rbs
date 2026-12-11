@@ -4,6 +4,9 @@ module OpenAI
       type responses_client_event =
         OpenAI::Responses::ResponsesClientEvent::ResponseCreate
         | OpenAI::Responses::ResponseSteerEvent
+        | OpenAI::Responses::ResponseContentPartBufferCreateEvent
+        | OpenAI::Responses::ResponseContentPartBufferAppendEvent
+        | OpenAI::Responses::ResponseContentPartBufferDeleteEvent
 
       module ResponsesClientEvent
         extend OpenAI::Internal::Type::Union
@@ -125,26 +128,12 @@ module OpenAI
           #   in the zero data retention program).
           attr_accessor include: ::Array[OpenAI::Models::Responses::response_includable]?
 
-          # Text, image, or file inputs to the model, used to generate a response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Input for a response over WebSocket. User messages may reference temporary
+          # content buffers on this connection and lane.
           attr_reader input: OpenAI::Models::Responses::ResponsesClientEvent::ResponseCreate::input?
 
-          # Text, image, or file inputs to the model, used to generate a response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Input for a response over WebSocket. User messages may reference temporary
+          # content buffers on this connection and lane.
           def input=: (
             OpenAI::Models::Responses::ResponsesClientEvent::ResponseCreate::input
           ) -> OpenAI::Models::Responses::ResponsesClientEvent::ResponseCreate::input
@@ -174,14 +163,14 @@ module OpenAI
           # a maximum length of 512 characters.
           attr_accessor metadata: OpenAI::Models::metadata?
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
           attr_reader model: OpenAI::Models::responses_model?
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -490,15 +479,8 @@ module OpenAI
           #     the `store` parameter is set to `false`, or when an organization is enrolled
           #     in the zero data retention program).
           # @param input
-          #   Text, image, or file inputs to the model, used to generate a response.
-          #
-          #   Learn more:
-          #
-          #   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          #   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          #   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          #   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          #   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          #   Input for a response over WebSocket. User messages may reference temporary
+          #   content buffers on this connection and lane.
           # @param instructions
           #   A system (or developer) message inserted into the model's context.
           #
@@ -521,7 +503,7 @@ module OpenAI
           #   Keys are strings with a maximum length of 64 characters. Values are strings with
           #   a maximum length of 512 characters.
           # @param model
-          #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           #   wide range of models with different capabilities, performance characteristics,
           #   and price points. Refer to the
           #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -976,12 +958,17 @@ module OpenAI
             end
           end
 
-          type input = String | OpenAI::Models::Responses::response_input
+          type input =
+            String
+            | OpenAI::Models::Responses::response_input
+            | ::Array[OpenAI::Models::Responses::response_websocket_input_item]
 
           module Input
             extend OpenAI::Internal::Type::Union
 
             def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponsesClientEvent::ResponseCreate::input]
+
+            ResponseWebsocketInputItemArray: OpenAI::Internal::Type::Converter
           end
 
           type moderation =

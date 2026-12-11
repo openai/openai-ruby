@@ -1,0 +1,169 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoReadCall = Beta::BetaResponseVideoReadCall
+
+    module Beta
+      type beta_response_video_read_call =
+        {
+          id: String,
+          call_id: String,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCall::status,
+          ?type: :video_read_call,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCall::Agent,
+          ?compression: Float,
+          ?end_seconds: Float,
+          ?execution: OpenAI::Models::Beta::BetaResponseVideoReadCall::execution,
+          ?file_id: String,
+          ?frames: OpenAI::Beta::BetaResponseVideoFrameOptions,
+          ?modalities: ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality],
+          ?start_seconds: Float,
+          ?video_id: String
+        }
+
+      class BetaResponseVideoReadCall < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor status: OpenAI::Models::Beta::BetaResponseVideoReadCall::status
+
+        attr_accessor type: :video_read_call
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseVideoReadCall::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseVideoReadCall::Agent
+        ) -> OpenAI::Beta::BetaResponseVideoReadCall::Agent
+
+        attr_reader compression: Float?
+
+        def compression=: (Float) -> Float
+
+        attr_reader end_seconds: Float?
+
+        def end_seconds=: (Float) -> Float
+
+        attr_reader execution: OpenAI::Models::Beta::BetaResponseVideoReadCall::execution?
+
+        def execution=: (
+          OpenAI::Models::Beta::BetaResponseVideoReadCall::execution
+        ) -> OpenAI::Models::Beta::BetaResponseVideoReadCall::execution
+
+        # The uploaded video file ID for a server read.
+        attr_reader file_id: String?
+
+        # The uploaded video file ID for a server read.
+        def file_id=: (String) -> String
+
+        # Frame sampling, resizing, and crop options for a video read.
+        attr_reader frames: OpenAI::Beta::BetaResponseVideoFrameOptions?
+
+        # Frame sampling, resizing, and crop options for a video read.
+        def frames=: (
+          OpenAI::Beta::BetaResponseVideoFrameOptions
+        ) -> OpenAI::Beta::BetaResponseVideoFrameOptions
+
+        attr_reader modalities: ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality]?
+
+        def modalities=: (
+          ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality]
+        ) -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality]
+
+        attr_reader start_seconds: Float?
+
+        def start_seconds=: (Float) -> Float
+
+        attr_reader video_id: String?
+
+        def video_id=: (String) -> String
+
+        # @param agent
+        #   The agent that produced this item.
+        # @param file_id
+        #   The uploaded video file ID for a server read.
+        # @param frames
+        #   Frame sampling, resizing, and crop options for a video read.
+        def initialize: (
+          id: String,
+          call_id: String,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCall::status,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCall::Agent,
+          ?compression: Float,
+          ?end_seconds: Float,
+          ?execution: OpenAI::Models::Beta::BetaResponseVideoReadCall::execution,
+          ?file_id: String,
+          ?frames: OpenAI::Beta::BetaResponseVideoFrameOptions,
+          ?modalities: ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality],
+          ?start_seconds: Float,
+          ?video_id: String,
+          ?type: :video_read_call
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCall::status,
+          ?type: :video_read_call,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCall::Agent,
+          ?compression: Float,
+          ?end_seconds: Float,
+          ?execution: OpenAI::Models::Beta::BetaResponseVideoReadCall::execution,
+          ?file_id: String,
+          ?frames: OpenAI::Beta::BetaResponseVideoFrameOptions,
+          ?modalities: ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality],
+          ?start_seconds: Float,
+          ?video_id: String
+        }
+
+        type status = :in_progress | :completed | :incomplete
+
+        module Status
+          extend OpenAI::Internal::Type::Enum
+
+          IN_PROGRESS: :in_progress
+          COMPLETED: :completed
+          INCOMPLETE: :incomplete
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::status]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::execution]
+        end
+
+        type modality = :frames | :audio
+
+        module Modality
+          extend OpenAI::Internal::Type::Enum
+
+          FRAMES: :frames
+          AUDIO: :audio
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCall::modality]
+        end
+      end
+    end
+  end
+end

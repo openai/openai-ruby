@@ -21,6 +21,10 @@ module OpenAI
         | OpenAI::Beta::BetaResponseInputItem::AdditionalTools
         | OpenAI::Beta::BetaResponseConfigurationUpdateItemParam
         | OpenAI::Beta::BetaResponseReasoningItem
+        | OpenAI::Beta::BetaResponseReasoningDeadlineParam
+        | OpenAI::Beta::BetaResponseCurrentTimeReminderParam
+        | OpenAI::Beta::BetaResponseClockCallParam
+        | OpenAI::Beta::BetaResponseClockCallOutputParam
         | OpenAI::Beta::BetaResponseCompactionItemParam
         | OpenAI::Beta::BetaResponseInputItem::ImageGenerationCall
         | OpenAI::Beta::BetaResponseCodeInterpreterToolCall
@@ -1064,7 +1068,7 @@ module OpenAI
         type additional_tools =
           {
             ?role: :developer,
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?type: :additional_tools,
             ?id: String?,
             ?agent: OpenAI::Beta::BetaResponseInputItem::AdditionalTools::Agent?
@@ -1075,7 +1079,7 @@ module OpenAI
           attr_accessor role: :developer
 
           # A list of additional tools made available at this item.
-          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_tool]
+          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_replay_tool]
 
           # The item type. Always `additional_tools`.
           attr_accessor type: :additional_tools
@@ -1097,7 +1101,7 @@ module OpenAI
           # @param type
           #   The item type. Always `additional_tools`.
           def initialize: (
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?id: String?,
             ?agent: OpenAI::Beta::BetaResponseInputItem::AdditionalTools::Agent?,
             ?role: :developer,
@@ -1106,7 +1110,7 @@ module OpenAI
 
           def to_hash: -> {
             ?role: :developer,
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?type: :additional_tools,
             ?id: String?,
             ?agent: OpenAI::Beta::BetaResponseInputItem::AdditionalTools::Agent?

@@ -1,0 +1,54 @@
+module OpenAI
+  module Models
+    class BetaResponseReasoningDeadlineParam = Beta::BetaResponseReasoningDeadlineParam
+
+    module Beta
+      type beta_response_reasoning_deadline_param =
+        {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam::reason,
+          ?type: :reasoning_deadline
+        }
+
+      class BetaResponseReasoningDeadlineParam < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor deadline: String
+
+        attr_accessor reason: OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam::reason
+
+        attr_accessor type: :reasoning_deadline
+
+        # @param deadline
+        #   RFC 3339 timestamp in UTC.
+        def initialize: (
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam::reason,
+          ?type: :reasoning_deadline
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam::reason,
+          ?type: :reasoning_deadline
+        }
+
+        type reason = :activated | :turn_start | :updated
+
+        module Reason
+          extend OpenAI::Internal::Type::Enum
+
+          ACTIVATED: :activated
+          TURN_START: :turn_start
+          UPDATED: :updated
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam::reason]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,64 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_metadata_call_output =
+        {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::output,
+          ?type: :video_metadata_call_output
+        }
+
+      class ResponseVideoMetadataCallOutput < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::execution
+
+        # Properties of the source video.
+        attr_accessor output: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::output
+
+        attr_accessor type: :video_metadata_call_output
+
+        # @param output
+        #   Properties of the source video.
+        def initialize: (
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::output,
+          ?type: :video_metadata_call_output
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::execution,
+          output: OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::output,
+          ?type: :video_metadata_call_output
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::execution]
+        end
+
+        type output = OpenAI::Responses::ResponseVideoMetadata | String
+
+        module Output
+          extend OpenAI::Internal::Type::Union
+
+          def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponseVideoMetadataCallOutput::output]
+        end
+      end
+    end
+  end
+end

@@ -6,7 +6,7 @@ module OpenAI
       type beta_response_input_message_item =
         {
           id: String,
-          content: OpenAI::Models::Beta::beta_response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Beta::beta_response_returned_input_content],
           role: OpenAI::Models::Beta::BetaResponseInputMessageItem::role,
           ?type: :message,
           ?agent: OpenAI::Beta::BetaResponseInputMessageItem::Agent?,
@@ -17,9 +17,7 @@ module OpenAI
         # The unique ID of the message input.
         attr_accessor id: String
 
-        # A list of one or many input items to the model, containing different content
-        # types.
-        attr_accessor content: OpenAI::Models::Beta::beta_response_input_message_content_list
+        attr_accessor content: ::Array[OpenAI::Models::Beta::beta_response_returned_input_content]
 
         # The role of the message input. One of `user`, `system`, or `developer`.
         attr_accessor role: OpenAI::Models::Beta::BetaResponseInputMessageItem::role
@@ -42,9 +40,6 @@ module OpenAI
 
         # @param id
         #   The unique ID of the message input.
-        # @param content
-        #   A list of one or many input items to the model, containing different content
-        #   types.
         # @param role
         #   The role of the message input. One of `user`, `system`, or `developer`.
         # @param agent
@@ -56,7 +51,7 @@ module OpenAI
         #   The type of the message input. Always set to `message`.
         def initialize: (
           id: String,
-          content: OpenAI::Models::Beta::beta_response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Beta::beta_response_returned_input_content],
           role: OpenAI::Models::Beta::BetaResponseInputMessageItem::role,
           ?agent: OpenAI::Beta::BetaResponseInputMessageItem::Agent?,
           ?status: OpenAI::Models::Beta::BetaResponseInputMessageItem::status,
@@ -65,7 +60,7 @@ module OpenAI
 
         def to_hash: -> {
           id: String,
-          content: OpenAI::Models::Beta::beta_response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Beta::beta_response_returned_input_content],
           role: OpenAI::Models::Beta::BetaResponseInputMessageItem::role,
           ?type: :message,
           ?agent: OpenAI::Beta::BetaResponseInputMessageItem::Agent?,

@@ -1,0 +1,20 @@
+module OpenAI
+  module Models
+    module BetaResponseReturnedInputContent = Beta::BetaResponseReturnedInputContent
+
+    module Beta
+      type beta_response_returned_input_content =
+        OpenAI::Beta::BetaResponseInputText
+        | OpenAI::Beta::BetaResponseInputImage
+        | OpenAI::Beta::BetaResponseInputFile
+        | OpenAI::Beta::BetaResponseReturnedInputAudio
+        | OpenAI::Beta::BetaResponseReturnedVideoReference
+
+      module BetaResponseReturnedInputContent
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_returned_input_content]
+      end
+    end
+  end
+end

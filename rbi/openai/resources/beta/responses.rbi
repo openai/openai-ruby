@@ -103,6 +103,7 @@ module OpenAI
                 OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
                 OpenAI::Beta::BetaTool::Mcp::OrHash,
                 OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                OpenAI::Beta::BetaClockTool::OrHash,
                 OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
                 OpenAI::Beta::BetaTool::LocalShell::OrHash,
@@ -111,6 +112,7 @@ module OpenAI
                 OpenAI::Beta::BetaNamespaceTool::OrHash,
                 OpenAI::Beta::BetaToolSearchTool::OrHash,
                 OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
                 OpenAI::Beta::BetaWebSearchTool::OrHash,
                 OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
               )
@@ -163,16 +165,13 @@ module OpenAI
           #   the `store` parameter is set to `false`, or when an organization is enrolled
           #   in the zero data retention program).
           include: nil,
-          # Body param: Text, image, or file inputs to the model, used to generate a
-          # response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Body param: Text, image, file, audio, or video inputs used to generate a
+          # response. Audio parts are accepted only in a user message's content array. For
+          # each `input_audio` part, supply exactly one of `audio_url` (a base64 data URL)
+          # or `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+          # video, set the same `execution` on `video_read` and each new
+          # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+          # client execution.
           input: nil,
           # Body param: A system (or developer) message inserted into the model's context.
           #
@@ -196,7 +195,7 @@ module OpenAI
           # Keys are strings with a maximum length of 64 characters. Values are strings with
           # a maximum length of 512 characters.
           metadata: nil,
-          # Body param: Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI
+          # Body param: Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI
           # offers a wide range of models with different capabilities, performance
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -437,6 +436,7 @@ module OpenAI
                 OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
                 OpenAI::Beta::BetaTool::Mcp::OrHash,
                 OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                OpenAI::Beta::BetaClockTool::OrHash,
                 OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
                 OpenAI::Beta::BetaTool::LocalShell::OrHash,
@@ -445,6 +445,7 @@ module OpenAI
                 OpenAI::Beta::BetaNamespaceTool::OrHash,
                 OpenAI::Beta::BetaToolSearchTool::OrHash,
                 OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
                 OpenAI::Beta::BetaWebSearchTool::OrHash,
                 OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
               )
@@ -501,16 +502,13 @@ module OpenAI
           #   the `store` parameter is set to `false`, or when an organization is enrolled
           #   in the zero data retention program).
           include: nil,
-          # Body param: Text, image, or file inputs to the model, used to generate a
-          # response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Body param: Text, image, file, audio, or video inputs used to generate a
+          # response. Audio parts are accepted only in a user message's content array. For
+          # each `input_audio` part, supply exactly one of `audio_url` (a base64 data URL)
+          # or `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+          # video, set the same `execution` on `video_read` and each new
+          # `input_video_reference`. Use `file_id` for server execution or `video_id` for
+          # client execution.
           input: nil,
           # Body param: A system (or developer) message inserted into the model's context.
           #
@@ -534,7 +532,7 @@ module OpenAI
           # Keys are strings with a maximum length of 64 characters. Values are strings with
           # a maximum length of 512 characters.
           metadata: nil,
-          # Body param: Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI
+          # Body param: Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI
           # offers a wide range of models with different capabilities, performance
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -851,15 +849,40 @@ module OpenAI
             prompt_cache_key: T.nilable(String),
             prompt_cache_options: T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheOptions::OrHash),
             prompt_cache_retention: T.nilable(OpenAI::Beta::ResponseCompactParams::PromptCacheRetention::OrSymbol),
+            reasoning: T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::OrHash),
             safety_identifier: T.nilable(String),
             service_tier: T.nilable(OpenAI::Beta::ResponseCompactParams::ServiceTier::OrSymbol),
+            tools: T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Beta::BetaFunctionTool::OrHash,
+                  OpenAI::Beta::BetaFileSearchTool::OrHash,
+                  OpenAI::Beta::BetaComputerTool::OrHash,
+                  OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
+                  OpenAI::Beta::BetaTool::Mcp::OrHash,
+                  OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                  OpenAI::Beta::BetaClockTool::OrHash,
+                  OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
+                  OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
+                  OpenAI::Beta::BetaTool::LocalShell::OrHash,
+                  OpenAI::Beta::BetaFunctionShellTool::OrHash,
+                  OpenAI::Beta::BetaCustomTool::OrHash,
+                  OpenAI::Beta::BetaNamespaceTool::OrHash,
+                  OpenAI::Beta::BetaToolSearchTool::OrHash,
+                  OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                  OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
+                  OpenAI::Beta::BetaWebSearchTool::OrHash,
+                  OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
+                )
+              ]
+            ),
             betas: T::Array[OpenAI::Beta::ResponseCompactParams::Beta::OrSymbol],
             request_options: OpenAI::RequestOptions::OrHash
           )
             .returns(OpenAI::Beta::BetaCompactedResponse)
         }
         def compact(
-          # Body param: Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI
+          # Body param: Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI
           # offers a wide range of models with different capabilities, performance
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -867,8 +890,7 @@ module OpenAI
           model:,
           # Body param: Request level image options.
           image: nil,
-          # Body param: Text, image, or file inputs to the model, used to generate a
-          # response
+          # Body param: The input items to compact.
           input: nil,
           # Body param: A system (or developer) message inserted into the model's context.
           # When used along with `previous_response_id`, the instructions from a previous
@@ -895,6 +917,8 @@ module OpenAI
           prompt_cache_options: nil,
           # Body param: How long to retain a prompt cache entry created by this request.
           prompt_cache_retention: nil,
+          # Body param: Configuration options for reasoning behavior.
+          reasoning: nil,
           # Body param: A stable identifier used for safety monitoring and abuse detection.
           safety_identifier: nil,
           # Body param: Specifies the processing type used for serving the request. - If set
@@ -914,6 +938,9 @@ module OpenAI
           # serve the request. This response value may be different from the value set in
           # the parameter.
           service_tier: nil,
+          # Body param: A list of tools that the model may call while generating the
+          # response.
+          tools: nil,
           # Header param: Optional beta features to enable for this request.
           betas: nil,
           request_options: {}

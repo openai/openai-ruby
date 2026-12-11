@@ -46,6 +46,10 @@ module OpenAI
               OpenAI::Responses::ResponseComputerToolCall::OrHash,
               OpenAI::Responses::ResponseComputerToolCallOutputItem::OrHash,
               OpenAI::Responses::ResponseReasoningItem::OrHash,
+              OpenAI::Responses::ResponseReasoningDeadline::OrHash,
+              OpenAI::Responses::ResponseCurrentTimeReminder::OrHash,
+              OpenAI::Responses::ResponseClockCall::OrHash,
+              OpenAI::Responses::ResponseClockCallOutput::OrHash,
               OpenAI::Responses::ResponseOutputItem::Program::OrHash,
               OpenAI::Responses::ResponseOutputItem::ProgramOutput::OrHash,
               OpenAI::Responses::ResponseToolSearchCall::OrHash,
@@ -65,7 +69,11 @@ module OpenAI
               OpenAI::Responses::ResponseOutputItem::McpApprovalRequest::OrHash,
               OpenAI::Responses::ResponseOutputItem::McpApprovalResponse::OrHash,
               OpenAI::Responses::ResponseCustomToolCall::OrHash,
-              OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash
+              OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash,
+              OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
+              OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
+              OpenAI::Responses::ResponseVideoReadCall::OrHash,
+              OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
             ),
 
             output_index: Integer,

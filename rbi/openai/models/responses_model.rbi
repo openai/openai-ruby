@@ -83,6 +83,18 @@ module OpenAI
           :"gpt-6.2-sol-healthcare",
           OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol
         )
+        GPT_6_3_ASTRA_HEALTHCARE = T.let(
+          :"gpt-6.3-astra-healthcare",
+          OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol
+        )
+        GPT_6_1_TERRA_HEALTHCARE = T.let(
+          :"gpt-6.1-terra-healthcare",
+          OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol
+        )
+        GPT_6_LUNA_HEALTHCARE = T.let(
+          :"gpt-6-luna-healthcare",
+          OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol
+        )
 
         sig { override.returns(T::Array[OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol]) }
         def self.values

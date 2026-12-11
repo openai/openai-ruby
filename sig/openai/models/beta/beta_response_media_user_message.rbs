@@ -1,0 +1,58 @@
+module OpenAI
+  module Models
+    class BetaResponseMediaUserMessage = Beta::BetaResponseMediaUserMessage
+
+    module Beta
+      type beta_response_media_user_message =
+        {
+          content: ::Array[OpenAI::Models::Beta::beta_response_user_input_content],
+          role: OpenAI::Models::Beta::BetaResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_
+        }
+
+      class BetaResponseMediaUserMessage < OpenAI::Internal::Type::BaseModel
+        attr_accessor content: ::Array[OpenAI::Models::Beta::beta_response_user_input_content]
+
+        attr_accessor role: OpenAI::Models::Beta::BetaResponseMediaUserMessage::role
+
+        attr_reader type: OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_?
+
+        def type=: (
+          OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_
+        ) -> OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_
+
+        def initialize: (
+          content: ::Array[OpenAI::Models::Beta::beta_response_user_input_content],
+          role: OpenAI::Models::Beta::BetaResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_
+        ) -> void
+
+        def to_hash: -> {
+          content: ::Array[OpenAI::Models::Beta::beta_response_user_input_content],
+          role: OpenAI::Models::Beta::BetaResponseMediaUserMessage::role,
+          ?type: OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_
+        }
+
+        type role = :user
+
+        module Role
+          extend OpenAI::Internal::Type::Enum
+
+          USER: :user
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseMediaUserMessage::role]
+        end
+
+        type type_ = :message
+
+        module Type
+          extend OpenAI::Internal::Type::Enum
+
+          MESSAGE: :message
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseMediaUserMessage::type_]
+        end
+      end
+    end
+  end
+end

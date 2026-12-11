@@ -191,8 +191,10 @@ module OpenAI
                 OpenAI::Responses::ComputerTool::OrHash,
                 OpenAI::Responses::Tool::Mcp::OrHash,
                 OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
                 OpenAI::Responses::Tool::ImageGeneration::OrHash,
                 OpenAI::Responses::Tool::LocalShell::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
                 OpenAI::Responses::WebSearchTool::OrHash
               )
             ]

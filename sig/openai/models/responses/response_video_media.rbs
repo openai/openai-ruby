@@ -1,0 +1,63 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_media =
+        {
+          ?audio: OpenAI::Responses::ResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]
+        }
+
+      class ResponseVideoMedia < OpenAI::Internal::Type::BaseModel
+        attr_reader audio: OpenAI::Responses::ResponseVideoMedia::Audio?
+
+        def audio=: (
+          OpenAI::Responses::ResponseVideoMedia::Audio
+        ) -> OpenAI::Responses::ResponseVideoMedia::Audio
+
+        attr_reader frames: ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]?
+
+        def frames=: (
+          ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]
+        ) -> ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]
+
+        def initialize: (
+          ?audio: OpenAI::Responses::ResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]
+        ) -> void
+
+        def to_hash: -> {
+          ?audio: OpenAI::Responses::ResponseVideoMedia::Audio,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMedia::Frame]
+        }
+
+        type audio = { start_seconds: Float, ?audio_url: String }
+
+        class Audio < OpenAI::Internal::Type::BaseModel
+          attr_accessor start_seconds: Float
+
+          attr_reader audio_url: String?
+
+          def audio_url=: (String) -> String
+
+          def initialize: (start_seconds: Float, ?audio_url: String) -> void
+
+          def to_hash: -> { start_seconds: Float, ?audio_url: String }
+        end
+
+        type frame = { timestamp_seconds: Float, ?image_url: String }
+
+        class Frame < OpenAI::Internal::Type::BaseModel
+          attr_accessor timestamp_seconds: Float
+
+          attr_reader image_url: String?
+
+          def image_url=: (String) -> String
+
+          def initialize: (timestamp_seconds: Float, ?image_url: String) -> void
+
+          def to_hash: -> { timestamp_seconds: Float, ?image_url: String }
+        end
+      end
+    end
+  end
+end

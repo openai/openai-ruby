@@ -1,0 +1,39 @@
+module OpenAI
+  module Models
+    module Responses
+      class ResponseReasoningDeadline
+        def to_input_item: -> OpenAI::Models::Responses::ResponseReasoningDeadlineParam
+      end
+
+      class ResponseCurrentTimeReminder
+        def to_input_item: -> OpenAI::Models::Responses::ResponseCurrentTimeReminderParam
+      end
+
+      class ResponseClockCall
+        def to_input_item: -> OpenAI::Models::Responses::ResponseClockCallParam
+      end
+
+      class ResponseClockCallOutput
+        def to_input_item: -> OpenAI::Models::Responses::ResponseClockCallOutputParam
+      end
+    end
+
+    module Beta
+      class BetaResponseReasoningDeadline
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam
+      end
+
+      class BetaResponseCurrentTimeReminder
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam
+      end
+
+      class BetaResponseClockCall
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseClockCallParam
+      end
+
+      class BetaResponseClockCallOutput
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseClockCallOutputParam
+      end
+    end
+  end
+end

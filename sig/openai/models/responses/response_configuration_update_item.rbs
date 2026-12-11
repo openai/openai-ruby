@@ -54,19 +54,84 @@ module OpenAI
           ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text
         }
 
-        type reasoning = { ?effort: OpenAI::Models::reasoning_effort? }
+        type reasoning =
+          {
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+          }
 
         class Reasoning < OpenAI::Internal::Type::BaseModel
           # The reasoning effort used for subsequent responses until another configuration
           # update replaces it.
           attr_accessor effort: OpenAI::Models::reasoning_effort?
 
+          attr_reader experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental?
+
+          def experimental=: (
+            OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+          ) -> OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+
           # @param effort
           #   The reasoning effort used for subsequent responses until another configuration
           #   update replaces it.
-          def initialize: (?effort: OpenAI::Models::reasoning_effort?) -> void
+          def initialize: (
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+          ) -> void
 
-          def to_hash: -> { ?effort: OpenAI::Models::reasoning_effort? }
+          def to_hash: -> {
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental
+          }
+
+          type experimental =
+            {
+              persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            }
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            # the conversation gives the exact UTC cutoff.
+            attr_accessor persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+
+            # @param persistent
+            #   The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            #   the conversation gives the exact UTC cutoff.
+            def initialize: (
+              persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            ) -> void
+
+            def to_hash: -> {
+              persistent: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            }
+
+            type persistent =
+              {
+                deadline: OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              }
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              attr_accessor deadline: OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+
+              def initialize: (
+                deadline: OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              ) -> void
+
+              def to_hash: -> {
+                deadline: OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              }
+
+              type deadline = :"24h"
+
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H: :"24h"
+
+                def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline]
+              end
+            end
+          end
         end
 
         type text =

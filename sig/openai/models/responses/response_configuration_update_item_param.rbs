@@ -16,10 +16,10 @@ module OpenAI
         # The unique ID of the configuration update item.
         attr_accessor id: String?
 
-        # Updates to reasoning configuration. Only effort is supported.
+        # Update the reasoning settings.
         attr_reader reasoning: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning?
 
-        # Updates to reasoning configuration. Only effort is supported.
+        # Update the reasoning settings.
         def reasoning=: (
           OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning
         ) -> OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning
@@ -35,7 +35,7 @@ module OpenAI
         # @param id
         #   The unique ID of the configuration update item.
         # @param reasoning
-        #   Updates to reasoning configuration. Only effort is supported.
+        #   Update the reasoning settings.
         # @param text
         #   The text output configuration for subsequent responses.
         # @param type
@@ -54,19 +54,84 @@ module OpenAI
           ?text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text
         }
 
-        type reasoning = { ?effort: OpenAI::Models::reasoning_effort? }
+        type reasoning =
+          {
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental
+          }
 
         class Reasoning < OpenAI::Internal::Type::BaseModel
           # The reasoning effort to use for subsequent responses until another configuration
           # update replaces it.
           attr_accessor effort: OpenAI::Models::reasoning_effort?
 
+          attr_reader experimental: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental?
+
+          def experimental=: (
+            OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental
+          ) -> OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental
+
           # @param effort
           #   The reasoning effort to use for subsequent responses until another configuration
           #   update replaces it.
-          def initialize: (?effort: OpenAI::Models::reasoning_effort?) -> void
+          def initialize: (
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental
+          ) -> void
 
-          def to_hash: -> { ?effort: OpenAI::Models::reasoning_effort? }
+          def to_hash: -> {
+            ?effort: OpenAI::Models::reasoning_effort?,
+            ?experimental: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental
+          }
+
+          type experimental =
+            {
+              ?persistent: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+            }
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            attr_reader persistent: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent?
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            def persistent=: (
+              OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+            ) -> OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+
+            # @param persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            def initialize: (
+              ?persistent: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+            ) -> void
+
+            def to_hash: -> {
+              ?persistent: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+            }
+
+            type persistent = { ?deadline: :"24h" }
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              attr_accessor deadline: :"24h"
+
+              # @param deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              def initialize: (?deadline: :"24h") -> void
+
+              def to_hash: -> { ?deadline: :"24h" }
+            end
+          end
         end
 
         type text =

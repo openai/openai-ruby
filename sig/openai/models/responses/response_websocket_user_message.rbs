@@ -1,0 +1,109 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_websocket_user_message =
+        {
+          content: OpenAI::Models::Responses::ResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Responses::ResponseWebsocketUserMessage::role,
+          ?status: OpenAI::Models::Responses::ResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_
+        }
+
+      class ResponseWebsocketUserMessage < OpenAI::Internal::Type::BaseModel
+        attr_accessor content: OpenAI::Models::Responses::ResponseWebsocketUserMessage::content
+
+        attr_accessor role: OpenAI::Models::Responses::ResponseWebsocketUserMessage::role
+
+        # The status of the item, populated when items are returned via API.
+        attr_reader status: OpenAI::Models::Responses::ResponseWebsocketUserMessage::status?
+
+        # The status of the item, populated when items are returned via API.
+        def status=: (
+          OpenAI::Models::Responses::ResponseWebsocketUserMessage::status
+        ) -> OpenAI::Models::Responses::ResponseWebsocketUserMessage::status
+
+        attr_reader type: OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_?
+
+        def type=: (
+          OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_
+        ) -> OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_
+
+        # @param status
+        #   The status of the item, populated when items are returned via API.
+        def initialize: (
+          content: OpenAI::Models::Responses::ResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Responses::ResponseWebsocketUserMessage::role,
+          ?status: OpenAI::Models::Responses::ResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_
+        ) -> void
+
+        def to_hash: -> {
+          content: OpenAI::Models::Responses::ResponseWebsocketUserMessage::content,
+          role: OpenAI::Models::Responses::ResponseWebsocketUserMessage::role,
+          ?status: OpenAI::Models::Responses::ResponseWebsocketUserMessage::status,
+          ?type: OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_
+        }
+
+        type content =
+          String
+          | ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::Content::content_part]
+
+        module Content
+          extend OpenAI::Internal::Type::Union
+
+          type content_part =
+            OpenAI::Responses::ResponseInputTextContent
+            | OpenAI::Responses::ResponseInputImageContent
+            | OpenAI::Responses::ResponseInputFileContent
+            | OpenAI::Responses::ResponseInputAudioURL
+            | OpenAI::Responses::ResponseInputAudioFile
+            | OpenAI::Responses::ResponseClientVideoReference
+            | OpenAI::Responses::ResponseHostedVideoReference
+            | OpenAI::Responses::ResponseContentPartBufferReference
+
+          module ContentPart
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::Content::content_part]
+          end
+
+          def self?.variants: -> ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::content]
+
+          ContentPartsArray: OpenAI::Internal::Type::Converter
+        end
+
+        type role = :user
+
+        module Role
+          extend OpenAI::Internal::Type::Enum
+
+          USER: :user
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::role]
+        end
+
+        type status = :in_progress | :completed | :incomplete
+
+        module Status
+          extend OpenAI::Internal::Type::Enum
+
+          IN_PROGRESS: :in_progress
+          COMPLETED: :completed
+          INCOMPLETE: :incomplete
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::status]
+        end
+
+        type type_ = :message
+
+        module Type
+          extend OpenAI::Internal::Type::Enum
+
+          MESSAGE: :message
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseWebsocketUserMessage::type_]
+        end
+      end
+    end
+  end
+end
