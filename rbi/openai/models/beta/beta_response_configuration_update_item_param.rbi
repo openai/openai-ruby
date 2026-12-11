@@ -31,7 +31,7 @@ module OpenAI
         sig { params(agent: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent::OrHash)).void }
         attr_writer :agent
 
-        # Updates to reasoning configuration. Only effort is supported.
+        # Update the reasoning settings.
         sig { returns(T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning)) }
         attr_reader :reasoning
 
@@ -70,7 +70,7 @@ module OpenAI
           # The agent that produced this item.
           agent: nil,
 
-          # Updates to reasoning configuration. Only effort is supported.
+          # Update the reasoning settings.
           reasoning: nil,
 
           # The text output configuration for subsequent responses.
@@ -149,11 +149,24 @@ module OpenAI
           }
           attr_accessor :effort
 
-          # Updates to reasoning configuration. Only effort is supported.
+          sig { returns(T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental)) }
+          attr_reader :experimental
+
+          sig {
+            params(
+              experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::OrHash
+            )
+              .void
+          }
+          attr_writer :experimental
+
+          # Update the reasoning settings.
           sig do
             params(
 
-              effort: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Effort::OrSymbol)
+              effort: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Effort::OrSymbol),
+
+              experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::OrHash
             )
               .returns(T.attached_class)
           end
@@ -161,14 +174,18 @@ module OpenAI
 
             # The reasoning effort to use for subsequent responses until another configuration
             # update replaces it.
+            effort: nil,
 
-            effort: nil
+            experimental: nil
           )
           end
 
           sig do
             override.returns(
-              {effort: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Effort::OrSymbol)}
+              {
+                effort: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Effort::OrSymbol),
+                experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental
+              }
             )
           end
           def to_hash
@@ -207,6 +224,105 @@ module OpenAI
               )
             }
             def self.values
+            end
+          end
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            sig {
+              returns(
+                T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent)
+              )
+            }
+            attr_reader :persistent
+
+            sig {
+              params(
+                persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent::OrHash
+              )
+                .void
+            }
+            attr_writer :persistent
+
+            sig do
+              params(
+
+                persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent::OrHash
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+
+              persistent: nil
+            )
+            end
+
+            sig do
+              override.returns(
+                {
+                  persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent
+                }
+              )
+            end
+            def to_hash
+            end
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              sig { returns(Symbol) }
+              attr_accessor :deadline
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              sig do
+                params(
+
+                  deadline: Symbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+
+                deadline: :"24h"
+              )
+              end
+
+              sig do
+                override.returns(
+                  {deadline: Symbol}
+                )
+              end
+              def to_hash
+              end
+
             end
           end
         end

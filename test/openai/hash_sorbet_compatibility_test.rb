@@ -8,6 +8,29 @@ require_relative "test_helper"
 class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
   extend Minitest::Serial
 
+  def test_mixed_media_messages_and_replayed_timing_and_video_items
+    source = File.read(File.expand_path("../fixtures/rbs_compatibility/responses_media_valid.rb.txt", __dir__))
+    stdout, stderr, status = typecheck(source)
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
+  def test_returned_message_readers_preserve_symbol_types
+    stdout, stderr, status = typecheck(
+      <<~RUBY
+        # typed: strict
+        extend T::Sig
+        sig {params(message: OpenAI::Responses::ResponseInputMessageItem, beta: OpenAI::Beta::BetaResponseInputMessageItem).void}
+        def check_readers(message, beta)
+          T.let(message.role, Symbol)
+          T.let(message.status, T.nilable(Symbol))
+          T.let(beta.role, Symbol)
+          T.let(beta.status, T.nilable(Symbol))
+        end
+      RUBY
+    )
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
   def test_typed_live_decision_item_reader
     stdout, stderr, status = typecheck(
       <<~RUBY

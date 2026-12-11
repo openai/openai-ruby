@@ -14,7 +14,7 @@ module OpenAI
             ?reasoning: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning?,
             ?text: OpenAI::Beta::Responses::InputTokenCountParams::Text?,
             ?tool_choice: OpenAI::Models::Beta::Responses::InputTokenCountParams::tool_choice?,
-            ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
+            ?tools: ::Array[OpenAI::Models::Beta::beta_response_context_tool]?,
             ?truncation: OpenAI::Models::Beta::Responses::InputTokenCountParams::truncation,
             ?betas: ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::beta],
             ?request_options: OpenAI::request_opts
@@ -30,7 +30,7 @@ module OpenAI
           # response completes.
           attr_accessor conversation: OpenAI::Models::Beta::Responses::InputTokenCountParams::conversation?
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to count.
           attr_accessor input: OpenAI::Models::Beta::Responses::InputTokenCountParams::input?
 
           # A system (or developer) message inserted into the model's context. When used
@@ -90,7 +90,7 @@ module OpenAI
 
           # An array of tools the model may call while generating a response. You can
           # specify which tool to use by setting the `tool_choice` parameter.
-          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_tool]?
+          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_response_context_tool]?
 
           # The truncation strategy to use for the model response.
           #
@@ -128,7 +128,7 @@ module OpenAI
           #   items from this response are automatically added to this conversation after this
           #   response completes.
           # @param input
-          #   Text, image, or file inputs to the model, used to generate a response
+          #   The input items to count.
           # @param instructions
           #   A system (or developer) message inserted into the model's context. When used
           #   along with `previous_response_id`, the instructions from a previous response
@@ -187,7 +187,7 @@ module OpenAI
             ?text: OpenAI::Beta::Responses::InputTokenCountParams::Text?,
             ?tool_choice: (OpenAI::Models::Beta::Responses::InputTokenCountParams::tool_choice
             | { type: :programmatic_tool_calling })?,
-            ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
+            ?tools: ::Array[OpenAI::Models::Beta::beta_response_context_tool]?,
             ?truncation: OpenAI::Models::Beta::Responses::InputTokenCountParams::truncation,
             ?betas: ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::beta],
             ?request_options: OpenAI::request_opts
@@ -204,7 +204,7 @@ module OpenAI
             ?reasoning: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning?,
             ?text: OpenAI::Beta::Responses::InputTokenCountParams::Text?,
             ?tool_choice: OpenAI::Models::Beta::Responses::InputTokenCountParams::tool_choice?,
-            ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
+            ?tools: ::Array[OpenAI::Models::Beta::beta_response_context_tool]?,
             ?truncation: OpenAI::Models::Beta::Responses::InputTokenCountParams::truncation,
             ?betas: ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::beta],
             ?request_options: OpenAI::RequestOptions
@@ -245,6 +245,7 @@ module OpenAI
             {
               ?context: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::summary?
@@ -266,6 +267,14 @@ module OpenAI
             # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
             # model-specific support.
             attr_accessor effort: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::effort?
+
+            # Experimental reasoning capabilities.
+            attr_reader experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental?
+
+            # Experimental reasoning capabilities.
+            def experimental=: (
+              OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental
+            ) -> OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental
 
             # **Deprecated:** use `summary` instead.
             #
@@ -308,6 +317,8 @@ module OpenAI
             #   reasoning in a response. Not all reasoning models support every value. See the
             #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
             #   model-specific support.
+            # @param experimental
+            #   Experimental reasoning capabilities.
             # @param generate_summary
             #   **Deprecated:** use `summary` instead.
             #
@@ -328,6 +339,7 @@ module OpenAI
             def initialize: (
               ?context: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::summary?
@@ -336,6 +348,7 @@ module OpenAI
             def to_hash: -> {
               ?context: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::summary?
@@ -368,6 +381,72 @@ module OpenAI
               MAX: :max
 
               def self?.values: -> ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::effort]
+            end
+
+            type experimental =
+              {
+                ?persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent
+              }
+
+            class Experimental < OpenAI::Internal::Type::BaseModel
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              attr_reader persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent?
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              def persistent=: (
+                OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent
+              ) -> OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent
+
+              # @param persistent
+              #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              #   instructions keep the existing deadline. A new user turn after a final answer
+              #   starts another 24 hours.
+              def initialize: (
+                ?persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent
+              ) -> void
+
+              def to_hash: -> {
+                ?persistent: OpenAI::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent
+              }
+
+              type persistent =
+                {
+                  deadline: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::deadline
+                }
+
+              class Persistent < OpenAI::Internal::Type::BaseModel
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+                attr_accessor deadline: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::deadline
+
+                # @param deadline
+                #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                #   `reasoning_deadline` item records the exact UTC cutoff.
+                def initialize: (
+                  deadline: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::deadline
+                ) -> void
+
+                def to_hash: -> {
+                  deadline: OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::deadline
+                }
+
+                type deadline = :"24h"
+
+                module Deadline
+                  extend OpenAI::Internal::Type::Enum
+
+                  DEADLINE_24H: :"24h"
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Experimental::Persistent::deadline]
+                end
+              end
             end
 
             type generate_summary = :auto | :concise | :detailed

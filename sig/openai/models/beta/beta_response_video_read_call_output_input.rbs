@@ -1,0 +1,95 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoReadCallOutputInput = Beta::BetaResponseVideoReadCallOutputInput
+
+    module Beta
+      type beta_response_video_read_call_output_input =
+        {
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::output,
+          ?status: :completed,
+          ?type: :video_read_call_output,
+          ?id: String?,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutputInput::Agent?
+        }
+
+      class BetaResponseVideoReadCallOutputInput < OpenAI::Internal::Type::BaseModel
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::execution
+
+        # Return a diagnostic string if the requested media could not be read.
+        attr_accessor output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::output
+
+        # The tool finished processing the call and returned media or a diagnostic.
+        attr_accessor status: :completed
+
+        attr_accessor type: :video_read_call_output
+
+        attr_accessor id: String?
+
+        # The agent that produced this item.
+        attr_accessor agent: OpenAI::Beta::BetaResponseVideoReadCallOutputInput::Agent?
+
+        # @param output
+        #   Return a diagnostic string if the requested media could not be read.
+        # @param agent
+        #   The agent that produced this item.
+        # @param status
+        #   The tool finished processing the call and returned media or a diagnostic.
+        def initialize: (
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::output,
+          ?id: String?,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutputInput::Agent?,
+          ?status: :completed,
+          ?type: :video_read_call_output
+        ) -> void
+
+        def to_hash: -> {
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::execution,
+          output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::output,
+          ?status: :completed,
+          ?type: :video_read_call_output,
+          ?id: String?,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutputInput::Agent?
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::execution]
+        end
+
+        type output = OpenAI::Beta::BetaResponseVideoMediaInput | String
+
+        module Output
+          extend OpenAI::Internal::Type::Union
+
+          def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput::output]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+      end
+    end
+  end
+end

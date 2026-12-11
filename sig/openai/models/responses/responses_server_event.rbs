@@ -6,6 +6,9 @@ module OpenAI
         | OpenAI::Responses::ResponseSteerAcceptedEvent
         | OpenAI::Responses::ResponseSteerPendingEvent
         | OpenAI::Responses::ResponseSteerFailedEvent
+        | OpenAI::Responses::ResponseContentPartBufferCreatedEvent
+        | OpenAI::Responses::ResponseContentPartBufferAppendedEvent
+        | OpenAI::Responses::ResponseContentPartBufferDeletedEvent
         | OpenAI::Responses::ResponsesServerEvent::ResponseAudioWsDelta
         | OpenAI::Responses::ResponsesServerEvent::ResponseAudioWsDone
         | OpenAI::Responses::ResponsesServerEvent::ResponseAudioTranscriptWsDelta
@@ -2973,11 +2976,11 @@ module OpenAI
           def status=: (Integer) -> Integer
 
           # The WebSocket lane that emitted this event. This field is present when the
-          # originating `response.create` event supplied a `stream_id`.
+          # originating client event supplied a `stream_id`.
           attr_reader stream_id: String?
 
           # The WebSocket lane that emitted this event. This field is present when the
-          # originating `response.create` event supplied a `stream_id`.
+          # originating client event supplied a `stream_id`.
           def stream_id=: (String) -> String
 
           # @param error
@@ -2988,7 +2991,7 @@ module OpenAI
           #   The HTTP status code associated with a WebSocket protocol error.
           # @param stream_id
           #   The WebSocket lane that emitted this event. This field is present when the
-          #   originating `response.create` event supplied a `stream_id`.
+          #   originating client event supplied a `stream_id`.
           # @param type
           #   The type of the event. Always `error`.
           def initialize: (
@@ -3013,6 +3016,7 @@ module OpenAI
               message: String,
               param: String?,
               type: String,
+              ?details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details,
               ?headers: ::Hash[Symbol, String],
               ?misalignment: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Misalignment
             }
@@ -3029,6 +3033,14 @@ module OpenAI
 
             # The error type that was emitted.
             attr_accessor type: String
+
+            # Optional context for a content buffer error.
+            attr_reader details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details?
+
+            # Optional context for a content buffer error.
+            def details=: (
+              OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details
+            ) -> OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details
 
             # The response headers that were emitted with the error, if any.
             attr_reader headers: ::Hash[Symbol, String]?
@@ -3050,6 +3062,8 @@ module OpenAI
             #   The parameter name that was associated with the error, if any.
             # @param type
             #   The error type that was emitted.
+            # @param details
+            #   Optional context for a content buffer error.
             # @param headers
             #   The response headers that were emitted with the error, if any.
             def initialize: (
@@ -3057,6 +3071,7 @@ module OpenAI
               message: String,
               param: String?,
               type: String,
+              ?details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details,
               ?headers: ::Hash[Symbol, String],
               ?misalignment: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Misalignment
             ) -> void
@@ -3066,9 +3081,34 @@ module OpenAI
               message: String,
               param: String?,
               type: String,
+              ?details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details,
               ?headers: ::Hash[Symbol, String],
               ?misalignment: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Misalignment
             }
+
+            type details = { ?buffer_id: String, ?expires_at: Integer }
+
+            class Details < OpenAI::Internal::Type::BaseModel
+              # The affected buffer, when known.
+              attr_reader buffer_id: String?
+
+              # The affected buffer, when known.
+              def buffer_id=: (String) -> String
+
+              # Unix expiration timestamp, present only if the buffer remains live.
+              attr_reader expires_at: Integer?
+
+              # Unix expiration timestamp, present only if the buffer remains live.
+              def expires_at=: (Integer) -> Integer
+
+              # @param buffer_id
+              #   The affected buffer, when known.
+              # @param expires_at
+              #   Unix expiration timestamp, present only if the buffer remains live.
+              def initialize: (?buffer_id: String, ?expires_at: Integer) -> void
+
+              def to_hash: -> { ?buffer_id: String, ?expires_at: Integer }
+            end
 
             type misalignment =
               {

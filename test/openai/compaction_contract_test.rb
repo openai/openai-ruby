@@ -46,7 +46,8 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     messages.first[:content].concat(
       [
         {type: "input_image", image_url: "https://example.invalid/image.png", detail: "auto"},
-        {type: "input_audio", input_audio: {data: "ZmFrZQ==", format: "wav"}}
+        {type: "input_audio", input_audio: {data: "ZmFrZQ==", format: "wav"}},
+        {type: "input_audio", file_id: "file-audio"}
       ]
     )
     items = messages +
@@ -84,8 +85,10 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     end
 
     assert_instance_of(models.const_get("#{prefix}ResponseInputImage"), compacted.output.first.content[1])
-    # Audio is not in the existing ResponseInputContent union; retain its raw fields.
+    # Legacy nested audio and file-backed audio share a type tag.
     assert_instance_of(Hash, compacted.output.first.content[2])
+    assert_instance_of(models.const_get("#{prefix}ResponseReturnedInputAudio"), compacted.output.first.content[3])
+    assert_equal("file-audio", compacted.output.first.content[3].file_id)
     assert_instance_of(models.const_get("#{prefix}ResponseOutputMessage"), compacted.output[3])
     assert_instance_of(models.const_get("#{prefix}ResponseOutputText"), compacted.output[3].content.first)
     assert_instance_of(models.const_get("#{prefix}ResponseFunctionToolCallItem"), compacted.output[4])

@@ -1,0 +1,42 @@
+module OpenAI
+  module Models
+    class BetaResponseClockCallOutputParam = Beta::BetaResponseClockCallOutputParam
+
+    module Beta
+      type beta_response_clock_call_output_param =
+        {
+          id: String,
+          call_id: String,
+          output: String,
+          ?type: :clock_call_output
+        }
+
+      class BetaResponseClockCallOutputParam < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor output: String
+
+        attr_accessor type: :clock_call_output
+
+        # @param output
+        #   RFC 3339 timestamp in UTC.
+        def initialize: (
+          id: String,
+          call_id: String,
+          output: String,
+          ?type: :clock_call_output
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          output: String,
+          ?type: :clock_call_output
+        }
+      end
+    end
+  end
+end

@@ -11,6 +11,7 @@ module OpenAI
 
       GPT_6_ASTRA = T.let(:"gpt-6-astra", OpenAI::ChatModel::TaggedSymbol)
       GPT_6_2_ASTRA = T.let(:"gpt-6.2-astra", OpenAI::ChatModel::TaggedSymbol)
+      GPT_6_3_ASTRA = T.let(:"gpt-6.3-astra", OpenAI::ChatModel::TaggedSymbol)
       GPT_6_1_SOL = T.let(:"gpt-6.1-sol", OpenAI::ChatModel::TaggedSymbol)
       GPT_6_2_SOL = T.let(:"gpt-6.2-sol", OpenAI::ChatModel::TaggedSymbol)
       GPT_6_1_TERRA = T.let(:"gpt-6.1-terra", OpenAI::ChatModel::TaggedSymbol)

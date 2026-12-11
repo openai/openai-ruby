@@ -84,7 +84,8 @@ module OpenAI
 
         type reasoning =
           {
-            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?
+            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental
           }
 
         class Reasoning < OpenAI::Internal::Type::BaseModel
@@ -92,15 +93,23 @@ module OpenAI
           # update replaces it.
           attr_accessor effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?
 
+          attr_reader experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental?
+
+          def experimental=: (
+            OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental
+          ) -> OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental
+
           # @param effort
           #   The reasoning effort used for subsequent responses until another configuration
           #   update replaces it.
           def initialize: (
-            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?
+            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental
           ) -> void
 
           def to_hash: -> {
-            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?
+            ?effort: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental
           }
 
           type effort =
@@ -118,6 +127,55 @@ module OpenAI
             MAX: :max
 
             def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::effort]
+          end
+
+          type experimental =
+            {
+              persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            }
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            # the conversation gives the exact UTC cutoff.
+            attr_accessor persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+
+            # @param persistent
+            #   The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+            #   the conversation gives the exact UTC cutoff.
+            def initialize: (
+              persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            ) -> void
+
+            def to_hash: -> {
+              persistent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent
+            }
+
+            type persistent =
+              {
+                deadline: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              }
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              attr_accessor deadline: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+
+              def initialize: (
+                deadline: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              ) -> void
+
+              def to_hash: -> {
+                deadline: OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline
+              }
+
+              type deadline = :"24h"
+
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H: :"24h"
+
+                def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Reasoning::Experimental::Persistent::deadline]
+              end
+            end
           end
         end
 

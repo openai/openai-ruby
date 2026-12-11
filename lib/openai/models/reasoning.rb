@@ -25,6 +25,12 @@ module OpenAI
       #   @return [Symbol, OpenAI::Models::ReasoningEffort, nil]
       optional :effort, enum: -> { OpenAI::ReasoningEffort }, nil?: true
 
+      # @!attribute experimental
+      #   Experimental reasoning capabilities.
+      #
+      #   @return [OpenAI::Models::Reasoning::Experimental, nil]
+      optional :experimental, -> { OpenAI::Reasoning::Experimental }
+
       # @!attribute generate_summary
       #   @deprecated
       #
@@ -56,7 +62,7 @@ module OpenAI
       #   @return [Symbol, OpenAI::Models::Reasoning::Summary, nil]
       optional :summary, enum: -> { OpenAI::Reasoning::Summary }, nil?: true
 
-      # @!method initialize(context: nil, effort: nil, generate_summary: nil, mode: nil, summary: nil)
+      # @!method initialize(context: nil, effort: nil, experimental: nil, generate_summary: nil, mode: nil, summary: nil)
       #   Configuration options for
       #   [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
       #
@@ -75,6 +81,9 @@ module OpenAI
       #     reasoning in a response. Not all reasoning models support every value. See the
       #     [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
       #     model-specific support.
+      #
+      #   @param experimental [OpenAI::Models::Reasoning::Experimental]
+      #     Experimental reasoning capabilities.
       #
       #   @param generate_summary [Symbol, OpenAI::Models::Reasoning::GenerateSummary, nil]
       #     **Deprecated:** use `summary` instead.
@@ -113,6 +122,47 @@ module OpenAI
 
         # @!method self.values
         #   @return [Array<Symbol>]
+      end
+
+      # @see OpenAI::Models::Reasoning#experimental
+      class Experimental < OpenAI::Internal::Type::BaseModel
+        # @!attribute persistent
+        #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        #   instructions keep the existing deadline. A new user turn after a final answer
+        #   starts another 24 hours.
+        #
+        #   @return [OpenAI::Models::Reasoning::Experimental::Persistent, nil]
+        optional :persistent, -> { OpenAI::Reasoning::Experimental::Persistent }
+
+        # @!method initialize(persistent: nil)
+        #   Experimental reasoning capabilities.
+        #
+        #   @param persistent [OpenAI::Models::Reasoning::Experimental::Persistent]
+        #     To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        #     tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        #     instructions keep the existing deadline. A new user turn after a final answer
+        #     starts another 24 hours.
+
+        # @see OpenAI::Models::Reasoning::Experimental#persistent
+        class Persistent < OpenAI::Internal::Type::BaseModel
+          # @!attribute deadline
+          #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+          #   `reasoning_deadline` item records the exact UTC cutoff.
+          #
+          #   @return [Symbol, :"24h"]
+          required :deadline, const: :"24h"
+
+          # @!method initialize(deadline: :"24h")
+          #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+          #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+          #   instructions keep the existing deadline. A new user turn after a final answer
+          #   starts another 24 hours.
+          #
+          #   @param deadline [Symbol, :"24h"]
+          #     Allow up to 24 hours for the turn, including time spent waiting for tools. The
+          #     `reasoning_deadline` item records the exact UTC cutoff.
+        end
       end
 
       # @deprecated

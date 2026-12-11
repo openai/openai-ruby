@@ -1,0 +1,32 @@
+module OpenAI
+  module Models
+    module BetaResponseContextTool = Beta::BetaResponseContextTool
+
+    module Beta
+      type beta_response_context_tool =
+        OpenAI::Beta::BetaFunctionTool
+        | OpenAI::Beta::BetaFileSearchTool
+        | OpenAI::Beta::BetaComputerTool
+        | OpenAI::Beta::BetaComputerUsePreviewTool
+        | OpenAI::Beta::BetaTool::Mcp
+        | OpenAI::Beta::BetaTool::CodeInterpreter
+        | OpenAI::Beta::BetaClockTool
+        | OpenAI::Beta::BetaTool::ProgrammaticToolCalling
+        | OpenAI::Beta::BetaTool::ImageGeneration
+        | OpenAI::Beta::BetaTool::LocalShell
+        | OpenAI::Beta::BetaFunctionShellTool
+        | OpenAI::Beta::BetaCustomTool
+        | OpenAI::Beta::BetaNamespaceTool
+        | OpenAI::Beta::BetaToolSearchTool
+        | OpenAI::Beta::BetaApplyPatchTool
+        | OpenAI::Beta::BetaWebSearchTool
+        | OpenAI::Beta::BetaWebSearchPreviewTool
+
+      module BetaResponseContextTool
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_context_tool]
+      end
+    end
+  end
+end

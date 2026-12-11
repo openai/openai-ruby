@@ -17,7 +17,7 @@ module OpenAI
           )
         end
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -32,7 +32,7 @@ module OpenAI
         sig { params(image: OpenAI::Responses::ResponseCompactParams::Image::OrHash).void }
         attr_writer :image
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         sig { returns(T.nilable(OpenAI::Responses::ResponseCompactParams::Input::Variants)) }
         attr_accessor :input
 
@@ -76,6 +76,13 @@ module OpenAI
         sig { returns(T.nilable(OpenAI::Responses::ResponseCompactParams::PromptCacheRetention::OrSymbol)) }
         attr_accessor :prompt_cache_retention
 
+        # Configuration options for reasoning behavior.
+        sig { returns(T.nilable(OpenAI::Reasoning)) }
+        attr_reader :reasoning
+
+        sig { params(reasoning: T.nilable(OpenAI::Reasoning::OrHash)).void }
+        attr_writer :reasoning
+
         # A stable identifier used for safety monitoring and abuse detection.
         sig { returns(T.nilable(String)) }
         attr_accessor :safety_identifier
@@ -99,6 +106,37 @@ module OpenAI
         sig { returns(T.nilable(OpenAI::Responses::ResponseCompactParams::ServiceTier::OrSymbol)) }
         attr_accessor :service_tier
 
+        # A list of tools that the model may call while generating the response.
+        sig {
+          returns(
+            T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Responses::FunctionTool,
+                  OpenAI::Responses::FileSearchTool,
+                  OpenAI::Responses::ComputerTool,
+                  OpenAI::Responses::ComputerUsePreviewTool,
+                  OpenAI::Responses::Tool::Mcp,
+                  OpenAI::Responses::Tool::CodeInterpreter,
+                  OpenAI::Responses::ClockTool,
+                  OpenAI::Responses::Tool::ProgrammaticToolCalling,
+                  OpenAI::Responses::Tool::ImageGeneration,
+                  OpenAI::Responses::Tool::LocalShell,
+                  OpenAI::Responses::FunctionShellTool,
+                  OpenAI::Responses::CustomTool,
+                  OpenAI::Responses::NamespaceTool,
+                  OpenAI::Responses::ToolSearchTool,
+                  OpenAI::Responses::ApplyPatchTool,
+                  OpenAI::Responses::ResponseVideoReadTool,
+                  OpenAI::Responses::WebSearchTool,
+                  OpenAI::Responses::WebSearchPreviewTool
+                )
+              ]
+            )
+          )
+        }
+        attr_accessor :tools
+
         sig do
           params(
 
@@ -118,9 +156,36 @@ module OpenAI
 
             prompt_cache_retention: T.nilable(OpenAI::Responses::ResponseCompactParams::PromptCacheRetention::OrSymbol),
 
+            reasoning: T.nilable(OpenAI::Reasoning::OrHash),
+
             safety_identifier: T.nilable(String),
 
             service_tier: T.nilable(OpenAI::Responses::ResponseCompactParams::ServiceTier::OrSymbol),
+
+            tools: T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Responses::FunctionTool::OrHash,
+                  OpenAI::Responses::FileSearchTool::OrHash,
+                  OpenAI::Responses::ComputerTool::OrHash,
+                  OpenAI::Responses::ComputerUsePreviewTool::OrHash,
+                  OpenAI::Responses::Tool::Mcp::OrHash,
+                  OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                  OpenAI::Responses::ClockTool::OrHash,
+                  OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
+                  OpenAI::Responses::Tool::ImageGeneration::OrHash,
+                  OpenAI::Responses::Tool::LocalShell::OrHash,
+                  OpenAI::Responses::FunctionShellTool::OrHash,
+                  OpenAI::Responses::CustomTool::OrHash,
+                  OpenAI::Responses::NamespaceTool::OrHash,
+                  OpenAI::Responses::ToolSearchTool::OrHash,
+                  OpenAI::Responses::ApplyPatchTool::OrHash,
+                  OpenAI::Responses::ResponseVideoReadTool::OrHash,
+                  OpenAI::Responses::WebSearchTool::OrHash,
+                  OpenAI::Responses::WebSearchPreviewTool::OrHash
+                )
+              ]
+            ),
 
             request_options: OpenAI::RequestOptions::OrHash
           )
@@ -128,7 +193,7 @@ module OpenAI
         end
         def self.new(
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -138,7 +203,7 @@ module OpenAI
           # Request level image options.
           image: nil,
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to compact.
           input: nil,
 
           # A system (or developer) message inserted into the model's context. When used
@@ -170,6 +235,9 @@ module OpenAI
           # How long to retain a prompt cache entry created by this request.
           prompt_cache_retention: nil,
 
+          # Configuration options for reasoning behavior.
+          reasoning: nil,
+
           # A stable identifier used for safety monitoring and abuse detection.
           safety_identifier: nil,
 
@@ -191,6 +259,9 @@ module OpenAI
           # the parameter.
           service_tier: nil,
 
+          # A list of tools that the model may call while generating the response.
+          tools: nil,
+
           request_options: {}
         )
         end
@@ -208,8 +279,33 @@ module OpenAI
               prompt_cache_retention: T.nilable(
                 OpenAI::Responses::ResponseCompactParams::PromptCacheRetention::OrSymbol
               ),
+              reasoning: T.nilable(OpenAI::Reasoning),
               safety_identifier: T.nilable(String),
               service_tier: T.nilable(OpenAI::Responses::ResponseCompactParams::ServiceTier::OrSymbol),
+              tools: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Responses::FunctionTool,
+                    OpenAI::Responses::FileSearchTool,
+                    OpenAI::Responses::ComputerTool,
+                    OpenAI::Responses::ComputerUsePreviewTool,
+                    OpenAI::Responses::Tool::Mcp,
+                    OpenAI::Responses::Tool::CodeInterpreter,
+                    OpenAI::Responses::ClockTool,
+                    OpenAI::Responses::Tool::ProgrammaticToolCalling,
+                    OpenAI::Responses::Tool::ImageGeneration,
+                    OpenAI::Responses::Tool::LocalShell,
+                    OpenAI::Responses::FunctionShellTool,
+                    OpenAI::Responses::CustomTool,
+                    OpenAI::Responses::NamespaceTool,
+                    OpenAI::Responses::ToolSearchTool,
+                    OpenAI::Responses::ApplyPatchTool,
+                    OpenAI::Responses::ResponseVideoReadTool,
+                    OpenAI::Responses::WebSearchTool,
+                    OpenAI::Responses::WebSearchPreviewTool
+                  )
+                ]
+              ),
               request_options: OpenAI::RequestOptions
             }
           )
@@ -217,7 +313,7 @@ module OpenAI
         def to_hash
         end
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -239,6 +335,7 @@ module OpenAI
 
           GPT_6_ASTRA = T.let(:"gpt-6-astra", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_2_ASTRA = T.let(:"gpt-6.2-astra", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
+          GPT_6_3_ASTRA = T.let(:"gpt-6.3-astra", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_1_SOL = T.let(:"gpt-6.1-sol", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_2_SOL = T.let(:"gpt-6.2-sol", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_1_TERRA = T.let(:"gpt-6.1-terra", OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol)
@@ -506,6 +603,18 @@ module OpenAI
             :"gpt-6.2-sol-healthcare",
             OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol
           )
+          GPT_6_3_ASTRA_HEALTHCARE = T.let(
+            :"gpt-6.3-astra-healthcare",
+            OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol
+          )
+          GPT_6_1_TERRA_HEALTHCARE = T.let(
+            :"gpt-6.1-terra-healthcare",
+            OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol
+          )
+          GPT_6_LUNA_HEALTHCARE = T.let(
+            :"gpt-6-luna-healthcare",
+            OpenAI::Responses::ResponseCompactParams::Model::TaggedSymbol
+          )
 
         end
 
@@ -592,18 +701,24 @@ module OpenAI
           end
         end
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         module Input
           extend OpenAI::Internal::Type::Union
 
-          Variants = T.type_alias { T.any(String, T::Array[OpenAI::Responses::ResponseInputItem::Variants]) }
+          Variants = T.type_alias {
+            T.any(
+              String,
+              T::Array[OpenAI::Responses::ResponseInputItem::Variants],
+              T::Array[OpenAI::Responses::ResponseMediaInputItem::Variants]
+            )
+          }
 
           sig { override.returns(T::Array[OpenAI::Responses::ResponseCompactParams::Input::Variants]) }
           def self.variants
           end
 
-          ResponseInputItemArray = T.let(
-            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseInputItem],
+          ResponseMediaInputItemArray = T.let(
+            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseMediaInputItem],
             OpenAI::Internal::Type::Converter
           )
 

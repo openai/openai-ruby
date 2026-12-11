@@ -1,9 +1,29 @@
 # frozen_string_literal: true
 
 require_relative "../../../models/responses/response"
+require_relative "../../structured_output/response_parser"
+require_relative "request_input_media"
+require_relative "returned_input_audio"
+require_relative "timing"
+require_relative "video"
 
 module OpenAI
+  module Internal
+    # Compact uses the same tool schemas as create, without parsing tool calls in the result.
+    # @api private
+    module CompactRequest
+      def dump_request(params)
+        body, options = super
+        OpenAI::Helpers::StructuredOutput::ResponseParser.get_models(body)
+        [body, options]
+      end
+    end
+  end
+
   module Models
+    Beta::ResponseCompactParams.extend(Internal::CompactRequest)
+    Responses::ResponseCompactParams.extend(Internal::CompactRequest)
+
     module Responses
       class Response
         # Convenience property that aggregates all `output_text` items from the `output` list.

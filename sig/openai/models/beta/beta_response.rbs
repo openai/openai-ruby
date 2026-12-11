@@ -75,7 +75,7 @@ module OpenAI
         # a maximum length of 512 characters.
         attr_accessor metadata: ::Hash[Symbol, String]?
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -390,7 +390,7 @@ module OpenAI
         #   Keys are strings with a maximum length of 64 characters. Values are strings with
         #   a maximum length of 512 characters.
         # @param model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -731,7 +731,11 @@ module OpenAI
           }
 
           type reason =
-            :max_output_tokens | :max_messages | :content_filter | :steered
+            :max_output_tokens
+            | :max_messages
+            | :content_filter
+            | :steered
+            | :reasoning_deadline_exceeded
 
           module Reason
             extend OpenAI::Internal::Type::Enum
@@ -740,6 +744,7 @@ module OpenAI
             MAX_MESSAGES: :max_messages
             CONTENT_FILTER: :content_filter
             STEERED: :steered
+            REASONING_DEADLINE_EXCEEDED: :reasoning_deadline_exceeded
 
             def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponse::IncompleteDetails::reason]
           end
@@ -759,6 +764,7 @@ module OpenAI
         type model =
           :"gpt-6-astra"
           | :"gpt-6.2-astra"
+          | :"gpt-6.3-astra"
           | :"gpt-6.1-sol"
           | :"gpt-6.2-sol"
           | :"gpt-6.1-terra"
@@ -872,6 +878,9 @@ module OpenAI
           | :"gpt-6.1-sol-healthcare"
           | :"gpt-6.2-astra-healthcare"
           | :"gpt-6.2-sol-healthcare"
+          | :"gpt-6.3-astra-healthcare"
+          | :"gpt-6.1-terra-healthcare"
+          | :"gpt-6-luna-healthcare"
           | String
 
         module Model
@@ -881,6 +890,7 @@ module OpenAI
 
           GPT_6_ASTRA: :"gpt-6-astra"
           GPT_6_2_ASTRA: :"gpt-6.2-astra"
+          GPT_6_3_ASTRA: :"gpt-6.3-astra"
           GPT_6_1_SOL: :"gpt-6.1-sol"
           GPT_6_2_SOL: :"gpt-6.2-sol"
           GPT_6_1_TERRA: :"gpt-6.1-terra"
@@ -994,6 +1004,9 @@ module OpenAI
           GPT_6_1_SOL_HEALTHCARE: :"gpt-6.1-sol-healthcare"
           GPT_6_2_ASTRA_HEALTHCARE: :"gpt-6.2-astra-healthcare"
           GPT_6_2_SOL_HEALTHCARE: :"gpt-6.2-sol-healthcare"
+          GPT_6_3_ASTRA_HEALTHCARE: :"gpt-6.3-astra-healthcare"
+          GPT_6_1_TERRA_HEALTHCARE: :"gpt-6.1-terra-healthcare"
+          GPT_6_LUNA_HEALTHCARE: :"gpt-6-luna-healthcare"
         end
 
         type tool_choice =
@@ -1566,6 +1579,7 @@ module OpenAI
           {
             ?context: OpenAI::Models::Beta::BetaResponse::Reasoning::context?,
             ?effort: OpenAI::Models::Beta::BetaResponse::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental,
             ?generate_summary: OpenAI::Models::Beta::BetaResponse::Reasoning::generate_summary?,
             ?mode: OpenAI::Models::Beta::BetaResponse::Reasoning::mode,
             ?summary: OpenAI::Models::Beta::BetaResponse::Reasoning::summary?
@@ -1587,6 +1601,14 @@ module OpenAI
           # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
           # model-specific support.
           attr_accessor effort: OpenAI::Models::Beta::BetaResponse::Reasoning::effort?
+
+          # Experimental reasoning capabilities.
+          attr_reader experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental?
+
+          # Experimental reasoning capabilities.
+          def experimental=: (
+            OpenAI::Beta::BetaResponse::Reasoning::Experimental
+          ) -> OpenAI::Beta::BetaResponse::Reasoning::Experimental
 
           # **Deprecated:** use `summary` instead.
           #
@@ -1629,6 +1651,8 @@ module OpenAI
           #   reasoning in a response. Not all reasoning models support every value. See the
           #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
           #   model-specific support.
+          # @param experimental
+          #   Experimental reasoning capabilities.
           # @param generate_summary
           #   **Deprecated:** use `summary` instead.
           #
@@ -1649,6 +1673,7 @@ module OpenAI
           def initialize: (
             ?context: OpenAI::Models::Beta::BetaResponse::Reasoning::context?,
             ?effort: OpenAI::Models::Beta::BetaResponse::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental,
             ?generate_summary: OpenAI::Models::Beta::BetaResponse::Reasoning::generate_summary?,
             ?mode: OpenAI::Models::Beta::BetaResponse::Reasoning::mode,
             ?summary: OpenAI::Models::Beta::BetaResponse::Reasoning::summary?
@@ -1657,6 +1682,7 @@ module OpenAI
           def to_hash: -> {
             ?context: OpenAI::Models::Beta::BetaResponse::Reasoning::context?,
             ?effort: OpenAI::Models::Beta::BetaResponse::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::BetaResponse::Reasoning::Experimental,
             ?generate_summary: OpenAI::Models::Beta::BetaResponse::Reasoning::generate_summary?,
             ?mode: OpenAI::Models::Beta::BetaResponse::Reasoning::mode,
             ?summary: OpenAI::Models::Beta::BetaResponse::Reasoning::summary?
@@ -1689,6 +1715,72 @@ module OpenAI
             MAX: :max
 
             def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponse::Reasoning::effort]
+          end
+
+          type experimental =
+            {
+              ?persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent
+            }
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            attr_reader persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent?
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            def persistent=: (
+              OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent
+            ) -> OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent
+
+            # @param persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            def initialize: (
+              ?persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent
+            ) -> void
+
+            def to_hash: -> {
+              ?persistent: OpenAI::Beta::BetaResponse::Reasoning::Experimental::Persistent
+            }
+
+            type persistent =
+              {
+                deadline: OpenAI::Models::Beta::BetaResponse::Reasoning::Experimental::Persistent::deadline
+              }
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              attr_accessor deadline: OpenAI::Models::Beta::BetaResponse::Reasoning::Experimental::Persistent::deadline
+
+              # @param deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              def initialize: (
+                deadline: OpenAI::Models::Beta::BetaResponse::Reasoning::Experimental::Persistent::deadline
+              ) -> void
+
+              def to_hash: -> {
+                deadline: OpenAI::Models::Beta::BetaResponse::Reasoning::Experimental::Persistent::deadline
+              }
+
+              type deadline = :"24h"
+
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H: :"24h"
+
+                def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponse::Reasoning::Experimental::Persistent::deadline]
+              end
+            end
           end
 
           type generate_summary = :auto | :concise | :detailed

@@ -10,6 +10,7 @@ module OpenAI
         | OpenAI::Beta::BetaComputerUsePreviewTool
         | OpenAI::Beta::BetaTool::Mcp
         | OpenAI::Beta::BetaTool::CodeInterpreter
+        | OpenAI::Beta::BetaClockTool
         | OpenAI::Beta::BetaTool::ProgrammaticToolCalling
         | OpenAI::Beta::BetaTool::ImageGeneration
         | OpenAI::Beta::BetaTool::LocalShell
@@ -18,6 +19,7 @@ module OpenAI
         | OpenAI::Beta::BetaNamespaceTool
         | OpenAI::Beta::BetaToolSearchTool
         | OpenAI::Beta::BetaApplyPatchTool
+        | OpenAI::Beta::BetaResponseVideoReadTool
         | OpenAI::Beta::BetaWebSearchTool
         | OpenAI::Beta::BetaWebSearchPreviewTool
 

@@ -5,7 +5,7 @@ module OpenAI
     module Beta
       class BetaEasyInputMessage < OpenAI::Internal::Type::BaseModel
         # @!attribute content
-        #   Text, image, or audio input to the model, used to generate a response. Can also
+        #   Text, image, or file input to the model, used to generate a response. Can also
         #   contain previous assistant responses.
         #
         #   @return [String, Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile>]
@@ -41,7 +41,7 @@ module OpenAI
         #   interactions.
         #
         #   @param content [String, Array<OpenAI::Models::Beta::BetaResponseInputText, OpenAI::Models::Beta::BetaResponseInputImage, OpenAI::Models::Beta::BetaResponseInputFile>]
-        #     Text, image, or audio input to the model, used to generate a response. Can also
+        #     Text, image, or file input to the model, used to generate a response. Can also
         #     contain previous assistant responses.
         #
         #   @param role [Symbol, OpenAI::Models::Beta::BetaEasyInputMessage::Role]
@@ -57,7 +57,7 @@ module OpenAI
         #   @param type [Symbol, OpenAI::Models::Beta::BetaEasyInputMessage::Type]
         #     The type of the message input. Always `message`.
 
-        # Text, image, or audio input to the model, used to generate a response. Can also
+        # Text, image, or file input to the model, used to generate a response. Can also
         # contain previous assistant responses.
         #
         # @see OpenAI::Models::Beta::BetaEasyInputMessage#content

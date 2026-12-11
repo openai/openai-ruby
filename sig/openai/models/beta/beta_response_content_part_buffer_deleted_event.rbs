@@ -1,0 +1,43 @@
+module OpenAI
+  module Models
+    class BetaResponseContentPartBufferDeletedEvent = Beta::BetaResponseContentPartBufferDeletedEvent
+
+    module Beta
+      type beta_response_content_part_buffer_deleted_event =
+        {
+          buffer_id: String,
+          ?type: :"content_part_buffer.deleted",
+          ?stream_id: String
+        }
+
+      class BetaResponseContentPartBufferDeletedEvent < OpenAI::Internal::Type::BaseModel
+        # The buffer identifier, scoped to this WebSocket connection and lane.
+        attr_accessor buffer_id: String
+
+        attr_accessor type: :"content_part_buffer.deleted"
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        attr_reader stream_id: String?
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        def stream_id=: (String) -> String
+
+        # @param buffer_id
+        #   The buffer identifier, scoped to this WebSocket connection and lane.
+        # @param stream_id
+        #   The WebSocket lane. Omit this field to use the default lane.
+        def initialize: (
+          buffer_id: String,
+          ?stream_id: String,
+          ?type: :"content_part_buffer.deleted"
+        ) -> void
+
+        def to_hash: -> {
+          buffer_id: String,
+          ?type: :"content_part_buffer.deleted",
+          ?stream_id: String
+        }
+      end
+    end
+  end
+end

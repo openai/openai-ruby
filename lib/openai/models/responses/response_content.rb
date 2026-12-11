@@ -16,6 +16,12 @@ module OpenAI
         # A file input to the model.
         variant -> { OpenAI::Responses::ResponseInputFile }
 
+        # An audio input to the model.
+        variant -> { OpenAI::Responses::ResponseReturnedInputAudio }
+
+        # A stored video reference with its resolved execution mode and source ID.
+        variant -> { OpenAI::Responses::ResponseReturnedVideoReference }
+
         # A text output from the model.
         variant -> { OpenAI::Responses::ResponseOutputText }
 
@@ -49,7 +55,7 @@ module OpenAI
         end
 
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile, OpenAI::Models::Responses::ResponseOutputText, OpenAI::Models::Responses::ResponseOutputRefusal, OpenAI::Models::Responses::ResponseContent::ReasoningTextContent)]
+        #   @return [Array(OpenAI::Models::Responses::ResponseInputText, OpenAI::Models::Responses::ResponseInputImage, OpenAI::Models::Responses::ResponseInputFile, OpenAI::Models::Responses::ResponseReturnedInputAudio, OpenAI::Models::Responses::ResponseReturnedVideoReference, OpenAI::Models::Responses::ResponseOutputText, OpenAI::Models::Responses::ResponseOutputRefusal, OpenAI::Models::Responses::ResponseContent::ReasoningTextContent)]
       end
     end
   end

@@ -9,7 +9,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Beta::beta_tool],
+          tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
           ?type: :tool_search_output,
           ?agent: OpenAI::Beta::BetaResponseToolSearchOutputItem::Agent,
           ?created_by: String
@@ -29,7 +29,7 @@ module OpenAI
         attr_accessor status: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::status
 
         # The loaded tool definitions returned by tool search.
-        attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_tool]
+        attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_replay_tool]
 
         # The type of the item. Always `tool_search_output`.
         attr_accessor type: :tool_search_output
@@ -69,7 +69,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Beta::beta_tool],
+          tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
           ?agent: OpenAI::Beta::BetaResponseToolSearchOutputItem::Agent,
           ?created_by: String,
           ?type: :tool_search_output
@@ -80,7 +80,7 @@ module OpenAI
           call_id: String?,
           execution: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::execution,
           status: OpenAI::Models::Beta::BetaResponseToolSearchOutputItem::status,
-          tools: ::Array[OpenAI::Models::Beta::beta_tool],
+          tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
           ?type: :tool_search_output,
           ?agent: OpenAI::Beta::BetaResponseToolSearchOutputItem::Agent,
           ?created_by: String

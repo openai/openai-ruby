@@ -83,6 +83,9 @@ module OpenAI
         GPT_6_1_SOL_HEALTHCARE = :"gpt-6.1-sol-healthcare"
         GPT_6_2_ASTRA_HEALTHCARE = :"gpt-6.2-astra-healthcare"
         GPT_6_2_SOL_HEALTHCARE = :"gpt-6.2-sol-healthcare"
+        GPT_6_3_ASTRA_HEALTHCARE = :"gpt-6.3-astra-healthcare"
+        GPT_6_1_TERRA_HEALTHCARE = :"gpt-6.1-terra-healthcare"
+        GPT_6_LUNA_HEALTHCARE = :"gpt-6-luna-healthcare"
 
         # @!method self.values
         #   @return [Array<Symbol>]

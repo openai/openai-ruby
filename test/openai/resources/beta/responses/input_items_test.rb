@@ -21,7 +21,7 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
     assert_pattern do
       case row
       in (
-        OpenAI::Beta::BetaResponseInputMessageItem | OpenAI::Beta::BetaResponseOutputMessage | OpenAI::Beta::BetaResponseFileSearchToolCall | OpenAI::Beta::BetaResponseComputerToolCall | OpenAI::Beta::BetaResponseComputerToolCallOutputItem | OpenAI::Beta::BetaResponseFunctionWebSearch | OpenAI::Beta::BetaResponseFunctionToolCallItem | OpenAI::Beta::BetaResponseFunctionToolCallOutputItem | OpenAI::Beta::BetaResponseItem::AgentMessage | OpenAI::Beta::BetaResponseItem::MultiAgentCall | OpenAI::Beta::BetaResponseItem::MultiAgentCallOutput | OpenAI::Beta::BetaResponseToolSearchCall | OpenAI::Beta::BetaResponseToolSearchOutputItem | OpenAI::Beta::BetaResponseItem::AdditionalTools | OpenAI::Beta::BetaResponseConfigurationUpdateItem | OpenAI::Beta::BetaResponseReasoningItem | OpenAI::Beta::BetaResponseItem::Program | OpenAI::Beta::BetaResponseItem::ProgramOutput | OpenAI::Beta::BetaResponseCompactionItem | OpenAI::Beta::BetaResponseItem::ImageGenerationCall | OpenAI::Beta::BetaResponseCodeInterpreterToolCall | OpenAI::Beta::BetaResponseItem::LocalShellCall | OpenAI::Beta::BetaResponseItem::LocalShellCallOutput | OpenAI::Beta::BetaResponseFunctionShellToolCall | OpenAI::Beta::BetaResponseFunctionShellToolCallOutput | OpenAI::Beta::BetaResponseApplyPatchToolCall | OpenAI::Beta::BetaResponseApplyPatchToolCallOutput | OpenAI::Beta::BetaResponseItem::McpListTools | OpenAI::Beta::BetaResponseItem::McpApprovalRequest | OpenAI::Beta::BetaResponseItem::McpApprovalResponse | OpenAI::Beta::BetaResponseItem::McpCall | OpenAI::Beta::BetaResponseCustomToolCallItem | OpenAI::Beta::BetaResponseCustomToolCallOutputItem
+        OpenAI::Beta::BetaResponseInputMessageItem | OpenAI::Beta::BetaResponseOutputMessage | OpenAI::Beta::BetaResponseFileSearchToolCall | OpenAI::Beta::BetaResponseComputerToolCall | OpenAI::Beta::BetaResponseComputerToolCallOutputItem | OpenAI::Beta::BetaResponseFunctionWebSearch | OpenAI::Beta::BetaResponseFunctionToolCallItem | OpenAI::Beta::BetaResponseFunctionToolCallOutputItem | OpenAI::Beta::BetaResponseItem::AgentMessage | OpenAI::Beta::BetaResponseItem::MultiAgentCall | OpenAI::Beta::BetaResponseItem::MultiAgentCallOutput | OpenAI::Beta::BetaResponseToolSearchCall | OpenAI::Beta::BetaResponseToolSearchOutputItem | OpenAI::Beta::BetaResponseItem::AdditionalTools | OpenAI::Beta::BetaResponseConfigurationUpdateItem | OpenAI::Beta::BetaResponseReasoningItem | OpenAI::Beta::BetaResponseReasoningDeadline | OpenAI::Beta::BetaResponseCurrentTimeReminder | OpenAI::Beta::BetaResponseClockCall | OpenAI::Beta::BetaResponseClockCallOutput | OpenAI::Beta::BetaResponseItem::Program | OpenAI::Beta::BetaResponseItem::ProgramOutput | OpenAI::Beta::BetaResponseCompactionItem | OpenAI::Beta::BetaResponseItem::ImageGenerationCall | OpenAI::Beta::BetaResponseCodeInterpreterToolCall | OpenAI::Beta::BetaResponseItem::LocalShellCall | OpenAI::Beta::BetaResponseItem::LocalShellCallOutput | OpenAI::Beta::BetaResponseFunctionShellToolCall | OpenAI::Beta::BetaResponseFunctionShellToolCallOutput | OpenAI::Beta::BetaResponseApplyPatchToolCall | OpenAI::Beta::BetaResponseApplyPatchToolCallOutput | OpenAI::Beta::BetaResponseItem::McpListTools | OpenAI::Beta::BetaResponseItem::McpApprovalRequest | OpenAI::Beta::BetaResponseItem::McpApprovalResponse | OpenAI::Beta::BetaResponseItem::McpCall | OpenAI::Beta::BetaResponseCustomToolCallItem | OpenAI::Beta::BetaResponseCustomToolCallOutputItem | OpenAI::Beta::BetaResponseVideoMetadataCall | OpenAI::Beta::BetaResponseVideoReadCall | OpenAI::Beta::BetaResponseVideoMetadataCallOutput | OpenAI::Beta::BetaResponseVideoReadCallOutput
       )
         nil
       end
@@ -33,7 +33,7 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
         {
             type: :message,
             id: String,
-            content: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseInputContent]),
+            content: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseReturnedInputContent]),
             role: OpenAI::Beta::BetaResponseInputMessageItem::Role,
             agent: OpenAI::Beta::BetaResponseInputMessageItem::Agent | nil,
             status: OpenAI::Beta::BetaResponseInputMessageItem::Status | nil
@@ -127,14 +127,14 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
             call_id: String | nil,
             execution: OpenAI::Beta::BetaResponseToolSearchOutputItem::Execution,
             status: OpenAI::Beta::BetaResponseToolSearchOutputItem::Status,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaTool]),
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaReplayTool]),
             agent: OpenAI::Beta::BetaResponseToolSearchOutputItem::Agent | nil,
             created_by: String | nil
           } | {
             type: :additional_tools,
             id: String,
             role: OpenAI::Beta::BetaResponseItem::AdditionalTools::Role,
-            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaTool]),
+            tools: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaReplayTool]),
             agent: OpenAI::Beta::BetaResponseItem::AdditionalTools::Agent | nil
           } | {
             type: :configuration_update,
@@ -150,6 +150,23 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
             content: ^(OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::BetaResponseReasoningItem::Content]) | nil,
             encrypted_content: String | nil,
             status: OpenAI::Beta::BetaResponseReasoningItem::Status | nil
+          } | {
+            type: :reasoning_deadline,
+            id: String,
+            deadline: String,
+            reason: OpenAI::Beta::BetaResponseReasoningDeadline::Reason,
+            agent: OpenAI::Beta::BetaResponseReasoningDeadline::Agent | nil
+          } | {
+            type: :current_time_reminder,
+            id: String,
+            current_time: String,
+            agent: OpenAI::Beta::BetaResponseCurrentTimeReminder::Agent | nil
+          } | {type: :clock_call, id: String, call_id: String, agent: OpenAI::Beta::BetaResponseClockCall::Agent | nil} | {
+            type: :clock_call_output,
+            id: String,
+            call_id: String,
+            output: String,
+            agent: OpenAI::Beta::BetaResponseClockCallOutput::Agent | nil
           } | {
             type: :program,
             id: String,
@@ -275,6 +292,43 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
             error: OpenAI::Beta::BetaMcpToolCallError | nil,
             output: String | nil,
             status: OpenAI::Beta::BetaResponseItem::McpCall::Status | nil
+          } | {
+            type: :video_metadata_call,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Beta::BetaResponseVideoMetadataCall::Execution,
+            agent: OpenAI::Beta::BetaResponseVideoMetadataCall::Agent | nil,
+            file_id: String | nil,
+            video_id: String | nil
+          } | {
+            type: :video_read_call,
+            id: String,
+            call_id: String,
+            status: OpenAI::Beta::BetaResponseVideoReadCall::Status,
+            agent: OpenAI::Beta::BetaResponseVideoReadCall::Agent | nil,
+            compression: Float | nil,
+            end_seconds: Float | nil,
+            execution: OpenAI::Beta::BetaResponseVideoReadCall::Execution | nil,
+            file_id: String | nil,
+            frames: OpenAI::Beta::BetaResponseVideoFrameOptions | nil,
+            modalities: ^(OpenAI::Internal::Type::ArrayOf[enum: OpenAI::Beta::BetaResponseVideoReadCall::Modality]) | nil,
+            start_seconds: Float | nil,
+            video_id: String | nil
+          } | {
+            type: :video_metadata_call_output,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Beta::BetaResponseVideoMetadataCallOutput::Execution,
+            output: OpenAI::Beta::BetaResponseVideoMetadataCallOutput::Output,
+            agent: OpenAI::Beta::BetaResponseVideoMetadataCallOutput::Agent | nil
+          } | {
+            type: :video_read_call_output,
+            id: String,
+            call_id: String,
+            execution: OpenAI::Beta::BetaResponseVideoReadCallOutput::Execution,
+            status: OpenAI::Beta::BetaResponseVideoReadCallOutput::Status,
+            agent: OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent | nil,
+            output: OpenAI::Beta::BetaResponseVideoReadCallOutput::Output | nil
           }
       )
         nil

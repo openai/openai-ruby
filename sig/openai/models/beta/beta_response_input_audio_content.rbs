@@ -1,0 +1,17 @@
+module OpenAI
+  module Models
+    module BetaResponseInputAudioContent = Beta::BetaResponseInputAudioContent
+
+    module Beta
+      type beta_response_input_audio_content =
+        OpenAI::Beta::BetaResponseInputAudioURL
+        | OpenAI::Beta::BetaResponseInputAudioFile
+
+      module BetaResponseInputAudioContent
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_input_audio_content]
+      end
+    end
+  end
+end

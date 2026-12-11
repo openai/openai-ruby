@@ -1,0 +1,84 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_media_input =
+        {
+          ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+        }
+
+      class ResponseVideoMediaInput < OpenAI::Internal::Type::BaseModel
+        attr_accessor audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?
+
+        # Frames in strictly increasing timestamp order. For a client read, supply at
+        # least one frame if frames were requested. For a server read, replay the returned
+        # media unchanged. The requested interval may contain only audio or only frames,
+        # even when both were requested.
+        attr_accessor frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+
+        # @param frames
+        #   Frames in strictly increasing timestamp order. For a client read, supply at
+        #   least one frame if frames were requested. For a server read, replay the returned
+        #   media unchanged. The requested interval may contain only audio or only frames,
+        #   even when both were requested.
+        def initialize: (
+          ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+        ) -> void
+
+        def to_hash: -> {
+          ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+        }
+
+        type audio = { audio_url: String, start_seconds: Float }
+
+        class Audio < OpenAI::Internal::Type::BaseModel
+          # For a client read, supply one WAV or M4A recording at least 12.5 milliseconds
+          # long as an inline base64 data URL. When replaying a server read, pass back the
+          # original `audio/pcm` data URL unchanged. It contains mono 24 kHz PCM16 audio.
+          attr_accessor audio_url: String
+
+          # The recording's start time in source seconds. For a client-executed read, match
+          # the requested start. A server read may start at the first available sample.
+          attr_accessor start_seconds: Float
+
+          # @param audio_url
+          #   For a client read, supply one WAV or M4A recording at least 12.5 milliseconds
+          #   long as an inline base64 data URL. When replaying a server read, pass back the
+          #   original `audio/pcm` data URL unchanged. It contains mono 24 kHz PCM16 audio.
+          # @param start_seconds
+          #   The recording's start time in source seconds. For a client-executed read, match
+          #   the requested start. A server read may start at the first available sample.
+          def initialize: (audio_url: String, start_seconds: Float) -> void
+
+          def to_hash: -> { audio_url: String, start_seconds: Float }
+        end
+
+        type frame = { image_url: String, timestamp_seconds: Float }
+
+        class Frame < OpenAI::Internal::Type::BaseModel
+          # A PNG or JPEG frame as an inline base64 data URL. Each image may be up to 50 MiB
+          # before base64 encoding.
+          attr_accessor image_url: String
+
+          # The decoded frame's timestamp in source seconds. It must fall in the requested
+          # interval, inclusive of the start and exclusive of the end, with the end capped
+          # at the source duration.
+          attr_accessor timestamp_seconds: Float
+
+          # @param image_url
+          #   A PNG or JPEG frame as an inline base64 data URL. Each image may be up to 50 MiB
+          #   before base64 encoding.
+          # @param timestamp_seconds
+          #   The decoded frame's timestamp in source seconds. It must fall in the requested
+          #   interval, inclusive of the start and exclusive of the end, with the end capped
+          #   at the source duration.
+          def initialize: (image_url: String, timestamp_seconds: Float) -> void
+
+          def to_hash: -> { image_url: String, timestamp_seconds: Float }
+        end
+      end
+    end
+  end
+end

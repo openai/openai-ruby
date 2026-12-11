@@ -16,6 +16,10 @@ module OpenAI
         | OpenAI::Responses::ResponseInputItem::AdditionalTools
         | OpenAI::Responses::ResponseConfigurationUpdateItemParam
         | OpenAI::Responses::ResponseReasoningItem
+        | OpenAI::Responses::ResponseReasoningDeadlineParam
+        | OpenAI::Responses::ResponseCurrentTimeReminderParam
+        | OpenAI::Responses::ResponseClockCallParam
+        | OpenAI::Responses::ResponseClockCallOutputParam
         | OpenAI::Responses::ResponseCompactionItemParam
         | OpenAI::Responses::ResponseInputItem::ImageGenerationCall
         | OpenAI::Responses::ResponseCodeInterpreterToolCall
@@ -470,7 +474,7 @@ module OpenAI
         type additional_tools =
           {
             ?role: :developer,
-            tools: ::Array[OpenAI::Models::Responses::tool],
+            tools: ::Array[OpenAI::Models::Responses::replay_tool],
             ?type: :additional_tools,
             ?id: String?
           }
@@ -480,7 +484,7 @@ module OpenAI
           attr_accessor role: :developer
 
           # A list of additional tools made available at this item.
-          attr_accessor tools: ::Array[OpenAI::Models::Responses::tool]
+          attr_accessor tools: ::Array[OpenAI::Models::Responses::replay_tool]
 
           # The item type. Always `additional_tools`.
           attr_accessor type: :additional_tools
@@ -497,7 +501,7 @@ module OpenAI
           # @param type
           #   The item type. Always `additional_tools`.
           def initialize: (
-            tools: ::Array[OpenAI::Models::Responses::tool],
+            tools: ::Array[OpenAI::Models::Responses::replay_tool],
             ?id: String?,
             ?role: :developer,
             ?type: :additional_tools
@@ -505,7 +509,7 @@ module OpenAI
 
           def to_hash: -> {
             ?role: :developer,
-            tools: ::Array[OpenAI::Models::Responses::tool],
+            tools: ::Array[OpenAI::Models::Responses::replay_tool],
             ?type: :additional_tools,
             ?id: String?
           }

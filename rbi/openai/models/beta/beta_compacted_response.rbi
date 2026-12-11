@@ -84,6 +84,10 @@ module OpenAI
                 OpenAI::Beta::BetaResponseItem::AdditionalTools::OrHash,
                 OpenAI::Beta::BetaResponseConfigurationUpdateItem::OrHash,
                 OpenAI::Beta::BetaResponseReasoningItem::OrHash,
+                OpenAI::Beta::BetaResponseReasoningDeadline::OrHash,
+                OpenAI::Beta::BetaResponseCurrentTimeReminder::OrHash,
+                OpenAI::Beta::BetaResponseClockCall::OrHash,
+                OpenAI::Beta::BetaResponseClockCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseItem::Program::OrHash,
                 OpenAI::Beta::BetaResponseItem::ProgramOutput::OrHash,
                 OpenAI::Beta::BetaResponseCompactionItem::OrHash,
@@ -100,7 +104,11 @@ module OpenAI
                 OpenAI::Beta::BetaResponseItem::McpApprovalResponse::OrHash,
                 OpenAI::Beta::BetaResponseItem::McpCall::OrHash,
                 OpenAI::Beta::BetaResponseCustomToolCallItem::OrHash,
-                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Beta::BetaResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
+                OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
               )
             ],
 

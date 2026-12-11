@@ -1,0 +1,46 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoMetadata = Beta::BetaResponseVideoMetadata
+
+    module Beta
+      type beta_response_video_metadata =
+        {
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float
+        }
+
+      class BetaResponseVideoMetadata < OpenAI::Internal::Type::BaseModel
+        attr_accessor duration_seconds: Float
+
+        attr_accessor has_audio: bool
+
+        attr_accessor height: Integer
+
+        attr_accessor width: Integer
+
+        attr_reader source_fps: Float?
+
+        def source_fps=: (Float) -> Float
+
+        def initialize: (
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float
+        ) -> void
+
+        def to_hash: -> {
+          duration_seconds: Float,
+          has_audio: bool,
+          height: Integer,
+          width: Integer,
+          ?source_fps: Float
+        }
+      end
+    end
+  end
+end

@@ -1,0 +1,55 @@
+module OpenAI
+  module Models
+    class BetaResponseContentPartBufferCreateEvent = Beta::BetaResponseContentPartBufferCreateEvent
+
+    module Beta
+      type beta_response_content_part_buffer_create_event =
+        {
+          buffer_id: String,
+          content: OpenAI::Beta::BetaResponseContentPartBufferAudio,
+          ?type: :"content_part_buffer.create",
+          ?stream_id: String
+        }
+
+      class BetaResponseContentPartBufferCreateEvent < OpenAI::Internal::Type::BaseModel
+        # The buffer identifier, scoped to this WebSocket connection and lane.
+        attr_accessor buffer_id: String
+
+        # Declares the format of the audio that will be appended to a buffer. Encoded
+        # chunks must concatenate into a single valid file; raw chunks must concatenate
+        # into valid samples in the declared format.
+        attr_accessor content: OpenAI::Beta::BetaResponseContentPartBufferAudio
+
+        attr_accessor type: :"content_part_buffer.create"
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        attr_reader stream_id: String?
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        def stream_id=: (String) -> String
+
+        # @param buffer_id
+        #   The buffer identifier, scoped to this WebSocket connection and lane.
+        # @param content
+        #   Declares the format of the audio that will be appended to a buffer. Encoded
+        #   chunks must concatenate into a single valid file; raw chunks must concatenate
+        #   into valid samples in the declared format.
+        # @param stream_id
+        #   The WebSocket lane. Omit this field to use the default lane.
+        def initialize: (
+          buffer_id: String,
+          content: OpenAI::Beta::BetaResponseContentPartBufferAudio,
+          ?stream_id: String,
+          ?type: :"content_part_buffer.create"
+        ) -> void
+
+        def to_hash: -> {
+          buffer_id: String,
+          content: OpenAI::Beta::BetaResponseContentPartBufferAudio,
+          ?type: :"content_part_buffer.create",
+          ?stream_id: String
+        }
+      end
+    end
+  end
+end

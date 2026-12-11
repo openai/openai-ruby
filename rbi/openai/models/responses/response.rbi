@@ -58,7 +58,7 @@ module OpenAI
         sig { returns(T.nilable(T::Hash[Symbol, String])) }
         attr_accessor :metadata
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -398,6 +398,10 @@ module OpenAI
                 OpenAI::Responses::ResponseComputerToolCall::OrHash,
                 OpenAI::Responses::ResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Responses::ResponseReasoningItem::OrHash,
+                OpenAI::Responses::ResponseReasoningDeadline::OrHash,
+                OpenAI::Responses::ResponseCurrentTimeReminder::OrHash,
+                OpenAI::Responses::ResponseClockCall::OrHash,
+                OpenAI::Responses::ResponseClockCallOutput::OrHash,
                 OpenAI::Responses::ResponseOutputItem::Program::OrHash,
                 OpenAI::Responses::ResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Responses::ResponseToolSearchCall::OrHash,
@@ -417,7 +421,11 @@ module OpenAI
                 OpenAI::Responses::ResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Responses::ResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Responses::ResponseCustomToolCall::OrHash,
-                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Responses::ResponseVideoReadCall::OrHash,
+                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
               )
             ],
 
@@ -445,6 +453,7 @@ module OpenAI
                 OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                 OpenAI::Responses::Tool::Mcp::OrHash,
                 OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
                 OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                 OpenAI::Responses::Tool::ImageGeneration::OrHash,
                 OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -453,6 +462,7 @@ module OpenAI
                 OpenAI::Responses::NamespaceTool::OrHash,
                 OpenAI::Responses::ToolSearchTool::OrHash,
                 OpenAI::Responses::ApplyPatchTool::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
                 OpenAI::Responses::WebSearchTool::OrHash,
                 OpenAI::Responses::WebSearchPreviewTool::OrHash
               )
@@ -547,7 +557,7 @@ module OpenAI
           # a maximum length of 512 characters.
           metadata:,
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -942,6 +952,10 @@ module OpenAI
               OpenAI::Responses::Response::IncompleteDetails::Reason::TaggedSymbol
             )
             STEERED = T.let(:steered, OpenAI::Responses::Response::IncompleteDetails::Reason::TaggedSymbol)
+            REASONING_DEADLINE_EXCEEDED = T.let(
+              :reasoning_deadline_exceeded,
+              OpenAI::Responses::Response::IncompleteDetails::Reason::TaggedSymbol
+            )
 
             sig { override.returns(T::Array[OpenAI::Responses::Response::IncompleteDetails::Reason::TaggedSymbol]) }
             def self.values

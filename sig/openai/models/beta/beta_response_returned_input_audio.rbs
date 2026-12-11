@@ -1,0 +1,142 @@
+module OpenAI
+  module Models
+    class BetaResponseReturnedInputAudio = Beta::BetaResponseReturnedInputAudio
+
+    module Beta
+      type beta_response_returned_input_audio =
+        {
+          ?type: :input_audio,
+          ?audio_url: String,
+          ?file_id: String,
+          ?format_: OpenAI::Beta::BetaResponseReturnedInputAudio::Format,
+          ?prompt_cache_breakpoint: OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint
+        }
+
+      class BetaResponseReturnedInputAudio < OpenAI::Internal::Type::BaseModel
+        # The type of the input item. Always `input_audio`.
+        attr_accessor type: :input_audio
+
+        # The base64-encoded audio data URL.
+        attr_reader audio_url: String?
+
+        # The base64-encoded audio data URL.
+        def audio_url=: (String) -> String
+
+        # The ID of the uploaded audio file.
+        attr_reader file_id: String?
+
+        # The ID of the uploaded audio file.
+        def file_id=: (String) -> String
+
+        attr_reader format_: OpenAI::Beta::BetaResponseReturnedInputAudio::Format?
+
+        def format_=: (
+          OpenAI::Beta::BetaResponseReturnedInputAudio::Format
+        ) -> OpenAI::Beta::BetaResponseReturnedInputAudio::Format
+
+        # Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        # breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        # not rounded to a token block.
+        attr_reader prompt_cache_breakpoint: OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint?
+
+        # Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        # breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        # not rounded to a token block.
+        def prompt_cache_breakpoint=: (
+          OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint
+        ) -> OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint
+
+        # @param audio_url
+        #   The base64-encoded audio data URL.
+        # @param file_id
+        #   The ID of the uploaded audio file.
+        # @param prompt_cache_breakpoint
+        #   Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        #   breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        #   not rounded to a token block.
+        # @param type
+        #   The type of the input item. Always `input_audio`.
+        def initialize: (
+          ?audio_url: String,
+          ?file_id: String,
+          ?format_: OpenAI::Beta::BetaResponseReturnedInputAudio::Format,
+          ?prompt_cache_breakpoint: OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint,
+          ?type: :input_audio
+        ) -> void
+
+        def to_hash: -> {
+          ?type: :input_audio,
+          ?audio_url: String,
+          ?file_id: String,
+          ?format_: OpenAI::Beta::BetaResponseReturnedInputAudio::Format,
+          ?prompt_cache_breakpoint: OpenAI::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint
+        }
+
+        type format_ = { type: String, ?sample_rate: Integer }
+
+        class Format < OpenAI::Internal::Type::BaseModel
+          # The source encoding, such as audio/pcm or audio/wav.
+          attr_accessor type: String
+
+          # The source sample rate in Hz for raw audio.
+          attr_reader sample_rate: Integer?
+
+          # The source sample rate in Hz for raw audio.
+          def sample_rate=: (Integer) -> Integer
+
+          # @param type
+          #   The source encoding, such as audio/pcm or audio/wav.
+          # @param sample_rate
+          #   The source sample rate in Hz for raw audio.
+          def initialize: (type: String, ?sample_rate: Integer) -> void
+
+          def to_hash: -> { type: String, ?sample_rate: Integer }
+        end
+
+        type prompt_cache_breakpoint =
+          {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl
+          }
+
+        class PromptCacheBreakpoint < OpenAI::Internal::Type::BaseModel
+          # The breakpoint mode. Always `explicit`.
+          attr_accessor mode: :explicit
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          attr_reader ttl: OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl?
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          def ttl=: (
+            OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl
+          ) -> OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl
+
+          # @param ttl
+          #   The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          # @param mode
+          #   The breakpoint mode. Always `explicit`.
+          def initialize: (
+            ?ttl: OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl,
+            ?mode: :explicit
+          ) -> void
+
+          def to_hash: -> {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl
+          }
+
+          type ttl = :"30m" | :"12h"
+
+          module Ttl
+            extend OpenAI::Internal::Type::Enum
+
+            TTL_30M: :"30m"
+            TTL_12H: :"12h"
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseReturnedInputAudio::PromptCacheBreakpoint::ttl]
+          end
+        end
+      end
+    end
+  end
+end

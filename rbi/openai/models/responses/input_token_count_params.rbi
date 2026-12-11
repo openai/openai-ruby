@@ -24,7 +24,7 @@ module OpenAI
         sig { returns(T.nilable(T.any(String, OpenAI::Responses::ResponseConversationParam))) }
         attr_accessor :conversation
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to count.
         sig { returns(T.nilable(OpenAI::Responses::InputTokenCountParams::Input::Variants)) }
         attr_accessor :input
 
@@ -117,6 +117,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool,
                   OpenAI::Responses::Tool::Mcp,
                   OpenAI::Responses::Tool::CodeInterpreter,
+                  OpenAI::Responses::ClockTool,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling,
                   OpenAI::Responses::Tool::ImageGeneration,
                   OpenAI::Responses::Tool::LocalShell,
@@ -193,6 +194,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                   OpenAI::Responses::Tool::Mcp::OrHash,
                   OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                  OpenAI::Responses::ClockTool::OrHash,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                   OpenAI::Responses::Tool::ImageGeneration::OrHash,
                   OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -221,7 +223,7 @@ module OpenAI
           # response completes.
           conversation: nil,
 
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to count.
           input: nil,
 
           # A system (or developer) message inserted into the model's context. When used
@@ -318,6 +320,7 @@ module OpenAI
                     OpenAI::Responses::ComputerUsePreviewTool,
                     OpenAI::Responses::Tool::Mcp,
                     OpenAI::Responses::Tool::CodeInterpreter,
+                    OpenAI::Responses::ClockTool,
                     OpenAI::Responses::Tool::ProgrammaticToolCalling,
                     OpenAI::Responses::Tool::ImageGeneration,
                     OpenAI::Responses::Tool::LocalShell,
@@ -354,7 +357,7 @@ module OpenAI
 
         end
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to count.
         module Input
           extend OpenAI::Internal::Type::Union
 

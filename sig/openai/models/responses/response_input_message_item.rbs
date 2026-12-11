@@ -4,7 +4,7 @@ module OpenAI
       type response_input_message_item =
         {
           id: String,
-          content: OpenAI::Models::Responses::response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Responses::response_returned_input_content],
           role: OpenAI::Models::Responses::ResponseInputMessageItem::role,
           ?type: :message,
           ?status: OpenAI::Models::Responses::ResponseInputMessageItem::status
@@ -14,9 +14,7 @@ module OpenAI
         # The unique ID of the message input.
         attr_accessor id: String
 
-        # A list of one or many input items to the model, containing different content
-        # types.
-        attr_accessor content: OpenAI::Models::Responses::response_input_message_content_list
+        attr_accessor content: ::Array[OpenAI::Models::Responses::response_returned_input_content]
 
         # The role of the message input. One of `user`, `system`, or `developer`.
         attr_accessor role: OpenAI::Models::Responses::ResponseInputMessageItem::role
@@ -36,9 +34,6 @@ module OpenAI
 
         # @param id
         #   The unique ID of the message input.
-        # @param content
-        #   A list of one or many input items to the model, containing different content
-        #   types.
         # @param role
         #   The role of the message input. One of `user`, `system`, or `developer`.
         # @param status
@@ -48,7 +43,7 @@ module OpenAI
         #   The type of the message input. Always set to `message`.
         def initialize: (
           id: String,
-          content: OpenAI::Models::Responses::response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Responses::response_returned_input_content],
           role: OpenAI::Models::Responses::ResponseInputMessageItem::role,
           ?status: OpenAI::Models::Responses::ResponseInputMessageItem::status,
           ?type: :message
@@ -56,7 +51,7 @@ module OpenAI
 
         def to_hash: -> {
           id: String,
-          content: OpenAI::Models::Responses::response_input_message_content_list,
+          content: ::Array[OpenAI::Models::Responses::response_returned_input_content],
           role: OpenAI::Models::Responses::ResponseInputMessageItem::role,
           ?type: :message,
           ?status: OpenAI::Models::Responses::ResponseInputMessageItem::status

@@ -45,6 +45,7 @@ module OpenAI
                   OpenAI::Responses::ComputerUsePreviewTool::OrHash,
                   OpenAI::Responses::Tool::Mcp::OrHash,
                   OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                  OpenAI::Responses::ClockTool::OrHash,
                   OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
                   OpenAI::Responses::Tool::ImageGeneration::OrHash,
                   OpenAI::Responses::Tool::LocalShell::OrHash,
@@ -69,7 +70,7 @@ module OpenAI
           # items from this response are automatically added to this conversation after this
           # response completes.
           conversation: nil,
-          # Text, image, or file inputs to the model, used to generate a response
+          # The input items to count.
           input: nil,
           # A system (or developer) message inserted into the model's context. When used
           # along with `previous_response_id`, the instructions from a previous response

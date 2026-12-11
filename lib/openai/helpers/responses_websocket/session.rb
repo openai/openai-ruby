@@ -2,6 +2,9 @@
 
 module OpenAI
   module Responses
+    BUFFER_COMMANDS = %w[content_part_buffer.create content_part_buffer.append content_part_buffer.delete].freeze
+    private_constant :BUFFER_COMMANDS
+
     class SessionError < OpenAI::Errors::Error
       def cause = nil
     end
@@ -144,6 +147,12 @@ module OpenAI
         @closed = false
         @receiving = false
         @in_flight = false
+        # Admission waits for consumption. Error attribution follows the wire,
+        # even if the consumer has not drained an earlier terminal event.
+        @awaiting_terminal = false
+        @pending_buffer_ids = nil
+        @pending_buffer_commands = 0
+        @buffer_commands_before_create = 0
         @pending_steers = pending_steers
         @response_id = nil
         @required_input = {}
@@ -158,15 +167,20 @@ module OpenAI
 
         data = @session.encode_client_event(event)
         type = data[:type]
-        if type.to_s == "response.create"
+        buffer_command = BUFFER_COMMANDS.include?(type.to_s)
+        if type.to_s == "response.create" || buffer_command
           key = data.key?("stream_id") ? "stream_id" : :stream_id
           if data.key?(key) && data[key] != @stream_id
             raise ArgumentError, "The command stream_id does not match its lane."
           end
 
           data[key] = @stream_id unless @stream_id.nil?
-          queued_response = @queue.any? do |queued_event, _bytes|
-            queued_event.type.to_s == "response.created" && queued_event.to_h[:stream_id] == @stream_id
+        end
+
+        if type.to_s == "response.create"
+          queued_response = @queue.any? do |queued_event, _bytes, _raw, buffer_error|
+            buffer_error == :ambiguous ||
+              (queued_event.type.to_s == "response.created" && queued_event.to_h[:stream_id] == @stream_id)
           end
 
           pending = @pending_steers[@response_id]
@@ -176,20 +190,33 @@ module OpenAI
             raise SessionError, "Consume the current response before sending another create on this lane."
           end
 
+          @pending_buffer_ids = referenced_buffers(data[:input])
           @accumulator = SessionAccumulator.new(@session.limits.max_response_bytes)
+          @buffer_commands_before_create = @pending_buffer_commands
           @in_flight = true
+          @awaiting_terminal = true
+        elsif buffer_command
+          @pending_buffer_commands += 1
         elsif type.to_s == "response.steer" &&
             (steer_parent = data[:previous_response_id]).is_a?(String) &&
             !steer_parent.empty?
-          pending = (@pending_steers[steer_parent] ||= {count: 0, outcomes: {}})
+          pending = (@pending_steers[steer_parent] ||= {count: 0, outcomes: {}, unanswered: 0, acknowledged: {}})
           pending[:count] += 1
+          pending[:unanswered] += 1
         end
 
         @session.send_event(data)
       rescue OpenAI::Errors::ResponsesClientEventError
-        @in_flight = false if type.to_s == "response.create"
+        @pending_buffer_commands -= 1 if buffer_command
+        if type.to_s == "response.create"
+          @pending_buffer_ids = nil
+          @in_flight = false
+          @awaiting_terminal = false
+        end
+
         if type.to_s == "response.steer" && pending
           pending[:count] -= 1
+          pending[:unanswered] -= 1
           @pending_steers.delete(steer_parent) if pending[:count].zero? && pending[:outcomes].empty?
         end
 
@@ -207,7 +234,7 @@ module OpenAI
             raise SessionError, "The Responses lane is detached." if @closed
 
             unless @queue.empty?
-              event, bytes, raw_command_sent = @queue.shift
+              event, bytes, raw_command_sent, buffer_error = @queue.shift
               @bytes -= bytes
               @session.consumed(bytes)
               if %w[response.steer.pending response.steer.failed].include?(event.type.to_s)
@@ -230,13 +257,17 @@ module OpenAI
               # Unregistered named streams remain available for raw inspection,
               # without changing the default lane's response state.
               if event.to_h[:stream_id] == @stream_id
+                return event if buffer_error == :command && (@in_flight || @response_id || @accumulator.error)
+
                 # Prior raw commands leave generic errors uncorrelated. Use the
                 # receipt-time snapshot, so later commands cannot change attribution.
-                if event.type.to_s == "error" &&
-                    @stream_id.nil? &&
-                    @in_flight &&
-                    event.to_h[:sequence_number].nil? &&
-                    raw_command_sent
+                if buffer_error == :ambiguous ||
+                    (event.type.to_s == "error" &&
+                      buffer_error.nil? &&
+                      @stream_id.nil? &&
+                      @in_flight &&
+                      event.to_h[:sequence_number].nil? &&
+                      raw_command_sent)
                   discard(RequestError.new(event))
                   @session.detach(self)
                   return event
@@ -253,7 +284,7 @@ module OpenAI
                   if event.type.to_s == "error"
                     @required_input.clear
                   else
-                    @required_input = required_input_keys(@accumulator.final_response&.output || [])
+                    @required_input = required_input_keys(@accumulator.final_response)
                     @response_id = event.response.id.dup.freeze
                   end
                 end
@@ -271,6 +302,100 @@ module OpenAI
         end
       end
 
+      # Keep only the IDs from the encoded create until response.created or rejection.
+      private def referenced_buffers(input)
+        ids = {}
+        return ids unless input.is_a?(Array)
+
+        input.each do |item|
+          next unless item.is_a?(Hash) && item[:content].is_a?(Array)
+
+          item[:content].each do |part|
+            next unless part.is_a?(Hash) && part[:type].to_s == "content_part_buffer_reference"
+
+            id = part[:buffer_id]
+            # An ID-less reference cannot be matched to a create rejection.
+            unless (id.is_a?(String) || id.is_a?(Symbol)) && !id.to_s.empty?
+              raise OpenAI::Errors::ResponsesClientEventError.new
+            end
+
+            ids[id.to_s] = true
+          end
+        end
+
+        ids
+      end
+
+      # Attribute replies on receipt, before a later send can change their meaning.
+      # A steer may fail validation before it receives an ID. Only release
+      # a reservation when the error can belong to a single parent.
+      private def classify_steer_error(event)
+        unanswered = @pending_steers.select { |_parent, pending| pending[:unanswered].positive? }
+        return if unanswered.empty?
+        return :competing if @awaiting_terminal || !unanswered.one? || event.to_h[:sequence_number]
+
+        error = error_fields(event.to_h[:error]) || {}
+        if error[:misalignment] || error[:code] == "buffer_not_found" || error_fields(error[:details])
+          return :competing
+        end
+
+        unless error[:param] == "previous_response_id" || (error[:param].nil? && @pending_buffer_commands.zero?)
+          return :competing
+        end
+
+        parent, pending = unanswered.first
+        pending[:unanswered] -= 1
+        pending[:count] -= 1
+        @pending_steers.delete(parent) if pending[:count].zero? && pending[:outcomes].empty?
+        :command
+      end
+
+      private def consume_buffer_reply(event, raw_command_sent)
+        kind = event.type.to_s
+        if kind == "error"
+          data = event.to_h
+          return unless data[:sequence_number].nil?
+
+          # A control can fail validation without any buffer metadata. Only
+          # controls sent before a pending create take priority over its rejection.
+          earlier = @pending_buffer_ids ? @buffer_commands_before_create : @pending_buffer_commands
+          error = error_fields(data[:error]) || {}
+          details = error_fields(error[:details])
+          param = error[:param]
+          buffer_context = details || param == "buffer_id" || error[:code] == "buffer_not_found"
+          if !buffer_context
+            return if earlier.zero? || error[:misalignment]
+
+            # A steer sent from any lane can fail on the default lane. Do not
+            # consume a buffer reply for an unrelated or ambiguous error.
+            buffer_field = param == "data" ||
+              param == "content" ||
+              (param.is_a?(String) && param.start_with?("content."))
+            unless buffer_field
+              return unless [nil, "type", "stream_id"].include?(param)
+              # Even an idle lane cannot safely carry an uncertain reservation
+              # into a new create. The next rejection might be swallowed.
+              return :ambiguous if @stream_id.nil? && raw_command_sent
+            end
+          elsif earlier.zero? && @pending_buffer_ids && !@pending_buffer_ids.empty?
+            id = details&.fetch(:buffer_id, nil)
+            return :create if !id.is_a?(String) || @pending_buffer_ids.key?(id)
+          end
+        elsif !%w[content_part_buffer.created content_part_buffer.appended content_part_buffer.deleted].include?(kind)
+          return
+        end
+
+        @pending_buffer_commands -= 1 if @pending_buffer_commands.positive?
+        @buffer_commands_before_create -= 1 if @buffer_commands_before_create.positive?
+        :command if kind == "error"
+      end
+
+      # Even an empty details object identifies a buffer error. Best-effort parsing
+      # can leave malformed metadata untouched, so keep it distinct from {}.
+      private def error_fields(value)
+        value.to_h if value.is_a?(Hash) || value.is_a?(OpenAI::Internal::Type::BaseModel)
+      end
+
       private def required_input_continuation?(data)
         return false unless data[:previous_response_id] == @response_id
 
@@ -279,6 +404,19 @@ module OpenAI
 
         keys = input.map do |item|
           return false unless item.is_a?(Hash)
+
+          case item[:type].to_s
+          when "video_metadata_call_output"
+            # Only hosted metadata can use a diagnostic or omit the frame rate.
+            output = item[:output]
+            return false unless output.is_a?(Hash)
+
+            fps = output[:source_fps]
+            return false unless (fps.is_a?(Integer) || fps.is_a?(Float)) && fps.finite? && fps.positive?
+          when "video_read_call_output"
+            return false unless item[:status].to_s == "completed"
+            return false unless item[:output].is_a?(String) || item[:output].is_a?(Hash)
+          end
 
           required_input_key(item)
         end
@@ -296,8 +434,10 @@ module OpenAI
             "shell_call_output",
             "apply_patch_call_output"
           data[:call_id]
-        when "tool_search_output"
+        when "tool_search_output", "video_read_call_output"
           data[:call_id] if data[:execution].to_s == "client"
+        when "video_metadata_call_output"
+          data[:call_id] if data.fetch(:execution, "client").to_s == "client"
         when "mcp_approval_response"
           data[:approval_request_id]
         end
@@ -305,7 +445,20 @@ module OpenAI
         [type, id] if id.is_a?(String) && !id.empty?
       end
 
-      private def required_input_keys(items)
+      private def client_video_read?(call, tools)
+        return false unless call[:status].to_s == "completed"
+        return call[:execution].to_s == "client" if call.key?(:execution)
+
+        # Without execution, require both a local ID and an unambiguous client tool.
+        id = call[:video_id]
+        return false unless id.is_a?(String) && !id.empty? && call[:file_id].nil?
+
+        reads = tools.select { |tool| tool.to_h[:type].to_s == "video_read" }
+        reads.one? && reads.first.to_h[:execution].to_s == "client"
+      end
+
+      private def required_input_keys(response)
+        items = response&.output || []
         required = {}
         items.each do |item|
           data = item.to_h
@@ -319,6 +472,10 @@ module OpenAI
             "shell_call_output" if data[:environment].to_h[:type].to_s == "local"
           when "tool_search_call"
             "tool_search_output" if data[:execution].to_s == "client"
+          when "video_metadata_call"
+            "video_metadata_call_output" if data[:execution].to_s == "client"
+          when "video_read_call"
+            "video_read_call_output" if client_video_read?(data, response.tools || [])
           when "mcp_approval_request"
             "mcp_approval_response"
           end
@@ -362,7 +519,27 @@ module OpenAI
           raise BufferError, "The Responses lane exceeded its buffered event budget."
         end
 
-        @queue << [event, bytes, raw_command_sent]
+        buffer_error = nil
+        if event.to_h[:stream_id] == @stream_id
+          if !raw_command_sent && @stream_id.nil? && event.type.to_s == "error"
+            # Preserve attribution while queued. A later create must not
+            # consume this rejection as its own terminal error.
+            steer_error = classify_steer_error(event)
+            raw_command_sent = steer_error == :competing
+            buffer_error = :command if steer_error == :command
+          end
+
+          buffer_error ||= consume_buffer_reply(event, raw_command_sent)
+          if buffer_error != :command &&
+              %w[response.created response.completed response.failed response.incomplete error].include?(
+                event.type.to_s
+              )
+            @pending_buffer_ids = nil
+            @awaiting_terminal = event.type.to_s == "response.created"
+          end
+        end
+
+        @queue << [event, bytes, raw_command_sent, buffer_error]
         @bytes += bytes
         @changed.signal
         true
@@ -374,6 +551,7 @@ module OpenAI
 
         @closed = true
         @detached_error = error
+        @pending_buffer_ids = nil
         @queue.each { |_event, bytes| @session.consumed(bytes) }
         @queue.clear
         @bytes = 0
@@ -565,7 +743,9 @@ module OpenAI
         assert_owner!
         check_reader!
         prior_raw_command_sent = @raw_command_sent
-        @raw_command_sent = true unless event[:type].to_s == "response.create"
+        type = event[:type].to_s
+        tracked = type == "response.steer" && @pending_steers.key?(event[:previous_response_id])
+        @raw_command_sent = true unless tracked || type == "response.create" || BUFFER_COMMANDS.include?(type)
         @connection.send_event(event)
       rescue OpenAI::Errors::ResponsesClientEventError
         @raw_command_sent = prior_raw_command_sent
@@ -603,8 +783,30 @@ module OpenAI
         value.discard
       end
 
+      # Acknowledgements follow the parent across lanes. Classify them on
+      # receipt, even before the consumer reads that lane's response.
+      private def acknowledge_steer(steer)
+        return unless steer.is_a?(Hash) || steer.is_a?(OpenAI::Internal::Type::BaseModel)
+
+        submission = steer.to_h
+        pending = @pending_steers[submission[:previous_response_id]]
+        return unless pending && pending[:unanswered].positive?
+
+        # A failure after acceptance has the same ID. It cannot acknowledge
+        # another steer submitted to the same parent.
+        id = submission[:id]
+        return if pending[:acknowledged].key?(id)
+
+        pending[:unanswered] -= 1
+        pending[:acknowledged][id] = true if id
+      end
+
       private def dispatch(event)
         data = event.to_h
+        if %w[response.steer.accepted response.steer.failed response.steer.pending].include?(event.type.to_s)
+          acknowledge_steer(data[:steer])
+        end
+
         value = @lanes.fetch(data[:stream_id], @lanes[nil])
         return unless value
 

@@ -24,6 +24,10 @@ module OpenAI
             OpenAI::Responses::ResponseItem::AdditionalTools,
             OpenAI::Responses::ResponseConfigurationUpdateItem,
             OpenAI::Responses::ResponseReasoningItem,
+            OpenAI::Responses::ResponseReasoningDeadline,
+            OpenAI::Responses::ResponseCurrentTimeReminder,
+            OpenAI::Responses::ResponseClockCall,
+            OpenAI::Responses::ResponseClockCallOutput,
             OpenAI::Responses::ResponseItem::Program,
             OpenAI::Responses::ResponseItem::ProgramOutput,
             OpenAI::Responses::ResponseCompactionItem,
@@ -40,7 +44,11 @@ module OpenAI
             OpenAI::Responses::ResponseItem::McpApprovalResponse,
             OpenAI::Responses::ResponseItem::McpCall,
             OpenAI::Responses::ResponseCustomToolCallItem,
-            OpenAI::Responses::ResponseCustomToolCallOutputItem
+            OpenAI::Responses::ResponseCustomToolCallOutputItem,
+            OpenAI::Responses::ResponseVideoMetadataCall,
+            OpenAI::Responses::ResponseVideoReadCall,
+            OpenAI::Responses::ResponseVideoMetadataCallOutput,
+            OpenAI::Responses::ResponseVideoReadCallOutput
           )
         end
 
@@ -61,7 +69,7 @@ module OpenAI
           attr_accessor :role
 
           # The additional tool definitions made available at this item.
-          sig { returns(T::Array[OpenAI::Responses::Tool::Variants]) }
+          sig { returns(T::Array[OpenAI::Responses::ReplayTool::Variants]) }
           attr_accessor :tools
 
           # The type of the item. Always `additional_tools`.
@@ -122,7 +130,7 @@ module OpenAI
               {
                 id: String,
                 role: OpenAI::Responses::ResponseItem::AdditionalTools::Role::TaggedSymbol,
-                tools: T::Array[OpenAI::Responses::Tool::Variants],
+                tools: T::Array[OpenAI::Responses::ReplayTool::Variants],
                 type: Symbol
               }
             )

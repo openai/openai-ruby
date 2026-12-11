@@ -15,7 +15,7 @@ module OpenAI
             ?text: OpenAI::Beta::Responses::InputTokenCountParams::Text?,
             ?tool_choice: (OpenAI::Models::Beta::Responses::InputTokenCountParams::tool_choice
             | { type: :programmatic_tool_calling })?,
-            ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
+            ?tools: ::Array[OpenAI::Models::Beta::beta_response_context_tool]?,
             ?truncation: OpenAI::Models::Beta::Responses::InputTokenCountParams::truncation,
             ?betas: ::Array[OpenAI::Models::Beta::Responses::InputTokenCountParams::beta],
             ?request_options: OpenAI::request_opts

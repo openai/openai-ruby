@@ -659,7 +659,7 @@ module OpenAI
           attr_accessor :role
 
           # The additional tool definitions made available at this item.
-          sig { returns(T::Array[OpenAI::Responses::Tool::Variants]) }
+          sig { returns(T::Array[OpenAI::Responses::ReplayTool::Variants]) }
           attr_accessor :tools
 
           # The type of the item. Always `additional_tools`.
@@ -720,7 +720,7 @@ module OpenAI
               {
                 id: String,
                 role: OpenAI::Conversations::ConversationItem::AdditionalTools::Role::TaggedSymbol,
-                tools: T::Array[OpenAI::Responses::Tool::Variants],
+                tools: T::Array[OpenAI::Responses::ReplayTool::Variants],
                 type: Symbol
               }
             )

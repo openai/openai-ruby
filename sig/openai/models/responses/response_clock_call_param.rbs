@@ -1,0 +1,24 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_clock_call_param =
+        { id: String, call_id: String, ?type: :clock_call }
+
+      class ResponseClockCallParam < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor type: :clock_call
+
+        def initialize: (
+          id: String,
+          call_id: String,
+          ?type: :clock_call
+        ) -> void
+
+        def to_hash: -> { id: String, call_id: String, ?type: :clock_call }
+      end
+    end
+  end
+end

@@ -1,0 +1,94 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoMetadataCall = Beta::BetaResponseVideoMetadataCall
+
+    module Beta
+      type beta_response_video_metadata_call =
+        {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoMetadataCall::execution,
+          ?type: :video_metadata_call,
+          ?agent: OpenAI::Beta::BetaResponseVideoMetadataCall::Agent,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+      class BetaResponseVideoMetadataCall < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Beta::BetaResponseVideoMetadataCall::execution
+
+        attr_accessor type: :video_metadata_call
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseVideoMetadataCall::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseVideoMetadataCall::Agent
+        ) -> OpenAI::Beta::BetaResponseVideoMetadataCall::Agent
+
+        # The uploaded video file ID for a server read.
+        attr_reader file_id: String?
+
+        # The uploaded video file ID for a server read.
+        def file_id=: (String) -> String
+
+        attr_reader video_id: String?
+
+        def video_id=: (String) -> String
+
+        # @param agent
+        #   The agent that produced this item.
+        # @param file_id
+        #   The uploaded video file ID for a server read.
+        def initialize: (
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoMetadataCall::execution,
+          ?agent: OpenAI::Beta::BetaResponseVideoMetadataCall::Agent,
+          ?file_id: String,
+          ?video_id: String,
+          ?type: :video_metadata_call
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoMetadataCall::execution,
+          ?type: :video_metadata_call,
+          ?agent: OpenAI::Beta::BetaResponseVideoMetadataCall::Agent,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoMetadataCall::execution]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+      end
+    end
+  end
+end

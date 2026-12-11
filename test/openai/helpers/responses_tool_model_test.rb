@@ -114,6 +114,35 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     end
   end
 
+  def test_compact_serializes_model_parameters_without_modifying_the_tool
+    [
+      [@client.responses, OpenAI::Responses::FunctionTool, "http://localhost/responses/compact"],
+      [@client.beta.responses, OpenAI::Beta::BetaFunctionTool, "http://localhost/responses/compact?beta=true"]
+    ].each do |resource, tool_type, url|
+      stub_request(:post, url).to_return_json(status: 200, body: {id: "cmp_tool", output: []})
+      tools = [
+        {type: :function, name: "lookup", strict: false, parameters: ToolModel},
+        tool_type.new(name: "lookup", strict: false, parameters: ToolModel)
+      ]
+      tools.each do |tool|
+        resource.compact(model: "test", input: "hi", tools: [tool])
+        assert_same(ToolModel, tool[:parameters])
+      end
+
+      assert_requested(:post, url, times: tools.length) do |request|
+        assert_equal(
+          {
+            "type" => "function",
+            "name" => "lookup",
+            "strict" => false,
+            "parameters" => JSON.parse(JSON.generate(ToolModel.to_json_schema))
+          },
+          JSON.parse(request.body).fetch("tools").fetch(0)
+        )
+      end
+    end
+  end
+
   def test_stream_serializes_flat_function_tools_and_hydrates_arguments
     function_call = {
       type: "function_call",

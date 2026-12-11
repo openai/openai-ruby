@@ -15,6 +15,9 @@ module OpenAI
             OpenAI::Responses::ResponseSteerAcceptedEvent,
             OpenAI::Responses::ResponseSteerPendingEvent,
             OpenAI::Responses::ResponseSteerFailedEvent,
+            OpenAI::Responses::ResponseContentPartBufferCreatedEvent,
+            OpenAI::Responses::ResponseContentPartBufferAppendedEvent,
+            OpenAI::Responses::ResponseContentPartBufferDeletedEvent,
             OpenAI::Responses::ResponsesServerEvent::ResponseAudioWsDelta,
             OpenAI::Responses::ResponsesServerEvent::ResponseAudioWsDone,
             OpenAI::Responses::ResponsesServerEvent::ResponseAudioTranscriptWsDelta,
@@ -1995,6 +1998,10 @@ module OpenAI
                 OpenAI::Responses::ResponseComputerToolCall::OrHash,
                 OpenAI::Responses::ResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Responses::ResponseReasoningItem::OrHash,
+                OpenAI::Responses::ResponseReasoningDeadline::OrHash,
+                OpenAI::Responses::ResponseCurrentTimeReminder::OrHash,
+                OpenAI::Responses::ResponseClockCall::OrHash,
+                OpenAI::Responses::ResponseClockCallOutput::OrHash,
                 OpenAI::Responses::ResponseOutputItem::Program::OrHash,
                 OpenAI::Responses::ResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Responses::ResponseToolSearchCall::OrHash,
@@ -2014,7 +2021,11 @@ module OpenAI
                 OpenAI::Responses::ResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Responses::ResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Responses::ResponseCustomToolCall::OrHash,
-                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Responses::ResponseVideoReadCall::OrHash,
+                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
               ),
 
               output_index: Integer,
@@ -2096,6 +2107,10 @@ module OpenAI
                 OpenAI::Responses::ResponseComputerToolCall::OrHash,
                 OpenAI::Responses::ResponseComputerToolCallOutputItem::OrHash,
                 OpenAI::Responses::ResponseReasoningItem::OrHash,
+                OpenAI::Responses::ResponseReasoningDeadline::OrHash,
+                OpenAI::Responses::ResponseCurrentTimeReminder::OrHash,
+                OpenAI::Responses::ResponseClockCall::OrHash,
+                OpenAI::Responses::ResponseClockCallOutput::OrHash,
                 OpenAI::Responses::ResponseOutputItem::Program::OrHash,
                 OpenAI::Responses::ResponseOutputItem::ProgramOutput::OrHash,
                 OpenAI::Responses::ResponseToolSearchCall::OrHash,
@@ -2115,7 +2130,11 @@ module OpenAI
                 OpenAI::Responses::ResponseOutputItem::McpApprovalRequest::OrHash,
                 OpenAI::Responses::ResponseOutputItem::McpApprovalResponse::OrHash,
                 OpenAI::Responses::ResponseCustomToolCall::OrHash,
-                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash
+                OpenAI::Responses::ResponseCustomToolCallOutputItem::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
+                OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
+                OpenAI::Responses::ResponseVideoReadCall::OrHash,
+                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
               ),
 
               output_index: Integer,
@@ -4424,7 +4443,7 @@ module OpenAI
           attr_writer :status
 
           # The WebSocket lane that emitted this event. This field is present when the
-          # originating `response.create` event supplied a `stream_id`.
+          # originating client event supplied a `stream_id`.
           sig { returns(T.nilable(String)) }
           attr_reader :stream_id
 
@@ -4459,7 +4478,7 @@ module OpenAI
             status: nil,
 
             # The WebSocket lane that emitted this event. This field is present when the
-            # originating `response.create` event supplied a `stream_id`.
+            # originating client event supplied a `stream_id`.
             stream_id: nil,
 
             # The type of the event. Always `error`.
@@ -4506,6 +4525,15 @@ module OpenAI
             sig { returns(String) }
             attr_accessor :type
 
+            # Optional context for a content buffer error.
+            sig { returns(T.nilable(OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details)) }
+            attr_reader :details
+
+            sig {
+              params(details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details::OrHash).void
+            }
+            attr_writer :details
+
             # The response headers that were emitted with the error, if any.
             sig { returns(T.nilable(T::Hash[Symbol, String])) }
             attr_reader :headers
@@ -4536,6 +4564,8 @@ module OpenAI
 
                 type: String,
 
+                details: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details::OrHash,
+
                 headers: T::Hash[Symbol, String],
 
                 misalignment: OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Misalignment::OrHash
@@ -4556,6 +4586,9 @@ module OpenAI
               # The error type that was emitted.
               type:,
 
+              # Optional context for a content buffer error.
+              details: nil,
+
               # The response headers that were emitted with the error, if any.
               headers: nil,
 
@@ -4570,12 +4603,66 @@ module OpenAI
                   message: String,
                   param: T.nilable(String),
                   type: String,
+                  details: T.nilable(OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details),
                   headers: T.nilable(T::Hash[Symbol, String]),
                   misalignment: T.nilable(OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Misalignment)
                 }
               )
             end
             def to_hash
+            end
+
+            class Details < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Responses::ResponsesServerEvent::ResponseWsError::Error::Details,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The affected buffer, when known.
+              sig { returns(T.nilable(String)) }
+              attr_reader :buffer_id
+
+              sig { params(buffer_id: String).void }
+              attr_writer :buffer_id
+
+              # Unix expiration timestamp, present only if the buffer remains live.
+              sig { returns(T.nilable(Integer)) }
+              attr_reader :expires_at
+
+              sig { params(expires_at: Integer).void }
+              attr_writer :expires_at
+
+              # Optional context for a content buffer error.
+              sig do
+                params(
+
+                  buffer_id: String,
+
+                  expires_at: Integer
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The affected buffer, when known.
+                buffer_id: nil,
+
+                # Unix expiration timestamp, present only if the buffer remains live.
+
+                expires_at: nil
+              )
+              end
+
+              sig do
+                override.returns(
+                  {buffer_id: T.nilable(String), expires_at: T.nilable(Integer)}
+                )
+              end
+              def to_hash
+              end
+
             end
 
             class Misalignment < OpenAI::Internal::Type::BaseModel

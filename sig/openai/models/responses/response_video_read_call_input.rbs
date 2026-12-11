@@ -1,0 +1,108 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_read_call_input =
+        {
+          id: String,
+          call_id: String,
+          end_seconds: Float,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallInput::execution,
+          modalities: ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::modality],
+          start_seconds: Float,
+          ?status: :completed,
+          ?type: :video_read_call,
+          ?compression: Float?,
+          ?file_id: String?,
+          ?frames: OpenAI::Responses::ResponseVideoFrameOptions?,
+          ?video_id: String?
+        }
+
+      class ResponseVideoReadCallInput < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor end_seconds: Float
+
+        attr_accessor execution: OpenAI::Models::Responses::ResponseVideoReadCallInput::execution
+
+        attr_accessor modalities: ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::modality]
+
+        attr_accessor start_seconds: Float
+
+        attr_accessor status: :completed
+
+        attr_accessor type: :video_read_call
+
+        attr_accessor compression: Float?
+
+        # The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+        attr_accessor file_id: String?
+
+        # Frame sampling, resizing, and crop options for a video read.
+        attr_accessor frames: OpenAI::Responses::ResponseVideoFrameOptions?
+
+        # The client video ID, 1 to 64 UTF-8 bytes.
+        attr_accessor video_id: String?
+
+        # @param file_id
+        #   The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+        # @param frames
+        #   Frame sampling, resizing, and crop options for a video read.
+        # @param video_id
+        #   The client video ID, 1 to 64 UTF-8 bytes.
+        def initialize: (
+          id: String,
+          call_id: String,
+          end_seconds: Float,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallInput::execution,
+          modalities: ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::modality],
+          start_seconds: Float,
+          ?compression: Float?,
+          ?file_id: String?,
+          ?frames: OpenAI::Responses::ResponseVideoFrameOptions?,
+          ?video_id: String?,
+          ?status: :completed,
+          ?type: :video_read_call
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          end_seconds: Float,
+          execution: OpenAI::Models::Responses::ResponseVideoReadCallInput::execution,
+          modalities: ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::modality],
+          start_seconds: Float,
+          ?status: :completed,
+          ?type: :video_read_call,
+          ?compression: Float?,
+          ?file_id: String?,
+          ?frames: OpenAI::Responses::ResponseVideoFrameOptions?,
+          ?video_id: String?
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::execution]
+        end
+
+        type modality = :frames | :audio
+
+        module Modality
+          extend OpenAI::Internal::Type::Enum
+
+          FRAMES: :frames
+          AUDIO: :audio
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoReadCallInput::modality]
+        end
+      end
+    end
+  end
+end

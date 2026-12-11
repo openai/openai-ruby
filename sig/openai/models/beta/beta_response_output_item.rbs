@@ -15,6 +15,10 @@ module OpenAI
         | OpenAI::Beta::BetaResponseComputerToolCall
         | OpenAI::Beta::BetaResponseComputerToolCallOutputItem
         | OpenAI::Beta::BetaResponseReasoningItem
+        | OpenAI::Beta::BetaResponseReasoningDeadline
+        | OpenAI::Beta::BetaResponseCurrentTimeReminder
+        | OpenAI::Beta::BetaResponseClockCall
+        | OpenAI::Beta::BetaResponseClockCallOutput
         | OpenAI::Beta::BetaResponseOutputItem::Program
         | OpenAI::Beta::BetaResponseOutputItem::ProgramOutput
         | OpenAI::Beta::BetaResponseToolSearchCall
@@ -35,6 +39,10 @@ module OpenAI
         | OpenAI::Beta::BetaResponseOutputItem::McpApprovalResponse
         | OpenAI::Beta::BetaResponseCustomToolCall
         | OpenAI::Beta::BetaResponseCustomToolCallOutputItem
+        | OpenAI::Beta::BetaResponseVideoMetadataCall
+        | OpenAI::Beta::BetaResponseVideoMetadataCallOutput
+        | OpenAI::Beta::BetaResponseVideoReadCall
+        | OpenAI::Beta::BetaResponseVideoReadCallOutput
 
       module BetaResponseOutputItem
         extend OpenAI::Internal::Type::Union
@@ -701,7 +709,7 @@ module OpenAI
           {
             id: String,
             role: OpenAI::Models::Beta::BetaResponseOutputItem::AdditionalTools::role,
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?type: :additional_tools,
             ?agent: OpenAI::Beta::BetaResponseOutputItem::AdditionalTools::Agent
           }
@@ -714,7 +722,7 @@ module OpenAI
           attr_accessor role: OpenAI::Models::Beta::BetaResponseOutputItem::AdditionalTools::role
 
           # The additional tool definitions made available at this item.
-          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_tool]
+          attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_replay_tool]
 
           # The type of the item. Always `additional_tools`.
           attr_accessor type: :additional_tools
@@ -740,7 +748,7 @@ module OpenAI
           def initialize: (
             id: String,
             role: OpenAI::Models::Beta::BetaResponseOutputItem::AdditionalTools::role,
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?agent: OpenAI::Beta::BetaResponseOutputItem::AdditionalTools::Agent,
             ?type: :additional_tools
           ) -> void
@@ -748,7 +756,7 @@ module OpenAI
           def to_hash: -> {
             id: String,
             role: OpenAI::Models::Beta::BetaResponseOutputItem::AdditionalTools::role,
-            tools: ::Array[OpenAI::Models::Beta::beta_tool],
+            tools: ::Array[OpenAI::Models::Beta::beta_replay_tool],
             ?type: :additional_tools,
             ?agent: OpenAI::Beta::BetaResponseOutputItem::AdditionalTools::Agent
           }

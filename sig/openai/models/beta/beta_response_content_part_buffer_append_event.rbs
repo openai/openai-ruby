@@ -1,0 +1,51 @@
+module OpenAI
+  module Models
+    class BetaResponseContentPartBufferAppendEvent = Beta::BetaResponseContentPartBufferAppendEvent
+
+    module Beta
+      type beta_response_content_part_buffer_append_event =
+        {
+          buffer_id: String,
+          data: String,
+          ?type: :"content_part_buffer.append",
+          ?stream_id: String
+        }
+
+      class BetaResponseContentPartBufferAppendEvent < OpenAI::Internal::Type::BaseModel
+        # The buffer identifier, scoped to this WebSocket connection and lane.
+        attr_accessor buffer_id: String
+
+        # Independently encoded standard base64 audio bytes, without a data URL prefix.
+        attr_accessor data: String
+
+        attr_accessor type: :"content_part_buffer.append"
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        attr_reader stream_id: String?
+
+        # The WebSocket lane. Omit this field to use the default lane.
+        def stream_id=: (String) -> String
+
+        # @param buffer_id
+        #   The buffer identifier, scoped to this WebSocket connection and lane.
+        # @param data
+        #   Independently encoded standard base64 audio bytes, without a data URL prefix.
+        # @param stream_id
+        #   The WebSocket lane. Omit this field to use the default lane.
+        def initialize: (
+          buffer_id: String,
+          data: String,
+          ?stream_id: String,
+          ?type: :"content_part_buffer.append"
+        ) -> void
+
+        def to_hash: -> {
+          buffer_id: String,
+          data: String,
+          ?type: :"content_part_buffer.append",
+          ?stream_id: String
+        }
+      end
+    end
+  end
+end

@@ -9,6 +9,9 @@ module OpenAI
 
         discriminator :type
 
+        # A message input to the model with a role indicating instruction following
+        # hierarchy. Instructions given with the `developer` or `system` role take
+        # precedence over instructions given with the `user` role.
         variant :message, -> { OpenAI::Beta::BetaResponseInputMessageItem }
 
         # An output message from the model.
@@ -55,6 +58,18 @@ module OpenAI
         # for subsequent turns of a conversation if you are manually
         # [managing context](https://developers.openai.com/api/docs/guides/conversation-state).
         variant :reasoning, -> { OpenAI::Beta::BetaResponseReasoningItem }
+
+        # The UTC deadline for the current turn of persistent reasoning.
+        variant :reasoning_deadline, -> { OpenAI::Beta::BetaResponseReasoningDeadline }
+
+        # A reminder of the current UTC time that the server supplied to the model.
+        variant :current_time_reminder, -> { OpenAI::Beta::BetaResponseCurrentTimeReminder }
+
+        # A call to the hosted clock. The server provides the result automatically.
+        variant :clock_call, -> { OpenAI::Beta::BetaResponseClockCall }
+
+        # The UTC time returned by the hosted clock for the matching `call_id`.
+        variant :clock_call_output, -> { OpenAI::Beta::BetaResponseClockCallOutput }
 
         variant :program, -> { OpenAI::Beta::BetaResponseItem::Program }
 
@@ -104,6 +119,18 @@ module OpenAI
 
         # The output of a custom tool call from your code, being sent back to the model.
         variant :custom_tool_call_output, -> { OpenAI::Beta::BetaResponseCustomToolCallOutputItem }
+
+        # A request to return the source video's metadata.
+        variant :video_metadata_call, -> { OpenAI::Beta::BetaResponseVideoMetadataCall }
+
+        # A request to read an interval of video.
+        variant :video_read_call, -> { OpenAI::Beta::BetaResponseVideoReadCall }
+
+        # Metadata returned in response to a video call.
+        variant :video_metadata_call_output, -> { OpenAI::Beta::BetaResponseVideoMetadataCallOutput }
+
+        # Frames, audio, or a diagnostic returned in response to a video read call.
+        variant :video_read_call_output, -> { OpenAI::Beta::BetaResponseVideoReadCallOutput }
 
         class AgentMessage < OpenAI::Internal::Type::BaseModel
           # @!attribute id
@@ -630,7 +657,7 @@ module OpenAI
           #   The additional tool definitions made available at this item.
           #
           #   @return [Array<OpenAI::Models::Beta::BetaFunctionTool, OpenAI::Models::Beta::BetaFileSearchTool, OpenAI::Models::Beta::BetaComputerTool, OpenAI::Models::Beta::BetaComputerUsePreviewTool, OpenAI::Models::Beta::BetaTool::Mcp, OpenAI::Models::Beta::BetaTool::CodeInterpreter, OpenAI::Models::Beta::BetaTool::ProgrammaticToolCalling, OpenAI::Models::Beta::BetaTool::ImageGeneration, OpenAI::Models::Beta::BetaTool::LocalShell, OpenAI::Models::Beta::BetaFunctionShellTool, OpenAI::Models::Beta::BetaCustomTool, OpenAI::Models::Beta::BetaNamespaceTool, OpenAI::Models::Beta::BetaToolSearchTool, OpenAI::Models::Beta::BetaApplyPatchTool, OpenAI::Models::Beta::BetaWebSearchTool, OpenAI::Models::Beta::BetaWebSearchPreviewTool>]
-          required :tools, -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaTool] }
+          required :tools, -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaReplayTool] }
 
           # @!attribute type
           #   The type of the item. Always `additional_tools`.
@@ -1880,7 +1907,7 @@ module OpenAI
         end
 
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Beta::BetaResponseInputMessageItem, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCallOutputItem, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCallItem, OpenAI::Models::Beta::BetaResponseFunctionToolCallOutputItem, OpenAI::Models::Beta::BetaResponseItem::AgentMessage, OpenAI::Models::Beta::BetaResponseItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItem, OpenAI::Models::Beta::BetaResponseItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseItem::Program, OpenAI::Models::Beta::BetaResponseItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseCompactionItem, OpenAI::Models::Beta::BetaResponseItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseFunctionShellToolCall, OpenAI::Models::Beta::BetaResponseFunctionShellToolCallOutput, OpenAI::Models::Beta::BetaResponseApplyPatchToolCall, OpenAI::Models::Beta::BetaResponseApplyPatchToolCallOutput, OpenAI::Models::Beta::BetaResponseItem::McpListTools, OpenAI::Models::Beta::BetaResponseItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallItem, OpenAI::Models::Beta::BetaResponseCustomToolCallOutputItem)]
+        #   @return [Array(OpenAI::Models::Beta::BetaResponseInputMessageItem, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCallOutputItem, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCallItem, OpenAI::Models::Beta::BetaResponseFunctionToolCallOutputItem, OpenAI::Models::Beta::BetaResponseItem::AgentMessage, OpenAI::Models::Beta::BetaResponseItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItem, OpenAI::Models::Beta::BetaResponseItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadline, OpenAI::Models::Beta::BetaResponseCurrentTimeReminder, OpenAI::Models::Beta::BetaResponseClockCall, OpenAI::Models::Beta::BetaResponseClockCallOutput, OpenAI::Models::Beta::BetaResponseItem::Program, OpenAI::Models::Beta::BetaResponseItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseCompactionItem, OpenAI::Models::Beta::BetaResponseItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseFunctionShellToolCall, OpenAI::Models::Beta::BetaResponseFunctionShellToolCallOutput, OpenAI::Models::Beta::BetaResponseApplyPatchToolCall, OpenAI::Models::Beta::BetaResponseApplyPatchToolCallOutput, OpenAI::Models::Beta::BetaResponseItem::McpListTools, OpenAI::Models::Beta::BetaResponseItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallItem, OpenAI::Models::Beta::BetaResponseCustomToolCallOutputItem, OpenAI::Models::Beta::BetaResponseVideoMetadataCall, OpenAI::Models::Beta::BetaResponseVideoReadCall, OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutput, OpenAI::Models::Beta::BetaResponseVideoReadCallOutput)]
       end
     end
 

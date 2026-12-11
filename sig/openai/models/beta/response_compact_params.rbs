@@ -11,8 +11,10 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Beta::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Beta::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Beta::ResponseCompactParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
           ?betas: ::Array[OpenAI::Models::Beta::ResponseCompactParams::beta],
           ?request_options: OpenAI::request_opts
         }
@@ -21,7 +23,7 @@ module OpenAI
         extend OpenAI::Internal::Type::RequestParameters::Converter
         include OpenAI::Internal::Type::RequestParameters
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -36,7 +38,7 @@ module OpenAI
           OpenAI::Beta::ResponseCompactParams::Image
         ) -> OpenAI::Beta::ResponseCompactParams::Image
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         attr_accessor input: OpenAI::Models::Beta::ResponseCompactParams::input?
 
         # A system (or developer) message inserted into the model's context. When used
@@ -68,6 +70,9 @@ module OpenAI
         # How long to retain a prompt cache entry created by this request.
         attr_accessor prompt_cache_retention: OpenAI::Models::Beta::ResponseCompactParams::prompt_cache_retention?
 
+        # Configuration options for reasoning behavior.
+        attr_accessor reasoning: OpenAI::Beta::ResponseCompactParams::Reasoning?
+
         # A stable identifier used for safety monitoring and abuse detection.
         attr_accessor safety_identifier: String?
 
@@ -89,6 +94,9 @@ module OpenAI
         # the parameter.
         attr_accessor service_tier: OpenAI::Models::Beta::ResponseCompactParams::service_tier?
 
+        # A list of tools that the model may call while generating the response.
+        attr_accessor tools: ::Array[OpenAI::Models::Beta::beta_tool]?
+
         attr_reader betas: ::Array[OpenAI::Models::Beta::ResponseCompactParams::beta]?
 
         def betas=: (
@@ -96,7 +104,7 @@ module OpenAI
         ) -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::beta]
 
         # @param model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -104,7 +112,7 @@ module OpenAI
         # @param image
         #   Request level image options.
         # @param input
-        #   Text, image, or file inputs to the model, used to generate a response
+        #   The input items to compact.
         # @param instructions
         #   A system (or developer) message inserted into the model's context. When used
         #   along with `previous_response_id`, the instructions from a previous response
@@ -129,6 +137,8 @@ module OpenAI
         #   for current details.
         # @param prompt_cache_retention
         #   How long to retain a prompt cache entry created by this request.
+        # @param reasoning
+        #   Configuration options for reasoning behavior.
         # @param safety_identifier
         #   A stable identifier used for safety monitoring and abuse detection.
         # @param service_tier
@@ -148,6 +158,8 @@ module OpenAI
         #   include the `service_tier` value based on the processing mode actually used to
         #   serve the request. This response value may be different from the value set in
         #   the parameter.
+        # @param tools
+        #   A list of tools that the model may call while generating the response.
         def initialize: (
           model: OpenAI::Models::Beta::ResponseCompactParams::model?,
           ?image: OpenAI::Beta::ResponseCompactParams::Image,
@@ -157,8 +169,10 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Beta::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Beta::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Beta::ResponseCompactParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
           ?betas: ::Array[OpenAI::Models::Beta::ResponseCompactParams::beta],
           ?request_options: OpenAI::request_opts
         ) -> void
@@ -172,8 +186,10 @@ module OpenAI
           ?prompt_cache_key: String?,
           ?prompt_cache_options: OpenAI::Beta::ResponseCompactParams::PromptCacheOptions?,
           ?prompt_cache_retention: OpenAI::Models::Beta::ResponseCompactParams::prompt_cache_retention?,
+          ?reasoning: OpenAI::Beta::ResponseCompactParams::Reasoning?,
           ?safety_identifier: String?,
           ?service_tier: OpenAI::Models::Beta::ResponseCompactParams::service_tier?,
+          ?tools: ::Array[OpenAI::Models::Beta::beta_tool]?,
           ?betas: ::Array[OpenAI::Models::Beta::ResponseCompactParams::beta],
           ?request_options: OpenAI::RequestOptions
         }
@@ -181,6 +197,7 @@ module OpenAI
         type model =
           :"gpt-6-astra"
           | :"gpt-6.2-astra"
+          | :"gpt-6.3-astra"
           | :"gpt-6.1-sol"
           | :"gpt-6.2-sol"
           | :"gpt-6.1-terra"
@@ -295,6 +312,9 @@ module OpenAI
           | :"gpt-6.1-sol-healthcare"
           | :"gpt-6.2-astra-healthcare"
           | :"gpt-6.2-sol-healthcare"
+          | :"gpt-6.3-astra-healthcare"
+          | :"gpt-6.1-terra-healthcare"
+          | :"gpt-6-luna-healthcare"
           | String
 
         module Model
@@ -304,6 +324,7 @@ module OpenAI
 
           GPT_6_ASTRA: :"gpt-6-astra"
           GPT_6_2_ASTRA: :"gpt-6.2-astra"
+          GPT_6_3_ASTRA: :"gpt-6.3-astra"
           GPT_6_1_SOL: :"gpt-6.1-sol"
           GPT_6_2_SOL: :"gpt-6.2-sol"
           GPT_6_1_TERRA: :"gpt-6.1-terra"
@@ -418,6 +439,9 @@ module OpenAI
           GPT_6_1_SOL_HEALTHCARE: :"gpt-6.1-sol-healthcare"
           GPT_6_2_ASTRA_HEALTHCARE: :"gpt-6.2-astra-healthcare"
           GPT_6_2_SOL_HEALTHCARE: :"gpt-6.2-sol-healthcare"
+          GPT_6_3_ASTRA_HEALTHCARE: :"gpt-6.3-astra-healthcare"
+          GPT_6_1_TERRA_HEALTHCARE: :"gpt-6.1-terra-healthcare"
+          GPT_6_LUNA_HEALTHCARE: :"gpt-6-luna-healthcare"
         end
 
         type image =
@@ -473,14 +497,16 @@ module OpenAI
         end
 
         type input =
-          String | ::Array[OpenAI::Models::Beta::beta_response_input_item]
+          String
+          | OpenAI::Models::Beta::beta_response_input
+          | ::Array[OpenAI::Models::Beta::beta_response_media_input_item]
 
         module Input
           extend OpenAI::Internal::Type::Union
 
           def self?.variants: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::input]
 
-          BetaResponseInputItemArray: OpenAI::Internal::Type::Converter
+          BetaResponseMediaInputItemArray: OpenAI::Internal::Type::Converter
         end
 
         type prompt_cache_options =
@@ -572,6 +598,250 @@ module OpenAI
           PROMPT_CACHE_RETENTION_24H: :"24h"
 
           def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::prompt_cache_retention]
+        end
+
+        type reasoning =
+          {
+            ?context: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::context?,
+            ?effort: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental,
+            ?generate_summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::generate_summary?,
+            ?mode: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode,
+            ?summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::summary?
+          }
+
+        class Reasoning < OpenAI::Internal::Type::BaseModel
+          # Controls which reasoning items are rendered back to the model on later turns. If
+          # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          # model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          # When returned on a response, this is the effective reasoning context mode used
+          # for the response.
+          attr_accessor context: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::context?
+
+          # Constrains effort on reasoning for reasoning models. Currently supported values
+          # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          # reasoning effort can result in faster responses and fewer tokens used on
+          # reasoning in a response. Not all reasoning models support every value. See the
+          # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          # model-specific support.
+          attr_accessor effort: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::effort?
+
+          # Experimental reasoning capabilities.
+          attr_reader experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental?
+
+          # Experimental reasoning capabilities.
+          def experimental=: (
+            OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental
+          ) -> OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental
+
+          # **Deprecated:** use `summary` instead.
+          #
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          attr_accessor generate_summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::generate_summary?
+
+          # Controls the reasoning execution mode for the request.
+          #
+          # When returned on a response, this is the effective execution mode.
+          attr_reader mode: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode?
+
+          # Controls the reasoning execution mode for the request.
+          #
+          # When returned on a response, this is the effective execution mode.
+          def mode=: (
+            OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode
+          ) -> OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode
+
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          #
+          # `concise` is supported for `computer-use-preview` models and all reasoning
+          # models after `gpt-5`.
+          attr_accessor summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::summary?
+
+          # @param context
+          #   Controls which reasoning items are rendered back to the model on later turns. If
+          #   omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          #   model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          #   When returned on a response, this is the effective reasoning context mode used
+          #   for the response.
+          # @param effort
+          #   Constrains effort on reasoning for reasoning models. Currently supported values
+          #   are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          #   reasoning effort can result in faster responses and fewer tokens used on
+          #   reasoning in a response. Not all reasoning models support every value. See the
+          #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          #   model-specific support.
+          # @param experimental
+          #   Experimental reasoning capabilities.
+          # @param generate_summary
+          #   **Deprecated:** use `summary` instead.
+          #
+          #   A summary of the reasoning performed by the model. This can be useful for
+          #   debugging and understanding the model's reasoning process. One of `auto`,
+          #   `concise`, or `detailed`.
+          # @param mode
+          #   Controls the reasoning execution mode for the request.
+          #
+          #   When returned on a response, this is the effective execution mode.
+          # @param summary
+          #   A summary of the reasoning performed by the model. This can be useful for
+          #   debugging and understanding the model's reasoning process. One of `auto`,
+          #   `concise`, or `detailed`.
+          #
+          #   `concise` is supported for `computer-use-preview` models and all reasoning
+          #   models after `gpt-5`.
+          def initialize: (
+            ?context: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::context?,
+            ?effort: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental,
+            ?generate_summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::generate_summary?,
+            ?mode: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode,
+            ?summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::summary?
+          ) -> void
+
+          def to_hash: -> {
+            ?context: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::context?,
+            ?effort: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::effort?,
+            ?experimental: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental,
+            ?generate_summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::generate_summary?,
+            ?mode: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode,
+            ?summary: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::summary?
+          }
+
+          type context = :auto | :current_turn | :all_turns
+
+          module Context
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO: :auto
+            CURRENT_TURN: :current_turn
+            ALL_TURNS: :all_turns
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::context]
+          end
+
+          type effort =
+            :none | :minimal | :low | :medium | :high | :xhigh | :max
+
+          module Effort
+            extend OpenAI::Internal::Type::Enum
+
+            NONE: :none
+            MINIMAL: :minimal
+            LOW: :low
+            MEDIUM: :medium
+            HIGH: :high
+            XHIGH: :xhigh
+            MAX: :max
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::effort]
+          end
+
+          type experimental =
+            {
+              ?persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent
+            }
+
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            attr_reader persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent?
+
+            # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            # instructions keep the existing deadline. A new user turn after a final answer
+            # starts another 24 hours.
+            def persistent=: (
+              OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent
+            ) -> OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent
+
+            # @param persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            def initialize: (
+              ?persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent
+            ) -> void
+
+            def to_hash: -> {
+              ?persistent: OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent
+            }
+
+            type persistent =
+              {
+                deadline: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::deadline
+              }
+
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              attr_accessor deadline: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::deadline
+
+              # @param deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              def initialize: (
+                deadline: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::deadline
+              ) -> void
+
+              def to_hash: -> {
+                deadline: OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::deadline
+              }
+
+              type deadline = :"24h"
+
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H: :"24h"
+
+                def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::deadline]
+              end
+            end
+          end
+
+          type generate_summary = :auto | :concise | :detailed
+
+          module GenerateSummary
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO: :auto
+            CONCISE: :concise
+            DETAILED: :detailed
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::generate_summary]
+          end
+
+          type mode = String | :standard | :pro
+
+          module Mode
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::mode]
+
+            STANDARD: :standard
+            PRO: :pro
+          end
+
+          type summary = :auto | :concise | :detailed
+
+          module Summary
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO: :auto
+            CONCISE: :concise
+            DETAILED: :detailed
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::ResponseCompactParams::Reasoning::summary]
+          end
         end
 
         type service_tier = :auto | :default | :fast | :flex | :priority

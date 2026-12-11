@@ -9,7 +9,7 @@ module OpenAI
         include OpenAI::Internal::Type::RequestParameters
 
         # @!attribute model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -25,9 +25,9 @@ module OpenAI
         optional :image, -> { OpenAI::Beta::ResponseCompactParams::Image }
 
         # @!attribute input
-        #   Text, image, or file inputs to the model, used to generate a response
+        #   The input items to compact.
         #
-        #   @return [String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>, nil]
+        #   @return [String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>, Array<OpenAI::Models::Beta::BetaResponseMediaUserMessage, OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallInput, OpenAI::Models::Beta::BetaResponseVideoReadCallInput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutputInput, OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput>, nil]
         optional :input, union: -> { OpenAI::Beta::ResponseCompactParams::Input }, nil?: true
 
         # @!attribute instructions
@@ -88,6 +88,12 @@ module OpenAI
           nil?: true
         )
 
+        # @!attribute reasoning
+        #   Configuration options for reasoning behavior.
+        #
+        #   @return [OpenAI::Models::Beta::ResponseCompactParams::Reasoning, nil]
+        optional :reasoning, -> { OpenAI::Beta::ResponseCompactParams::Reasoning }, nil?: true
+
         # @!attribute safety_identifier
         #   A stable identifier used for safety monitoring and abuse detection.
         #
@@ -115,14 +121,20 @@ module OpenAI
         #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::ServiceTier, nil]
         optional :service_tier, enum: -> { OpenAI::Beta::ResponseCompactParams::ServiceTier }, nil?: true
 
+        # @!attribute tools
+        #   A list of tools that the model may call while generating the response.
+        #
+        #   @return [Array<OpenAI::Models::Beta::BetaFunctionTool, OpenAI::Models::Beta::BetaFileSearchTool, OpenAI::Models::Beta::BetaComputerTool, OpenAI::Models::Beta::BetaComputerUsePreviewTool, OpenAI::Models::Beta::BetaTool::Mcp, OpenAI::Models::Beta::BetaTool::CodeInterpreter, OpenAI::Models::Beta::BetaClockTool, OpenAI::Models::Beta::BetaTool::ProgrammaticToolCalling, OpenAI::Models::Beta::BetaTool::ImageGeneration, OpenAI::Models::Beta::BetaTool::LocalShell, OpenAI::Models::Beta::BetaFunctionShellTool, OpenAI::Models::Beta::BetaCustomTool, OpenAI::Models::Beta::BetaNamespaceTool, OpenAI::Models::Beta::BetaToolSearchTool, OpenAI::Models::Beta::BetaApplyPatchTool, OpenAI::Models::Beta::BetaResponseVideoReadTool, OpenAI::Models::Beta::BetaWebSearchTool, OpenAI::Models::Beta::BetaWebSearchPreviewTool>, nil]
+        optional :tools, -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaTool] }, nil?: true
+
         # @!attribute betas
         #
         #   @return [Array<Symbol, OpenAI::Models::Beta::ResponseCompactParams::Beta>, nil]
         optional :betas, -> { OpenAI::Internal::Type::ArrayOf[enum: OpenAI::Beta::ResponseCompactParams::Beta] }
 
-        # @!method initialize(model:, image: nil, input: nil, instructions: nil, previous_response_id: nil, prompt_cache_key: nil, prompt_cache_options: nil, prompt_cache_retention: nil, safety_identifier: nil, service_tier: nil, betas: nil, request_options: {})
+        # @!method initialize(model:, image: nil, input: nil, instructions: nil, previous_response_id: nil, prompt_cache_key: nil, prompt_cache_options: nil, prompt_cache_retention: nil, reasoning: nil, safety_identifier: nil, service_tier: nil, tools: nil, betas: nil, request_options: {})
         #   @param model [Symbol, String, OpenAI::Models::Beta::ResponseCompactParams::Model, nil]
-        #     Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #     Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #     wide range of models with different capabilities, performance characteristics,
         #     and price points. Refer to the
         #     [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -131,8 +143,8 @@ module OpenAI
         #   @param image [OpenAI::Models::Beta::ResponseCompactParams::Image]
         #     Request level image options.
         #
-        #   @param input [String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>, nil]
-        #     Text, image, or file inputs to the model, used to generate a response
+        #   @param input [String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>, Array<OpenAI::Models::Beta::BetaResponseMediaUserMessage, OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallInput, OpenAI::Models::Beta::BetaResponseVideoReadCallInput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutputInput, OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput>, nil]
+        #     The input items to compact.
         #
         #   @param instructions [String, nil]
         #     A system (or developer) message inserted into the model's context. When used
@@ -163,6 +175,9 @@ module OpenAI
         #   @param prompt_cache_retention [Symbol, OpenAI::Models::Beta::ResponseCompactParams::PromptCacheRetention, nil]
         #     How long to retain a prompt cache entry created by this request.
         #
+        #   @param reasoning [OpenAI::Models::Beta::ResponseCompactParams::Reasoning, nil]
+        #     Configuration options for reasoning behavior.
+        #
         #   @param safety_identifier [String, nil]
         #     A stable identifier used for safety monitoring and abuse detection.
         #
@@ -184,11 +199,14 @@ module OpenAI
         #     serve the request. This response value may be different from the value set in
         #     the parameter.
         #
+        #   @param tools [Array<OpenAI::Models::Beta::BetaFunctionTool, OpenAI::Models::Beta::BetaFileSearchTool, OpenAI::Models::Beta::BetaComputerTool, OpenAI::Models::Beta::BetaComputerUsePreviewTool, OpenAI::Models::Beta::BetaTool::Mcp, OpenAI::Models::Beta::BetaTool::CodeInterpreter, OpenAI::Models::Beta::BetaClockTool, OpenAI::Models::Beta::BetaTool::ProgrammaticToolCalling, OpenAI::Models::Beta::BetaTool::ImageGeneration, OpenAI::Models::Beta::BetaTool::LocalShell, OpenAI::Models::Beta::BetaFunctionShellTool, OpenAI::Models::Beta::BetaCustomTool, OpenAI::Models::Beta::BetaNamespaceTool, OpenAI::Models::Beta::BetaToolSearchTool, OpenAI::Models::Beta::BetaApplyPatchTool, OpenAI::Models::Beta::BetaResponseVideoReadTool, OpenAI::Models::Beta::BetaWebSearchTool, OpenAI::Models::Beta::BetaWebSearchPreviewTool>, nil]
+        #     A list of tools that the model may call while generating the response.
+        #
         #   @param betas [Array<Symbol, OpenAI::Models::Beta::ResponseCompactParams::Beta>]
         #
         #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -199,6 +217,8 @@ module OpenAI
           variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_ASTRA }
 
           variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_2_ASTRA }
+
+          variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_3_ASTRA }
 
           variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_1_SOL }
 
@@ -432,6 +452,12 @@ module OpenAI
 
           variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_2_SOL_HEALTHCARE }
 
+          variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_3_ASTRA_HEALTHCARE }
+
+          variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_1_TERRA_HEALTHCARE }
+
+          variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Model::GPT_6_LUNA_HEALTHCARE }
+
           variant String
 
           # @!method self.variants
@@ -445,6 +471,7 @@ module OpenAI
 
           GPT_6_ASTRA = :"gpt-6-astra"
           GPT_6_2_ASTRA = :"gpt-6.2-astra"
+          GPT_6_3_ASTRA = :"gpt-6.3-astra"
           GPT_6_1_SOL = :"gpt-6.1-sol"
           GPT_6_2_SOL = :"gpt-6.2-sol"
           GPT_6_1_TERRA = :"gpt-6.1-terra"
@@ -809,6 +836,9 @@ module OpenAI
           GPT_6_1_SOL_HEALTHCARE = :"gpt-6.1-sol-healthcare"
           GPT_6_2_ASTRA_HEALTHCARE = :"gpt-6.2-astra-healthcare"
           GPT_6_2_SOL_HEALTHCARE = :"gpt-6.2-sol-healthcare"
+          GPT_6_3_ASTRA_HEALTHCARE = :"gpt-6.3-astra-healthcare"
+          GPT_6_1_TERRA_HEALTHCARE = :"gpt-6.1-terra-healthcare"
+          GPT_6_LUNA_HEALTHCARE = :"gpt-6-luna-healthcare"
 
           # @!endgroup
         end
@@ -856,22 +886,22 @@ module OpenAI
           end
         end
 
-        # Text, image, or file inputs to the model, used to generate a response
+        # The input items to compact.
         module Input
           extend OpenAI::Internal::Type::Union
 
-          # A text input to the model, equivalent to a text input with the `user` role.
           variant String
 
-          # A list of one or many input items to the model, containing different content types.
-          variant -> { OpenAI::Models::Beta::ResponseCompactParams::Input::BetaResponseInputItemArray }
+          variant -> { OpenAI::Beta::BetaResponseInput }
+
+          variant -> { OpenAI::Models::Beta::ResponseCompactParams::Input::BetaResponseMediaInputItemArray }
 
           # @!method self.variants
-          #   @return [Array(String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>)]
+          #   @return [Array(String, Array<OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput>, Array<OpenAI::Models::Beta::BetaResponseMediaUserMessage, OpenAI::Models::Beta::BetaEasyInputMessage, OpenAI::Models::Beta::BetaResponseInputItem::Message, OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseInputItem::ComputerCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseInputItem::FunctionCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseInputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam, OpenAI::Models::Beta::BetaResponseInputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadlineParam, OpenAI::Models::Beta::BetaResponseCurrentTimeReminderParam, OpenAI::Models::Beta::BetaResponseClockCallParam, OpenAI::Models::Beta::BetaResponseClockCallOutputParam, OpenAI::Models::Beta::BetaResponseCompactionItemParam, OpenAI::Models::Beta::BetaResponseInputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseInputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ShellCall, OpenAI::Models::Beta::BetaResponseInputItem::ShellCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCall, OpenAI::Models::Beta::BetaResponseInputItem::ApplyPatchCallOutput, OpenAI::Models::Beta::BetaResponseInputItem::McpListTools, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseInputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseInputItem::McpCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutput, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseInputItem::CompactionTrigger, OpenAI::Models::Beta::BetaResponseInputItem::ItemReference, OpenAI::Models::Beta::BetaResponseInputItem::Program, OpenAI::Models::Beta::BetaResponseInputItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallInput, OpenAI::Models::Beta::BetaResponseVideoReadCallInput, OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutputInput, OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput>)]
 
           # @type [OpenAI::Internal::Type::Converter]
-          BetaResponseInputItemArray = OpenAI::Internal::Type::ArrayOf[
-            union: -> { OpenAI::Beta::BetaResponseInputItem }
+          BetaResponseMediaInputItemArray = OpenAI::Internal::Type::ArrayOf[
+            union: -> { OpenAI::Beta::BetaResponseMediaInputItem }
           ]
         end
 
@@ -963,6 +993,292 @@ module OpenAI
 
           # @!method self.values
           #   @return [Array<Symbol>]
+        end
+
+        class Reasoning < OpenAI::Internal::Type::BaseModel
+          # @!attribute context
+          #   Controls which reasoning items are rendered back to the model on later turns. If
+          #   omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          #   model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          #   When returned on a response, this is the effective reasoning context mode used
+          #   for the response.
+          #
+          #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Context, nil]
+          optional(
+            :context,
+            enum: -> {
+              OpenAI::Beta::ResponseCompactParams::Reasoning::Context
+            },
+            nil?: true
+          )
+
+          # @!attribute effort
+          #   Constrains effort on reasoning for reasoning models. Currently supported values
+          #   are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          #   reasoning effort can result in faster responses and fewer tokens used on
+          #   reasoning in a response. Not all reasoning models support every value. See the
+          #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          #   model-specific support.
+          #
+          #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Effort, nil]
+          optional :effort, enum: -> { OpenAI::Beta::ResponseCompactParams::Reasoning::Effort }, nil?: true
+
+          # @!attribute experimental
+          #   Experimental reasoning capabilities.
+          #
+          #   @return [OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental, nil]
+          optional :experimental, -> { OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental }
+
+          # @!attribute generate_summary
+          #   @deprecated
+          #
+          #   **Deprecated:** use `summary` instead.
+          #
+          #   A summary of the reasoning performed by the model. This can be useful for
+          #   debugging and understanding the model's reasoning process. One of `auto`,
+          #   `concise`, or `detailed`.
+          #
+          #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::GenerateSummary, nil]
+          optional(
+            :generate_summary,
+            enum: -> { OpenAI::Beta::ResponseCompactParams::Reasoning::GenerateSummary },
+            nil?: true
+          )
+
+          # @!attribute mode
+          #   Controls the reasoning execution mode for the request.
+          #
+          #   When returned on a response, this is the effective execution mode.
+          #
+          #   @return [String, Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Mode, nil]
+          optional :mode, union: -> { OpenAI::Beta::ResponseCompactParams::Reasoning::Mode }
+
+          # @!attribute summary
+          #   A summary of the reasoning performed by the model. This can be useful for
+          #   debugging and understanding the model's reasoning process. One of `auto`,
+          #   `concise`, or `detailed`.
+          #
+          #   `concise` is supported for `computer-use-preview` models and all reasoning
+          #   models after `gpt-5`.
+          #
+          #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Summary, nil]
+          optional(
+            :summary,
+            enum: -> {
+              OpenAI::Beta::ResponseCompactParams::Reasoning::Summary
+            },
+            nil?: true
+          )
+
+          # @!method initialize(context: nil, effort: nil, experimental: nil, generate_summary: nil, mode: nil, summary: nil)
+          #   Configuration options for reasoning behavior.
+          #
+          #   @param context [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Context, nil]
+          #     Controls which reasoning items are rendered back to the model on later turns. If
+          #     omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          #     model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          #     When returned on a response, this is the effective reasoning context mode used
+          #     for the response.
+          #
+          #   @param effort [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Effort, nil]
+          #     Constrains effort on reasoning for reasoning models. Currently supported values
+          #     are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          #     reasoning effort can result in faster responses and fewer tokens used on
+          #     reasoning in a response. Not all reasoning models support every value. See the
+          #     [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          #     model-specific support.
+          #
+          #   @param experimental [OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental]
+          #     Experimental reasoning capabilities.
+          #
+          #   @param generate_summary [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::GenerateSummary, nil]
+          #     **Deprecated:** use `summary` instead.
+          #
+          #     A summary of the reasoning performed by the model. This can be useful for
+          #     debugging and understanding the model's reasoning process. One of `auto`,
+          #     `concise`, or `detailed`.
+          #
+          #   @param mode [String, Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Mode]
+          #     Controls the reasoning execution mode for the request.
+          #
+          #     When returned on a response, this is the effective execution mode.
+          #
+          #   @param summary [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Summary, nil]
+          #     A summary of the reasoning performed by the model. This can be useful for
+          #     debugging and understanding the model's reasoning process. One of `auto`,
+          #     `concise`, or `detailed`.
+          #
+          #     `concise` is supported for `computer-use-preview` models and all reasoning
+          #     models after `gpt-5`.
+
+          # Controls which reasoning items are rendered back to the model on later turns. If
+          # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+          # model family defaults to `all_turns`; earlier models default to `current_turn`.
+          #
+          # When returned on a response, this is the effective reasoning context mode used
+          # for the response.
+          #
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#context
+          module Context
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO = :auto
+            CURRENT_TURN = :current_turn
+            ALL_TURNS = :all_turns
+
+            # @!method self.values
+            #   @return [Array<Symbol>]
+          end
+
+          # Constrains effort on reasoning for reasoning models. Currently supported values
+          # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+          # reasoning effort can result in faster responses and fewer tokens used on
+          # reasoning in a response. Not all reasoning models support every value. See the
+          # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+          # model-specific support.
+          #
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#effort
+          module Effort
+            extend OpenAI::Internal::Type::Enum
+
+            NONE = :none
+            MINIMAL = :minimal
+            LOW = :low
+            MEDIUM = :medium
+            HIGH = :high
+            XHIGH = :xhigh
+            MAX = :max
+
+            # @!method self.values
+            #   @return [Array<Symbol>]
+          end
+
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#experimental
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # @!attribute persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            #
+            #   @return [OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent, nil]
+            optional :persistent, -> { OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent }
+
+            # @!method initialize(persistent: nil)
+            #   Experimental reasoning capabilities.
+            #
+            #   @param persistent [OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent]
+            #     To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #     tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #     instructions keep the existing deadline. A new user turn after a final answer
+            #     starts another 24 hours.
+
+            # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental#persistent
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # @!attribute deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              #
+              #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline]
+              required(
+                :deadline,
+                enum: -> { OpenAI::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline }
+              )
+
+              # @!method initialize(deadline:)
+              #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              #   instructions keep the existing deadline. A new user turn after a final answer
+              #   starts another 24 hours.
+              #
+              #   @param deadline [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent::Deadline]
+              #     Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #     `reasoning_deadline` item records the exact UTC cutoff.
+
+              # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              # `reasoning_deadline` item records the exact UTC cutoff.
+              #
+              # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Experimental::Persistent#deadline
+              module Deadline
+                extend OpenAI::Internal::Type::Enum
+
+                DEADLINE_24H = :"24h"
+
+                # @!method self.values
+                #   @return [Array<Symbol>]
+              end
+            end
+          end
+
+          # @deprecated
+          #
+          # **Deprecated:** use `summary` instead.
+          #
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          #
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#generate_summary
+          module GenerateSummary
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO = :auto
+            CONCISE = :concise
+            DETAILED = :detailed
+
+            # @!method self.values
+            #   @return [Array<Symbol>]
+          end
+
+          # Controls the reasoning execution mode for the request.
+          #
+          # When returned on a response, this is the effective execution mode.
+          #
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#mode
+          module Mode
+            extend OpenAI::Internal::Type::Union
+
+            variant String
+
+            variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Mode::STANDARD }
+
+            variant const: -> { OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Mode::PRO }
+
+            # @!method self.variants
+            #   @return [Array(String, Symbol)]
+
+            define_sorbet_constant!(:Variants) do
+              T.type_alias { T.any(String, OpenAI::Beta::ResponseCompactParams::Reasoning::Mode::TaggedSymbol) }
+            end
+
+            # @!group
+
+            STANDARD = :standard
+            PRO = :pro
+
+            # @!endgroup
+          end
+
+          # A summary of the reasoning performed by the model. This can be useful for
+          # debugging and understanding the model's reasoning process. One of `auto`,
+          # `concise`, or `detailed`.
+          #
+          # `concise` is supported for `computer-use-preview` models and all reasoning
+          # models after `gpt-5`.
+          #
+          # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#summary
+          module Summary
+            extend OpenAI::Internal::Type::Enum
+
+            AUTO = :auto
+            CONCISE = :concise
+            DETAILED = :detailed
+
+            # @!method self.values
+            #   @return [Array<Symbol>]
+          end
         end
 
         # Specifies the processing type used for serving the request. - If set to 'auto',

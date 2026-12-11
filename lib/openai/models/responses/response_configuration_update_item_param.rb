@@ -17,7 +17,7 @@ module OpenAI
         optional :id, String, nil?: true
 
         # @!attribute reasoning
-        #   Updates to reasoning configuration. Only effort is supported.
+        #   Update the reasoning settings.
         #
         #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning, nil]
         optional :reasoning, -> { OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning }
@@ -36,7 +36,7 @@ module OpenAI
         #     The unique ID of the configuration update item.
         #
         #   @param reasoning [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning]
-        #     Updates to reasoning configuration. Only effort is supported.
+        #     Update the reasoning settings.
         #
         #   @param text [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Text]
         #     The text output configuration for subsequent responses.
@@ -53,12 +53,64 @@ module OpenAI
           #   @return [Symbol, OpenAI::Models::ReasoningEffort, nil]
           optional :effort, enum: -> { OpenAI::ReasoningEffort }, nil?: true
 
-          # @!method initialize(effort: nil)
-          #   Updates to reasoning configuration. Only effort is supported.
+          # @!attribute experimental
+          #
+          #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental, nil]
+          optional(
+            :experimental,
+            -> { OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental }
+          )
+
+          # @!method initialize(effort: nil, experimental: nil)
+          #   Update the reasoning settings.
           #
           #   @param effort [Symbol, OpenAI::Models::ReasoningEffort, nil]
           #     The reasoning effort to use for subsequent responses until another configuration
           #     update replaces it.
+          #
+          #   @param experimental [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental]
+
+          # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning#experimental
+          class Experimental < OpenAI::Internal::Type::BaseModel
+            # @!attribute persistent
+            #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #   instructions keep the existing deadline. A new user turn after a final answer
+            #   starts another 24 hours.
+            #
+            #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent, nil]
+            optional(
+              :persistent,
+              -> { OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent }
+            )
+
+            # @!method initialize(persistent: nil)
+            #   @param persistent [OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental::Persistent]
+            #     To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+            #     tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+            #     instructions keep the existing deadline. A new user turn after a final answer
+            #     starts another 24 hours.
+
+            # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam::Reasoning::Experimental#persistent
+            class Persistent < OpenAI::Internal::Type::BaseModel
+              # @!attribute deadline
+              #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #   `reasoning_deadline` item records the exact UTC cutoff.
+              #
+              #   @return [Symbol, :"24h"]
+              required :deadline, const: :"24h"
+
+              # @!method initialize(deadline: :"24h")
+              #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              #   instructions keep the existing deadline. A new user turn after a final answer
+              #   starts another 24 hours.
+              #
+              #   @param deadline [Symbol, :"24h"]
+              #     Allow up to 24 hours for the turn, including time spent waiting for tools. The
+              #     `reasoning_deadline` item records the exact UTC cutoff.
+            end
+          end
         end
 
         # @see OpenAI::Models::Responses::ResponseConfigurationUpdateItemParam#text

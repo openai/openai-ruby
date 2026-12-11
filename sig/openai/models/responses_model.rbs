@@ -36,6 +36,9 @@ module OpenAI
         | :"gpt-6.1-sol-healthcare"
         | :"gpt-6.2-astra-healthcare"
         | :"gpt-6.2-sol-healthcare"
+        | :"gpt-6.3-astra-healthcare"
+        | :"gpt-6.1-terra-healthcare"
+        | :"gpt-6-luna-healthcare"
 
       module ResponsesOnlyModel
         extend OpenAI::Internal::Type::Enum
@@ -67,6 +70,9 @@ module OpenAI
         GPT_6_1_SOL_HEALTHCARE: :"gpt-6.1-sol-healthcare"
         GPT_6_2_ASTRA_HEALTHCARE: :"gpt-6.2-astra-healthcare"
         GPT_6_2_SOL_HEALTHCARE: :"gpt-6.2-sol-healthcare"
+        GPT_6_3_ASTRA_HEALTHCARE: :"gpt-6.3-astra-healthcare"
+        GPT_6_1_TERRA_HEALTHCARE: :"gpt-6.1-terra-healthcare"
+        GPT_6_LUNA_HEALTHCARE: :"gpt-6-luna-healthcare"
 
         def self?.values: -> ::Array[OpenAI::Models::ResponsesModel::responses_only_model]
       end

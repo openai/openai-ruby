@@ -1,0 +1,39 @@
+module OpenAI
+  module Models
+    module Responses
+      class ResponseVideoMetadataCall
+        def to_input_item: -> OpenAI::Models::Responses::ResponseVideoMetadataCallInput
+      end
+
+      class ResponseVideoReadCall
+        def to_input_item: -> OpenAI::Models::Responses::ResponseVideoReadCallInput
+      end
+
+      class ResponseVideoMetadataCallOutput
+        def to_input_item: -> OpenAI::Models::Responses::ResponseVideoMetadataCallOutputInput
+      end
+
+      class ResponseVideoReadCallOutput
+        def to_input_item: -> OpenAI::Models::Responses::ResponseVideoReadCallOutputInput
+      end
+    end
+
+    module Beta
+      class BetaResponseVideoMetadataCall
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseVideoMetadataCallInput
+      end
+
+      class BetaResponseVideoReadCall
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseVideoReadCallInput
+      end
+
+      class BetaResponseVideoMetadataCallOutput
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutputInput
+      end
+
+      class BetaResponseVideoReadCallOutput
+        def to_input_item: -> OpenAI::Models::Beta::BetaResponseVideoReadCallOutputInput
+      end
+    end
+  end
+end

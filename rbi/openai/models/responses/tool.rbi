@@ -17,6 +17,7 @@ module OpenAI
             OpenAI::Responses::ComputerUsePreviewTool,
             OpenAI::Responses::Tool::Mcp,
             OpenAI::Responses::Tool::CodeInterpreter,
+            OpenAI::Responses::ClockTool,
             OpenAI::Responses::Tool::ProgrammaticToolCalling,
             OpenAI::Responses::Tool::ImageGeneration,
             OpenAI::Responses::Tool::LocalShell,
@@ -25,6 +26,7 @@ module OpenAI
             OpenAI::Responses::NamespaceTool,
             OpenAI::Responses::ToolSearchTool,
             OpenAI::Responses::ApplyPatchTool,
+            OpenAI::Responses::ResponseVideoReadTool,
             OpenAI::Responses::WebSearchTool,
             OpenAI::Responses::WebSearchPreviewTool
           )

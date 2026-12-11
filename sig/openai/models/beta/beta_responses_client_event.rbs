@@ -7,6 +7,9 @@ module OpenAI
         OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate
         | OpenAI::Beta::BetaResponseSteerEvent
         | OpenAI::Beta::BetaResponseInjectEvent
+        | OpenAI::Beta::BetaResponseContentPartBufferCreateEvent
+        | OpenAI::Beta::BetaResponseContentPartBufferAppendEvent
+        | OpenAI::Beta::BetaResponseContentPartBufferDeleteEvent
 
       module BetaResponsesClientEvent
         extend OpenAI::Internal::Type::Union
@@ -129,26 +132,12 @@ module OpenAI
           #   in the zero data retention program).
           attr_accessor include: ::Array[OpenAI::Models::Beta::beta_response_includable]?
 
-          # Text, image, or file inputs to the model, used to generate a response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Input for a response over WebSocket. User messages may reference temporary
+          # content buffers on this connection and lane.
           attr_reader input: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::input?
 
-          # Text, image, or file inputs to the model, used to generate a response.
-          #
-          # Learn more:
-          #
-          # - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          # - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          # - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          # - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          # - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          # Input for a response over WebSocket. User messages may reference temporary
+          # content buffers on this connection and lane.
           def input=: (
             OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::input
           ) -> OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::input
@@ -178,14 +167,14 @@ module OpenAI
           # a maximum length of 512 characters.
           attr_accessor metadata: ::Hash[Symbol, String]?
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
           attr_reader model: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::model?
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           # wide range of models with different capabilities, performance characteristics,
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -497,15 +486,8 @@ module OpenAI
           #     the `store` parameter is set to `false`, or when an organization is enrolled
           #     in the zero data retention program).
           # @param input
-          #   Text, image, or file inputs to the model, used to generate a response.
-          #
-          #   Learn more:
-          #
-          #   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-          #   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-          #   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-          #   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-          #   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+          #   Input for a response over WebSocket. User messages may reference temporary
+          #   content buffers on this connection and lane.
           # @param instructions
           #   A system (or developer) message inserted into the model's context.
           #
@@ -528,7 +510,7 @@ module OpenAI
           #   Keys are strings with a maximum length of 64 characters. Values are strings with
           #   a maximum length of 512 characters.
           # @param model
-          #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+          #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
           #   wide range of models with different capabilities, performance characteristics,
           #   and price points. Refer to the
           #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -987,17 +969,23 @@ module OpenAI
             end
           end
 
-          type input = String | OpenAI::Models::Beta::beta_response_input
+          type input =
+            String
+            | OpenAI::Models::Beta::beta_response_input
+            | ::Array[OpenAI::Models::Beta::beta_response_websocket_input_item]
 
           module Input
             extend OpenAI::Internal::Type::Union
 
             def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::input]
+
+            BetaResponseWebsocketInputItemArray: OpenAI::Internal::Type::Converter
           end
 
           type model =
             :"gpt-6-astra"
             | :"gpt-6.2-astra"
+            | :"gpt-6.3-astra"
             | :"gpt-6.1-sol"
             | :"gpt-6.2-sol"
             | :"gpt-6.1-terra"
@@ -1112,6 +1100,9 @@ module OpenAI
             | :"gpt-6.1-sol-healthcare"
             | :"gpt-6.2-astra-healthcare"
             | :"gpt-6.2-sol-healthcare"
+            | :"gpt-6.3-astra-healthcare"
+            | :"gpt-6.1-terra-healthcare"
+            | :"gpt-6-luna-healthcare"
             | String
 
           module Model
@@ -1121,6 +1112,7 @@ module OpenAI
 
             GPT_6_ASTRA: :"gpt-6-astra"
             GPT_6_2_ASTRA: :"gpt-6.2-astra"
+            GPT_6_3_ASTRA: :"gpt-6.3-astra"
             GPT_6_1_SOL: :"gpt-6.1-sol"
             GPT_6_2_SOL: :"gpt-6.2-sol"
             GPT_6_1_TERRA: :"gpt-6.1-terra"
@@ -1235,6 +1227,9 @@ module OpenAI
             GPT_6_1_SOL_HEALTHCARE: :"gpt-6.1-sol-healthcare"
             GPT_6_2_ASTRA_HEALTHCARE: :"gpt-6.2-astra-healthcare"
             GPT_6_2_SOL_HEALTHCARE: :"gpt-6.2-sol-healthcare"
+            GPT_6_3_ASTRA_HEALTHCARE: :"gpt-6.3-astra-healthcare"
+            GPT_6_1_TERRA_HEALTHCARE: :"gpt-6.1-terra-healthcare"
+            GPT_6_LUNA_HEALTHCARE: :"gpt-6-luna-healthcare"
           end
 
           type moderation =
@@ -1514,6 +1509,7 @@ module OpenAI
             {
               ?context: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::summary?
@@ -1535,6 +1531,14 @@ module OpenAI
             # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
             # model-specific support.
             attr_accessor effort: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort?
+
+            # Experimental reasoning capabilities.
+            attr_reader experimental: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental?
+
+            # Experimental reasoning capabilities.
+            def experimental=: (
+              OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental
+            ) -> OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental
 
             # **Deprecated:** use `summary` instead.
             #
@@ -1577,6 +1581,8 @@ module OpenAI
             #   reasoning in a response. Not all reasoning models support every value. See the
             #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
             #   model-specific support.
+            # @param experimental
+            #   Experimental reasoning capabilities.
             # @param generate_summary
             #   **Deprecated:** use `summary` instead.
             #
@@ -1597,6 +1603,7 @@ module OpenAI
             def initialize: (
               ?context: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::summary?
@@ -1605,6 +1612,7 @@ module OpenAI
             def to_hash: -> {
               ?context: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::context?,
               ?effort: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort?,
+              ?experimental: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental,
               ?generate_summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::generate_summary?,
               ?mode: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::mode,
               ?summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::summary?
@@ -1637,6 +1645,72 @@ module OpenAI
               MAX: :max
 
               def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort]
+            end
+
+            type experimental =
+              {
+                ?persistent: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent
+              }
+
+            class Experimental < OpenAI::Internal::Type::BaseModel
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              attr_reader persistent: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent?
+
+              # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              # instructions keep the existing deadline. A new user turn after a final answer
+              # starts another 24 hours.
+              def persistent=: (
+                OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent
+              ) -> OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent
+
+              # @param persistent
+              #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+              #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+              #   instructions keep the existing deadline. A new user turn after a final answer
+              #   starts another 24 hours.
+              def initialize: (
+                ?persistent: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent
+              ) -> void
+
+              def to_hash: -> {
+                ?persistent: OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent
+              }
+
+              type persistent =
+                {
+                  deadline: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent::deadline
+                }
+
+              class Persistent < OpenAI::Internal::Type::BaseModel
+                # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                # `reasoning_deadline` item records the exact UTC cutoff.
+                attr_accessor deadline: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent::deadline
+
+                # @param deadline
+                #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+                #   `reasoning_deadline` item records the exact UTC cutoff.
+                def initialize: (
+                  deadline: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent::deadline
+                ) -> void
+
+                def to_hash: -> {
+                  deadline: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent::deadline
+                }
+
+                type deadline = :"24h"
+
+                module Deadline
+                  extend OpenAI::Internal::Type::Enum
+
+                  DEADLINE_24H: :"24h"
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::Experimental::Persistent::deadline]
+                end
+              end
             end
 
             type generate_summary = :auto | :concise | :detailed

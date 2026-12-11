@@ -1,0 +1,21 @@
+module OpenAI
+  module Models
+    module BetaResponseWebsocketInputItem = Beta::BetaResponseWebsocketInputItem
+
+    module Beta
+      type beta_response_websocket_input_item =
+        OpenAI::Models::Beta::beta_response_input_item
+        | OpenAI::Beta::BetaResponseWebsocketUserMessage
+        | OpenAI::Beta::BetaResponseVideoMetadataCallInput
+        | OpenAI::Beta::BetaResponseVideoReadCallInput
+        | OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput
+        | OpenAI::Beta::BetaResponseVideoReadCallOutputInput
+
+      module BetaResponseWebsocketInputItem
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_websocket_input_item]
+      end
+    end
+  end
+end

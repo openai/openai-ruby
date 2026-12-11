@@ -1,0 +1,69 @@
+module OpenAI
+  module Models
+    module BetaResponseInputAudioFormat = Beta::BetaResponseInputAudioFormat
+
+    module Beta
+      type beta_response_input_audio_format =
+        OpenAI::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam
+        | OpenAI::Beta::BetaResponseInputAudioFormat::BetaRawAudioFormatParam
+
+      module BetaResponseInputAudioFormat
+        extend OpenAI::Internal::Type::Union
+
+        type beta_encoded_audio_format_param =
+          {
+            type: OpenAI::Models::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam::type_
+          }
+
+        class BetaEncodedAudioFormatParam < OpenAI::Internal::Type::BaseModel
+          attr_accessor type: OpenAI::Models::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam::type_
+
+          def initialize: (
+            type: OpenAI::Models::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam::type_
+          ) -> void
+
+          def to_hash: -> {
+            type: OpenAI::Models::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam::type_
+          }
+
+          type type_ =
+            :"audio/wav"
+            | :"audio/mpeg"
+            | :"audio/mp4"
+            | :"audio/webm"
+            | :"audio/ogg"
+
+          module Type
+            extend OpenAI::Internal::Type::Enum
+
+            AUDIO_WAV: :"audio/wav"
+            AUDIO_MPEG: :"audio/mpeg"
+            AUDIO_MP4: :"audio/mp4"
+            AUDIO_WEBM: :"audio/webm"
+            AUDIO_OGG: :"audio/ogg"
+
+            def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseInputAudioFormat::BetaEncodedAudioFormatParam::type_]
+          end
+        end
+
+        type beta_raw_audio_format_param =
+          { sample_rate: Integer, ?type: :"audio/pcm" }
+
+        class BetaRawAudioFormatParam < OpenAI::Internal::Type::BaseModel
+          # Source sample rate in Hz, as an integer from 8,000 through 48,000.
+          attr_accessor sample_rate: Integer
+
+          attr_accessor type: :"audio/pcm"
+
+          # @param sample_rate
+          #   Source sample rate in Hz, as an integer from 8,000 through 48,000.
+          def initialize: (sample_rate: Integer, ?type: :"audio/pcm") -> void
+
+          def to_hash: -> { sample_rate: Integer, ?type: :"audio/pcm" }
+        end
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_response_input_audio_format]
+      end
+    end
+  end
+end

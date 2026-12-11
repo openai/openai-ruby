@@ -1,0 +1,114 @@
+module OpenAI
+  module Models
+    class BetaResponseVideoReadCallOutput = Beta::BetaResponseVideoReadCallOutput
+
+    module Beta
+      type beta_response_video_read_call_output =
+        {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::execution,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::status,
+          ?type: :video_read_call_output,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent,
+          ?output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output
+        }
+
+      class BetaResponseVideoReadCallOutput < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::execution
+
+        attr_accessor status: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::status
+
+        attr_accessor type: :video_read_call_output
+
+        # The agent that produced this item.
+        attr_reader agent: OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent?
+
+        # The agent that produced this item.
+        def agent=: (
+          OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent
+        ) -> OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent
+
+        # Timestamped frames and audio for a requested video interval.
+        attr_reader output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output?
+
+        # Timestamped frames and audio for a requested video interval.
+        def output=: (
+          OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output
+        ) -> OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output
+
+        # @param agent
+        #   The agent that produced this item.
+        # @param output
+        #   Timestamped frames and audio for a requested video interval.
+        def initialize: (
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::execution,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::status,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent,
+          ?output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output,
+          ?type: :video_read_call_output
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::execution,
+          status: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::status,
+          ?type: :video_read_call_output,
+          ?agent: OpenAI::Beta::BetaResponseVideoReadCallOutput::Agent,
+          ?output: OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::execution]
+        end
+
+        type status = :in_progress | :completed | :incomplete
+
+        module Status
+          extend OpenAI::Internal::Type::Enum
+
+          IN_PROGRESS: :in_progress
+          COMPLETED: :completed
+          INCOMPLETE: :incomplete
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::status]
+        end
+
+        type agent = { agent_name: String }
+
+        class Agent < OpenAI::Internal::Type::BaseModel
+          # The canonical name of the agent that produced this item.
+          attr_accessor agent_name: String
+
+          # @param agent_name
+          #   The canonical name of the agent that produced this item.
+          def initialize: (agent_name: String) -> void
+
+          def to_hash: -> { agent_name: String }
+        end
+
+        type output = OpenAI::Beta::BetaResponseVideoMedia | String
+
+        module Output
+          extend OpenAI::Internal::Type::Union
+
+          def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponseVideoReadCallOutput::output]
+        end
+      end
+    end
+  end
+end

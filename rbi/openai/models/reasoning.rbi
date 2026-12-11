@@ -30,6 +30,13 @@ module OpenAI
       sig { returns(T.nilable(OpenAI::ReasoningEffort::OrSymbol)) }
       attr_accessor :effort
 
+      # Experimental reasoning capabilities.
+      sig { returns(T.nilable(OpenAI::Reasoning::Experimental)) }
+      attr_reader :experimental
+
+      sig { params(experimental: OpenAI::Reasoning::Experimental::OrHash).void }
+      attr_writer :experimental
+
       # **Deprecated:** use `summary` instead.
       #
       # A summary of the reasoning performed by the model. This can be useful for
@@ -65,6 +72,8 @@ module OpenAI
 
           effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol),
 
+          experimental: OpenAI::Reasoning::Experimental::OrHash,
+
           generate_summary: T.nilable(OpenAI::Reasoning::GenerateSummary::OrSymbol),
 
           mode: T.any(String, OpenAI::Reasoning::Mode::OrSymbol),
@@ -90,6 +99,9 @@ module OpenAI
         # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
         # model-specific support.
         effort: nil,
+
+        # Experimental reasoning capabilities.
+        experimental: nil,
 
         # **Deprecated:** use `summary` instead.
         #
@@ -119,6 +131,7 @@ module OpenAI
           {
             context: T.nilable(OpenAI::Reasoning::Context::OrSymbol),
             effort: T.nilable(OpenAI::ReasoningEffort::OrSymbol),
+            experimental: OpenAI::Reasoning::Experimental,
             generate_summary: T.nilable(OpenAI::Reasoning::GenerateSummary::OrSymbol),
             mode: T.any(String, OpenAI::Reasoning::Mode::OrSymbol),
             summary: T.nilable(OpenAI::Reasoning::Summary::OrSymbol)
@@ -146,6 +159,95 @@ module OpenAI
 
         sig { override.returns(T::Array[OpenAI::Reasoning::Context::TaggedSymbol]) }
         def self.values
+        end
+      end
+
+      class Experimental < OpenAI::Internal::Type::BaseModel
+        OrHash = T.type_alias do
+          T.any(
+            OpenAI::Reasoning::Experimental,
+            OpenAI::Internal::AnyHash
+          )
+        end
+
+        # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        # instructions keep the existing deadline. A new user turn after a final answer
+        # starts another 24 hours.
+        sig { returns(T.nilable(OpenAI::Reasoning::Experimental::Persistent)) }
+        attr_reader :persistent
+
+        sig { params(persistent: OpenAI::Reasoning::Experimental::Persistent::OrHash).void }
+        attr_writer :persistent
+
+        # Experimental reasoning capabilities.
+        sig do
+          params(
+
+            persistent: OpenAI::Reasoning::Experimental::Persistent::OrHash
+          )
+            .returns(T.attached_class)
+        end
+        def self.new(
+
+          # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+          # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+          # instructions keep the existing deadline. A new user turn after a final answer
+          # starts another 24 hours.
+
+          persistent: nil
+        )
+        end
+
+        sig do
+          override.returns(
+            {persistent: OpenAI::Reasoning::Experimental::Persistent}
+          )
+        end
+        def to_hash
+        end
+
+        class Persistent < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Reasoning::Experimental::Persistent,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+          # `reasoning_deadline` item records the exact UTC cutoff.
+          sig { returns(Symbol) }
+          attr_accessor :deadline
+
+          # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+          # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+          # instructions keep the existing deadline. A new user turn after a final answer
+          # starts another 24 hours.
+          sig do
+            params(
+
+              deadline: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+            # `reasoning_deadline` item records the exact UTC cutoff.
+
+            deadline: :"24h"
+          )
+          end
+
+          sig do
+            override.returns(
+              {deadline: Symbol}
+            )
+          end
+          def to_hash
+          end
+
         end
       end
 

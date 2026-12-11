@@ -1,0 +1,616 @@
+# frozen_string_literal: true
+
+require_relative "responses_websocket/connection_test_support"
+
+class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
+  include OpenAI::Test::ResponsesWebSocketConnectionTestSupport
+
+  class Capture < OpenAI::HTTPClient
+    attr_reader :input
+    attr_writer :output
+
+    def execute(request)
+      @input = JSON.parse(request.body).fetch("input")
+      OpenAI::HTTPClient::Response.new(
+        status: 200,
+        headers: {"content-type" => "application/json"},
+        body: [JSON.generate(id: "resp_test", output: @output || [])]
+      )
+    end
+  end
+
+  def test_only_responses_accepts_timing_and_configuration_history
+    timing = %i[reasoning_deadline current_time_reminder clock_call clock_call_output configuration_update]
+    unknown = OpenAI::Internal::Type::Unknown
+    [OpenAI::Conversations::ConversationCreateParams, OpenAI::Conversations::ItemCreateParams].each do |params|
+      item = params.known_fields.fetch(:items).fetch(:type_fn).call.item_type
+      assert_empty(item.variants - OpenAI::Responses::ResponseInputItem.variants)
+      assert_includes(item.variants, OpenAI::Responses::ResponseInputItem::Message)
+      assert_includes(item.variants, OpenAI::Responses::ResponseInputItem::FunctionCallOutput)
+      refute_same(unknown, item.variant_for_dump({type: :item_reference, id: "msg_1"}))
+      timing.each { |type| assert_same(unknown, item.variant_for_dump({type: type}), "#{params.name}: #{type}") }
+    end
+
+    [OpenAI::Responses::ResponseInputItem, OpenAI::Beta::BetaResponseInputItem].each do |item|
+      timing.each { |type| refute_same(unknown, item.variant_for_dump({type: type}), "#{item.name}: #{type}") }
+    end
+  end
+
+  def test_tools_are_scoped_to_the_operation
+    unknown = OpenAI::Internal::Type::Unknown
+    [
+      [OpenAI::Responses::Tool, OpenAI::Responses::ReplayTool, OpenAI::Responses::ResponseContextTool],
+      [OpenAI::Beta::BetaTool, OpenAI::Beta::BetaReplayTool, OpenAI::Beta::BetaResponseContextTool]
+    ].each do |tool, replay, context|
+      [replay, context].each do |subset|
+        assert_empty(subset.variants - tool.variants)
+        assert_same(tool::LocalShell, subset.variant_for_dump({type: :local_shell}))
+      end
+
+      refute_same(unknown, tool.variant_for_dump({type: :clock}))
+      refute_same(unknown, tool.variant_for_dump({type: :video_read}))
+    end
+
+    [
+      OpenAI::Responses::ResponseInputItem::AdditionalTools,
+      OpenAI::Responses::ResponseToolSearchOutputItemParam,
+      OpenAI::Beta::BetaResponseInputItem::AdditionalTools,
+      OpenAI::Beta::BetaResponseToolSearchOutputItemParam
+    ].each do |params|
+      tool = params.known_fields.fetch(:tools).fetch(:type_fn).call.item_type
+      names = tool.variants.map(&:name)
+      assert(names.any? { _1.end_with?("::FunctionTool", "::BetaFunctionTool") })
+      refute(names.any? { _1.end_with?("ClockTool", "VideoReadTool") })
+    end
+
+    [OpenAI::Responses::ResponseCompactParams, OpenAI::Beta::ResponseCompactParams].each do |params|
+      tool = params.known_fields.fetch(:tools).fetch(:type_fn).call.item_type
+      refute_same(unknown, tool.variant_for_dump({type: :clock}))
+      refute_same(unknown, tool.variant_for_dump({type: :video_read}))
+    end
+
+    [OpenAI::Responses::InputTokenCountParams, OpenAI::Beta::Responses::InputTokenCountParams].each do |params|
+      tool = params.known_fields.fetch(:tools).fetch(:type_fn).call.item_type
+      refute_same(unknown, tool.variant_for_dump({type: :clock}))
+      assert_same(unknown, tool.variant_for_dump({type: :video_read}))
+    end
+  end
+
+  def test_replay_returned_timing_items_without_output_only_metadata
+    transport = Capture.new
+    api = client(http_client: transport)
+    now = "2026-12-09T12:34:56.123456789Z"
+    items = [
+      {type: "reasoning_deadline", id: "rd_1", deadline: "2026-12-10T12:34:56.123456789Z", reason: "activated"},
+      {type: "current_time_reminder", id: "ctr_1", current_time: now},
+      {type: "clock_call", id: "cc_1", call_id: "clock_1"},
+      {type: "clock_call_output", id: "cco_1", call_id: "clock_1", output: now}
+    ]
+
+    [api.responses, api.beta.responses].each do |responses|
+      transport.output = items.map { _1.merge(agent: {agent_name: "agent"}) }
+      result = responses.create(model: "test", input: "Check the clock")
+      responses.create(model: "test", input: result.output.map(&:to_input_item))
+      assert_equal(JSON.parse(JSON.generate(items)), transport.input)
+    end
+  end
+
+  def test_stateless_video_replay_uses_returned_calls_and_typed_results
+    transport = Capture.new
+    api = client(http_client: transport)
+    metadata = {type: "video_metadata_call", id: "vm_1", call_id: "call_1", execution: "client", video_id: "clip"}
+    clip = video_read_call.merge(execution: :client, video_id: "clip", start_seconds: 0.5, end_seconds: 1.5)
+    clip.fetch(:frames)[:crop] = wire_crop
+    [
+      [
+        api.responses,
+        OpenAI::Responses::ResponseVideoMetadataCallOutputInput,
+        OpenAI::Responses::ResponseVideoReadCallOutputInput
+      ],
+      [
+        api.beta.responses,
+        OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput,
+        OpenAI::Beta::BetaResponseVideoReadCallOutputInput
+      ]
+    ].each do |responses, metadata_type, read_type|
+      transport.output = [metadata, clip].map { _1.merge(output_only: true) }
+      result = responses.create(model: "test", input: "Read the clip", store: false)
+      info, read = result.output
+      details = {duration_seconds: 3.0, width: 320, height: 240, has_audio: false, source_fps: 30.0}
+      info_output = metadata_type.new(call_id: info.call_id, execution: :client, output: details)
+      read_output = read_type.new(call_id: read.call_id, execution: :client, output: "No frames available")
+      responses.create(
+        model: "test",
+        store: false,
+        input: [info.to_input_item, read.to_input_item, info_output, read_output]
+      )
+      assert_equal(JSON.parse(JSON.generate([metadata, clip])), transport.input.take(2))
+      assert_equal(%w[call_1 call_test], transport.input.last(2).map { _1.fetch("call_id") })
+      assert_equal(true, info.to_h[:output_only])
+      assert_equal(true, read.to_h[:output_only])
+    end
+  end
+
+  def test_empty_video_media_is_only_replayable_for_client_execution
+    fields = {type: :video_read_call_output, id: "vro_1", call_id: "r", status: :completed, output: {}}
+    [OpenAI::Responses::ResponseVideoReadCallOutput, OpenAI::Beta::BetaResponseVideoReadCallOutput].each do |model|
+      item = model.new(**fields, execution: :client).to_input_item
+      assert_empty(item.output.to_h)
+      assert_raises(ArgumentError) { model.new(**fields, execution: :server).to_input_item }
+    end
+  end
+
+  def test_hosted_video_pairs_replay_nested_input_models_and_original_urls
+    transport = Capture.new
+    api = client(http_client: transport)
+    metadata = {type: "video_metadata_call", id: "vm_1", call_id: "m", execution: "server", file_id: "file-video"}
+    details = {width: 320, height: 240, duration_seconds: 2.5, has_audio: true}
+    info = {type: "video_metadata_call_output", id: "vmo_1", call_id: "m", execution: "server", output: details}
+    clip = {
+      type: "video_read_call",
+      id: "vr_1",
+      call_id: "r",
+      execution: "server",
+      file_id: "file-video",
+      status: "completed",
+      start_seconds: 0.0,
+      end_seconds: 1.0,
+      modalities: %w[audio frames],
+      frames: {fps: 1.0}
+    }
+    read = {type: "video_read_call_output", id: "vro_1", call_id: "r", execution: "server", status: "completed"}
+    audio = {start_seconds: 0.05, audio_url: "data:audio/pcm;base64,AQIDBA=="}
+    frames = [{timestamp_seconds: 0.1, image_url: "data:image/jpeg;base64,/9j/2Q=="}]
+    [
+      [api.responses, OpenAI::Responses::ResponseVideoMetadataInput, OpenAI::Responses::ResponseVideoMediaInput],
+      [api.beta.responses, OpenAI::Beta::BetaResponseVideoMetadataInput, OpenAI::Beta::BetaResponseVideoMediaInput]
+    ].each do |responses, metadata_type, media_type|
+      # Output can omit the mode. Completed input requires it explicitly.
+      transport.output = [clip.except(:execution), read.merge(output: "Unavailable")]
+      implicit = responses.create(model: "test", input: "Read the clip").output
+      responses.create(model: "test", store: false, input: implicit.map(&:to_input_item))
+      assert_equal(JSON.parse(JSON.generate([clip, read.merge(output: "Unavailable")])), transport.input)
+      assert_nil(implicit.first.execution)
+
+      ordered = [frames.first.merge(timestamp_seconds: 0), frames.first]
+      [{audio: audio, frames: ordered}, {audio: audio, frames: []}, {frames: frames}, "Unavailable"].each do |payload|
+        items = [metadata, info, clip, read.merge(output: payload)]
+        transport.output = items.map { _1.merge(output_only: true) }
+        result = responses.create(model: "test", store: false, input: "Read the clip")
+        before = JSON.generate(result.output)
+        replay = result.output.map(&:to_input_item)
+        assert_instance_of(metadata_type, replay[1].output)
+        if payload.is_a?(Hash)
+          media = replay[3].output
+          assert_instance_of(media_type, media)
+          assert_instance_of(media_type::Audio, media.audio) if payload[:audio]
+          assert_instance_of(media_type::Frame, media.frames.first) if payload[:frames]&.any?
+        end
+
+        responses.create(model: "test", store: false, input: replay)
+        assert_equal(JSON.parse(JSON.generate(items)), transport.input)
+        assert_equal(before, JSON.generate(result.output))
+      end
+
+      [
+        nil,
+        {},
+        {frames: []},
+        {audio: {start_seconds: 0.0}},
+        {frames: [{timestamp_seconds: 0.0}]},
+        {audio: audio.merge(start_seconds: -1.0)},
+        {frames: [frames.first.merge(timestamp_seconds: -1.0)]},
+        {frames: [frames.first, frames.first]},
+        {frames: ordered.reverse},
+        {audio: audio.merge(audio_url: "https://example.invalid/clip.wav")},
+        {audio: audio.merge(audio_url: "data:audio/pcm;base64,AAAA")},
+        {audio: audio.merge(audio_url: "data:audio/pcm;base64,AA==")},
+        {frames: [frames.first.merge(image_url: "https://example.invalid/f.jpg")]}
+      ].each do |payload|
+        transport.output = [read.merge(output: payload)]
+        item = responses.create(model: "test", input: "Read the clip").output.first
+        assert_raises(ArgumentError) { item.to_input_item }
+      end
+
+      [read.except(:execution), read.merge(execution: "unknown")].each do |invalid|
+        transport.output = [invalid.merge(output: "Unavailable"), invalid.merge(output: {frames: frames})]
+        results = responses.create(model: "test", input: "Read the clip").output
+        results.each { |result| assert_raises(ArgumentError) { result.to_input_item } }
+      end
+
+      transport.output = [read.merge(status: "in_progress", output: "Unavailable"), info.merge(output: "Unavailable")]
+      pending, diagnostic = responses.create(model: "test", input: "Read the clip").output
+      assert_raises(ArgumentError) { pending.to_input_item }
+      assert_equal("Unavailable", diagnostic.to_input_item.output)
+
+      ["", "x" * 2001, "🎞" * 2001].each do |text|
+        transport.output = [read.merge(output: text), info.merge(output: text)]
+        results = responses.create(model: "test", input: "Read the clip").output
+        results.each { |result| assert_raises(ArgumentError) { result.to_input_item } }
+      end
+
+      ["x", "🎞" * 2000].each do |text|
+        transport.output = [read.merge(output: text), info.merge(output: text)]
+        results = responses.create(model: "test", input: "Read the clip").output
+        results.each { |result| assert_equal(text, result.to_input_item.output) }
+      end
+    end
+  end
+
+  def test_client_metadata_requires_a_frame_rate
+    transport = Capture.new
+    api = client(http_client: transport)
+    info = {type: "video_metadata_call_output", id: "vmo_1", call_id: "m", execution: "client"}
+    details = {duration_seconds: 3.0, width: 320, height: 240, has_audio: false}
+    [api.responses, api.beta.responses].each do |responses|
+      transport.output = [info.merge(output: details), info.merge(output: details.merge(source_fps: nil))]
+      results = responses.create(model: "test", input: "Read the clip").output
+      results.each { |result| assert_raises(ArgumentError) { result.to_input_item } }
+    end
+  end
+
+  def test_beta_client_video_output_replay_preserves_producing_agent
+    transport = Capture.new
+    responses = client(http_client: transport).beta.responses
+    base = {execution: "client", agent: {agent_name: "worker"}}
+    details = {duration_seconds: 3.0, width: 320, height: 240, has_audio: false, source_fps: 30.0}
+    items = [
+      base.merge(type: "video_metadata_call", id: "vm_1", call_id: "m", video_id: "clip"),
+      base.merge(type: "video_metadata_call_output", id: "vmo_1", call_id: "m", output: details),
+      base.merge(
+        type: "video_read_call",
+        id: "vr_1",
+        call_id: "r",
+        video_id: "clip",
+        start_seconds: 0,
+        end_seconds: 1,
+        modalities: ["audio"],
+        status: "completed"
+      ),
+      base.merge(type: "video_read_call_output", id: "vro_1", call_id: "r", status: "completed", output: "No audio")
+    ]
+    transport.output = items.map { _1.merge(output_only: true, agent: _1.fetch(:agent).merge(extra: true)) }
+    replay = responses.create(model: "test", input: "Read the clip").output.map(&:to_input_item)
+    assert_instance_of(OpenAI::Beta::BetaResponseVideoMetadataCallInput::Agent, replay[0].agent)
+    assert_instance_of(OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput::Agent, replay[1].agent)
+    assert_instance_of(OpenAI::Beta::BetaResponseVideoReadCallInput::Agent, replay[2].agent)
+    assert_instance_of(OpenAI::Beta::BetaResponseVideoReadCallOutputInput::Agent, replay[3].agent)
+    responses.create(model: "test", store: false, input: replay)
+    assert_equal(JSON.parse(JSON.generate(items)), transport.input)
+  end
+
+  def test_video_replay_checks_call_and_source_ids
+    transport = Capture.new
+    api = client(http_client: transport)
+    limit = "🎬" * 64
+    source = "é" * 32
+    metadata = {type: "video_metadata_call", id: "vm_1", execution: "server", file_id: source, call_id: limit}
+    info = {type: "video_metadata_call_output", id: "vmo_1", execution: "server", call_id: limit, output: "Missing"}
+    read = video_read_call.merge(execution: :client, video_id: source, start_seconds: 0, end_seconds: 1)
+    [api.responses, api.beta.responses].each do |responses|
+      transport.output = [metadata, info, read]
+      calls = responses.create(model: "test", input: "Replay the clip").output.map(&:to_input_item)
+      assert_equal(source, calls.first.file_id)
+      assert_equal(source, calls.last.video_id)
+
+      ["", limit + "x"].each do |invalid|
+        transport.output = [
+          metadata.merge(file_id: source + "é"),
+          read.merge(video_id: source + "é"),
+          metadata.merge(file_id: invalid),
+          info.merge(call_id: invalid),
+          read.merge(video_id: invalid),
+          read.merge(call_id: invalid)
+        ]
+        responses.create(model: "test", input: "Replay the clip").output.each do |item|
+          assert_raises(ArgumentError) { item.to_input_item }
+        end
+      end
+    end
+  end
+
+  def test_video_replay_validates_frame_geometry
+    size = {width: 1, height: 4_294_967_295}
+    crop = size.merge(x: 0, y_: 4_294_967_295)
+    call = video_read_call.merge(video_id: "clip", start_seconds: 0, end_seconds: 1, modalities: [:frames])
+    [OpenAI::Responses::ResponseVideoReadCall, OpenAI::Beta::BetaResponseVideoReadCall].each do |model|
+      read = model.new(**call, frames: {fps: 1.0, size: size, crop: crop})
+      assert_equal("clip", read.to_input_item.video_id)
+      [
+        {fps: 1, size: size.merge(width: 0)},
+        {fps: 1, crop: crop.merge(height: 1.5)},
+        {fps: 1, crop: crop.merge(x: -1)},
+        {fps: 1, crop: crop.merge(y_: 4_294_967_296)},
+        {fps: 0}
+      ].each do |frames|
+        assert_raises(ArgumentError) { model.new(**call, frames: frames).to_input_item }
+      end
+    end
+  end
+
+  def test_video_replay_preserves_inline_media_parameters
+    read = {type: :video_read_call_output, id: "vro_1", call_id: "r", status: :completed}
+    frame = {timestamp_seconds: 0, image_url: "data:image/png;name=frame.png;BASE64, AA=="}
+    audio = {start_seconds: 0, audio_url: "data:audio/pcm;BaSe64;rate=24000,AQIDBA=="}
+    [OpenAI::Responses::ResponseVideoReadCallOutput, OpenAI::Beta::BetaResponseVideoReadCallOutput].each do |model|
+      item = model.new(**read, execution: :server, output: {frames: [frame], audio: audio}).to_input_item
+      assert_equal(frame[:image_url], item.output.frames.first.image_url)
+      assert_equal(audio[:audio_url], item.output.audio.audio_url)
+      client = -> (url) { model.new(**read, execution: :client, output: {audio: audio.merge(audio_url: url)}) }
+      wav = "data:audio/wav;name=clip.wav;bAsE64,UklGRgAAAABXQVZF"
+      assert_equal(wav, client.call(wav).to_input_item.output.audio.audio_url)
+      %w[data:audio/wav;name=clip,AAAA data:audio/wav;base64;BASE64,AAAA data:audio/wav;v=1;BASE64,AA?=].each do |url|
+        assert_raises(ArgumentError) { client.call(url).to_input_item }
+      end
+    end
+  end
+
+  def test_video_replay_limits_each_frame_before_base64_encoding
+    read = {type: :video_read_call_output, id: "vro_1", call_id: "r", execution: :server, status: :completed}
+    # One padding character gives exactly 50 MiB. A data character adds one byte.
+    prefix = "data:image/jpeg;base64," + ("A" * 69_905_067)
+    [OpenAI::Responses::ResponseVideoReadCallOutput, OpenAI::Beta::BetaResponseVideoReadCallOutput].each do |model|
+      item = -> (suffix) { model.new(**read, output: {frames: [{timestamp_seconds: 0, image_url: prefix + suffix}]}) }
+      assert_equal("r", item.call("=").to_input_item.call_id)
+      assert_raises(ArgumentError) { item.call("A").to_input_item }
+    end
+  end
+
+  def test_oversized_video_results_cannot_be_replayed
+    read = {type: :video_read_call_output, id: "vro_1", call_id: "r", execution: :server, status: :completed}
+    frames = Array.new(16_385) { |i| {timestamp_seconds: i / 16_385.0, image_url: "data:image/jpeg;base64,AAAA"} }
+    models = [OpenAI::Responses::ResponseVideoReadCallOutput, OpenAI::Beta::BetaResponseVideoReadCallOutput]
+    models.each do |model|
+      item = model.new(**read, output: {frames: frames})
+      assert_raises(ArgumentError) { item.to_input_item }
+    end
+  end
+
+  def test_completed_video_read_needs_a_single_matching_source_and_modalities
+    [OpenAI::Responses::ResponseVideoReadCall, OpenAI::Beta::BetaResponseVideoReadCall].each do |model|
+      call = video_read_call.merge(start_seconds: 0, end_seconds: 1)
+      client = call.merge(video_id: "clip")
+      hosted = call.merge(file_id: "file-video")
+      assert_equal(:client, model.new(**client).to_input_item.execution)
+      assert_equal(:server, model.new(**hosted).to_input_item.execution)
+      [
+        call,
+        client.merge(file_id: "file-video"),
+        client.merge(execution: :server),
+        hosted.merge(execution: :client),
+        client.except(:modalities),
+        client.merge(modalities: []),
+        client.merge(modalities: [:frames, :frames]),
+        client.except(:frames)
+      ].each do |invalid|
+        assert_raises(ArgumentError) { model.new(**invalid).to_input_item }
+      end
+    end
+  end
+
+  def test_video_replay_checks_read_intervals_and_compression
+    [OpenAI::Responses::ResponseVideoReadCall, OpenAI::Beta::BetaResponseVideoReadCall].each do |model|
+      call = video_read_call.merge(video_id: "clip", start_seconds: 0.0, end_seconds: 1.0)
+      [
+        {start_seconds: -1.0},
+        {end_seconds: 0},
+        {end_seconds: Float::INFINITY},
+        {compression: -0.1},
+        {compression: 1.1}
+      ].each do |change|
+        read = model.new(**call.merge(change))
+        assert_raises(ArgumentError) { read.to_input_item }
+      end
+
+      [0.0, 1.0].each do |compression|
+        read = model.new(**call.merge(compression: compression))
+        assert_equal(compression, read.to_input_item.compression)
+      end
+    end
+  end
+
+  def test_video_replay_checks_hosted_and_client_metadata
+    transport = Capture.new
+    api = client(http_client: transport)
+    info = {type: "video_metadata_call_output", id: "vmo_1", call_id: "m"}
+    details = {duration_seconds: 1.0, width: 1, height: 4_294_967_295, has_audio: false, source_fps: 1.0}
+    [api.responses, api.beta.responses].each do |responses|
+      %w[server client].each do |execution|
+        transport.output = [
+          details,
+          details.merge(width: 0),
+          details.merge(height: 4_294_967_296),
+          details.merge(duration_seconds: 0),
+          details.merge(duration_seconds: -1),
+          details.merge(source_fps: 0),
+          details.merge(source_fps: -1)
+        ].map do |value|
+          info.merge(execution: execution, output: value)
+        end
+        good, *bad = responses.create(model: "test", input: "Read the clip").output
+        assert_equal(4_294_967_295, good.to_input_item.output.height)
+        bad.each { |result| assert_raises(ArgumentError) { result.to_input_item } }
+      end
+    end
+  end
+
+  def test_unfinished_video_read_cannot_be_replayed
+    [OpenAI::Responses::ResponseVideoReadCall, OpenAI::Beta::BetaResponseVideoReadCall].each do |model|
+      %i[in_progress incomplete].each do |status|
+        read = model.new(**video_read_call.merge(status: status))
+        assert_raises(ArgumentError) { read.to_input_item }
+      end
+    end
+  end
+
+  def test_create_and_compact_serialize_only_known_audio_fields_in_mixed_hashes
+    transport = Capture.new
+    api = client(http_client: transport)
+    format = {type: "audio/pcm", sample_rate: 24_000}
+    extension = {format_: "keep"}
+    parts = [
+      {type: :input_text, text: "Hello"},
+      {type: :input_audio, file_id: "file-audio", format_: format, future: extension},
+      {"type" => "input_audio", "audio_url" => "data:audio/pcm;base64,AAA=", "format_" => format},
+      {type: "input_audio", file_id: "file-other", format: {type: "audio/wav"}},
+      {type: "input_audio", input_audio: {data: "AAA=", format: "wav"}},
+      {type: "future", format_: "keep"}
+    ]
+    input = [{"role" => "user", "content" => parts}, {type: "future", role: "user", content: parts}]
+    original = JSON.generate(input)
+    expected = JSON.parse(original)
+    [1, 2].each do |index|
+      part = expected.first.fetch("content").fetch(index)
+      part["format"] = part.delete("format_")
+    end
+
+    [api.responses, api.beta.responses].each do |responses|
+      responses.create(model: "test-model", input: input)
+      assert_equal(expected, transport.input)
+      assert_equal(original, JSON.generate(input))
+      responses.compact(model: "test-model", input: input)
+      assert_equal(expected, transport.input)
+      assert_equal(original, JSON.generate(input))
+    end
+  end
+
+  def test_beta_websocket_serializes_audio_hashes_in_typed_events
+    socket = FakeSocket.new
+    part = {
+      "type" => "input_audio",
+      "audio_url" => "data:audio/pcm;base64,AAA=",
+      "format_" => {type: "audio/pcm", sample_rate: 24_000}
+    }
+    event = OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate.new(
+      model: "test-model",
+      input: [{role: :user, content: [part]}]
+    )
+
+    client.beta.responses.connect(query: {beta: true}, transport: FakeTransport.new(socket)) do |connection|
+      connection.send_event(event)
+    end
+
+    sent = JSON.parse(socket.writes.fetch(0)).dig("input", 0, "content", 0)
+    assert_equal({"type" => "audio/pcm", "sample_rate" => 24_000}, sent.fetch("format"))
+    refute(sent.key?("format_"))
+  end
+
+  def test_websocket_create_rejects_alias_collisions_but_raw_events_keep_their_keys
+    socket = FakeSocket.new
+    audio = {type: :input_audio, file_id: "file-audio", format_: {type: "audio/wav"}}
+    input = [{role: :user, content: [audio]}]
+
+    client.responses.connect(transport: FakeTransport.new(socket)) do |connection|
+      collision = audio.merge("format" => {type: "audio/mpeg"})
+      [collision, collision.to_a.reverse.to_h].each do |part|
+        assert_raises(OpenAI::Errors::ResponsesClientEventError) do
+          connection.response.create(input: [{role: :user, content: [part]}])
+        end
+      end
+
+      assert_empty(socket.writes)
+      connection.response.create(input: input)
+      connection.send_event(type: :"response.create", input: input)
+    end
+
+    typed, raw = socket.writes.map { JSON.parse(_1).dig("input", 0, "content", 0) }
+    assert_equal({"type" => "audio/wav"}, typed.fetch("format"))
+    refute(typed.key?("format_"))
+    assert_equal(JSON.parse(JSON.generate(audio)), raw)
+  end
+
+  def test_create_and_compact_serialize_crop_aliases_only_on_video_read_calls
+    transport = Capture.new
+    api = client(http_client: transport)
+    call = video_read_call
+    extension = {type: "future", frames: {crop: {y_: "keep"}}}
+
+    [
+      [api.responses, OpenAI::Responses::ResponseVideoReadCallInput],
+      [api.beta.responses, OpenAI::Beta::BetaResponseVideoReadCallInput]
+    ].each do |responses, model|
+      input = [model.new(**call).to_h, JSON.parse(JSON.generate(call)), extension]
+      original = JSON.generate(input)
+      expected = JSON.parse(original)
+      expected.first(2).each { _1.fetch("frames")["crop"] = wire_crop }
+
+      responses.create(model: "test-model", input: input)
+      assert_equal(expected, transport.input)
+      assert_equal(original, JSON.generate(input))
+      responses.compact(model: "test-model", input: input)
+      assert_equal(expected, transport.input)
+      assert_equal(original, JSON.generate(input))
+    end
+  end
+
+  def test_websocket_video_replay_rejects_duplicate_aliases_and_keeps_raw_events
+    socket = FakeSocket.new
+    call = video_read_call
+    collision = call.dig(:frames, :crop).merge("y" => 3)
+    client.responses.connect(transport: FakeTransport.new(socket)) do |connection|
+      [collision, collision.to_a.reverse.to_h].each do |crop|
+        assert_raises(OpenAI::Errors::ResponsesClientEventError) do
+          connection.response.create(input: [call.merge(frames: {fps: 1.0, crop: crop})])
+        end
+      end
+
+      assert_empty(socket.writes)
+      connection.response.create(input: [call])
+      connection.send_event(type: :"response.create", input: [call])
+    end
+
+    typed, raw = socket.writes.map { JSON.parse(_1).dig("input", 0, "frames", "crop") }
+    assert_equal(wire_crop, typed)
+    assert_equal(JSON.parse(JSON.generate(call.dig(:frames, :crop))), raw)
+  end
+
+  def test_beta_websocket_rejects_conflicting_media_aliases_before_writing
+    socket = FakeSocket.new
+    audio = {
+      :type => :input_audio,
+      :file_id => "file-audio",
+      :format_ => {type: "audio/wav"},
+      "format" => {type: "audio/mpeg"}
+    }
+    call = video_read_call
+    crop = call.dig(:frames, :crop).merge("y" => 3)
+
+    client.beta.responses.connect(query: {beta: true}, transport: FakeTransport.new(socket)) do |connection|
+      [audio, audio.to_a.reverse.to_h].each do |part|
+        assert_raises(ArgumentError) do
+          connection.send_event(type: :"response.create", input: [{role: :user, content: [part]}])
+        end
+      end
+
+      [crop, crop.to_a.reverse.to_h].each do |conflict|
+        assert_raises(ArgumentError) do
+          connection.send_event(type: :"response.create", input: [call.merge(frames: {fps: 1.0, crop: conflict})])
+        end
+      end
+
+      assert_empty(socket.writes)
+    end
+  end
+
+  def test_beta_websocket_serializes_video_replay_crop
+    socket = FakeSocket.new
+    client.beta.responses.connect(query: {beta: true}, transport: FakeTransport.new(socket)) do |connection|
+      connection.send_event(type: :"response.create", input: [video_read_call])
+    end
+
+    assert_equal(wire_crop, JSON.parse(socket.writes.fetch(0)).dig("input", 0, "frames", "crop"))
+  end
+
+  private def video_read_call
+    {
+      type: :video_read_call,
+      id: "vr_test",
+      call_id: "call_test",
+      status: :completed,
+      modalities: [:frames],
+      frames: {fps: 1.0, crop: {x: 1, y_: 2, width: 20, height: 10}}
+    }
+  end
+
+  private def wire_crop = {"x" => 1, "y" => 2, "width" => 20, "height" => 10}
+end

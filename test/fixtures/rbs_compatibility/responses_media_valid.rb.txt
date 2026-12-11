@@ -1,0 +1,126 @@
+# typed: strict
+# frozen_string_literal: true
+
+client = OpenAI::Client.new(api_key: "synthetic-key")
+
+client.responses.stream(
+  model: "test",
+  input: "Read the clip",
+  tools: [OpenAI::Responses::ResponseVideoReadTool.new(execution: :client), OpenAI::Responses::ClockTool.new]
+)
+
+text = OpenAI::Responses::ResponseInputItem::Message.new(
+  role: :developer,
+  content: [OpenAI::Responses::ResponseInputText.new(text: "Read the clip")]
+)
+output = OpenAI::Responses::ResponseInputItem::FunctionCallOutput.new(call_id: "call_1", output: "Done")
+client.conversations.create(items: [text, output])
+client.conversations.items.create("conv_1", items: [text, output])
+
+audio = OpenAI::Responses::ResponseInputAudioFile.new(file_id: "file-clip")
+message = OpenAI::Responses::ResponseMediaUserMessage.new(role: :user, content: [audio])
+socket_message = OpenAI::Responses::ResponseWebsocketUserMessage.new(role: :user, content: [audio])
+OpenAI::Responses::ResponsesClientEvent::ResponseCreate.new(model: "test", input: [text, socket_message])
+
+tool = OpenAI::Responses::Tool::LocalShell.new
+extra = OpenAI::Responses::ResponseInputItem::AdditionalTools.new(tools: [tool])
+client.responses.input_tokens.count(model: "test", input: [text], tools: [tool])
+result = client.responses.create(model: "test", input: [text, message, extra], tools: [tool])
+result.output.each do |item|
+  case item
+  when OpenAI::Responses::ResponseReasoningDeadline,
+       OpenAI::Responses::ResponseCurrentTimeReminder,
+       OpenAI::Responses::ResponseClockCall,
+       OpenAI::Responses::ResponseClockCallOutput
+    client.responses.create(model: "test", input: [item.to_input_item])
+  when OpenAI::Responses::ResponseVideoMetadataCall
+    metadata = OpenAI::Responses::ResponseVideoMetadataInput.new(
+      duration_seconds: 3.0, width: 320, height: 240, has_audio: false, source_fps: 30.0
+    )
+    metadata_result = OpenAI::Responses::ResponseVideoMetadataCallOutputInput.new(
+      call_id: item.call_id, execution: :client, output: metadata
+    )
+    client.responses.create(model: "test", store: false, input: [message, item.to_input_item, metadata_result])
+    result.output.each do |hosted|
+      next unless hosted.is_a?(OpenAI::Responses::ResponseVideoMetadataCallOutput)
+      next unless hosted.call_id == item.call_id && hosted.execution.to_s == "server"
+
+      client.responses.create(model: "test", store: false, input: [message, item.to_input_item, hosted.to_input_item])
+    end
+  when OpenAI::Responses::ResponseVideoReadCall
+    next unless item.status.to_s == "completed"
+
+    read_result = OpenAI::Responses::ResponseVideoReadCallOutputInput.new(
+      call_id: item.call_id, execution: :client, output: "The requested interval is unavailable."
+    )
+    client.responses.create(model: "test", store: false, input: [message, item.to_input_item, read_result])
+    client.responses.compact(
+      model: "test",
+      input: [message, item.to_input_item, read_result],
+      tools: [OpenAI::Responses::ResponseVideoReadTool.new(execution: :client)]
+    )
+    result.output.each do |hosted|
+      next unless hosted.is_a?(OpenAI::Responses::ResponseVideoReadCallOutput)
+      next unless hosted.call_id == item.call_id && hosted.execution.to_s == "server"
+      next unless hosted.status.to_s == "completed"
+
+      client.responses.create(model: "test", store: false, input: [message, item.to_input_item, hosted.to_input_item])
+    end
+  end
+end
+
+beta_text = OpenAI::Beta::BetaResponseInputItem::Message.new(
+  role: :developer,
+  content: [OpenAI::Beta::BetaResponseInputText.new(text: "Read the clip")]
+)
+beta_audio = OpenAI::Beta::BetaResponseInputAudioFile.new(file_id: "file-clip")
+beta_message = OpenAI::Beta::BetaResponseMediaUserMessage.new(role: :user, content: [beta_audio])
+beta_socket_message = OpenAI::Beta::BetaResponseWebsocketUserMessage.new(role: :user, content: [beta_audio])
+OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate.new(model: "test", input: [beta_text, beta_socket_message])
+
+beta_tool = OpenAI::Beta::BetaTool::LocalShell.new
+beta_extra = OpenAI::Beta::BetaResponseInputItem::AdditionalTools.new(tools: [beta_tool])
+client.beta.responses.input_tokens.count(model: "test", input: [beta_text], tools: [beta_tool])
+beta_result = client.beta.responses.create(model: "test", input: [beta_text, beta_message, beta_extra], tools: [beta_tool])
+beta_result.output.each do |item|
+  case item
+  when OpenAI::Beta::BetaResponseReasoningDeadline,
+       OpenAI::Beta::BetaResponseCurrentTimeReminder,
+       OpenAI::Beta::BetaResponseClockCall,
+       OpenAI::Beta::BetaResponseClockCallOutput
+    client.beta.responses.create(model: "test", input: [item.to_input_item])
+  when OpenAI::Beta::BetaResponseVideoMetadataCall
+    metadata = OpenAI::Beta::BetaResponseVideoMetadataInput.new(
+      duration_seconds: 3.0, width: 320, height: 240, has_audio: false, source_fps: 30.0
+    )
+    metadata_result = OpenAI::Beta::BetaResponseVideoMetadataCallOutputInput.new(
+      call_id: item.call_id, execution: :client, output: metadata
+    )
+    client.beta.responses.create(model: "test", store: false, input: [beta_message, item.to_input_item, metadata_result])
+    beta_result.output.each do |hosted|
+      next unless hosted.is_a?(OpenAI::Beta::BetaResponseVideoMetadataCallOutput)
+      next unless hosted.call_id == item.call_id && hosted.execution.to_s == "server"
+
+      client.beta.responses.create(model: "test", store: false, input: [beta_message, item.to_input_item, hosted.to_input_item])
+    end
+  when OpenAI::Beta::BetaResponseVideoReadCall
+    next unless item.status.to_s == "completed"
+
+    read_result = OpenAI::Beta::BetaResponseVideoReadCallOutputInput.new(
+      call_id: item.call_id, execution: :client, output: "The requested interval is unavailable."
+    )
+    client.beta.responses.create(model: "test", store: false, input: [beta_message, item.to_input_item, read_result])
+    client.beta.responses.compact(
+      model: "test",
+      input: [beta_message, item.to_input_item, read_result],
+      tools: [OpenAI::Beta::BetaResponseVideoReadTool.new(execution: :client)]
+    )
+    beta_result.output.each do |hosted|
+      next unless hosted.is_a?(OpenAI::Beta::BetaResponseVideoReadCallOutput)
+      next unless hosted.call_id == item.call_id && hosted.execution.to_s == "server"
+      next unless hosted.status.to_s == "completed"
+
+      client.beta.responses.create(model: "test", store: false, input: [beta_message, item.to_input_item, hosted.to_input_item])
+    end
+  end
+end

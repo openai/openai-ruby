@@ -31,7 +31,7 @@ module OpenAI
         attr_accessor :status
 
         # The loaded tool definitions returned by tool search.
-        sig { returns(T::Array[OpenAI::Responses::Tool::Variants]) }
+        sig { returns(T::Array[OpenAI::Responses::ReplayTool::Variants]) }
         attr_accessor :tools
 
         # The type of the item. Always `tool_search_output`.
@@ -116,7 +116,7 @@ module OpenAI
               call_id: T.nilable(String),
               execution: OpenAI::Responses::ResponseToolSearchOutputItem::Execution::TaggedSymbol,
               status: OpenAI::Responses::ResponseToolSearchOutputItem::Status::TaggedSymbol,
-              tools: T::Array[OpenAI::Responses::Tool::Variants],
+              tools: T::Array[OpenAI::Responses::ReplayTool::Variants],
               type: Symbol,
               created_by: String
             }

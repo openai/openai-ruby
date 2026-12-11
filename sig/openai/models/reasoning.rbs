@@ -4,6 +4,7 @@ module OpenAI
       {
         ?context: OpenAI::Models::Reasoning::context?,
         ?effort: OpenAI::Models::reasoning_effort?,
+        ?experimental: OpenAI::Reasoning::Experimental,
         ?generate_summary: OpenAI::Models::Reasoning::generate_summary?,
         ?mode: OpenAI::Models::Reasoning::mode,
         ?summary: OpenAI::Models::Reasoning::summary?
@@ -25,6 +26,14 @@ module OpenAI
       # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
       # model-specific support.
       attr_accessor effort: OpenAI::Models::reasoning_effort?
+
+      # Experimental reasoning capabilities.
+      attr_reader experimental: OpenAI::Reasoning::Experimental?
+
+      # Experimental reasoning capabilities.
+      def experimental=: (
+        OpenAI::Reasoning::Experimental
+      ) -> OpenAI::Reasoning::Experimental
 
       # **Deprecated:** use `summary` instead.
       #
@@ -67,6 +76,8 @@ module OpenAI
       #   reasoning in a response. Not all reasoning models support every value. See the
       #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
       #   model-specific support.
+      # @param experimental
+      #   Experimental reasoning capabilities.
       # @param generate_summary
       #   **Deprecated:** use `summary` instead.
       #
@@ -87,6 +98,7 @@ module OpenAI
       def initialize: (
         ?context: OpenAI::Models::Reasoning::context?,
         ?effort: OpenAI::Models::reasoning_effort?,
+        ?experimental: OpenAI::Reasoning::Experimental,
         ?generate_summary: OpenAI::Models::Reasoning::generate_summary?,
         ?mode: OpenAI::Models::Reasoning::mode,
         ?summary: OpenAI::Models::Reasoning::summary?
@@ -95,6 +107,7 @@ module OpenAI
       def to_hash: -> {
         ?context: OpenAI::Models::Reasoning::context?,
         ?effort: OpenAI::Models::reasoning_effort?,
+        ?experimental: OpenAI::Reasoning::Experimental,
         ?generate_summary: OpenAI::Models::Reasoning::generate_summary?,
         ?mode: OpenAI::Models::Reasoning::mode,
         ?summary: OpenAI::Models::Reasoning::summary?
@@ -110,6 +123,53 @@ module OpenAI
         ALL_TURNS: :all_turns
 
         def self?.values: -> ::Array[OpenAI::Models::Reasoning::context]
+      end
+
+      type experimental =
+        { ?persistent: OpenAI::Reasoning::Experimental::Persistent }
+
+      class Experimental < OpenAI::Internal::Type::BaseModel
+        # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        # instructions keep the existing deadline. A new user turn after a final answer
+        # starts another 24 hours.
+        attr_reader persistent: OpenAI::Reasoning::Experimental::Persistent?
+
+        # To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        # tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        # instructions keep the existing deadline. A new user turn after a final answer
+        # starts another 24 hours.
+        def persistent=: (
+          OpenAI::Reasoning::Experimental::Persistent
+        ) -> OpenAI::Reasoning::Experimental::Persistent
+
+        # @param persistent
+        #   To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+        #   tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+        #   instructions keep the existing deadline. A new user turn after a final answer
+        #   starts another 24 hours.
+        def initialize: (
+          ?persistent: OpenAI::Reasoning::Experimental::Persistent
+        ) -> void
+
+        def to_hash: -> {
+          ?persistent: OpenAI::Reasoning::Experimental::Persistent
+        }
+
+        type persistent = { ?deadline: :"24h" }
+
+        class Persistent < OpenAI::Internal::Type::BaseModel
+          # Allow up to 24 hours for the turn, including time spent waiting for tools. The
+          # `reasoning_deadline` item records the exact UTC cutoff.
+          attr_accessor deadline: :"24h"
+
+          # @param deadline
+          #   Allow up to 24 hours for the turn, including time spent waiting for tools. The
+          #   `reasoning_deadline` item records the exact UTC cutoff.
+          def initialize: (?deadline: :"24h") -> void
+
+          def to_hash: -> { ?deadline: :"24h" }
+        end
       end
 
       type generate_summary = :auto | :concise | :detailed

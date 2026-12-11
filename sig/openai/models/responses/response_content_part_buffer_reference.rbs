@@ -1,0 +1,27 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_content_part_buffer_reference =
+        { buffer_id: String, ?type: :content_part_buffer_reference }
+
+      class ResponseContentPartBufferReference < OpenAI::Internal::Type::BaseModel
+        # The identifier supplied when creating the buffer.
+        attr_accessor buffer_id: String
+
+        attr_accessor type: :content_part_buffer_reference
+
+        # @param buffer_id
+        #   The identifier supplied when creating the buffer.
+        def initialize: (
+          buffer_id: String,
+          ?type: :content_part_buffer_reference
+        ) -> void
+
+        def to_hash: -> {
+          buffer_id: String,
+          ?type: :content_part_buffer_reference
+        }
+      end
+    end
+  end
+end

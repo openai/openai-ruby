@@ -1,0 +1,66 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_video_metadata_call =
+        {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCall::execution,
+          ?type: :video_metadata_call,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+      class ResponseVideoMetadataCall < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        attr_accessor call_id: String
+
+        attr_accessor execution: OpenAI::Models::Responses::ResponseVideoMetadataCall::execution
+
+        attr_accessor type: :video_metadata_call
+
+        # The uploaded video file ID for a server read.
+        attr_reader file_id: String?
+
+        # The uploaded video file ID for a server read.
+        def file_id=: (String) -> String
+
+        attr_reader video_id: String?
+
+        def video_id=: (String) -> String
+
+        # @param file_id
+        #   The uploaded video file ID for a server read.
+        def initialize: (
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCall::execution,
+          ?file_id: String,
+          ?video_id: String,
+          ?type: :video_metadata_call
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          call_id: String,
+          execution: OpenAI::Models::Responses::ResponseVideoMetadataCall::execution,
+          ?type: :video_metadata_call,
+          ?file_id: String,
+          ?video_id: String
+        }
+
+        type execution = :client | :server
+
+        module Execution
+          extend OpenAI::Internal::Type::Enum
+
+          CLIENT: :client
+          SERVER: :server
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoMetadataCall::execution]
+        end
+      end
+    end
+  end
+end

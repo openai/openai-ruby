@@ -25,7 +25,7 @@ module OpenAI
         )
 
         # @!attribute model
-        #   Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #   Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #   wide range of models with different capabilities, performance characteristics,
         #   and price points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -446,7 +446,7 @@ module OpenAI
         #     [audio](https://developers.openai.com/api/docs/guides/audio).
         #
         #   @param model [String, Symbol, OpenAI::Models::ChatModel]
-        #     Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        #     Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         #     wide range of models with different capabilities, performance characteristics,
         #     and price points. Refer to the
         #     [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -724,7 +724,7 @@ module OpenAI
         #
         #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-        # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+        # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
         # wide range of models with different capabilities, performance characteristics,
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -734,7 +734,7 @@ module OpenAI
 
           variant String
 
-          # Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI
+          # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI
           # offers a wide range of models with different capabilities, performance
           # characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models)
           # to browse and compare available models.

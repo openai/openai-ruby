@@ -10,7 +10,7 @@ module OpenAI
         }
 
       class EasyInputMessage < OpenAI::Internal::Type::BaseModel
-        # Text, image, or audio input to the model, used to generate a response. Can also
+        # Text, image, or file input to the model, used to generate a response. Can also
         # contain previous assistant responses.
         attr_accessor content: OpenAI::Models::Responses::EasyInputMessage::content
 
@@ -33,7 +33,7 @@ module OpenAI
         ) -> OpenAI::Models::Responses::EasyInputMessage::type_
 
         # @param content
-        #   Text, image, or audio input to the model, used to generate a response. Can also
+        #   Text, image, or file input to the model, used to generate a response. Can also
         #   contain previous assistant responses.
         # @param role
         #   The role of the message input. One of `user`, `assistant`, `system`, or

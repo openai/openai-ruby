@@ -1,0 +1,57 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_reasoning_deadline =
+        {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Responses::ResponseReasoningDeadline::reason,
+          ?type: :reasoning_deadline
+        }
+
+      class ResponseReasoningDeadline < OpenAI::Internal::Type::BaseModel
+        attr_accessor id: String
+
+        # RFC 3339 timestamp in UTC.
+        attr_accessor deadline: String
+
+        # `activated` starts persistent reasoning, `turn_start` renews it for a new user
+        # turn after a final answer, and `updated` records an explicit renewal.
+        attr_accessor reason: OpenAI::Models::Responses::ResponseReasoningDeadline::reason
+
+        attr_accessor type: :reasoning_deadline
+
+        # @param deadline
+        #   RFC 3339 timestamp in UTC.
+        # @param reason
+        #   `activated` starts persistent reasoning, `turn_start` renews it for a new user
+        #   turn after a final answer, and `updated` records an explicit renewal.
+        def initialize: (
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Responses::ResponseReasoningDeadline::reason,
+          ?type: :reasoning_deadline
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          deadline: String,
+          reason: OpenAI::Models::Responses::ResponseReasoningDeadline::reason,
+          ?type: :reasoning_deadline
+        }
+
+        type reason = :activated | :turn_start | :updated
+
+        module Reason
+          extend OpenAI::Internal::Type::Enum
+
+          ACTIVATED: :activated
+          TURN_START: :turn_start
+          UPDATED: :updated
+
+          def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseReasoningDeadline::reason]
+        end
+      end
+    end
+  end
+end

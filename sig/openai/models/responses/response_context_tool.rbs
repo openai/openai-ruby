@@ -1,0 +1,30 @@
+module OpenAI
+  module Models
+    module Responses
+      type response_context_tool =
+        OpenAI::Responses::FunctionTool
+        | OpenAI::Responses::FileSearchTool
+        | OpenAI::Responses::ComputerTool
+        | OpenAI::Responses::ComputerUsePreviewTool
+        | OpenAI::Responses::Tool::Mcp
+        | OpenAI::Responses::Tool::CodeInterpreter
+        | OpenAI::Responses::ClockTool
+        | OpenAI::Responses::Tool::ProgrammaticToolCalling
+        | OpenAI::Responses::Tool::ImageGeneration
+        | OpenAI::Responses::Tool::LocalShell
+        | OpenAI::Responses::FunctionShellTool
+        | OpenAI::Responses::CustomTool
+        | OpenAI::Responses::NamespaceTool
+        | OpenAI::Responses::ToolSearchTool
+        | OpenAI::Responses::ApplyPatchTool
+        | OpenAI::Responses::WebSearchTool
+        | OpenAI::Responses::WebSearchPreviewTool
+
+      module ResponseContextTool
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::response_context_tool]
+      end
+    end
+  end
+end

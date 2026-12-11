@@ -1,0 +1,29 @@
+module OpenAI
+  module Models
+    module Responses
+      type replay_tool =
+        OpenAI::Responses::FunctionTool
+        | OpenAI::Responses::FileSearchTool
+        | OpenAI::Responses::ComputerTool
+        | OpenAI::Responses::ComputerUsePreviewTool
+        | OpenAI::Responses::Tool::Mcp
+        | OpenAI::Responses::Tool::CodeInterpreter
+        | OpenAI::Responses::Tool::ProgrammaticToolCalling
+        | OpenAI::Responses::Tool::ImageGeneration
+        | OpenAI::Responses::Tool::LocalShell
+        | OpenAI::Responses::FunctionShellTool
+        | OpenAI::Responses::CustomTool
+        | OpenAI::Responses::NamespaceTool
+        | OpenAI::Responses::ToolSearchTool
+        | OpenAI::Responses::ApplyPatchTool
+        | OpenAI::Responses::WebSearchTool
+        | OpenAI::Responses::WebSearchPreviewTool
+
+      module ReplayTool
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::replay_tool]
+      end
+    end
+  end
+end
