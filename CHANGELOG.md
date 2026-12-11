@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.9.0](https://github.com/openai/openai-ruby/compare/v1.8.1...v1.9.0) (2026-12-11)
+
+
+### Features
+
+* **api:** expose image model IDs in responses ([#1158](https://github.com/openai/openai-ruby/issues/1158)) ([c4bb85b](https://github.com/openai/openai-ruby/commit/c4bb85ba239f61b331595a548899a2ddbb25b0b8))
+
+
+### Bug Fixes
+
+* redact secrets from Ruby SDK diagnostics ([#1164](https://github.com/openai/openai-ruby/issues/1164)) ([adaca3f](https://github.com/openai/openai-ruby/commit/adaca3f899fc2a329d5340e302cf73737b522e85))
+* route Bedrock Mantle GPT inference to the documented API path ([#1167](https://github.com/openai/openai-ruby/issues/1167)) ([c1b96f9](https://github.com/openai/openai-ruby/commit/c1b96f9a701eb064c6e7f5e2348786fa20c827c1))
+
+
+### Chores
+
+* **api:** use native constants for more fixed schema values ([#1165](https://github.com/openai/openai-ruby/issues/1165)) ([ddc7f54](https://github.com/openai/openai-ruby/commit/ddc7f54bf32372a172a249e9f73dc255ad5d5fb9))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.1 ([#1160](https://github.com/openai/openai-ruby/issues/1160)) ([41d9050](https://github.com/openai/openai-ruby/commit/41d90501d5c090daf7ccad24abe3ca59d4891b30))
+* **deps:** bump googleapis/release-please-action from 5.0.1 to 5.0.2 ([#1163](https://github.com/openai/openai-ruby/issues/1163)) ([c34298a](https://github.com/openai/openai-ruby/commit/c34298adef649d6b27a9caef706b048154d509ca))
+* **deps:** bump ruby/setup-ruby from 1.348.0 to 1.349.0 ([#1159](https://github.com/openai/openai-ruby/issues/1159)) ([05fb7bc](https://github.com/openai/openai-ruby/commit/05fb7bce56591b5847d9c564ccba4506ef185c28))
+* **deps:** bump the codeql group with 2 updates ([#1162](https://github.com/openai/openai-ruby/issues/1162)) ([a8ef9cb](https://github.com/openai/openai-ruby/commit/a8ef9cb736dd103186eec07b4dbcf5f1768e2e4f))
+
 ## [1.8.1](https://github.com/openai/openai-ruby/compare/v1.8.0...v1.8.1) (2026-12-08)
 
 
