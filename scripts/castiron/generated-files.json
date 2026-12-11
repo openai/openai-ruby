@@ -3,7 +3,7 @@
   "files": {
     "lib/openai.rb": {
       "mode": "100644",
-      "sha256": "4f5ac42a0819147e8ff656a5159f1f886e9ff962ded2273761bd650d8981674a"
+      "sha256": "be67121710e2b85ff6939ea340c3ab18da422b2cc87dcb800c6074cd8b57c5a5"
     },
     "lib/openai/.rubocop.generated.yml": {
       "mode": "100644",
@@ -389,6 +389,10 @@
       "mode": "100644",
       "sha256": "d30af2574b6270c8beaf2965fbdf20b8622ccd5efcb1314be42b0953ef21fc9b"
     },
+    "lib/openai/models/admin/organization/organization_text_watermarking.rb": {
+      "mode": "100644",
+      "sha256": "c26cdbda7d91ffdb25caf2d5d2d4b6690fa12f2c57ecf06c2b74a5459ecbd369"
+    },
     "lib/openai/models/admin/organization/organization_user.rb": {
       "mode": "100644",
       "sha256": "754568d36451ddfa697b1acd9c4a136aeb87a2b27be3c0a5a8b52c06a41ee164"
@@ -629,6 +633,10 @@
       "mode": "100644",
       "sha256": "56bda5a403b90cb921794c5268e440a49cb7e627cf4b39082a14d366ef575328"
     },
+    "lib/openai/models/admin/organization/projects/project_text_watermarking.rb": {
+      "mode": "100644",
+      "sha256": "137acc1c362f95e489e12019f6b36b6f1f442fb4c98ec07e1cfdcdc2014b6b66"
+    },
     "lib/openai/models/admin/organization/projects/project_user.rb": {
       "mode": "100644",
       "sha256": "0736d70c6e2939588a53ed229fe4d3795ff8632f1e7a9cb3c88a9f69565604fe"
@@ -740,6 +748,14 @@
     "lib/openai/models/admin/organization/projects/spend_limit_update_params.rb": {
       "mode": "100644",
       "sha256": "e714876ca37eb9ab565bdd9e6afe8cdb01b890043fa82d54ad4ebb7ee08a03c2"
+    },
+    "lib/openai/models/admin/organization/projects/text_watermarking_retrieve_params.rb": {
+      "mode": "100644",
+      "sha256": "678d97b8a5fd597ad9814c8d2ce9f84ed33d47c31d216f511b70fd7514ad3c86"
+    },
+    "lib/openai/models/admin/organization/projects/text_watermarking_update_params.rb": {
+      "mode": "100644",
+      "sha256": "5b86ebe8fd68a9e03307af0a3cfaacb27c2ce5b8f77bc38b4f31ad08958fb6ce"
     },
     "lib/openai/models/admin/organization/projects/user_create_params.rb": {
       "mode": "100644",
@@ -864,6 +880,14 @@
     "lib/openai/models/admin/organization/spend_limit_update_params.rb": {
       "mode": "100644",
       "sha256": "67adfa3b4f61a0d5e96c61c75891779d898747af83a4b84eb26e365a887545e3"
+    },
+    "lib/openai/models/admin/organization/text_watermarking_retrieve_params.rb": {
+      "mode": "100644",
+      "sha256": "3aa5a0ccd9463aad0bcf7ab0611e6310f5d86d8b5060e961e5a604c6a2f2c270"
+    },
+    "lib/openai/models/admin/organization/text_watermarking_update_params.rb": {
+      "mode": "100644",
+      "sha256": "edbe4a84ee5a6010204aac30a4821b91fbddbd81eb00a7fda57e74e26ee8c46d"
     },
     "lib/openai/models/admin/organization/usage_audio_speeches_params.rb": {
       "mode": "100644",
@@ -5823,7 +5847,7 @@
     },
     "lib/openai/resources/admin/organization.rb": {
       "mode": "100644",
-      "sha256": "cd0f4e3d40b1e92f24feadb10d82ba0878557fee1bcfc3afd156111c2e9fb611"
+      "sha256": "2900626cf0f4f2312b98cad98c5dc2b3e9c340e58b4fd47014dc4f52f4771a75"
     },
     "lib/openai/resources/admin/organization/admin_api_keys.rb": {
       "mode": "100644",
@@ -5883,7 +5907,7 @@
     },
     "lib/openai/resources/admin/organization/projects.rb": {
       "mode": "100644",
-      "sha256": "7c79346cb57e314f0fb2a2e4e0ff405bb2caea2957d1789914a57b794cc1211c"
+      "sha256": "14c5eb46a30b30287d610f67bb396586d26a56f8cc23418beaef0b02a96fb199"
     },
     "lib/openai/resources/admin/organization/projects/api_keys.rb": {
       "mode": "100644",
@@ -5953,6 +5977,10 @@
       "mode": "100644",
       "sha256": "2a45d8a1f2ec2cc4456a4d3867aad21a29b917aaa7c80a4f7bd5e60ad714f393"
     },
+    "lib/openai/resources/admin/organization/projects/text_watermarking.rb": {
+      "mode": "100644",
+      "sha256": "0ba9180460e569874f837311e6310a7c9154f4e8c19e869237364222474c72c6"
+    },
     "lib/openai/resources/admin/organization/projects/users.rb": {
       "mode": "100644",
       "sha256": "4e5a3919b62d4d2c6e128295d6fc696fdecf83c268d1748fa80802b74dda5be5"
@@ -5976,6 +6004,10 @@
     "lib/openai/resources/admin/organization/spend_limit.rb": {
       "mode": "100644",
       "sha256": "ec10df875b8216d0e287889ff7af1814639aafa5f1175d27de46975c98300285"
+    },
+    "lib/openai/resources/admin/organization/text_watermarking.rb": {
+      "mode": "100644",
+      "sha256": "3f3117876b395353c6a168257552c256b70e1a773d65dbd9d24db8dad1088778"
     },
     "lib/openai/resources/admin/organization/usage.rb": {
       "mode": "100644",
@@ -6749,6 +6781,10 @@
       "mode": "100644",
       "sha256": "35ee3e0344d6d43bc9dcfe801027a2d52236a1592d76db4706916d9d0c33665f"
     },
+    "rbi/openai/models/admin/organization/organization_text_watermarking.rbi": {
+      "mode": "100644",
+      "sha256": "b86cc05d73488d82c78388ca19977ae0713d9e74e8e4a9bf586acbf0ffe93c29"
+    },
     "rbi/openai/models/admin/organization/organization_user.rbi": {
       "mode": "100644",
       "sha256": "547b3841c4ad5495aadb637cc71dd11f90ca59e605a588277f952cf97312dcc8"
@@ -6989,6 +7025,10 @@
       "mode": "100644",
       "sha256": "2242300a0f258e19055dec66272e0dc09ab26fa5030991aa23991d4ec4c0efd4"
     },
+    "rbi/openai/models/admin/organization/projects/project_text_watermarking.rbi": {
+      "mode": "100644",
+      "sha256": "3c93af01df81c1248d717ed021bedded7a541c5a7c9a2d0a44a0881867b765c0"
+    },
     "rbi/openai/models/admin/organization/projects/project_user.rbi": {
       "mode": "100644",
       "sha256": "809859c09756a67ebb4d644d90bb74efdf9416bdb5739a33906c11c60a8f531a"
@@ -7100,6 +7140,14 @@
     "rbi/openai/models/admin/organization/projects/spend_limit_update_params.rbi": {
       "mode": "100644",
       "sha256": "6b35f003c05d27471231ca5bdc37914b132d01b5cb5fafae4c026129243ab616"
+    },
+    "rbi/openai/models/admin/organization/projects/text_watermarking_retrieve_params.rbi": {
+      "mode": "100644",
+      "sha256": "13fec44f8520e2e6e1892a644138e4c25098a71f6964a3886dcc66add1ea5da8"
+    },
+    "rbi/openai/models/admin/organization/projects/text_watermarking_update_params.rbi": {
+      "mode": "100644",
+      "sha256": "e3a570bf14100eb2b94770d3b422a679b9a9cd39da9dfabdc01cd195d8c4ea58"
     },
     "rbi/openai/models/admin/organization/projects/user_create_params.rbi": {
       "mode": "100644",
@@ -7224,6 +7272,14 @@
     "rbi/openai/models/admin/organization/spend_limit_update_params.rbi": {
       "mode": "100644",
       "sha256": "9d114487d5d47d0b0b9126176d770d6aeaea7b978678d2d7fca782e9a9df4ab3"
+    },
+    "rbi/openai/models/admin/organization/text_watermarking_retrieve_params.rbi": {
+      "mode": "100644",
+      "sha256": "3b9f8eeafd846831d5989ea7ee4872970e5924ccc165ac71940ba5bee7583267"
+    },
+    "rbi/openai/models/admin/organization/text_watermarking_update_params.rbi": {
+      "mode": "100644",
+      "sha256": "d73d514afbbb4d51356c036dd56bc4238667b1a4b759972c4d1b1ce2d583133b"
     },
     "rbi/openai/models/admin/organization/usage_audio_speeches_params.rbi": {
       "mode": "100644",
@@ -12183,7 +12239,7 @@
     },
     "rbi/openai/resources/admin/organization.rbi": {
       "mode": "100644",
-      "sha256": "8444653be185399704e15ba43d137aae3a1f1192209b58c3065fb1e7175edf09"
+      "sha256": "d65179ace57a32571ba0bf76e0b8f1e8b9be461d56e3241ba40c26027cc816b6"
     },
     "rbi/openai/resources/admin/organization/admin_api_keys.rbi": {
       "mode": "100644",
@@ -12243,7 +12299,7 @@
     },
     "rbi/openai/resources/admin/organization/projects.rbi": {
       "mode": "100644",
-      "sha256": "d9f40d8a5c04fef0f1686bde8f8da9d7a5fa93c1b5007859373bfb9e700f78ec"
+      "sha256": "f6b962b599d98ce1d7a9d9acf186410b030ff6c02358dececf10b2ec745ecff3"
     },
     "rbi/openai/resources/admin/organization/projects/api_keys.rbi": {
       "mode": "100644",
@@ -12313,6 +12369,10 @@
       "mode": "100644",
       "sha256": "eb3b7e1742537274ebb4ae896bfe135f2a9a70072a5479972ccb48d735cf5480"
     },
+    "rbi/openai/resources/admin/organization/projects/text_watermarking.rbi": {
+      "mode": "100644",
+      "sha256": "81d8b81576cbb71ad49e27d018bc51c290500c28cc6263bb85aa7dd38a1ddf1b"
+    },
     "rbi/openai/resources/admin/organization/projects/users.rbi": {
       "mode": "100644",
       "sha256": "5ac56e0b708b36209a7bfbfd0200b4f416f90a037e29736f82599fe8220a574e"
@@ -12336,6 +12396,10 @@
     "rbi/openai/resources/admin/organization/spend_limit.rbi": {
       "mode": "100644",
       "sha256": "1a82acb8dcab1eba605752be256c6d3b085c1176e45ce5f0cd71364a65ee706e"
+    },
+    "rbi/openai/resources/admin/organization/text_watermarking.rbi": {
+      "mode": "100644",
+      "sha256": "e89982fbc6c7327ce35a17c9e0c8bae0696f14c930accb3aeef364b36d44c770"
     },
     "rbi/openai/resources/admin/organization/usage.rbi": {
       "mode": "100644",
@@ -13109,6 +13173,10 @@
       "mode": "100644",
       "sha256": "b7f687a626179a2f21a1ef67efc587f5eca706f895d629299b1019d15bdec0af"
     },
+    "sig/openai/models/admin/organization/organization_text_watermarking.rbs": {
+      "mode": "100644",
+      "sha256": "d4fc314d26824bdf295147609dc462eb42e8bedaf68f645facbad868fdccef40"
+    },
     "sig/openai/models/admin/organization/organization_user.rbs": {
       "mode": "100644",
       "sha256": "5c3892fcf85eafd60b84a1d94d53683578fc7da08458d07105f708999522edfb"
@@ -13349,6 +13417,10 @@
       "mode": "100644",
       "sha256": "ad4b9eb22e058e7636639e9edb1f650c91a2743027adb87d6f71c8aac7835774"
     },
+    "sig/openai/models/admin/organization/projects/project_text_watermarking.rbs": {
+      "mode": "100644",
+      "sha256": "55cf54d7780e12f285c0f73253eaf9ba9772eccca7d3da37f0828536812cb941"
+    },
     "sig/openai/models/admin/organization/projects/project_user.rbs": {
       "mode": "100644",
       "sha256": "75b699320d15f57524ad1d05be7357621e597ebfa27921c2a9264079191cd728"
@@ -13460,6 +13532,14 @@
     "sig/openai/models/admin/organization/projects/spend_limit_update_params.rbs": {
       "mode": "100644",
       "sha256": "24df62483566db241eddb70ce727f761ffd5636a0574532af636699970595a42"
+    },
+    "sig/openai/models/admin/organization/projects/text_watermarking_retrieve_params.rbs": {
+      "mode": "100644",
+      "sha256": "20e572c463b76a0d6bf1e548f58245f4473ce6ec61a52023df7c5be0eeb8bf0c"
+    },
+    "sig/openai/models/admin/organization/projects/text_watermarking_update_params.rbs": {
+      "mode": "100644",
+      "sha256": "ddb652b9c1a4621aad6c0a41862394815737bef2a44451f2823822025336b7e9"
     },
     "sig/openai/models/admin/organization/projects/user_create_params.rbs": {
       "mode": "100644",
@@ -13584,6 +13664,14 @@
     "sig/openai/models/admin/organization/spend_limit_update_params.rbs": {
       "mode": "100644",
       "sha256": "2bd8e4d35466c862f7e886c47d9bfa39c10397a857226bfbe68d0fa5eded67f7"
+    },
+    "sig/openai/models/admin/organization/text_watermarking_retrieve_params.rbs": {
+      "mode": "100644",
+      "sha256": "70391acab15e617958fc950bae5ea8e664dbbbfb38f8891c957b74d99b0132bc"
+    },
+    "sig/openai/models/admin/organization/text_watermarking_update_params.rbs": {
+      "mode": "100644",
+      "sha256": "f048fa1c7d6574cedf6636e4f392ccb48159ba813449d1d1d2c11d52136ee563"
     },
     "sig/openai/models/admin/organization/usage_audio_speeches_params.rbs": {
       "mode": "100644",
@@ -18543,7 +18631,7 @@
     },
     "sig/openai/resources/admin/organization.rbs": {
       "mode": "100644",
-      "sha256": "521ab2df8da5f67cd3326c127a543d97f2ac64665bbd5569a31e6eeb400262ff"
+      "sha256": "262af413f0ca7fea01bbdeccacec0ff31d9ccb142f0603841d5c40a004353b74"
     },
     "sig/openai/resources/admin/organization/admin_api_keys.rbs": {
       "mode": "100644",
@@ -18603,7 +18691,7 @@
     },
     "sig/openai/resources/admin/organization/projects.rbs": {
       "mode": "100644",
-      "sha256": "9dde0085fe884d81510891cf151b3bbbe1dd8d23263481a4716e0febfeb01844"
+      "sha256": "269f3dadc8290f75a7bdb2e5c6ec74586d5ba77da4ef82dade69b23c2b190eb1"
     },
     "sig/openai/resources/admin/organization/projects/api_keys.rbs": {
       "mode": "100644",
@@ -18673,6 +18761,10 @@
       "mode": "100644",
       "sha256": "46e105af95ad9d8976b4becb88963ba36a558e6c69e5147c84fe6e211b94b501"
     },
+    "sig/openai/resources/admin/organization/projects/text_watermarking.rbs": {
+      "mode": "100644",
+      "sha256": "a05756aa42dd34812c1ca8f5c039c629c66c311b87040c413b2ac0cbb307b73d"
+    },
     "sig/openai/resources/admin/organization/projects/users.rbs": {
       "mode": "100644",
       "sha256": "caf218bf994b58bf0406de435a768687d5b53ebb165f591c4e07d020a6cdbebe"
@@ -18696,6 +18788,10 @@
     "sig/openai/resources/admin/organization/spend_limit.rbs": {
       "mode": "100644",
       "sha256": "45d4b92c2060a0b8d9274c02dafbc28cc3583c40b182bf258d4e29292fb72a24"
+    },
+    "sig/openai/resources/admin/organization/text_watermarking.rbs": {
+      "mode": "100644",
+      "sha256": "3f0263c333d75e64cc3ff1aa43b2003c2caccdb0bd6b68570f913f9df68ec23f"
     },
     "sig/openai/resources/admin/organization/usage.rbs": {
       "mode": "100644",
@@ -19221,6 +19317,10 @@
       "mode": "100644",
       "sha256": "0ea793d869eff9db1cd7e55bfabc5128d240b4b580e5041250348e4fe1af6495"
     },
+    "test/openai/resources/admin/organization/projects/text_watermarking_test.rb": {
+      "mode": "100644",
+      "sha256": "8d5bce2e2fc95fe19f6b45cd934a846a03b0c94f40010be7998ea27d7ebf6ed2"
+    },
     "test/openai/resources/admin/organization/projects/users/roles_test.rb": {
       "mode": "100644",
       "sha256": "d5f9e8ae2a6e5ebd38fededb4422be1b9315ead3c32d2ea739075651dde8c0b7"
@@ -19248,6 +19348,10 @@
     "test/openai/resources/admin/organization/spend_limit_test.rb": {
       "mode": "100644",
       "sha256": "ceb69cb42410ae4f873beeebab1681791cc2d56d988d5aa6631f333c3e94e8df"
+    },
+    "test/openai/resources/admin/organization/text_watermarking_test.rb": {
+      "mode": "100644",
+      "sha256": "b4171f13412f091e04cd8accc8dbe60168f34c5a923ed6125ecbe1bc9a0212d2"
     },
     "test/openai/resources/admin/organization/usage_test.rb": {
       "mode": "100644",

@@ -1,0 +1,49 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        class ProjectTextWatermarking = Projects::ProjectTextWatermarking
+
+        module Projects
+          type project_text_watermarking =
+            {
+              enabled_model_ids: ::Array[String],
+              ?object: :"project.text_watermarking",
+              source: OpenAI::Models::Admin::Organization::Projects::ProjectTextWatermarking::source
+            }
+
+          class ProjectTextWatermarking < OpenAI::Internal::Type::BaseModel
+            attr_accessor enabled_model_ids: ::Array[String]
+
+            attr_accessor object: :"project.text_watermarking"
+
+            attr_accessor source: OpenAI::Models::Admin::Organization::Projects::ProjectTextWatermarking::source
+
+            def initialize: (
+              enabled_model_ids: ::Array[String],
+              source: OpenAI::Models::Admin::Organization::Projects::ProjectTextWatermarking::source,
+              ?object: :"project.text_watermarking"
+            ) -> void
+
+            def to_hash: -> {
+              enabled_model_ids: ::Array[String],
+              ?object: :"project.text_watermarking",
+              source: OpenAI::Models::Admin::Organization::Projects::ProjectTextWatermarking::source
+            }
+
+            type source = :organization_default | :project_override
+
+            module Source
+              extend OpenAI::Internal::Type::Enum
+
+              ORGANIZATION_DEFAULT: :organization_default
+              PROJECT_OVERRIDE: :project_override
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::ProjectTextWatermarking::source]
+            end
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,76 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        module Projects
+          type text_watermarking_update_params =
+            {
+              project_id: String,
+              ?enabled_model_ids: ::Array[String],
+              ?source: OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source,
+              ?request_options: OpenAI::request_opts
+            }
+
+          class TextWatermarkingUpdateParams < OpenAI::Internal::Type::BaseModel
+            extend OpenAI::Internal::Type::RequestParameters::Converter
+            include OpenAI::Internal::Type::RequestParameters
+
+            attr_accessor project_id: String
+
+            # Replace the selected model IDs. An empty list disables watermarking. Accepts at
+            # most 100 distinct model IDs; duplicates are ignored.
+            attr_reader enabled_model_ids: ::Array[String]?
+
+            # Replace the selected model IDs. An empty list disables watermarking. Accepts at
+            # most 100 distinct model IDs; duplicates are ignored.
+            def enabled_model_ids=: (::Array[String]) -> ::Array[String]
+
+            # Use organization_default to restore inheritance without enabled_model_ids. Use
+            # project_override with enabled_model_ids to create an override. A model list
+            # without source also creates an override.
+            attr_reader source: OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source?
+
+            # Use organization_default to restore inheritance without enabled_model_ids. Use
+            # project_override with enabled_model_ids to create an override. A model list
+            # without source also creates an override.
+            def source=: (
+              OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source
+            ) -> OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source
+
+            # @param enabled_model_ids
+            #   Replace the selected model IDs. An empty list disables watermarking. Accepts at
+            #   most 100 distinct model IDs; duplicates are ignored.
+            # @param source
+            #   Use organization_default to restore inheritance without enabled_model_ids. Use
+            #   project_override with enabled_model_ids to create an override. A model list
+            #   without source also creates an override.
+            def initialize: (
+              project_id: String,
+              ?enabled_model_ids: ::Array[String],
+              ?source: OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source,
+              ?request_options: OpenAI::request_opts
+            ) -> void
+
+            def to_hash: -> {
+              project_id: String,
+              ?enabled_model_ids: ::Array[String],
+              ?source: OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source,
+              ?request_options: OpenAI::RequestOptions
+            }
+
+            type source = :organization_default | :project_override
+
+            module Source
+              extend OpenAI::Internal::Type::Enum
+
+              ORGANIZATION_DEFAULT: :organization_default
+              PROJECT_OVERRIDE: :project_override
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source]
+            end
+          end
+        end
+      end
+    end
+  end
+end

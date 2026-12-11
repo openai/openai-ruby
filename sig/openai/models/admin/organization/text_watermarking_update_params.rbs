@@ -1,0 +1,39 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type text_watermarking_update_params =
+          {
+            ?enabled_model_ids: ::Array[String],
+            ?request_options: OpenAI::request_opts
+          }
+
+        class TextWatermarkingUpdateParams < OpenAI::Internal::Type::BaseModel
+          extend OpenAI::Internal::Type::RequestParameters::Converter
+          include OpenAI::Internal::Type::RequestParameters
+
+          # Replace the selected model IDs. An empty list disables watermarking. Accepts at
+          # most 100 distinct model IDs; duplicates are ignored.
+          attr_reader enabled_model_ids: ::Array[String]?
+
+          # Replace the selected model IDs. An empty list disables watermarking. Accepts at
+          # most 100 distinct model IDs; duplicates are ignored.
+          def enabled_model_ids=: (::Array[String]) -> ::Array[String]
+
+          # @param enabled_model_ids
+          #   Replace the selected model IDs. An empty list disables watermarking. Accepts at
+          #   most 100 distinct model IDs; duplicates are ignored.
+          def initialize: (
+            ?enabled_model_ids: ::Array[String],
+            ?request_options: OpenAI::request_opts
+          ) -> void
+
+          def to_hash: -> {
+            ?enabled_model_ids: ::Array[String],
+            ?request_options: OpenAI::RequestOptions
+          }
+        end
+      end
+    end
+  end
+end

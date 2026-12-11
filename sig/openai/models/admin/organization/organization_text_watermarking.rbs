@@ -1,0 +1,31 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationTextWatermarking = Organization::OrganizationTextWatermarking
+
+      module Organization
+        type organization_text_watermarking =
+          {
+            enabled_model_ids: ::Array[String],
+            ?object: :"organization.text_watermarking"
+          }
+
+        class OrganizationTextWatermarking < OpenAI::Internal::Type::BaseModel
+          attr_accessor enabled_model_ids: ::Array[String]
+
+          attr_accessor object: :"organization.text_watermarking"
+
+          def initialize: (
+            enabled_model_ids: ::Array[String],
+            ?object: :"organization.text_watermarking"
+          ) -> void
+
+          def to_hash: -> {
+            enabled_model_ids: ::Array[String],
+            ?object: :"organization.text_watermarking"
+          }
+        end
+      end
+    end
+  end
+end

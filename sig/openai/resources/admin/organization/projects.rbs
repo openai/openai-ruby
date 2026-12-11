@@ -31,6 +31,8 @@ module OpenAI
 
           attr_reader health: OpenAI::Resources::Admin::Organization::Projects::Health
 
+          attr_reader text_watermarking: OpenAI::Resources::Admin::Organization::Projects::TextWatermarking
+
           def create: (
             name: String,
             ?external_key_id: String?,
