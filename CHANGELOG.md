@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.0](https://github.com/openai/openai-ruby/compare/v1.9.0...v1.10.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add GPT-6.3 Astra to Responses and Chat Completions ([f7c22d9](https://github.com/openai/openai-ruby/commit/f7c22d9e48bf72346f8f4217d68823438efc87b1))
+* **api:** add hosted and client-side video reads ([f7c22d9](https://github.com/openai/openai-ruby/commit/f7c22d9e48bf72346f8f4217d68823438efc87b1))
+* **api:** add organization and project text watermarking settings ([#1168](https://github.com/openai/openai-ruby/issues/1168)) ([c31e27f](https://github.com/openai/openai-ruby/commit/c31e27fa559e69afcefa58e68933563b2e46692b))
+* **api:** add persistent reasoning and clock tools to Responses ([f7c22d9](https://github.com/openai/openai-ruby/commit/f7c22d9e48bf72346f8f4217d68823438efc87b1))
+* **api:** add Responses audio inputs and WebSocket audio buffering ([f7c22d9](https://github.com/openai/openai-ruby/commit/f7c22d9e48bf72346f8f4217d68823438efc87b1))
+* **api:** add three Healthcare models for Responses ([f7c22d9](https://github.com/openai/openai-ruby/commit/f7c22d9e48bf72346f8f4217d68823438efc87b1))
+
 ## [1.9.0](https://github.com/openai/openai-ruby/compare/v1.8.1...v1.9.0) (2026-12-11)
 
 
