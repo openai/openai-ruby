@@ -167,384 +167,92 @@ paths:
         group: administration
       security:
       - AdminApiKeyAuth: []
-  /agents/memory_stores/{store_id}/notes/{note_id}:
+  /organization/projects/{project_id}/text_watermarking:
     get:
-      operationId: retrieveMemoryNote
-      summary: Retrieve a memory note
-      description: Retrieve a memory note.
-      tags:
-      - Agents
+      summary: Get project text watermarking settings
+      description: Get a project's effective text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      operationId: Getprojecttextwatermarkingsettings
       parameters:
-      - name: store_id
+      - name: project_id
         in: path
         required: true
         schema:
+          example: proj_123
           type: string
-          minLength: 0
-          maxLength: 1048576
-      - name: note_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
       responses:
         '200':
-          description: Success.
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MemoryNoteResource'
-        '400':
-          description: The request was invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '401':
-          description: Authentication or project context was missing.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '404':
-          description: The requested session or event was not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '409':
-          description: The request conflicted with the current session state.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '500':
-          description: An internal error occurred.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '503':
-          description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
+                $ref: '#/components/schemas/ProjectTextWatermarkingResource'
+      security:
+      - AdminApiKeyAuth: []
     post:
-      operationId: updateMemoryNote
-      summary: Update a memory note
-      description: Update a memory note.
-      tags:
-      - Agents
+      summary: Update project text watermarking settings
+      description: Replace a project's text watermarking selection or restore the organization default. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      operationId: Updateprojecttextwatermarkingsettings
       parameters:
-      - name: store_id
+      - name: project_id
         in: path
         required: true
         schema:
+          example: proj_123
           type: string
-          minLength: 0
-          maxLength: 1048576
-      - name: note_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateNoteParams'
+              $ref: '#/components/schemas/UpdateProjectTextWatermarkingBody'
+            example:
+              source: project_override
+              enabled_model_ids:
+              - model-id
         required: true
       responses:
         '200':
-          description: Success.
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MemoryNoteResource'
-        '400':
-          description: The request was invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '401':
-          description: Authentication or project context was missing.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '404':
-          description: The requested session or event was not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '409':
-          description: The request conflicted with the current session state.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '500':
-          description: An internal error occurred.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '503':
-          description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-    delete:
-      operationId: deleteMemoryNote
-      summary: Delete a memory note
-      description: Delete a memory note.
-      tags:
-      - Agents
-      parameters:
-      - name: store_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
-      - name: note_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
-      - name: expected_revision
-        in: query
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 0
+                $ref: '#/components/schemas/ProjectTextWatermarkingResource'
+      security:
+      - AdminApiKeyAuth: []
+  /organization/text_watermarking:
+    get:
+      summary: Get organization text watermarking settings
+      description: Get the organization's default text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      operationId: Getorganizationtextwatermarkingsettings
+      parameters: []
       responses:
         '200':
-          description: Success.
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeletedMemoryResource'
-        '400':
-          description: The request was invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '401':
-          description: Authentication or project context was missing.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '404':
-          description: The requested session or event was not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '409':
-          description: The request conflicted with the current session state.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '500':
-          description: An internal error occurred.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '503':
-          description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-  /agents/memory_stores/{store_id}/notes:
+                $ref: '#/components/schemas/OrganizationTextWatermarkingResource'
+      security:
+      - AdminApiKeyAuth: []
     post:
-      operationId: createMemoryNote
-      summary: Create a memory note
-      description: Create a memory note.
-      tags:
-      - Agents
-      parameters:
-      - name: store_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
+      summary: Update organization text watermarking settings
+      description: Replace the organization's default text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      operationId: Updateorganizationtextwatermarkingsettings
+      parameters: []
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateNoteParams'
+              $ref: '#/components/schemas/UpdateOrganizationTextWatermarkingBody'
         required: true
       responses:
         '200':
-          description: Success.
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MemoryNoteResource'
-        '400':
-          description: The request was invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '401':
-          description: Authentication or project context was missing.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '404':
-          description: The requested session or event was not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '409':
-          description: The request conflicted with the current session state.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '500':
-          description: An internal error occurred.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '503':
-          description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-    get:
-      operationId: listMemoryNotes
-      summary: List memory notes
-      description: List memory notes.
-      tags:
-      - Agents
-      parameters:
-      - name: store_id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type:
-          - integer
-          - 'null'
-          format: int64
-          minimum: 1
-          maximum: 100
-          default: 20
-      - name: after
-        in: query
-        required: false
-        schema:
-          type:
-          - string
-          - 'null'
-          minLength: 0
-          maxLength: 1048576
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MemoryNoteList'
-                description: A page of memory note metadata.
-        '400':
-          description: The request was invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '401':
-          description: Authentication or project context was missing.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '404':
-          description: The requested session or event was not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '409':
-          description: The request conflicted with the current session state.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '500':
-          description: An internal error occurred.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '503':
-          description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
+                $ref: '#/components/schemas/OrganizationTextWatermarkingResource'
+      security:
+      - AdminApiKeyAuth: []
   /audio/speech:
     post:
       operationId: createSpeech
@@ -22001,6 +21709,384 @@ paths:
               "last_id": "msg_abc123",
               "has_more": false
             }
+  /agents/memory_stores/{store_id}/notes/{note_id}:
+    get:
+      operationId: retrieveMemoryNote
+      summary: Retrieve a memory note
+      description: Retrieve a memory note.
+      tags:
+      - Agents
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      - name: note_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryNoteResource'
+        '400':
+          description: The request was invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '401':
+          description: Authentication or project context was missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '404':
+          description: The requested session or event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '409':
+          description: The request conflicted with the current session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '500':
+          description: An internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '503':
+          description: The service is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+    post:
+      operationId: updateMemoryNote
+      summary: Update a memory note
+      description: Update a memory note.
+      tags:
+      - Agents
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      - name: note_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNoteParams'
+        required: true
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryNoteResource'
+        '400':
+          description: The request was invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '401':
+          description: Authentication or project context was missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '404':
+          description: The requested session or event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '409':
+          description: The request conflicted with the current session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '500':
+          description: An internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '503':
+          description: The service is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+    delete:
+      operationId: deleteMemoryNote
+      summary: Delete a memory note
+      description: Delete a memory note.
+      tags:
+      - Agents
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      - name: note_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      - name: expected_revision
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedMemoryResource'
+        '400':
+          description: The request was invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '401':
+          description: Authentication or project context was missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '404':
+          description: The requested session or event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '409':
+          description: The request conflicted with the current session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '500':
+          description: An internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '503':
+          description: The service is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+  /agents/memory_stores/{store_id}/notes:
+    post:
+      operationId: createMemoryNote
+      summary: Create a memory note
+      description: Create a memory note.
+      tags:
+      - Agents
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNoteParams'
+        required: true
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryNoteResource'
+        '400':
+          description: The request was invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '401':
+          description: Authentication or project context was missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '404':
+          description: The requested session or event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '409':
+          description: The request conflicted with the current session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '500':
+          description: An internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '503':
+          description: The service is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+    get:
+      operationId: listMemoryNotes
+      summary: List memory notes
+      description: List memory notes.
+      tags:
+      - Agents
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: after
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+          minLength: 0
+          maxLength: 1048576
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryNoteList'
+                description: A page of memory note metadata.
+        '400':
+          description: The request was invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '401':
+          description: Authentication or project context was missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '404':
+          description: The requested session or event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '409':
+          description: The request conflicted with the current session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '500':
+          description: An internal error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
+        '503':
+          description: The service is temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
   /agents/memory_stores/{store_id}:
     get:
       operationId: retrieveMemoryStore
@@ -23067,170 +23153,6 @@ paths:
               "object": "health.alert_rule.deleted",
               "deleted": true
             }
-      security:
-      - AdminApiKeyAuth: []
-  /organization/health/alert_rules:
-    post:
-      summary: Create a health alert rule
-      description: Create an organization-owned health alert rule.
-      operationId: Createahealthalertrule
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateHealthAlertRuleBody'
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthAlertRuleResource'
-      x-oaiMeta:
-        group: administration
-        examples:
-          request:
-            curl: |
-              curl -X POST https://api.openai.com/v1/organization/health/alert_rules \
-                -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
-                -H "Content-Type: application/json" \
-                -d '{
-                  "name": "Production API errors",
-                  "condition": {
-                    "type": "error_rate",
-                    "threshold": 0.05,
-                    "window_seconds": 300
-                  },
-                  "filters": {
-                    "project_ids": [
-                      "proj_example"
-                    ]
-                  },
-                  "notifications": {
-                    "email": {
-                      "enabled": true,
-                      "org_owners": true
-                    }
-                  }
-                }'
-          response: |
-            {
-              "id": "alertrule_11111111111111111111111111111111",
-              "object": "health.alert_rule",
-              "organization_id": "org_example",
-              "name": "Production API errors",
-              "enabled": true,
-              "condition": {
-                "type": "error_rate",
-                "threshold": 0.05,
-                "window_seconds": 300,
-                "status_class": "all",
-                "status_codes": null
-              },
-              "filters": {
-                "project_ids": [
-                  "proj_example"
-                ],
-                "models": [],
-                "service_tiers": [],
-                "observability_tags": []
-              },
-              "notifications": {
-                "webhook": {
-                  "enabled": false
-                },
-                "email": {
-                  "enabled": true,
-                  "org_owners": true,
-                  "project_owners": false,
-                  "addresses": []
-                }
-              },
-              "version": 1,
-              "created_at": 1780000000,
-              "updated_at": 1780000000
-            }
-      security:
-      - AdminApiKeyAuth: []
-    get:
-      summary: List health alert rules
-      description: List organization-owned health alert rules. Follow next even when a page has no data.
-      operationId: Listhealthalertrules
-      parameters:
-      - name: type
-        in: query
-        required: false
-        schema:
-          $ref: '#/components/schemas/RuleType'
-      - name: enabled
-        in: query
-        required: false
-        schema:
-          type: boolean
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: string
-          maxLength: 8192
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthAlertRulePageResource'
-      x-oaiMeta:
-        group: administration
-        examples:
-          request:
-            curl: |
-              curl 'https://api.openai.com/v1/organization/health/alert_rules?limit=20' \
-                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
-          response: |
-            {
-              "object": "page",
-              "data": [],
-              "has_more": true,
-              "next": "opaque_next_page_token"
-            }
-      security:
-      - AdminApiKeyAuth: []
-  /organization/health/alerts/{alert_id}:
-    get:
-      summary: Retrieve a health alert
-      description: Retrieve an immutable trigger or recovery snapshot, retained for 30 days.
-      operationId: Retrieveahealthalert
-      parameters:
-      - name: alert_id
-        in: path
-        description: The notification ID from the webhook's data.id.
-        required: true
-        schema:
-          description: The notification ID from the webhook's data.id.
-          type: string
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthAlertResource'
-      x-oaiMeta:
-        group: administration
-        examples:
-          request:
-            curl: |
-              curl https://api.openai.com/v1/organization/health/alerts/alertnotif_11111111111111111111111111111111 \
-                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
       security:
       - AdminApiKeyAuth: []
   /uploads:
@@ -27610,6 +27532,170 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       x-oaiMeta:
         group: content_provenance_checks
+  /organization/health/alert_rules:
+    post:
+      summary: Create a health alert rule
+      description: Create an organization-owned health alert rule.
+      operationId: Createahealthalertrule
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHealthAlertRuleBody'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthAlertRuleResource'
+      x-oaiMeta:
+        group: administration
+        examples:
+          request:
+            curl: |
+              curl -X POST https://api.openai.com/v1/organization/health/alert_rules \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+                -H "Content-Type: application/json" \
+                -d '{
+                  "name": "Production API errors",
+                  "condition": {
+                    "type": "error_rate",
+                    "threshold": 0.05,
+                    "window_seconds": 300
+                  },
+                  "filters": {
+                    "project_ids": [
+                      "proj_example"
+                    ]
+                  },
+                  "notifications": {
+                    "email": {
+                      "enabled": true,
+                      "org_owners": true
+                    }
+                  }
+                }'
+          response: |
+            {
+              "id": "alertrule_11111111111111111111111111111111",
+              "object": "health.alert_rule",
+              "organization_id": "org_example",
+              "name": "Production API errors",
+              "enabled": true,
+              "condition": {
+                "type": "error_rate",
+                "threshold": 0.05,
+                "window_seconds": 300,
+                "status_class": "all",
+                "status_codes": null
+              },
+              "filters": {
+                "project_ids": [
+                  "proj_example"
+                ],
+                "models": [],
+                "service_tiers": [],
+                "observability_tags": []
+              },
+              "notifications": {
+                "webhook": {
+                  "enabled": false
+                },
+                "email": {
+                  "enabled": true,
+                  "org_owners": true,
+                  "project_owners": false,
+                  "addresses": []
+                }
+              },
+              "version": 1,
+              "created_at": 1780000000,
+              "updated_at": 1780000000
+            }
+      security:
+      - AdminApiKeyAuth: []
+    get:
+      summary: List health alert rules
+      description: List organization-owned health alert rules. Follow next even when a page has no data.
+      operationId: Listhealthalertrules
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/RuleType'
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 8192
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthAlertRulePageResource'
+      x-oaiMeta:
+        group: administration
+        examples:
+          request:
+            curl: |
+              curl 'https://api.openai.com/v1/organization/health/alert_rules?limit=20' \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+          response: |
+            {
+              "object": "page",
+              "data": [],
+              "has_more": true,
+              "next": "opaque_next_page_token"
+            }
+      security:
+      - AdminApiKeyAuth: []
+  /organization/health/alerts/{alert_id}:
+    get:
+      summary: Retrieve a health alert
+      description: Retrieve an immutable trigger or recovery snapshot, retained for 30 days.
+      operationId: Retrieveahealthalert
+      parameters:
+      - name: alert_id
+        in: path
+        description: The notification ID from the webhook's data.id.
+        required: true
+        schema:
+          description: The notification ID from the webhook's data.id.
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthAlertResource'
+      x-oaiMeta:
+        group: administration
+        examples:
+          request:
+            curl: |
+              curl https://api.openai.com/v1/organization/health/alerts/alertnotif_11111111111111111111111111111111 \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+      security:
+      - AdminApiKeyAuth: []
   /responses/input_tokens?beta=true:
     post:
       tags:
@@ -29644,78 +29730,6 @@ paths:
             type: string
             enum:
             - responses_multi_agent=v1
-  /webhook_event_types:
-    get:
-      summary: List Webhook Event Types
-      description: Returns webhook event types visible to the authenticated project.
-      operationId: ListWebhookEventTypes
-      parameters: []
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WebhookEventTypeListResource'
-        '401':
-          description: The request does not contain authentication credentials.
-          headers:
-            WWW-Authenticate:
-              description: The bearer authentication challenge returned by the service.
-              schema:
-                type: string
-              example: Bearer realm="OpenAI API"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-      x-oaiMeta:
-        beta: true
-  /webhook_endpoints/{webhook_endpoint_id}/test:
-    post:
-      summary: Test Webhook Endpoint
-      description: Sends a sample event to a webhook endpoint for the authenticated project.
-      operationId: TestWebhookEndpoint
-      parameters:
-      - name: webhook_endpoint_id
-        in: path
-        description: The ID of the webhook endpoint to test.
-        required: true
-        schema:
-          example: whe_123
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PublicTestEndpointBody'
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WebhookEndpointTestResultResource'
-        '400':
-          description: The request parameters are invalid.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: The webhook endpoint was not found in the authenticated project.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: The sample event could not be sent to the webhook endpoint.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-      x-oaiMeta:
-        beta: true
   /responses/input_tokens:
     post:
       tags:
@@ -31469,6 +31483,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31477,12 +31497,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31600,6 +31614,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31614,12 +31634,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31676,6 +31690,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31684,12 +31704,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31751,6 +31765,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31759,12 +31779,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31820,6 +31834,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31828,12 +31848,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31890,6 +31904,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31898,12 +31918,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -31960,6 +31974,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -31968,12 +31988,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32030,6 +32044,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32038,12 +32058,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32160,6 +32174,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32174,12 +32194,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32243,6 +32257,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32251,12 +32271,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32338,6 +32352,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded a rate or capacity limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32346,12 +32366,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded a rate or capacity limit.
           content:
             application/json:
               schema:
@@ -32485,6 +32499,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32493,12 +32513,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32591,6 +32605,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32599,12 +32619,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32798,6 +32812,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32806,12 +32826,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32877,6 +32891,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32885,12 +32905,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -32981,6 +32995,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -32989,12 +33009,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33086,6 +33100,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33094,12 +33114,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33173,6 +33187,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33181,12 +33201,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33285,6 +33299,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33293,12 +33313,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33374,6 +33388,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33382,12 +33402,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33440,6 +33454,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33448,12 +33468,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33511,6 +33525,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33519,12 +33539,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33586,6 +33600,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33594,12 +33614,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33801,6 +33815,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33809,12 +33829,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33884,6 +33898,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33892,12 +33912,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -33944,6 +33958,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -33952,12 +33972,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34009,6 +34023,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34017,12 +34037,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34084,6 +34098,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34092,12 +34112,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34154,6 +34168,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34162,12 +34182,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34270,6 +34284,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34278,12 +34298,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34413,6 +34427,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34421,12 +34441,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34488,6 +34502,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34496,12 +34516,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34558,6 +34572,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34566,12 +34586,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34665,6 +34679,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34673,12 +34693,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34744,6 +34758,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34752,12 +34772,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34822,6 +34836,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34830,12 +34850,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34902,6 +34916,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34910,12 +34930,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -34980,6 +34994,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -34988,12 +35008,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35062,6 +35076,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35070,12 +35090,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35158,6 +35172,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35166,12 +35186,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35255,6 +35269,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35263,12 +35283,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35352,6 +35366,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35360,12 +35380,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35431,6 +35445,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35439,12 +35459,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35535,6 +35549,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35543,12 +35563,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35648,6 +35662,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35656,12 +35676,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35714,6 +35728,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35722,12 +35742,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35785,6 +35799,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35793,12 +35813,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35863,6 +35877,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35871,12 +35891,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -35933,6 +35947,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -35941,12 +35961,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36054,6 +36068,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -36062,12 +36082,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36129,6 +36143,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -36137,12 +36157,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36208,6 +36222,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -36216,12 +36236,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36295,6 +36309,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -36303,12 +36323,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36373,6 +36387,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse-2'
+        '429':
+          description: The request exceeded this endpoint's rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse-2'
         '500':
           description: An internal error occurred.
           content:
@@ -36381,12 +36401,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse-2'
         '503':
           description: The service is temporarily unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse-2'
-        '429':
-          description: The request exceeded this endpoint's rate limit.
           content:
             application/json:
               schema:
@@ -36598,6 +36612,78 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: The webhook endpoint was not found in the authenticated project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-oaiMeta:
+        beta: true
+  /webhook_endpoints/{webhook_endpoint_id}/test:
+    post:
+      summary: Test Webhook Endpoint
+      description: Sends a sample event to a webhook endpoint for the authenticated project.
+      operationId: TestWebhookEndpoint
+      parameters:
+      - name: webhook_endpoint_id
+        in: path
+        description: The ID of the webhook endpoint to test.
+        required: true
+        schema:
+          example: whe_123
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicTestEndpointBody'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEndpointTestResultResource'
+        '400':
+          description: The request parameters are invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The webhook endpoint was not found in the authenticated project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The sample event could not be sent to the webhook endpoint.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-oaiMeta:
+        beta: true
+  /webhook_event_types:
+    get:
+      summary: List Webhook Event Types
+      description: Returns webhook event types visible to the authenticated project.
+      operationId: ListWebhookEventTypes
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEventTypeListResource'
+        '401':
+          description: The request does not contain authentication credentials.
+          headers:
+            WWW-Authenticate:
+              description: The bearer authentication challenge returned by the service.
+              schema:
+                type: string
+              example: Bearer realm="OpenAI API"
           content:
             application/json:
               schema:
@@ -112737,6 +112823,89 @@ components:
     model:
       description: The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
       type: string
+    OrganizationTextWatermarkingResource:
+      properties:
+        object:
+          type: string
+          enum:
+          - organization.text_watermarking
+          default: organization.text_watermarking
+          x-stainless-const: true
+        enabled_model_ids:
+          items:
+            type: string
+          type: array
+      type: object
+      required:
+      - object
+      - enabled_model_ids
+    ProjectTextWatermarkingResource:
+      properties:
+        object:
+          type: string
+          enum:
+          - project.text_watermarking
+          default: project.text_watermarking
+          x-stainless-const: true
+        source:
+          $ref: '#/components/schemas/ProjectTextWatermarkingSource'
+        enabled_model_ids:
+          items:
+            type: string
+          type: array
+      type: object
+      required:
+      - object
+      - source
+      - enabled_model_ids
+    ProjectTextWatermarkingSource:
+      type: string
+      enum:
+      - organization_default
+      - project_override
+    UpdateOrganizationTextWatermarkingBody:
+      properties:
+        enabled_model_ids:
+          items:
+            type: string
+            description: Model selection identifier
+          type: array
+          description: Replace the selected model IDs. An empty list disables watermarking. Accepts at most 100 distinct model IDs; duplicates are ignored.
+      type: object
+      required: []
+      additionalProperties: false
+    UpdateProjectTextWatermarkingBody:
+      properties:
+        enabled_model_ids:
+          items:
+            type: string
+            description: Model selection identifier
+          type: array
+          description: Replace the selected model IDs. An empty list disables watermarking. Accepts at most 100 distinct model IDs; duplicates are ignored.
+        source:
+          $ref: '#/components/schemas/ProjectTextWatermarkingSource'
+          description: Use organization_default to restore inheritance without enabled_model_ids. Use project_override with enabled_model_ids to create an override. A model list without source also creates an override.
+      type: object
+      required: []
+      additionalProperties: false
+      not:
+        anyOf:
+        - properties:
+            source:
+              enum:
+              - organization_default
+          required:
+          - source
+          - enabled_model_ids
+        - properties:
+            source:
+              enum:
+              - project_override
+          required:
+          - source
+          not:
+            required:
+            - enabled_model_ids
     CostsResultWithDimensions:
       type: object
       description: The aggregated costs details of the specific time bucket.

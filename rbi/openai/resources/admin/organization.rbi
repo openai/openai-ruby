@@ -62,6 +62,9 @@ module OpenAI
         sig { returns(OpenAI::Resources::Admin::Organization::APIKeySettings) }
         attr_reader :api_key_settings
 
+        sig { returns(OpenAI::Resources::Admin::Organization::TextWatermarking) }
+        attr_reader :text_watermarking
+
         # Retrieve the organization bound to the Admin API key. Requires
         # organization.read.
         sig { params(request_options: OpenAI::RequestOptions::OrHash).returns(OpenAI::Admin::OrganizationProfile) }

@@ -59,6 +59,9 @@ module OpenAI
         # @return [OpenAI::Resources::Admin::Organization::APIKeySettings]
         attr_reader :api_key_settings
 
+        # @return [OpenAI::Resources::Admin::Organization::TextWatermarking]
+        attr_reader :text_watermarking
+
         # Retrieve the organization bound to the Admin API key. Requires
         # organization.read.
         #
@@ -136,6 +139,7 @@ module OpenAI
           @health = OpenAI::Resources::Admin::Organization::Health.new(client: client)
           @service_tier_settings = OpenAI::Resources::Admin::Organization::ServiceTierSettings.new(client: client)
           @api_key_settings = OpenAI::Resources::Admin::Organization::APIKeySettings.new(client: client)
+          @text_watermarking = OpenAI::Resources::Admin::Organization::TextWatermarking.new(client: client)
         end
       end
     end

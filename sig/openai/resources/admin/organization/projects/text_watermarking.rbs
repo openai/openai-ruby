@@ -1,0 +1,25 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class Projects
+          class TextWatermarking
+            def retrieve: (
+              String project_id,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Admin::Organization::Projects::ProjectTextWatermarking
+
+            def update: (
+              String project_id,
+              ?enabled_model_ids: ::Array[String],
+              ?source: OpenAI::Models::Admin::Organization::Projects::TextWatermarkingUpdateParams::source,
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Admin::Organization::Projects::ProjectTextWatermarking
+
+            def initialize: (client: OpenAI::Client) -> void
+          end
+        end
+      end
+    end
+  end
+end

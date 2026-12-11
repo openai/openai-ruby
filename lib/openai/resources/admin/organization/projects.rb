@@ -47,6 +47,9 @@ module OpenAI
           # @return [OpenAI::Resources::Admin::Organization::Projects::Health]
           attr_reader :health
 
+          # @return [OpenAI::Resources::Admin::Organization::Projects::TextWatermarking]
+          attr_reader :text_watermarking
+
           # Create a new project in the organization. Projects can be created and archived,
           # but cannot be deleted.
           #
@@ -228,6 +231,7 @@ module OpenAI
             @spend_alerts = OpenAI::Resources::Admin::Organization::Projects::SpendAlerts.new(client: client)
             @certificates = OpenAI::Resources::Admin::Organization::Projects::Certificates.new(client: client)
             @health = OpenAI::Resources::Admin::Organization::Projects::Health.new(client: client)
+            @text_watermarking = OpenAI::Resources::Admin::Organization::Projects::TextWatermarking.new(client: client)
           end
         end
       end

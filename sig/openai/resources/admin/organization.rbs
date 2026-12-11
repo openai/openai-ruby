@@ -38,6 +38,8 @@ module OpenAI
 
         attr_reader api_key_settings: OpenAI::Resources::Admin::Organization::APIKeySettings
 
+        attr_reader text_watermarking: OpenAI::Resources::Admin::Organization::TextWatermarking
+
         def retrieve: (
           ?request_options: OpenAI::request_opts
         ) -> OpenAI::Admin::OrganizationProfile
