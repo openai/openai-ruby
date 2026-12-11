@@ -92,8 +92,7 @@ module OpenAI
             base_url: base_url,
             prepare_request: lambda do |request|
               url = request.fetch(:url)
-              # AWS documents a separate inference path for this exact Mantle model.
-              if @base_url.nil? && @endpoint == :mantle && sol_inference_request?(request)
+              if @base_url.nil? && @endpoint == :mantle && use_openai_inference_path?(request)
                 url = url.dup
                 url.path = "/openai#{url.path}"
                 request = request.merge(url: url)
@@ -105,13 +104,19 @@ module OpenAI
           )
         end
 
-        private def sol_inference_request?(request)
+        private def use_openai_inference_path?(request)
           unless request[:method] == :post &&
               %w[/v1/responses /v1/chat/completions].include?(request.fetch(:url).path)
             return false
           end
 
-          request[:provider_request_model] == "openai.gpt-6.1-sol"
+          model = request[:provider_request_model]
+          return false unless model.is_a?(String)
+
+          # Match the UTF-8 model ID sent by the JSON encoder, even for UTF-16 input.
+          model = model.encode("UTF-8") unless model.encoding.ascii_compatible?
+          # Mantle serves GPT OSS, including Safeguard, on the default /v1 path.
+          model.start_with?("openai.gpt-") && !model.start_with?("openai.gpt-oss-")
         end
       end
 

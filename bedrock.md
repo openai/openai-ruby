@@ -17,11 +17,17 @@ response = client.responses.create(
 puts(response.output_text)
 ```
 
-The provider uses `https://bedrock-mantle.<region>.api.aws/v1` by default. AWS documents this route for [GPT OSS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html), including Responses and Chat Completions, and for model discovery.
+The provider uses `https://bedrock-mantle.<region>.api.aws/v1` by default. Model discovery always uses this base URL unless you override it.
 
-When no base URL override is configured, Responses and Chat Completions creation requests whose final structured request body specifies exactly `model: "openai.gpt-6.1-sol"` use `/openai/v1/responses` and `/openai/v1/chat/completions`, respectively, as required by the [GPT-6.1 Sol model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-sol.html). **Sol on Mantle requires `region: "us-east-1"`; it is not available in the `us-west-2` region used in the general example above.** String and Ruby symbol model IDs are supported. This selection happens before bearer authentication or SigV4 signing. It does not change the client's base URL or infer routes for other model names.
+For Responses and Chat Completions creation, the default Mantle client selects the path from the final request body's `model` field (a string or Ruby symbol) before bearer authentication or SigV4 signing.
 
-Calls without a structured model field, including pre-encoded/streaming request bodies and retrieving or deleting a response, use the configured base URL. For Sol response follow-ups, use a client explicitly configured with the Sol API root:
+- `openai.gpt-oss-*` models, including [GPT OSS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html) and Safeguard, use `/v1`.
+- All other `openai.gpt-*` models, including [GPT-6.2 Sol](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.html), use `/openai/v1/responses` or `/openai/v1/chat/completions`.
+- Other model IDs use `/v1`.
+
+Check the [AWS model cards](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-openai.html) for region availability. For example, GPT-6.1 Sol on Mantle requires `region: "us-east-1"`.
+
+Routing a request leaves the client's base URL unchanged. Calls without a structured model field, including pre-encoded or streaming request bodies and retrieving or deleting a response, use the configured base URL. For follow-ups to a response created under `/openai/v1`, configure a dedicated client:
 
 ```ruby
 sol_client = OpenAI::Client.new(
