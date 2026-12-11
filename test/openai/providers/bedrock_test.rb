@@ -7,14 +7,27 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
   include OpenAI::Test::BedrockTestHelper
 
   def test_inference_routes_match_the_documented_model_and_endpoint
-    # AWS model cards specify /v1 for GPT OSS and /openai/v1 for GPT-6.1 Sol on Mantle.
+    # https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-openai.html
+    mantle_routes = [
+      ["openai.gpt-6.1-sol", "/openai/v1"],
+      ["openai.gpt-6.2-sol", "/openai/v1"],
+      [:"openai.gpt-6.2-sol", "/openai/v1"],
+      ["openai.gpt-6.2-sol".encode("UTF-16LE"), "/openai/v1"],
+      ["openai.gpt-6.2-astra", "/openai/v1"],
+      ["openai.gpt-5.4", "/openai/v1"],
+      ["openai.gpt-oss-120b", "/v1"],
+      ["openai.gpt-oss-120b".encode("UTF-16LE"), "/v1"],
+      ["openai.gpt-oss-safeguard-20b", "/v1"],
+      ["us.openai.gpt-6.2-sol", "/v1"]
+    ]
+
     [
       {api_key: "bedrock-token"},
       {access_key_id: "access-key", secret_access_key: "secret-key"}
     ].each do |authentication|
-      ["openai.gpt-oss-120b", "openai.gpt-6.1-sol", :"openai.gpt-6.1-sol"].each do |model|
+      mantle_routes.each do |model, mantle_prefix|
         [
-          [{}, nil, model.to_s == "openai.gpt-6.1-sol" ? "/openai/v1" : "/v1", "bedrock-mantle.us-east-1.api.aws"],
+          [{}, nil, mantle_prefix, "bedrock-mantle.us-east-1.api.aws"],
           [{base_url: "https://proxy.example/v1"}, nil, "/v1", "proxy.example"],
           [{base_url: "https://proxy.example/openai/v1"}, nil, "/openai/v1", "proxy.example"],
           [{}, "https://proxy.example/v1", "/v1", "proxy.example"],
@@ -37,7 +50,7 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
           )
           [responses_url, chat_url].each do |url|
             assert_requested(:post, url, times: 1) do |request|
-              assert_equal(model.to_s, JSON.parse(request.body).fetch("model"))
+              assert_equal(model.to_s.encode("UTF-8"), JSON.parse(request.body).fetch("model"))
               assert_bedrock_request_authentication(
                 request,
                 authentication,
@@ -49,6 +62,22 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
           WebMock.reset!
         end
       end
+    end
+  end
+
+  def test_mantle_inference_without_a_structured_model_id_uses_the_default_path
+    client = OpenAI::Client.new(
+      provider: OpenAI::Providers.bedrock(region: "us-east-1", api_key: "bedrock-token")
+    )
+    url = "https://bedrock-mantle.us-east-1.api.aws/v1/responses"
+    stub_request(:post, url).to_return_json(status: 200, body: {})
+
+    [{}, {model: 123}, JSON.generate(model: "openai.gpt-6.2-sol")].each do |body|
+      client.request(method: :post, path: "responses", body: body)
+    end
+
+    assert_requested(:post, url, times: 3) do |request|
+      assert_equal("Bearer bedrock-token", request.headers["Authorization"])
     end
   end
 
@@ -68,7 +97,7 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
       response = client.responses.create(
         model: "openai.gpt-oss-120b",
         input: "hello",
-        request_options: {extra_body: {model: "openai.gpt-6.1-sol"}}
+        request_options: {extra_body: {model: "openai.gpt-6.2-sol"}}
       )
 
       assert_equal("resp_sol", response.id)
@@ -186,6 +215,8 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
       provider: OpenAI::Providers.bedrock(region: "us-east-1", api_key: "bedrock-token")
     )
     [
+      [:put, "responses"],
+      [:patch, "chat/completions"],
       [:post, "models"],
       [:delete, "models/openai.test-model"],
       [:get, "models-extra"],
