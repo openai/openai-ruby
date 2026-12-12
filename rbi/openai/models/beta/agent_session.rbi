@@ -77,6 +77,13 @@ module OpenAI
         sig { returns(T::Array[String]) }
         attr_accessor :vault_ids
 
+        # Inactivity timeout, or null if the session does not expire.
+        sig { returns(T.nilable(OpenAI::Beta::AgentSessionExpiration)) }
+        attr_reader :expires_after
+
+        sig { params(expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration::OrHash)).void }
+        attr_writer :expires_after
+
         # Default prompt cache lifetime for turns in this session, when configured.
         sig { returns(T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions)) }
         attr_reader :prompt_cache_options
@@ -131,6 +138,8 @@ module OpenAI
 
             vault_ids: T::Array[String],
 
+            expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration::OrHash),
+
             prompt_cache_options: T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions::OrHash),
 
             review: OpenAI::Beta::AgentSession::Review::OrSymbol,
@@ -179,6 +188,9 @@ module OpenAI
           # The IDs of vaults made available to the session.
           vault_ids:,
 
+          # Inactivity timeout, or null if the session does not expire.
+          expires_after: nil,
+
           # Default prompt cache lifetime for turns in this session, when configured.
           prompt_cache_options: nil,
 
@@ -208,6 +220,7 @@ module OpenAI
               status: OpenAI::Beta::AgentSession::Status::TaggedSymbol,
               usage: T.nilable(OpenAI::Beta::TokenUsage),
               vault_ids: T::Array[String],
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration),
               prompt_cache_options: T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions),
               review: OpenAI::Beta::AgentSession::Review::TaggedSymbol
             }

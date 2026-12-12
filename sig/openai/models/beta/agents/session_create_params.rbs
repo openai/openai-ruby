@@ -8,6 +8,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionCreateParams::PromptCacheOptions?,
@@ -52,6 +53,10 @@ module OpenAI
           # The ID of a saved reusable agent. Omit `agent` to use its configuration
           # unchanged.
           def agent_id=: (String) -> String
+
+          # Inactivity timeout. Send null to disable expiration. If session expiration is
+          # unavailable, omit this field. Even null is rejected.
+          attr_accessor expires_after: OpenAI::Beta::AgentSessionExpirationParam?
 
           # Initial input to submit when the session is created. A string is shorthand for a
           # single user message. Required when `environment.type` is `none`, or when
@@ -101,6 +106,9 @@ module OpenAI
           # @param agent_id
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          # @param expires_after
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
           # @param input
           #   Initial input to submit when the session is created. A string is shorthand for a
           #   single user message. Required when `environment.type` is `none`, or when
@@ -126,6 +134,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionCreateParams::PromptCacheOptions?,
@@ -141,6 +150,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionCreateParams::PromptCacheOptions?,

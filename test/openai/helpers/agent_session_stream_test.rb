@@ -167,6 +167,20 @@ class OpenAI::Test::AgentSessionStreamTest < Minitest::Test
     assert(@server.body.closed)
   end
 
+  def test_expiration_ends_the_managed_stream_without_idle
+    configure([turn("created"), {type: "agent.session.expired", session: {id: "session_test"}}])
+    events = @sessions.stream("session_test", input: "Hi").to_a
+    assert_instance_of(OpenAI::Models::Beta::AgentSessionExpiredEvent, events.last)
+    assert_equal("session_test", events.last.session.id)
+    assert(@server.body.closed)
+  end
+
+  def test_expiration_of_another_session_does_not_hide_premature_eof
+    configure([{type: "agent.session.expired", session: {id: "session_other"}}])
+    error = assert_raises(RuntimeError) { @sessions.stream("session_test", input: "Hi").to_a }
+    assert_match(/Session event stream ended before/, error.message)
+  end
+
   def test_cleanup_on_break_exception_explicit_close_and_block_exit
     @sessions.stream("session_test", input: "Hi").each { |event| break if event }
     assert(@server.body.closed)

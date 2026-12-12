@@ -19,6 +19,63 @@ class OpenAI::Test::AgentSessionNullableResponseTest < Minitest::Test
     super
   end
 
+  def test_session_expiration
+    policy = {expires_after: {anchor: "last_active_at", minutes: 37}}
+    clear = {expires_after: nil}
+    environment = {environment: {type: "none"}}
+    [
+      [environment, {}],
+      [environment.merge(clear), clear],
+      [environment.merge(policy), policy],
+      [{metadata: {purpose: "test"}}, policy],
+      [policy, policy],
+      [clear, clear]
+    ].each do |fields, response|
+      create = fields.key?(:environment)
+      url = "https://example.test/v1/agents/sessions"
+      request = stub_request(:post, create ? url : "#{url}/session_synthetic")
+        .with { |sent| JSON.parse(sent.body, symbolize_names: true) == fields }
+        .to_return_json(body: response)
+
+      sessions = @client.beta.agents.sessions
+      session = create ? sessions.create(**fields) : sessions.update("session_synthetic", **fields)
+
+      assert_requested(request, times: 1)
+      if response[:expires_after]
+        assert_equal(37, session.expires_after&.minutes)
+        assert_equal(:last_active_at, session.expires_after.anchor)
+      else
+        assert_nil(session.expires_after)
+      end
+
+      WebMock.reset!
+    end
+  end
+
+  def test_expired_session_stream_ends_with_a_snapshot
+    event = {
+      type: "agent.session.expired",
+      event_id: "event_synthetic",
+      session: {id: "session_synthetic", expires_after: {anchor: "last_active_at", minutes: 37}}
+    }
+    request = stub_request(:get, "https://example.test/v1/agents/sessions/session_synthetic/events")
+      .to_return(headers: {"content-type" => "text/event-stream"}, body: "data: #{JSON.generate(event)}\n\n")
+
+    stream = @client.beta.agents.sessions.events.stream_streaming("session_synthetic")
+    events = stream.to_a
+
+    assert_requested(request, times: 1)
+    assert_equal(1, events.length)
+    expired = events.fetch(0)
+    assert_instance_of(OpenAI::Beta::AgentSessionExpiredEvent, expired)
+    assert_equal(:"agent.session.expired", expired.type)
+    assert_equal("event_synthetic", expired.event_id)
+    assert_equal("session_synthetic", expired.session.id)
+    assert_equal(37, expired.session.expires_after&.minutes)
+  ensure
+    stream&.close
+  end
+
   def test_session_spend_control
     [
       {limit: 12345, consumed: 6789},

@@ -32,6 +32,13 @@ module OpenAI
           #   @return [OpenAI::Models::Beta::Agents::SessionUpdateParams::Agent, nil]
           optional :agent, -> { OpenAI::Beta::Agents::SessionUpdateParams::Agent }
 
+          # @!attribute expires_after
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
+          #
+          #   @return [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          optional :expires_after, -> { OpenAI::Beta::AgentSessionExpirationParam }, nil?: true
+
           # @!attribute metadata
           #   Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
           #   Up to 16 string key-value pairs, with keys up to 64 and values up to 512
@@ -78,7 +85,7 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(session_id:, access_programs: nil, agent: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
+          # @!method initialize(session_id:, access_programs: nil, agent: nil, expires_after: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
           #   @param session_id [String]
           #
           #   @param access_programs [OpenAI::Models::Beta::Agents::SessionUpdateParams::AccessPrograms, nil]
@@ -86,6 +93,10 @@ module OpenAI
           #
           #   @param agent [OpenAI::Models::Beta::Agents::SessionUpdateParams::Agent]
           #     Agent settings to update on this session. Omitted fields stay unchanged.
+          #
+          #   @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          #     Inactivity timeout. Send null to disable expiration. If session expiration is
+          #     unavailable, omit this field. Even null is rejected.
           #
           #   @param metadata [Hash{Symbol=>String}, nil]
           #     Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.

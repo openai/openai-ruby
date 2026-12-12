@@ -16,6 +16,7 @@ module OpenAI
           status: OpenAI::Models::Beta::AgentSession::status,
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
+          ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review
         }
@@ -62,6 +63,9 @@ module OpenAI
         # The IDs of vaults made available to the session.
         attr_accessor vault_ids: ::Array[String]
 
+        # Inactivity timeout, or null if the session does not expire.
+        attr_accessor expires_after: OpenAI::Beta::AgentSessionExpiration?
+
         # Default prompt cache lifetime for turns in this session, when configured.
         attr_accessor prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?
 
@@ -101,6 +105,8 @@ module OpenAI
         #   unknown. Recorded usage may change.
         # @param vault_ids
         #   The IDs of vaults made available to the session.
+        # @param expires_after
+        #   Inactivity timeout, or null if the session does not expire.
         # @param prompt_cache_options
         #   Default prompt cache lifetime for turns in this session, when configured.
         # @param review
@@ -121,6 +127,7 @@ module OpenAI
           status: OpenAI::Models::Beta::AgentSession::status,
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
+          ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review,
           ?object: :"agent.session"
@@ -140,6 +147,7 @@ module OpenAI
           status: OpenAI::Models::Beta::AgentSession::status,
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
+          ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review
         }

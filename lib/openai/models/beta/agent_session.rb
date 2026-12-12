@@ -87,6 +87,12 @@ module OpenAI
         #   @return [Array<String>]
         required :vault_ids, OpenAI::Internal::Type::ArrayOf[String]
 
+        # @!attribute expires_after
+        #   Inactivity timeout, or null if the session does not expire.
+        #
+        #   @return [OpenAI::Models::Beta::AgentSessionExpiration, nil]
+        optional :expires_after, -> { OpenAI::Beta::AgentSessionExpiration }, nil?: true
+
         # @!attribute prompt_cache_options
         #   Default prompt cache lifetime for turns in this session, when configured.
         #
@@ -100,7 +106,7 @@ module OpenAI
         #   @return [Symbol, OpenAI::Models::Beta::AgentSession::Review, nil]
         optional :review, enum: -> { OpenAI::Beta::AgentSession::Review }
 
-        # @!method initialize(id:, agent:, created_at:, environment:, error:, last_active_at:, metadata:, required_actions:, spend_control:, status:, usage:, vault_ids:, prompt_cache_options: nil, review: nil, object: :"agent.session")
+        # @!method initialize(id:, agent:, created_at:, environment:, error:, last_active_at:, metadata:, required_actions:, spend_control:, status:, usage:, vault_ids:, expires_after: nil, prompt_cache_options: nil, review: nil, object: :"agent.session")
         #   A Managed Agents session.
         #
         #   @param id [String]
@@ -140,6 +146,9 @@ module OpenAI
         #
         #   @param vault_ids [Array<String>]
         #     The IDs of vaults made available to the session.
+        #
+        #   @param expires_after [OpenAI::Models::Beta::AgentSessionExpiration, nil]
+        #     Inactivity timeout, or null if the session does not expire.
         #
         #   @param prompt_cache_options [OpenAI::Models::Beta::AgentSession::PromptCacheOptions, nil]
         #     Default prompt cache lifetime for turns in this session, when configured.
