@@ -38,6 +38,14 @@ module OpenAI
           sig { params(agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent::OrHash).void }
           attr_writer :agent
 
+          # Inactivity timeout. Send null to disable expiration. If session expiration is
+          # unavailable, omit this field. Even null is rejected.
+          sig { returns(T.nilable(OpenAI::Beta::AgentSessionExpirationParam)) }
+          attr_reader :expires_after
+
+          sig { params(expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash)).void }
+          attr_writer :expires_after
+
           # Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
           # Up to 16 string key-value pairs, with keys up to 64 and values up to 512
           # characters.
@@ -89,6 +97,8 @@ module OpenAI
 
               agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent::OrHash,
 
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
+
               metadata: T.nilable(T::Hash[Symbol, String]),
 
               prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions::OrHash),
@@ -112,6 +122,10 @@ module OpenAI
 
             # Agent settings to update on this session. Omitted fields stay unchanged.
             agent: nil,
+
+            # Inactivity timeout. Send null to disable expiration. If session expiration is
+            # unavailable, omit this field. Even null is rejected.
+            expires_after: nil,
 
             # Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
             # Up to 16 string key-value pairs, with keys up to 64 and values up to 512
@@ -144,6 +158,7 @@ module OpenAI
                 session_id: String,
                 access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms),
                 agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
+                expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam),
                 metadata: T.nilable(T::Hash[Symbol, String]),
                 prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions),
                 review: OpenAI::Beta::Agents::SessionUpdateParams::Review::OrSymbol,

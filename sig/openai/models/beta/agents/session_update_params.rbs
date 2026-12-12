@@ -7,6 +7,7 @@ module OpenAI
             session_id: String,
             ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
             ?review: OpenAI::Models::Beta::Agents::SessionUpdateParams::review,
@@ -31,6 +32,10 @@ module OpenAI
           def agent=: (
             OpenAI::Beta::Agents::SessionUpdateParams::Agent
           ) -> OpenAI::Beta::Agents::SessionUpdateParams::Agent
+
+          # Inactivity timeout. Send null to disable expiration. If session expiration is
+          # unavailable, omit this field. Even null is rejected.
+          attr_accessor expires_after: OpenAI::Beta::AgentSessionExpirationParam?
 
           # Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
           # Up to 16 string key-value pairs, with keys up to 64 and values up to 512
@@ -63,6 +68,9 @@ module OpenAI
           #   Cyber program for subsequent turns. Send null to restore the model default.
           # @param agent
           #   Agent settings to update on this session. Omitted fields stay unchanged.
+          # @param expires_after
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
           # @param metadata
           #   Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
           #   Up to 16 string key-value pairs, with keys up to 64 and values up to 512
@@ -83,6 +91,7 @@ module OpenAI
             session_id: String,
             ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
             ?review: OpenAI::Models::Beta::Agents::SessionUpdateParams::review,
@@ -95,6 +104,7 @@ module OpenAI
             session_id: String,
             ?access_programs: OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms?,
             ?agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent,
+            ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?metadata: ::Hash[Symbol, String]?,
             ?prompt_cache_options: OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions?,
             ?review: OpenAI::Models::Beta::Agents::SessionUpdateParams::review,

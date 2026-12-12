@@ -1,0 +1,24 @@
+module OpenAI
+  module Models
+    module Beta
+      type agent_session_expiration_param =
+        { ?anchor: :last_active_at, minutes: Integer }
+
+      class AgentSessionExpirationParam < OpenAI::Internal::Type::BaseModel
+        # Session timestamp from which to measure inactivity.
+        attr_accessor anchor: :last_active_at
+
+        # Minutes of inactivity before the session expires.
+        attr_accessor minutes: Integer
+
+        # @param minutes
+        #   Minutes of inactivity before the session expires.
+        # @param anchor
+        #   Session timestamp from which to measure inactivity.
+        def initialize: (minutes: Integer, ?anchor: :last_active_at) -> void
+
+        def to_hash: -> { ?anchor: :last_active_at, minutes: Integer }
+      end
+    end
+  end
+end

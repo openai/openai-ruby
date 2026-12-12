@@ -32,7 +32,7 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create(environment:, access_programs: nil, agent: nil, agent_id: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @overload create(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #   An inline execution environment or a reference to an environment template.
@@ -48,6 +48,10 @@ module OpenAI
           # @param agent_id [String]
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          #
+          # @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
           #
           # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
           #   Initial input to submit when the session is created. A string is shorthand for a
@@ -106,7 +110,7 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create_streaming(environment:, access_programs: nil, agent: nil, agent_id: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @overload create_streaming(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #   An inline execution environment or a reference to an environment template.
@@ -122,6 +126,10 @@ module OpenAI
           # @param agent_id [String]
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          #
+          # @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
           #
           # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
           #   Initial input to submit when the session is created. A string is shorthand for a
@@ -222,7 +230,7 @@ module OpenAI
           # Omitted fields are unchanged. See
           # [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
           #
-          # @overload update(session_id, access_programs: nil, agent: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
+          # @overload update(session_id, access_programs: nil, agent: nil, expires_after: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, vault_ids: nil, request_options: {})
           #
           # @param session_id [String]
           #   The ID of the session.
@@ -232,6 +240,10 @@ module OpenAI
           #
           # @param agent [OpenAI::Models::Beta::Agents::SessionUpdateParams::Agent]
           #   Agent settings to update on this session. Omitted fields stay unchanged.
+          #
+          # @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
           #
           # @param metadata [Hash{Symbol=>String}, nil]
           #   Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.

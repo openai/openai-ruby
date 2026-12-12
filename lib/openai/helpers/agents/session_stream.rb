@@ -173,6 +173,9 @@ module OpenAI
 
                 session = event[:session] if event.type == :"agent.session.budget_reached"
                 terminal = event.type == :"agent.session.failed" ||
+                  (event.type == :"agent.session.expired" &&
+                    event.session.is_a?(OpenAI::Models::Beta::AgentSession) &&
+                    event.session.id == @session_id) ||
                   (event.type == :"agent.session.budget_reached" &&
                     (session.is_a?(Hash) || session.is_a?(OpenAI::Internal::Type::BaseModel)) &&
                     session[:id] == @session_id &&

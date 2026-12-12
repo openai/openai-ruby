@@ -38,6 +38,13 @@ module OpenAI
           #   @return [String, nil]
           optional :agent_id, String
 
+          # @!attribute expires_after
+          #   Inactivity timeout. Send null to disable expiration. If session expiration is
+          #   unavailable, omit this field. Even null is rejected.
+          #
+          #   @return [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          optional :expires_after, -> { OpenAI::Beta::AgentSessionExpirationParam }, nil?: true
+
           # @!attribute input
           #   Initial input to submit when the session is created. A string is shorthand for a
           #   single user message. Required when `environment.type` is `none`, or when
@@ -96,7 +103,7 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #   @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #     An inline execution environment or a reference to an environment template.
           #
@@ -111,6 +118,10 @@ module OpenAI
           #   @param agent_id [String]
           #     The ID of a saved reusable agent. Omit `agent` to use its configuration
           #     unchanged.
+          #
+          #   @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
+          #     Inactivity timeout. Send null to disable expiration. If session expiration is
+          #     unavailable, omit this field. Even null is rejected.
           #
           #   @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
           #     Initial input to submit when the session is created. A string is shorthand for a

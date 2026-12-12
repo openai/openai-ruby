@@ -24,6 +24,7 @@ module OpenAI
             OpenAI::Beta::AgentSessionTurnFailedEvent,
             OpenAI::Beta::AgentSessionTurnCancelledEvent,
             OpenAI::Beta::AgentSessionTurnItemAddedEvent,
+            OpenAI::Beta::AgentSessionExpiredEvent,
             OpenAI::Beta::AgentSessionIdleEvent,
             OpenAI::Beta::AgentSessionBudgetReachedEvent,
             OpenAI::Beta::AgentSessionInProgressEvent,

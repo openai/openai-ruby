@@ -55,6 +55,14 @@ module OpenAI
           sig { params(agent_id: String).void }
           attr_writer :agent_id
 
+          # Inactivity timeout. Send null to disable expiration. If session expiration is
+          # unavailable, omit this field. Even null is rejected.
+          sig { returns(T.nilable(OpenAI::Beta::AgentSessionExpirationParam)) }
+          attr_reader :expires_after
+
+          sig { params(expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash)).void }
+          attr_writer :expires_after
+
           # Initial input to submit when the session is created. A string is shorthand for a
           # single user message. Required when `environment.type` is `none`, or when
           # `stream` is `true` for an environment that is not `self_hosted`; optional for
@@ -123,6 +131,8 @@ module OpenAI
 
               agent_id: String,
 
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
+
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
 
               metadata: T.nilable(T::Hash[Symbol, String]),
@@ -157,6 +167,10 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+
+            # Inactivity timeout. Send null to disable expiration. If session expiration is
+            # unavailable, omit this field. Even null is rejected.
+            expires_after: nil,
 
             # Initial input to submit when the session is created. A string is shorthand for a
             # single user message. Required when `environment.type` is `none`, or when
@@ -200,6 +214,7 @@ module OpenAI
                 access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
                 agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
                 agent_id: String,
+                expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam),
                 input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
                 metadata: T.nilable(T::Hash[Symbol, String]),
                 prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::PromptCacheOptions),

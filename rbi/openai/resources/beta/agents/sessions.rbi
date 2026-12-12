@@ -43,6 +43,7 @@ module OpenAI
               access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
               metadata: T.nilable(T::Hash[Symbol, String]),
               prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::PromptCacheOptions::OrHash),
@@ -67,6 +68,9 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+            # Inactivity timeout. Send null to disable expiration. If session expiration is
+            # unavailable, omit this field. Even null is rejected.
+            expires_after: nil,
             # Initial input to submit when the session is created. A string is shorthand for a
             # single user message. Required when `environment.type` is `none`, or when
             # `stream` is `true` for an environment that is not `self_hosted`; optional for
@@ -110,6 +114,7 @@ module OpenAI
               access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
               tool_handlers: T::Hash[String, OpenAI::Helpers::Agents::ToolHandler],
               output_type: T.nilable(T.class_of(OpenAI::Helpers::StructuredOutput::BaseModel)),
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
@@ -136,6 +141,9 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+            # Inactivity timeout. Send null to disable expiration. If session expiration is
+            # unavailable, omit this field. Even null is rejected.
+            expires_after: nil,
             tool_handlers: {},
             output_type: nil,
             # Initial input to submit when the session is created. A string is shorthand for a
@@ -188,6 +196,7 @@ module OpenAI
               session_id: String,
               access_programs: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::AccessPrograms::OrHash),
               agent: OpenAI::Beta::Agents::SessionUpdateParams::Agent::OrHash,
+              expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
               metadata: T.nilable(T::Hash[Symbol, String]),
               prompt_cache_options: T.nilable(OpenAI::Beta::Agents::SessionUpdateParams::PromptCacheOptions::OrHash),
               review: OpenAI::Beta::Agents::SessionUpdateParams::Review::OrSymbol,
@@ -204,6 +213,9 @@ module OpenAI
             access_programs: nil,
             # Agent settings to update on this session. Omitted fields stay unchanged.
             agent: nil,
+            # Inactivity timeout. Send null to disable expiration. If session expiration is
+            # unavailable, omit this field. Even null is rejected.
+            expires_after: nil,
             # Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
             # Up to 16 string key-value pairs, with keys up to 64 and values up to 512
             # characters.
