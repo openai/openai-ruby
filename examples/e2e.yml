@@ -82,6 +82,9 @@ examples:
   examples/responses/websocket_workflows.rb:
     status: covered
     expected_output: Responses WebSocket workflow completed.
+  examples/retries.rb:
+    status: covered
+    expected_output: ["HTTP 429", "HTTP 503", "success after 3 sends", "Retrieved demo"]
   examples/structured_outputs_responses.rb:
     status: covered
     expected_output: [CalendarEvent, Alice, Lena, San Diego]

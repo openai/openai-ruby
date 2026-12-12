@@ -99,7 +99,8 @@ class OpenAI::Test::ClientOptionsTest < Minitest::Test
       max_retry_delay: 2.0,
       logger: logger,
       log_level: :debug,
-      on_retry: callback
+      on_retry: callback,
+      on_call_finished: callback
     )
     copy = client.with_options
 
@@ -118,6 +119,7 @@ class OpenAI::Test::ClientOptionsTest < Minitest::Test
       :logger,
       :log_level,
       :on_retry,
+      :on_call_finished,
       :requester
     ].each do |name|
       expected = client.public_send(name)
@@ -132,6 +134,7 @@ class OpenAI::Test::ClientOptionsTest < Minitest::Test
     refute_same(client, copy)
     refute_same(client.headers, copy.headers)
     assert_same(callback, copy.on_retry)
+    assert_same(callback, copy.on_call_finished)
     constructor_options = OpenAI::Client.instance_method(:initialize).parameters.filter_map do |kind, name|
       name if [:key, :keyreq].include?(kind)
     end

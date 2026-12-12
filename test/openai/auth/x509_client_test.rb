@@ -431,16 +431,19 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
 
   def test_x509_issuer_retries_honor_configured_budget_and_explicit_server_opt_out
     cases = [
-      [503, {}, 2, 3, OpenAI::Errors::APIError],
-      [503, {"x-should-retry" => "false"}, 2, 1, OpenAI::Errors::APIError],
-      [400, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError],
-      [401, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError],
-      [403, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError],
-      [404, {"x-should-retry" => "true"}, 2, 1, OpenAI::Errors::APIError]
+      [503, {}, 1, 2, OpenAI::Errors::APIError, :retries_exhausted],
+      [503, {}, 2, 3, OpenAI::Errors::APIError, :retries_exhausted],
+      [503, {"x-should-retry" => "false"}, 2, 1, OpenAI::Errors::APIError, :non_retryable],
+      [400, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError, :non_retryable],
+      [401, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError, :non_retryable],
+      [403, {"retry-after" => "0"}, 2, 1, OpenAI::Errors::OAuthError, :non_retryable],
+      [404, {"x-should-retry" => "true"}, 2, 1, OpenAI::Errors::APIError, :non_retryable]
     ]
 
-    cases.each do |status, headers, retries, expected_attempts, expected_error|
+    cases.each do |status, headers, retries, expected_attempts, expected_error, stop_reason|
+      finished = []
       client = OpenAI::Client.new(
+        on_call_finished: -> (event) { finished << event },
         api_key: nil,
         workload_identity: @identity,
         http_client: @transport,
@@ -460,6 +463,11 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
       end
 
       assert_equal(expected_attempts, attempts)
+      assert_equal([0], finished.map(&:attempts_sent))
+      assert_equal([0], finished.map(&:retries_sent))
+      assert_equal([stop_reason], finished.map(&:stop_reason))
+      assert_nil(finished.first.status)
+      assert_nil(finished.first.request_id)
     end
   end
 
@@ -556,6 +564,7 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
 
   def test_x509_ambiguous_issuer_connection_failure_is_not_retried
     events = []
+    finished = []
     client = OpenAI::Client.new(
       api_key: nil,
       workload_identity: @identity,
@@ -563,6 +572,7 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
       max_retries: 1,
       initial_retry_delay: 0,
       max_retry_delay: 0,
+      on_call_finished: -> (event) { finished << event },
       on_retry: -> (event) { events << event }
     )
     attempts = 0
@@ -577,10 +587,14 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
 
     assert_equal(1, attempts)
     assert_empty(events)
+    assert_equal([0], finished.map(&:attempts_sent))
+    assert_equal([0], finished.map(&:retries_sent))
+    assert_equal([:unsafe_replay], finished.map(&:stop_reason))
   end
 
   def test_x509_issuer_connection_retry_consumes_the_shared_api_retry_budget
     events = []
+    finished = []
     client = OpenAI::Client.new(
       api_key: nil,
       workload_identity: @identity,
@@ -588,6 +602,7 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
       max_retries: 1,
       initial_retry_delay: 0,
       max_retry_delay: 0,
+      on_call_finished: -> (event) { finished << event },
       on_retry: -> (event) { events << event }
     )
     issuer_attempts = 0
@@ -618,6 +633,11 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
 
     assert_equal(2, issuer_attempts)
     assert_equal(1, api_attempts)
+    assert_equal([:authentication], events.map(&:reason))
+    assert_equal([0], events.map(&:attempts_sent))
+    assert_equal([1], finished.map(&:attempts_sent))
+    assert_equal([:retries_exhausted], finished.map(&:stop_reason))
+    assert_equal(events.first.call_id, finished.first.call_id)
     assert_equal(1, events.length)
     assert_instance_of(OpenAI::Errors::APIConnectionError, events.fetch(0).error)
   end
@@ -764,7 +784,9 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
     ]
 
     cases.each do |max_retries, statuses, expected_error_status|
+      finished = []
       client = OpenAI::Client.new(
+        on_call_finished: -> (event) { finished << event },
         api_key: nil,
         workload_identity: @identity,
         http_client: @transport,
@@ -794,6 +816,9 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
         end
       end
 
+      assert_equal([statuses.length], finished.map(&:attempts_sent))
+      assert_equal([statuses.last], finished.map(&:status))
+      assert_equal([expected_error_status ? :error : :success], finished.map(&:outcome))
       assert_equal(2, issuer_attempts)
       assert_equal(statuses.length, api_authorizations.length)
       assert_equal("Bearer fake-issued-token-1", api_authorizations.first)
@@ -943,7 +968,9 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
   end
 
   def test_x509_issuer_retry_after_cannot_exceed_the_original_request_deadline
+    finished = []
     client = OpenAI::Client.new(
+      on_call_finished: -> (event) { finished << event },
       api_key: nil,
       workload_identity: @identity,
       http_client: @transport,
@@ -968,6 +995,8 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
 
     assert_equal(1, attempts)
     assert_empty(sleeps)
+    assert_equal([0], finished.map(&:attempts_sent))
+    assert_equal([:retry_delay_exceeded], finished.map(&:stop_reason))
   ensure
     Thread.current.thread_variable_set(:mock_sleep, previous_sleep)
   end

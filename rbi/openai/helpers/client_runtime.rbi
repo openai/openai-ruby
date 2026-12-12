@@ -79,7 +79,8 @@ module OpenAI
         http_client: T.untyped,
         logger: T.untyped,
         log_level: T.nilable(T.any(Symbol, String)),
-        on_retry: T.nilable(T.proc.params(event: OpenAI::RetryEvent).void)
+        on_retry: T.nilable(T.proc.params(event: OpenAI::RetryEvent).void),
+        on_call_finished: T.nilable(T.proc.params(event: OpenAI::CallFinishedEvent).void)
       )
         .returns(T.self_type)
     end
@@ -101,7 +102,8 @@ module OpenAI
       http_client: T.unsafe(nil),
       logger: T.unsafe(nil),
       log_level: T.unsafe(nil),
-      on_retry: T.unsafe(nil)
+      on_retry: T.unsafe(nil),
+      on_call_finished: T.unsafe(nil)
     )
     end
   end

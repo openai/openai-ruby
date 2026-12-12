@@ -82,6 +82,8 @@ module OpenAI
 
         attr_reader on_retry: (^(OpenAI::RetryEvent) -> void)?
 
+        attr_reader on_call_finished: (^(OpenAI::CallFinishedEvent) -> void)?
+
         # @api private
         attr_reader requester: OpenAI::_HTTPClient
 
@@ -98,7 +100,8 @@ module OpenAI
           ?http_client: OpenAI::_HTTPClient?,
           ?logger: OpenAI::_Logger?,
           ?log_level: (Symbol | String)?,
-          ?on_retry: (^(OpenAI::RetryEvent) -> void)?
+          ?on_retry: (^(OpenAI::RetryEvent) -> void)?,
+          ?on_call_finished: (^(OpenAI::CallFinishedEvent) -> void)?
         ) -> void
 
         private def auth_headers: -> ::Hash[String, String]
@@ -132,10 +135,10 @@ module OpenAI
           error: OpenAI::Errors::APIConnectionError
         ) -> bool
 
-        private def retry_delay: (
+        private def retry_plan: (
           ::Hash[String, String] headers,
           retry_count: Integer
-        ) -> Float
+        ) -> [Float, Symbol, Float?]
 
         private def validate_retry_delay!: (
           OpenAI::Internal::Transport::BaseClient::request_input request,
@@ -172,20 +175,14 @@ module OpenAI
         } -> void
 
         private def perform_request: (
-          OpenAI::Internal::Transport::BaseClient::request_components req
-        ) ?{
-          (
-            OpenAI::HTTPClient::Response response,
-            URI::Generic url,
-            URI::Generic response_url
-          ) -> void
-        } -> [URI::Generic, OpenAI::HTTPClient::Response, OpenAI::Internal::Logging::Context]
-
-        private def finish_request: (
-          OpenAI::Internal::Logging::Context log_context,
-          OpenAI::HTTPClient::Response response
+          OpenAI::Internal::Transport::BaseClient::request_components req,
+          ?on_response: (^(
+            OpenAI::HTTPClient::Response,
+            URI::Generic,
+            URI::Generic
+          ) -> void)?
         ) {
-          -> top
+          (URI::Generic, OpenAI::HTTPClient::Response) -> top
         } -> top
 
         private def parse_response: (

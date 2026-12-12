@@ -25,9 +25,13 @@ module OpenAI
     def self.validate!(opts)
       case opts
       in OpenAI::RequestOptions | Hash
-        opts.to_h.each_key do |k|
+        opts.to_h.each do |k, value|
           unless fields.include?(k)
             raise ArgumentError.new("Request `opts` keys must be one of #{fields.keys}, got #{k.inspect}")
+          end
+
+          if (k == :on_retry || k == :on_call_finished) && !value.nil? && !value.respond_to?(:call)
+            raise ArgumentError, "`#{k}` must respond to `call`"
           end
         end
       else
@@ -71,6 +75,16 @@ module OpenAI
     #
     #   @return [Integer, nil]
     optional :max_retries, Integer
+
+    # @!attribute on_retry
+    #   Override the client retry callback. Pass nil to disable it for this request.
+    #   @return [Proc, nil]
+    optional :on_retry, OpenAI::Internal::Type::Unknown
+
+    # @!attribute on_call_finished
+    #   Override the completion callback. Pass nil to disable it for this request.
+    #   @return [Proc, nil]
+    optional :on_call_finished, OpenAI::Internal::Type::Unknown
 
     # @!attribute timeout
     #   Request timeout in seconds.

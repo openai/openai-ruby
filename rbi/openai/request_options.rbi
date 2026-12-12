@@ -43,6 +43,12 @@ module OpenAI
     sig { returns(T.nilable(Integer)) }
     attr_accessor :max_retries
 
+    sig { returns(T.nilable(T.proc.params(event: OpenAI::RetryEvent).void)) }
+    attr_accessor :on_retry
+
+    sig { returns(T.nilable(T.proc.params(event: OpenAI::CallFinishedEvent).void)) }
+    attr_accessor :on_call_finished
+
     # Request timeout in seconds.
     sig { returns(T.nilable(Float)) }
     attr_accessor :timeout

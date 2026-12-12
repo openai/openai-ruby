@@ -16,13 +16,18 @@ module OpenAI
           log_level: Symbol,
           on_retry: (^(OpenAI::RetryEvent) -> void)?,
           method: Symbol,
-          url: URI::Generic,
+          ?url: URI::Generic?,
+          ?on_call_finished: (^(OpenAI::CallFinishedEvent) -> void)?,
           ?on_response: (^(
             OpenAI::HTTPClient::Response,
             URI::Generic,
             URI::Generic
           ) -> void)?
         ) -> void
+        attr_accessor stop_reason: Symbol?
+        def begin_attempt: (URI::Generic url) -> void
+        def measure_wait: { -> top } -> void
+        def call_finished: (Symbol outcome) -> void
         def request_started: (
           OpenAI::HTTPClient::Request request,
           redirect_count: Integer
@@ -36,7 +41,10 @@ module OpenAI
           delay: Float,
           response: OpenAI::ResponseMetadata?,
           retry_count: Integer,
-          max_retries: Integer
+          max_retries: Integer,
+          delay_source: Symbol,
+          server_delay: Float?,
+          ?authentication: bool
         ) -> void
         def completed: (OpenAI::HTTPClient::Response response) -> void
         def observe_stream: [Elem] (

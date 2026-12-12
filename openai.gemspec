@@ -30,6 +30,7 @@ Gem::Specification.new do |s|
       "examples/bedrock_runtime.rb",
       "examples/live/webrtc.rb",
       "examples/responses/websocket_workflows.rb",
+      "examples/retries.rb",
       "examples/mtls_custom_http_client.rb",
       "examples/x509_workload_identity.rb",
       "examples/realtime/README.md",

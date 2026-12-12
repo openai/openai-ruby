@@ -157,6 +157,9 @@ module OpenAI
 
         attr_reader :on_retry
 
+        sig { returns(T.nilable(T.proc.params(event: OpenAI::CallFinishedEvent).void)) }
+        attr_reader :on_call_finished
+
         # @api private
         sig { returns(T.untyped) }
         attr_reader :requester
@@ -183,7 +186,8 @@ module OpenAI
             http_client: T.untyped,
             logger: T.untyped,
             log_level: T.nilable(T.any(Symbol, String)),
-            on_retry: T.nilable(T.proc.params(event: OpenAI::RetryEvent).void)
+            on_retry: T.nilable(T.proc.params(event: OpenAI::RetryEvent).void),
+            on_call_finished: T.nilable(T.proc.params(event: OpenAI::CallFinishedEvent).void)
           )
             .returns(T.attached_class)
         end
@@ -198,7 +202,8 @@ module OpenAI
           http_client: nil,
           logger: nil,
           log_level: nil,
-          on_retry: nil
+          on_retry: nil,
+          on_call_finished: nil
         )
         end
 
@@ -281,9 +286,9 @@ module OpenAI
             headers: T::Hash[String, String],
             retry_count: Integer
           )
-            .returns(Float)
+            .returns([Float, Symbol, T.nilable(Float)])
         end
-        private def retry_delay(headers, retry_count:)
+        private def retry_plan(headers, retry_count:)
         end
 
         # @api private
@@ -424,38 +429,14 @@ module OpenAI
         sig do
           params(
             req: OpenAI::Internal::Transport::BaseClient::RequestComponents,
-            response_observer: T.nilable(
-              T
-                .proc
-                .params(
-                  response: OpenAI::HTTPClient::Response,
-                  url: URI::Generic,
-                  response_url: URI::Generic
-                )
-                .void
-            )
-          )
-            .returns(
-              [
-                URI::Generic,
-                OpenAI::HTTPClient::Response,
-                OpenAI::Internal::Logging::Context
-              ]
-            )
-        end
-        private def perform_request(req, &response_observer)
-        end
-
-        # @api private
-        sig do
-          params(
-            log_context: OpenAI::Internal::Logging::Context,
-            response: OpenAI::HTTPClient::Response,
-            blk: T.proc.returns(T.anything)
+            on_response: T.nilable(
+              T.proc.params(response: OpenAI::HTTPClient::Response, url: URI::Generic, response_url: URI::Generic).void
+            ),
+            blk: T.proc.params(url: URI::Generic, response: OpenAI::HTTPClient::Response).returns(T.anything)
           )
             .returns(T.anything)
         end
-        private def finish_request(log_context, response, &blk)
+        private def perform_request(req, on_response: nil, &blk)
         end
 
         # @api private

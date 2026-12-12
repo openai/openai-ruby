@@ -5,7 +5,7 @@ require_relative "../../test_helper"
 class OpenAI::Test::BaseClientRetryTest < Minitest::Test
   class RetryClient < OpenAI::Client
     def calculated_retry_delay(headers, retry_count: 0)
-      retry_delay(headers, retry_count: retry_count)
+      retry_plan(headers, retry_count: retry_count).first
     end
   end
 
