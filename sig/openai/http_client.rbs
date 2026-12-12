@@ -28,6 +28,11 @@ module OpenAI
   end
 
   class RetryEvent
+    attr_reader call_id: String
+    attr_reader attempts_sent: Integer
+    attr_reader reason: Symbol
+    attr_reader delay_source: Symbol
+    attr_reader server_delay: Float?
     attr_reader attempt: Integer
     attr_reader max_attempts: Integer
     attr_reader delay: Float
@@ -39,11 +44,28 @@ module OpenAI
       max_attempts: Integer,
       delay: Float,
       response: OpenAI::ResponseMetadata?,
-      error: OpenAI::Errors::APIConnectionError?
+      error: OpenAI::Errors::APIConnectionError?,
+      ?call_id: String,
+      ?attempts_sent: Integer,
+      ?reason: Symbol,
+      ?delay_source: Symbol,
+      ?server_delay: Float?
     ) -> void
 
     def status: -> Integer?
     def request_id: -> String?
+  end
+
+  class CallFinishedEvent < Data
+    attr_reader call_id: String
+    attr_reader outcome: Symbol
+    attr_reader stop_reason: Symbol
+    attr_reader attempts_sent: Integer
+    attr_reader total_wait: Float
+    attr_reader elapsed: Float
+    attr_reader status: Integer?
+    attr_reader request_id: String?
+    attr_reader retries_sent: Integer
   end
 
   interface _HTTPClient

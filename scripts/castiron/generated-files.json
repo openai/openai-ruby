@@ -11,7 +11,7 @@
     },
     "lib/openai/client.rb": {
       "mode": "100644",
-      "sha256": "c6279918bb3f79a0f1481858a9c9851bce6559510dbb668fbf00f6b394806ed9"
+      "sha256": "eef9807f8a4c6cc4542ba08264421ea4e6f5798d821700324d2d20eb39538891"
     },
     "lib/openai/helpers/data_residency.rb": {
       "mode": "100644",
@@ -6803,7 +6803,7 @@
     },
     "rbi/openai/client.rbi": {
       "mode": "100644",
-      "sha256": "6dc94e409a03c32b399a01716e201a51f0fe3b88be8374c5665d768093d4a949"
+      "sha256": "acb8e4beaa5bbd7bbf00f413b65cd392615345fcc606eebecb2c044cbba573bb"
     },
     "rbi/openai/helpers/data_residency.rbi": {
       "mode": "100644",
@@ -13595,7 +13595,7 @@
     },
     "sig/openai/client.rbs": {
       "mode": "100644",
-      "sha256": "11f277fb5e361dc57f67ae96076d20f168aef78ffd1a6fd2bacedc6d61c13996"
+      "sha256": "0528394cd17a0e6bc0a2427d36433db1531753d873b7d770ead2226bdc38c03f"
     },
     "sig/openai/helpers/data_residency.rbs": {
       "mode": "100644",

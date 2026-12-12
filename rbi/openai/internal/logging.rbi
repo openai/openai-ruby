@@ -19,7 +19,8 @@ module OpenAI
             log_level: Symbol,
             on_retry: T.nilable(T.proc.params(event: OpenAI::RetryEvent).void),
             method: Symbol,
-            url: URI::Generic,
+            url: T.nilable(URI::Generic),
+            on_call_finished: T.nilable(T.proc.params(event: OpenAI::CallFinishedEvent).void),
             on_response: T.nilable(
               T
                 .proc
@@ -33,7 +34,22 @@ module OpenAI
           )
             .returns(T.attached_class)
         end
-        def self.new(logger:, log_level:, on_retry:, method:, url:, on_response: nil)
+        def self.new(logger:, log_level:, on_retry:, method:, url: nil, on_call_finished: nil, on_response: nil)
+        end
+
+        sig { returns(T.nilable(Symbol)) }
+        attr_accessor :stop_reason
+
+        sig { params(url: URI::Generic).void }
+        def begin_attempt(url)
+        end
+
+        sig { params(blk: T.proc.void).void }
+        def measure_wait(&blk)
+        end
+
+        sig { params(outcome: Symbol).void }
+        def call_finished(outcome)
         end
 
         sig do
@@ -64,7 +80,10 @@ module OpenAI
             delay: Float,
             response: T.nilable(OpenAI::ResponseMetadata),
             retry_count: Integer,
-            max_retries: Integer
+            max_retries: Integer,
+            delay_source: Symbol,
+            server_delay: T.nilable(Float),
+            authentication: T::Boolean
           )
             .void
         end
@@ -73,7 +92,10 @@ module OpenAI
           delay:,
           response:,
           retry_count:,
-          max_retries:
+          max_retries:,
+          delay_source:,
+          server_delay:,
+          authentication: false
         )
         end
 

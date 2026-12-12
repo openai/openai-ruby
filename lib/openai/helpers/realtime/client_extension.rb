@@ -24,7 +24,7 @@ module OpenAI
           allocated_response = nil
           call_id = nil
           begin
-            url, response, log_context = perform_request(req) do |received_response, request_url, response_url|
+            observe_response = lambda do |received_response, request_url, response_url|
               if received_response.status == 201
                 allocated_response = received_response
                 if response_url.path == request_url.path &&
@@ -37,7 +37,7 @@ module OpenAI
               end
             end
 
-            result = finish_request(log_context, response) do
+            result = perform_request(req, on_response: observe_response) do |url, response|
               parse_response(req, url: url, response: response)
             end
 

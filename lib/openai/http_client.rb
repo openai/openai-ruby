@@ -82,7 +82,27 @@ module OpenAI
 
   # Details about an API request retry that is about to run.
   class RetryEvent
-    # The one-based number of the attempt that will run after the delay.
+    # Opaque identifier shared with the final call event.
+    # @return [String]
+    attr_reader :call_id
+
+    # API dispatches so far, excluding redirects and credential exchanges.
+    # @return [Integer]
+    attr_reader :attempts_sent
+
+    # One of :http, :timeout, :connection or :authentication.
+    # @return [Symbol]
+    attr_reader :reason
+
+    # One of :retry_after_ms, :retry_after or :backoff.
+    # @return [Symbol]
+    attr_reader :delay_source
+
+    # Valid server hint in seconds before applying max_retry_delay.
+    # @return [Float, nil]
+    attr_reader :server_delay
+
+    # The one-based number of the upcoming attempt in the retry budget.
     #
     # @return [Integer]
     attr_reader :attempt
@@ -115,7 +135,23 @@ module OpenAI
     # @param delay [Float]
     # @param response [OpenAI::ResponseMetadata, nil]
     # @param error [OpenAI::Errors::APIConnectionError, nil]
-    def initialize(attempt:, max_attempts:, delay:, response:, error:)
+    def initialize(
+      attempt:,
+      max_attempts:,
+      delay:,
+      response:,
+      error:,
+      call_id: SecureRandom.uuid,
+      attempts_sent: Integer(attempt) - 1,
+      reason: nil,
+      delay_source: :backoff,
+      server_delay: nil
+    )
+      @call_id = call_id.dup.freeze
+      @attempts_sent = attempts_sent
+      @reason = reason || (error ? :connection : :http)
+      @delay_source = delay_source
+      @server_delay = server_delay
       @attempt = Integer(attempt)
       @max_attempts = Integer(max_attempts)
       @delay = Float(delay)
@@ -134,6 +170,20 @@ module OpenAI
     # @return [String, nil]
     def request_id = @response&.request_id
   end
+
+  # One SDK call through response decoding or stream handoff. Durations are
+  # monotonic seconds. No request body, URL, headers or exception is retained.
+  CallFinishedEvent = Data.define(
+    :call_id,
+    :outcome,
+    :stop_reason,
+    :attempts_sent,
+    :retries_sent,
+    :total_wait,
+    :elapsed,
+    :status,
+    :request_id
+  )
 
   # The transport boundary used by {OpenAI::Client}.
   #

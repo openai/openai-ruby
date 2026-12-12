@@ -19,6 +19,7 @@ No example should be loaded alongside another program's schema constants.
 
 | Example | Requirements and expected result |
 | --- | --- |
+| [`retries.rb`](retries.rb) | Offline. Simulates 429, 503 and success, then checks the two waits and final summary. |
 | `structured_outputs_responses.rb` | `OPENAI_API_KEY`; parsed calendar event |
 | `structured_outputs_responses_function_calling.rb` | Same; parsed weather arguments |
 | `picture.rb` | Same and image-model access; writes `picture.png` in the current directory |

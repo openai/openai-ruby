@@ -275,6 +275,9 @@ module OpenAI
         # @return [Proc, nil]
         attr_reader :on_retry
 
+        # @return [Proc, nil]
+        attr_reader :on_call_finished
+
         # @api private
         # @return [#execute]
         attr_reader :requester
@@ -292,6 +295,7 @@ module OpenAI
         # @param logger [#debug, #info, #warn, #error, nil]
         # @param log_level [Symbol, String, nil]
         # @param on_retry [Proc, nil]
+        # @param on_call_finished [Proc, nil]
         def initialize(
           base_url:,
           timeout: 0.0,
@@ -303,7 +307,8 @@ module OpenAI
           http_client: nil,
           logger: nil,
           log_level: nil,
-          on_retry: nil
+          on_retry: nil,
+          on_call_finished: nil
         )
           unless http_client.nil? || http_client.respond_to?(:execute)
             raise ArgumentError, "`http_client` must respond to `execute`"
@@ -311,6 +316,10 @@ module OpenAI
 
           unless on_retry.nil? || on_retry.respond_to?(:call)
             raise ArgumentError, "`on_retry` must respond to `call`"
+          end
+
+          unless on_call_finished.nil? || on_call_finished.respond_to?(:call)
+            raise ArgumentError, "`on_call_finished` must respond to `call`"
           end
 
           if log_level.nil?
@@ -322,6 +331,7 @@ module OpenAI
           @logger = logger
           @logger ||= OpenAI::Internal::Logging.default_logger unless @log_level == :off
           @on_retry = on_retry
+          @on_call_finished = on_call_finished
           @requester = http_client || OpenAI::NetHTTPClient.new
           @headers = OpenAI::Internal::Util.normalized_headers(
             self.class::PLATFORM_HEADERS,
@@ -526,8 +536,8 @@ module OpenAI
         # @param headers [Hash{String=>String}]
         # @param retry_count [Integer]
         #
-        # @return [Float]
-        private def retry_delay(headers, retry_count:)
+        # @return [Array] Planned delay in seconds, source and uncapped server hint (if any).
+        private def retry_plan(headers, retry_count:)
           retry_header = headers["retry-after"]
           delays = [
             Float(headers["retry-after-ms"], exception: false)&.then { _1 / 1000 },
@@ -538,12 +548,16 @@ module OpenAI
               nil
             end
           ]
-          server_delay = delays.find { _1&.finite? && !_1.negative? }
-          return [server_delay, @max_retry_delay].min if server_delay
+          index = delays.index { _1&.finite? && !_1.negative? }
+          if index
+            server_delay = delays.fetch(index)
+            source = index.zero? ? :retry_after_ms : :retry_after
+            return [[server_delay, @max_retry_delay].min, source, server_delay]
+          end
 
           delay = (@initial_retry_delay * (2 ** retry_count)).clamp(0, @max_retry_delay)
           jitter = 1 - (0.25 * rand)
-          delay * jitter
+          [delay * jitter, :backoff, nil]
         end
 
         # Allow authentication strategies to enforce a shared request deadline
@@ -605,6 +619,7 @@ module OpenAI
           # state out of their stable keyword signature and is forwarded by
           # their existing `super` calls.
           log_context = context_provider.call
+          log_context.begin_attempt(request.fetch(:url))
           if send_retry_header
             request = request.merge(
               headers: request.fetch(:headers).merge("x-stainless-retry-count" => retry_count.to_s)
@@ -694,16 +709,33 @@ module OpenAI
             log_context.attempt_failed(e)
           end
 
-          terminal_status = case status
+          stop_reason = case status
           in 300..399
-            prepared_request[:follow_redirects] == false
+            :non_retryable if prepared_request[:follow_redirects] == false
           in (400..)
-            retry_count >= max_retries || !self.class.should_retry?(status, headers: headers)
+            if !self.class.should_retry?(status, headers: headers)
+              :non_retryable
+            elsif retry_count >= max_retries
+              request_replayable?(request) ? :retries_exhausted : :streaming_body
+            end
+
+          in OpenAI::Errors::APIConnectionError
+            if retry_count >= max_retries && !request_replayable?(request)
+              :streaming_body
+            elsif request_dispatched && !request_retryable_after_connection_error?(prepared_request, error: status)
+              :unsafe_replay
+            elsif retry_count >= max_retries
+              :retries_exhausted
+            end
           else
-            false
+            nil
           end
 
-          if terminal_status
+          if stop_reason
+            # Authentication may already have classified a pre-dispatch failure.
+            log_context.stop_reason ||= stop_reason
+            raise status if status.is_a?(OpenAI::Errors::APIConnectionError)
+
             raise_status_error!(
               url: url,
               status: status,
@@ -711,13 +743,6 @@ module OpenAI
               response: http_response,
               stream: stream
             )
-          end
-
-          if status.is_a?(OpenAI::Errors::APIConnectionError) &&
-              (retry_count >= max_retries ||
-                (request_dispatched &&
-                  !request_retryable_after_connection_error?(prepared_request, error: status)))
-            raise status
           end
 
           case status
@@ -755,16 +780,24 @@ module OpenAI
           in (400..) | OpenAI::Errors::APIConnectionError
             self.class.reap_connection!(status, stream: stream)
 
-            delay = retry_delay(headers, retry_count: retry_count)
-            validate_retry_delay!(request, delay: delay)
+            delay, source, server_delay = retry_plan(headers, retry_count: retry_count)
+            begin
+              validate_retry_delay!(request, delay: delay)
+            rescue Timeout::Error
+              log_context.stop_reason = :retry_delay_exceeded
+              raise
+            end
+
             log_context.retry_scheduled(
               status,
               delay: delay,
               response: http_response&.metadata,
+              delay_source: source,
+              server_delay: server_delay,
               retry_count: retry_count,
               max_retries: max_retries
             )
-            sleep(delay)
+            log_context.measure_wait { sleep(delay) }
 
             send_request(
               request,
@@ -823,8 +856,7 @@ module OpenAI
         # @raise [OpenAI::Errors::APIError]
         # @return [Object]
         def request(req)
-          url, response, log_context = perform_request(req)
-          finish_request(log_context, response) do
+          perform_request(req) do |url, response|
             parse_response(req, url: url, response: response)
           end
         end
@@ -836,44 +868,40 @@ module OpenAI
             raise ArgumentError, "include_raw_body is not supported for streaming downloads"
           end
 
-          _url, response, log_context = perform_request(req)
-          finish_request(log_context, response) do
+          perform_request(req) do |_url, response|
             on_response&.call
             response.body.each { |chunk| yield chunk }
             nil
+          ensure
+            OpenAI::Internal::Util.close_fused!(response.body)
           end
-
-        ensure
-          OpenAI::Internal::Util.close_fused!(response.body) if response
         end
 
         # @api private
         #
         # @param req [Hash{Symbol=>Object}]
-        # @return [Array(URI::Generic, OpenAI::HTTPClient::Response, OpenAI::Internal::Logging::Context)]
-        private def perform_request(req, &response_observer)
+        # @yield [URI::Generic, OpenAI::HTTPClient::Response]
+        # @return [Object]
+        private def perform_request(req, on_response: nil)
           self.class.validate!(req)
           opts = req[:options].to_h
           OpenAI::RequestOptions.validate!(opts)
+          outcome = :cancelled
+          log_context = OpenAI::Internal::Logging::Context.new(
+            logger: @logger,
+            log_level: @log_level,
+            on_retry: opts.fetch(:on_retry, @on_retry),
+            on_call_finished: opts.fetch(:on_call_finished, @on_call_finished),
+            method: req.fetch(:method),
+            on_response: on_response
+          )
+
           if req[:stream] && opts[:include_raw_body] == true
             raise ArgumentError, "`include_raw_body` is not supported for streaming responses"
           end
 
           request = build_request(req.except(:options), opts)
           url = request.fetch(:url)
-          log_context = OpenAI::Internal::Logging::Context.new(
-            logger: @logger,
-            log_level: @log_level,
-            on_retry: @on_retry,
-            method: request.fetch(:method),
-            url: url,
-            on_response: if response_observer
-              lambda do |received_response, trusted_url, received_url|
-                response_observer.call(received_response, trusted_url, received_url)
-              end
-            end
-          )
-
           # Don't send the current retry count in the headers if the caller modified the header defaults.
           send_retry_header = request.fetch(:headers)["x-stainless-retry-count"] == "0"
           response = send_request(
@@ -883,28 +911,21 @@ module OpenAI
             send_retry_header: send_retry_header
           ) { log_context }
 
-          [url, response, log_context]
-        rescue StandardError => e
-          log_context&.request_failed(e)
-          raise
-        end
-
-        # @api private
-        #
-        # @param log_context [OpenAI::Internal::Logging::Context]
-        # @param response [OpenAI::HTTPClient::Response]
-        # @return [Object]
-        private def finish_request(log_context, response)
-          result = yield
+          result = yield(url, response)
           if result.is_a?(OpenAI::Internal::Type::BaseStream)
-            return log_context.observe_stream(result, response: response)
+            result = log_context.observe_stream(result, response: response)
+          else
+            log_context.completed(response)
           end
 
-          log_context.completed(response)
+          outcome = :success
           result
         rescue StandardError => e
-          log_context.request_failed(e)
+          outcome = :error
+          log_context&.request_failed(e)
           raise
+        ensure
+          log_context&.call_finished(outcome)
         end
 
         # @api private

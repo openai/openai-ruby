@@ -227,6 +227,7 @@ module OpenAI
     #   `ENV["OPENAI_LOG"]`, `:info` when `logger` is provided, and `:off` otherwise.
     #
     # @param on_retry [Proc, nil] Callback invoked immediately before an API retry delay.
+    # @param on_call_finished [Proc, nil] Callback invoked once when an API call finishes.
     def initialize(
       api_key: OpenAI::Internal::OMIT,
       admin_api_key: OpenAI::Internal::OMIT,
@@ -245,7 +246,8 @@ module OpenAI
       http_client: nil,
       logger: nil,
       log_level: nil,
-      on_retry: nil
+      on_retry: nil,
+      on_call_finished: nil
     )
       if Object.instance_method(:is_a?).bind_call(workload_identity, OpenAI::Auth::X509WorkloadIdentity) &&
           !x509_identity?(workload_identity)
@@ -405,7 +407,8 @@ module OpenAI
         http_client: http_client,
         logger: logger,
         log_level: log_level,
-        on_retry: on_retry
+        on_retry: on_retry,
+        on_call_finished: on_call_finished
       )
 
       @copy_options = OpenAI::Internal::ClientOptions.capture(
@@ -425,7 +428,8 @@ module OpenAI
         http_client: requester,
         logger: self.logger(),
         log_level: self.log_level(),
-        on_retry: self.on_retry()
+        on_retry: self.on_retry(),
+        on_call_finished: self.on_call_finished()
       )
 
       # Initialize generated resources.

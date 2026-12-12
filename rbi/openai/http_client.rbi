@@ -45,6 +45,21 @@ module OpenAI
   end
 
   class RetryEvent
+    sig { returns(String) }
+    attr_reader :call_id
+
+    sig { returns(Integer) }
+    attr_reader :attempts_sent
+
+    sig { returns(Symbol) }
+    attr_reader :reason
+
+    sig { returns(Symbol) }
+    attr_reader :delay_source
+
+    sig { returns(T.nilable(Float)) }
+    attr_reader :server_delay
+
     sig { returns(Integer) }
     attr_reader :attempt
 
@@ -66,11 +81,27 @@ module OpenAI
         max_attempts: Integer,
         delay: Float,
         response: T.nilable(OpenAI::ResponseMetadata),
-        error: T.nilable(OpenAI::Errors::APIConnectionError)
+        error: T.nilable(OpenAI::Errors::APIConnectionError),
+        call_id: String,
+        attempts_sent: Integer,
+        reason: Symbol,
+        delay_source: Symbol,
+        server_delay: T.nilable(Float)
       )
         .returns(T.attached_class)
     end
-    def self.new(attempt:, max_attempts:, delay:, response:, error:)
+    def self.new(
+      attempt:,
+      max_attempts:,
+      delay:,
+      response:,
+      error:,
+      call_id: T.unsafe(nil),
+      attempts_sent: T.unsafe(nil),
+      reason: T.unsafe(nil),
+      delay_source: :backoff,
+      server_delay: nil
+    )
     end
 
     sig { returns(T.nilable(Integer)) }
@@ -80,6 +111,35 @@ module OpenAI
     sig { returns(T.nilable(String)) }
     def request_id
     end
+  end
+
+  class CallFinishedEvent < Data
+    sig { returns(String) }
+    attr_reader :call_id
+
+    sig { returns(Symbol) }
+    attr_reader :outcome
+
+    sig { returns(Symbol) }
+    attr_reader :stop_reason
+
+    sig { returns(Integer) }
+    attr_reader :attempts_sent
+
+    sig { returns(Float) }
+    attr_reader :total_wait
+
+    sig { returns(Float) }
+    attr_reader :elapsed
+
+    sig { returns(T.nilable(Integer)) }
+    attr_reader :status
+
+    sig { returns(T.nilable(String)) }
+    attr_reader :request_id
+
+    sig { returns(Integer) }
+    attr_reader :retries_sent
   end
 
   class HTTPClient

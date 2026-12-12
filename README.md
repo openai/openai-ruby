@@ -1177,26 +1177,48 @@ openai.responses.create(
 )
 ```
 
-To observe retries as they happen, supply an `on_retry` callback when creating
-the client. The callback runs immediately before the retry delay and receives
-an immutable `OpenAI::RetryEvent`:
+#### Observing retries
+
+Use `on_retry` to see each planned wait and `on_call_finished` to see how
+the call ended, including calls that succeeded on the first attempt. Both
+callbacks work with logging disabled.
 
 ```ruby
-openai = OpenAI::Client.new(
-  log_level: :off,
-  on_retry: lambda do |event|
-    Rails.logger.warn(
-      "OpenAI retry #{event.attempt}/#{event.max_attempts} " \
-      "status=#{event.status.inspect} request_id=#{event.request_id.inspect}"
-    )
-  end
+client = OpenAI::Client.new(
+  on_retry: -> (event) {
+    warn "#{event.call_id} attempt #{event.attempt}/#{event.max_attempts} " \
+         "reason=#{event.reason} status=#{event.status} wait=#{event.delay}s"
+  },
+  on_call_finished: -> (event) {
+    warn "#{event.call_id} #{event.stop_reason} sends=#{event.attempts_sent} " \
+         "waited=#{event.total_wait}s elapsed=#{event.elapsed}s"
+  }
 )
 ```
 
-For response-triggered retries, `event.response` contains the same immutable
-status, headers, and request ID shape as `last_response`. For connection errors,
-`event.error` is populated instead. Exceptions raised by the callback are
-isolated and do not replace the API result or error.
+* **Before a wait**, `OpenAI::RetryEvent#attempt` is the upcoming one-based
+  attempt in the retry budget. `reason` is `:http`, `:timeout`, `:connection` or
+  `:authentication`. `server_delay` is the valid server hint before capping,
+  or `nil`. `delay` is the planned wait in seconds and `delay_source` is
+  `:retry_after_ms`, `:retry_after` or `:backoff`. The existing `response` and
+  `error` fields can contain sensitive details. Log selected fields only.
+* **At completion**, `OpenAI::CallFinishedEvent` reports `outcome`
+  (`:success`, `:error` or `:cancelled`), `stop_reason`, `status`, `request_id`,
+  `attempts_sent`, `retries_sent`, actual `total_wait` and `elapsed` in seconds.
+  Errors distinguish `:retries_exhausted`, `:non_retryable`, `:streaming_body`,
+  `:unsafe_replay`, `:retry_delay_exceeded` and other failures (`:error`).
+  A returned stream completes the call at handoff. Reading it later emits
+  no further completion event.
+
+Both events share an opaque `call_id`. The send count includes authentication
+replays and excludes credential exchanges, redirect hops and retries inside
+the HTTP transport. An interrupted wait can end without another send.
+
+Callbacks run synchronously. Keep them short. The SDK ignores `StandardError`
+from either callback. Override callbacks independently via `with_options`
+or `request_options`, for example `client.models.list(request_options: {on_retry: nil})`
+silences waits for that call. Try [the offline example](examples/retries.rb)
+with `bundle exec ruby examples/retries.rb`.
 
 ### Timeouts
 
