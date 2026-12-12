@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/openai/openai-ruby/compare/v1.10.0...v1.11.0) (2026-12-12)
+
+
+### Features
+
+* **api:** support agent session expiration ([#1171](https://github.com/openai/openai-ruby/issues/1171)) ([8104f7d](https://github.com/openai/openai-ruby/commit/8104f7d582de7954f568b412b63f639a89a7ea08))
+
 ## [1.10.0](https://github.com/openai/openai-ruby/compare/v1.9.0...v1.10.0) (2026-12-11)
 
 
