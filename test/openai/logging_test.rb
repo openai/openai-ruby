@@ -332,7 +332,12 @@ class LoggingTest < Minitest::Test
       "Idempotency-Key" => "private-idempotency-key",
       "X-Idempotency-Key" => "private-prefixed-idempotency-key",
       "Vendor_Idempotency_Key" => "private-underscore-idempotency-key",
-      "Safe-Header" => "visible"
+      "Content-Type" => "visible",
+      "X-Auth" => "fake-auth",
+      "Authentication" => "fake-credential",
+      "X-Bearer" => "fake-bearer",
+      "X-Client-Assertion" => "fake-assertion",
+      "X-Opaque" => "fake-opaque"
     )
     url = OpenAI::Internal::Logging.safe_url(
       URI(
@@ -344,6 +349,7 @@ class LoggingTest < Minitest::Test
 
     assert_includes(headers, "[REDACTED]")
     assert_includes(headers, "visible")
+    refute_includes(headers, "fake-")
     refute_includes(headers, "authorization-secret")
     refute_includes(headers, "aws-secret")
     refute_includes(headers, "client-header-secret")

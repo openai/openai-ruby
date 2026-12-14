@@ -6,9 +6,6 @@ module OpenAI
     #
     # @api private
     class AsyncWebSocketTransport
-      REDACTED_HEADER_VALUE = "[REDACTED]"
-      private_constant :REDACTED_HEADER_VALUE
-
       # Preserve real header fields for the wire while presenting a safe snapshot to
       # Protocol::HTTP1 tracing, which calls #to_h before writing the request.
       class TraceSafeHeaderFields
@@ -22,13 +19,7 @@ module OpenAI
 
         def to_h
           @fields.to_h do |name, value|
-            safe_value = if OpenAI::Internal::Logging.sensitive_header?(name)
-              REDACTED_HEADER_VALUE
-            else
-              value
-            end
-
-            [name, safe_value]
+            [name, OpenAI::Internal::Logging.diagnostic_header_value(name, value)]
           end
         end
       end

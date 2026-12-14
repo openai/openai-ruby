@@ -267,12 +267,15 @@ class OpenAI::Test::ClientOptionsTest < Minitest::Test
   end
 
   def test_changing_credentials_discards_inherited_credential_headers
-    client = new_client(default_headers: {"x-api-key" => "old-secret", "x-label" => "keep"})
+    client = new_client(
+      default_headers: {"x-api-key" => "old-secret", "x-gateway-auth" => "fake-old", "x-label" => "keep"}
+    )
     probe(client.with_options(api_key: "new-key"))
     headers = @transport.requests.last.headers
 
     assert_equal("Bearer new-key", headers["authorization"])
     refute_includes(headers, "x-api-key")
+    refute_includes(headers, "x-gateway-auth")
     assert_equal("keep", headers["x-label"])
     assert_equal("old-secret", client.headers["x-api-key"])
   end

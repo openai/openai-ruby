@@ -27,6 +27,30 @@ module OpenAI
           .freeze
         private_constant :REDIRECT_ENTITY_HEADERS
 
+        # Unknown extension headers may be credentials. Apply the same policy
+        # again after providers have prepared an attempt, including on retries.
+        CROSS_ORIGIN_HEADERS = %w[
+          accept
+          accept-encoding
+          accept-language
+          cache-control
+          if-match
+          if-modified-since
+          if-none-match
+          if-range
+          if-unmodified-since
+          pragma
+          range
+          user-agent
+          traceparent
+          x-trace-id
+          x-safe-trace
+          x-stainless-retry-count
+          x-stainless-timeout
+        ]
+          .freeze
+        private_constant :CROSS_ORIGIN_HEADERS
+
         # rubocop:disable Style/MutableConstant
         PLATFORM_HEADERS = {
           "x-stainless-arch" => OpenAI::Internal::Util.arch,
@@ -39,6 +63,14 @@ module OpenAI
         # rubocop:enable Style/MutableConstant
 
         class << self
+          # @api private
+          def cross_origin_header?(name)
+            key = name.to_s.downcase
+            return true if CROSS_ORIGIN_HEADERS.include?(key) || PLATFORM_HEADERS.key?(key)
+
+            /(?:\A|[-_])idempotency[-_]key\z/.match?(key) && !OpenAI::Internal::Logging.credential_header?(key)
+          end
+
           # @api private
           #
           # @param req [Hash{Symbol=>Object}]
@@ -209,9 +241,7 @@ module OpenAI
                 )
               end
 
-              headers = request.fetch(:headers).reject do |name, _|
-                name == "host" || OpenAI::Internal::Logging.credential_header?(name)
-              end
+              headers = request.fetch(:headers).select { |name, _| cross_origin_header?(name) }
 
               request = {**request, headers: headers}
             end
@@ -670,8 +700,7 @@ module OpenAI
             if restore_authorized_url || body_forbidden
               safe_headers = prepared_request.fetch(:headers).reject do |name, _|
                 normalized_name = name.to_s.downcase
-                (restore_authorized_url &&
-                  (normalized_name == "host" || OpenAI::Internal::Logging.credential_header?(name))) ||
+                (restore_authorized_url && !self.class.cross_origin_header?(name)) ||
                   (body_forbidden && REDIRECT_ENTITY_HEADERS.include?(normalized_name))
               end
 

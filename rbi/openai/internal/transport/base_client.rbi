@@ -76,6 +76,10 @@ module OpenAI
         PLATFORM_HEADERS = T::Hash[String, String]
 
         class << self
+          sig { params(name: T.any(String, Symbol)).returns(T::Boolean) }
+          def cross_origin_header?(name)
+          end
+
           # @api private
           sig do
             params(

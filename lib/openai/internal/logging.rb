@@ -23,7 +23,9 @@ module OpenAI
       SENSITIVE_BODY_KEY = /(?:api[-_]?key|authorization|credential|password|secret|signature|token)/i
       SENSITIVE_QUERY_KEY = /(?:(?:\A|[-_\[])(?:key|sig)|(?-i:K)ey|api[-_]?key|authorization|credentials?|password|secret|signature|token)(?:\[|\]|\z)/i
       CALL_ID_ALIASES = %w[callid call-id call_id].freeze
-      URL_HEADER_KEY = /(?:\A|[-_])(?:location|url|uri)\z|\A(?:link|refresh)\z/i
+      DIAGNOSTIC_HEADERS = %w[accept content-length content-type content-encoding retry-after retry-after-ms].freeze
+      private_constant :DIAGNOSTIC_HEADERS
+      URL_HEADER_KEY = /\A(?:location|content-location|link|refresh|x-download-url)\z/i
 
       class Context
         def initialize(logger:, log_level:, on_retry:, method:, url: nil, on_call_finished: nil, on_response: nil)
@@ -363,6 +365,7 @@ module OpenAI
         def sensitive_header?(name)
           normalized_name = name.to_s.downcase
           REDACTED_HEADERS.include?(normalized_name) ||
+            /(?:\A|[-_])(?:auth|authentication|bearer|assertion)(?:[-_]|\z)/.match?(normalized_name) ||
             SENSITIVE_QUERY_KEY.match?(normalized_name) ||
             sensitive_call_id?(normalized_name)
         end
@@ -377,19 +380,17 @@ module OpenAI
           prefix.split(/[-_]/).any? { sensitive_header?(_1) }
         end
 
-        def format_headers(headers)
-          redacted = headers.sort.to_h do |name, value|
-            normalized_name = name.to_s.downcase
-            rendered = if sensitive_header?(normalized_name)
-              "[REDACTED]"
-            elsif URL_HEADER_KEY.match?(normalized_name)
-              sanitized_header_url(value)
-            else
-              value
-            end
+        # @api private
+        def diagnostic_header_value(name, value)
+          normalized = name.to_s.downcase
+          return "[REDACTED]" if sensitive_header?(normalized)
+          return sanitized_header_url(value) if URL_HEADER_KEY.match?(normalized)
 
-            [name, rendered]
-          end
+          DIAGNOSTIC_HEADERS.include?(normalized) ? value : "[REDACTED]"
+        end
+
+        def format_headers(headers)
+          redacted = headers.sort.to_h { |name, value| [name, diagnostic_header_value(name, value)] }
 
           JSON.generate(redacted)
         end

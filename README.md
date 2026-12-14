@@ -1085,7 +1085,14 @@ Info, warning, and error logs include operational fields such as the HTTP
 method, sanitized path, status, request ID, duration, and attempt count. They
 never include headers or bodies. Debug logs redact credential-bearing headers
 and query parameters, including authorization, API-key, cookie, token,
-credential, and signature values.
+credential, and signature values. HTTP debug logs and WebSocket traces hide
+unknown header values by default.
+
+Treat custom authentication headers as specific to the original API origin.
+The SDK preserves them on same-origin requests. On cross-origin redirects it
+forwards only selected HTTP metadata, SDK platform headers, trace identifiers
+and non-credential idempotency headers. Configure an explicit trusted endpoint
+if a gateway requires its own credentials.
 
 Debug body diagnostics never include customer-controlled object keys, string
 values, prompts, model responses, tool arguments, form fields, or signed URLs.
