@@ -166,6 +166,10 @@ module OpenAI
           send_retry_header: send_retry_header
         )
       rescue OpenAI::Errors::AuthenticationError
+        # A downstream 401 unwinds through the original request too. Only
+        # the frame that dispatched the rejected hop may refresh and replay.
+        raise unless x509_request || (yield).authentication_rejected_at?(redirect_count)
+
         if x509_request
           rejected_token = request.fetch(:x509_request_context).fetch(:token)
           raise if rejected_token.nil?

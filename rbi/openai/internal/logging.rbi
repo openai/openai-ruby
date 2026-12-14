@@ -40,6 +40,10 @@ module OpenAI
         sig { returns(T.nilable(Symbol)) }
         attr_accessor :stop_reason
 
+        sig { params(redirect_count: Integer).returns(T::Boolean) }
+        def authentication_rejected_at?(redirect_count)
+        end
+
         sig { params(url: URI::Generic).void }
         def begin_attempt(url)
         end

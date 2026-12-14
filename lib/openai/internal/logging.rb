@@ -50,6 +50,11 @@ module OpenAI
         # @api private
         attr_accessor :stop_reason
 
+        # @api private
+        def authentication_rejected_at?(redirect_count)
+          @status == 401 && @redirect_count == redirect_count
+        end
+
         # A credential refresh or preparation failure must not carry the last
         # response forward into a new attempt.
         # @api private
