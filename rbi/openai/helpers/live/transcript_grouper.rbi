@@ -39,6 +39,7 @@ module OpenAI
             assistant_silence_ms: T.any(Integer, Float),
             backchannel_max_duration_ms: T.any(Integer, Float),
             backchannel_isolation_ms: T.any(Integer, Float),
+            max_deduplication_bytes: T.nilable(Integer),
             additional_acknowledgments: T::Array[String]
           )
             .returns(T.attached_class)
@@ -50,6 +51,7 @@ module OpenAI
           assistant_silence_ms: 2000,
           backchannel_max_duration_ms: 1000,
           backchannel_isolation_ms: 2000,
+          max_deduplication_bytes: nil,
           additional_acknowledgments: []
         )
         end

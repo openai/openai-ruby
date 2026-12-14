@@ -283,6 +283,37 @@ class OpenAI::Test::LiveTranscriptGrouperTest < Minitest::Test
     finish([:user, "Hello again."])
   end
 
+  def test_empty_transcript_does_not_claim_ids_or_grow_history
+    1000.times { feed("") }
+    assert_empty(@grouper.instance_variable_get(:@seen_ids))
+    feed("", id: "same")
+    feed("kept", id: "same")
+    finish([:assistant, "kept"])
+  end
+
+  def test_deduplication_byte_budget_evicts_oldest_without_dropping_text
+    @grouper = create(max_deduplication_bytes: 4)
+    feed("a", id: "é")
+    feed("b", id: "bb")
+    feed("ignored", id: "é")
+    feed("c", id: "cc")
+    feed("d", id: "oversized")
+    feed("ignored", id: "bb")
+    feed("e", id: "é")
+    assert_equal(["cc", "é"], @grouper.instance_variable_get(:@seen_ids).keys)
+    finish([:assistant, "abcde"])
+    assert_empty(@grouper.instance_variable_get(:@seen_ids))
+  end
+
+  def test_deduplication_history_stays_within_budget_across_many_events
+    [0, -1, 1.5, "large"].each { |limit| assert_raises(ArgumentError) { create(max_deduplication_bytes: limit) } }
+    @grouper = create(max_deduplication_bytes: 128)
+    2000.times { |i| feed("x", :user, start: i) }
+    ids = @grouper.instance_variable_get(:@seen_ids)
+    assert_operator(ids.keys.sum(&:bytesize), :<=, 128)
+    finish([:user, "x" * 2000])
+  end
+
   def test_duplicate_empty_and_future_events_do_not_restart_inactivity
     raw = event("Once.")
     @grouper.push(raw)

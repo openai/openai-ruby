@@ -57,6 +57,15 @@ snapshot of a segment, periodic complete updates and its final snapshot are
 still delivered. This avoids copying an entire long turn for every tiny delta;
 it does not limit transcript size.
 
+By default the grouper remembers every distinct ID with nonempty text until
+close, including across segment changes and timestamp resets. This costs memory
+proportional to session history. For long sessions you can pass a positive
+`max_deduplication_bytes:` to the constructor. It limits the sum of cached ID
+byte lengths, excluding Ruby object overhead and transcript text. The oldest IDs
+leave first. IDs larger than the budget skip the cache. Events still contribute
+their text, so a replay after eviction or with an oversized ID can appear again.
+This option affects display deduplication only.
+
 Create one helper per session and close it on transport loss or teardown.
 `SessionClosedEvent` also finalizes it. Closing flushes buffered text, cancels
 the timer and rejects further `push` calls; it never closes or reconnects a
