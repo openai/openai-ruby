@@ -24,6 +24,8 @@ module OpenAI
             URI::Generic
           ) -> void)?
         ) -> void
+        def authentication_rejected_at?: (Integer redirect_count) -> bool
+
         attr_accessor stop_reason: Symbol?
         def begin_attempt: (URI::Generic url) -> void
         def measure_wait: { -> top } -> void

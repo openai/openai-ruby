@@ -912,6 +912,34 @@ class WorkloadIdentityTest < Minitest::Test
     assert_not_requested(:post, "https://auth.openai.com/oauth/token")
   end
 
+  def test_redirect_401_cannot_replay_a_completed_write_or_invalidate_its_token
+    File.write(@token_path, "fake-subject")
+    identity = OpenAI::Auth::WorkloadIdentity.new(
+      identity_provider_id: "fake-provider",
+      service_account_id: "fake-account",
+      provider: OpenAI::Auth::SubjectTokenProviders::K8sServiceAccountTokenProvider.new(token_path: @token_path)
+    )
+    client = OpenAI::Client.new(base_url: "https://trusted.example", api_key: nil, workload_identity: identity)
+    issuer = stub_request(:post, "https://auth.openai.com/oauth/token")
+      .to_return_json(body: {access_token: "fake-access", expires_in: 3600})
+    write = stub_request(:post, "https://trusted.example/write")
+      .with(headers: {"Authorization" => "Bearer fake-access"})
+      .to_return(status: 303, headers: {"Location" => "https://download.example/file"})
+    download = stub_request(:get, "https://download.example/file")
+      .with { |request| !request.headers.key?("Authorization") }
+      .to_return_json(status: 401, body: {error: {message: "denied"}})
+
+    assert_raises(OpenAI::Errors::AuthenticationError) do
+      client.request(method: :post, path: "write", body: {value: "synthetic"})
+    end
+
+    assert_requested(write, times: 1)
+    assert_requested(download, times: 1)
+    stub_request(:get, "https://trusted.example/check").to_return_json(body: {})
+    client.request(method: :get, path: "check")
+    assert_requested(issuer, times: 1)
+  end
+
   def test_401_retry_with_token_invalidation
     File.write(@token_path, "k8s-jwt-token")
     provider = OpenAI::Auth::SubjectTokenProviders::K8sServiceAccountTokenProvider.new(
