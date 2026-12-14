@@ -226,6 +226,13 @@ module OpenAI
           #   [model guide](https://developers.openai.com/api/docs/models) to browse and
           #   compare available models.
           #
+          #   The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          #   organizations with an approved exception, retirement is scheduled for
+          #   2026-12-14. Use a supported explicit model ID available to your project. For
+          #   response creation requests, choose an access_programs.cyber value compatible
+          #   with the model and your approved access. See
+          #   https://developers.openai.com/api/docs/guides/daybreak.
+          #
           #   @return [Symbol, String, OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Model, nil]
           optional :model, union: -> { OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Model }
 
@@ -639,6 +646,13 @@ module OpenAI
           #     and price points. Refer to the
           #     [model guide](https://developers.openai.com/api/docs/models) to browse and
           #     compare available models.
+          #
+          #     The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          #     organizations with an approved exception, retirement is scheduled for
+          #     2026-12-14. Use a supported explicit model ID available to your project. For
+          #     response creation requests, choose an access_programs.cyber value compatible
+          #     with the model and your approved access. See
+          #     https://developers.openai.com/api/docs/guides/daybreak.
           #
           #   @param moderation [OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Moderation, nil]
           #     Configuration for running moderation on the input and output of this response.
@@ -1062,6 +1076,13 @@ module OpenAI
           # and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
+          #
+          # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          # organizations with an approved exception, retirement is scheduled for
+          # 2026-12-14. Use a supported explicit model ID available to your project. For
+          # response creation requests, choose an access_programs.cyber value compatible
+          # with the model and your approved access. See
+          # https://developers.openai.com/api/docs/guides/daybreak.
           #
           # @see OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate#model
           module Model
@@ -1880,7 +1901,19 @@ module OpenAI
             # https://developers.openai.com/api/docs/deprecations for details and recommended
             # replacements.
             GPT_5_1_CODEX_MAX = :"gpt-5.1-codex-max"
+            # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
+            # For organizations with an approved exception, retirement is scheduled for
+            # 2026-12-14. Use a supported explicit model ID available to your project. For
+            # response creation requests, choose an access_programs.cyber value compatible
+            # with the model and your approved access. See
+            # https://developers.openai.com/api/docs/guides/daybreak.
             GPT_DAYBREAK_BLUE_LATEST = :"gpt-daybreak-blue-latest"
+            # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
+            # For organizations with an approved exception, retirement is scheduled for
+            # 2026-12-14. Use a supported explicit model ID available to your project. For
+            # response creation requests, choose an access_programs.cyber value compatible
+            # with the model and your approved access. See
+            # https://developers.openai.com/api/docs/guides/daybreak.
             GPT_DAYBREAK_RED_LATEST = :"gpt-daybreak-red-latest"
             GPT_5_6_CYBER = :"gpt-5.6-cyber"
             GPT_6_CYBER = :"gpt-6-cyber"
