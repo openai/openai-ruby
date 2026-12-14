@@ -49,6 +49,11 @@ class OpenAI::Test::SingletonClient < OpenAI::Client
   def initialize
     super(
       base_url: OpenAI::Test::SingletonClient::TEST_API_BASE_URL,
+      # A healthy mock listener need not belong to this test process.
+      default_headers: OpenAI::Internal::ClientOptions::ResolvedHeaders.new,
+      organization: nil,
+      project: nil,
+      webhook_secret: nil,
       api_key: "My API Key",
       admin_api_key: "My Admin API Key"
     )
