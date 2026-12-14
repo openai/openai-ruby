@@ -368,7 +368,16 @@ module OpenAI
             @quoted = @escaped = @started = false
           end
 
-          def ready?(arguments)
+          # Only the argument bytes determine the parsed value. A later
+          # delta may include extra fields, even after the JSON is complete.
+          def parse(arguments)
+            @parsed = JSON.parse(arguments, symbolize_names: true) if ready?(arguments)
+            @parsed
+          rescue JSON::ParserError
+            @parsed = nil
+          end
+
+          private def ready?(arguments)
             return true if @scalar
             return false if @complete
 
@@ -435,16 +444,7 @@ module OpenAI
             next unless arguments
 
             boundary = @argument_boundaries[[choice_index, tool_call_chunk.index]] ||= ArgumentBoundary.new
-            next unless boundary.ready?(arguments)
-
-            begin
-              tool_call_snapshot.function.parsed = JSON.parse(
-                tool_call_snapshot.function.arguments,
-                symbolize_names: true
-              )
-            rescue JSON::ParserError
-              nil
-            end
+            tool_call_snapshot.function.parsed = boundary.parse(arguments)
           end
         end
 

@@ -59,6 +59,23 @@ class OpenAI::Test::ChatStreamInitialToolParsingTest < Minitest::Test
     assert_nil(incomplete.fetch(:done).parsed)
   end
 
+  def test_strict_tool_parsing_uses_arguments_across_extra_fields
+    extra = choice(delta: {tool_calls: [{index: 0, function: {arguments: " ", parsed: {x: 2}}}]})
+    result = stream_result([tool_choice(arguments: "{\"x\":1}"), extra, finish_choice], hash_tool)
+    assert_equal({x: 1}, result.fetch(:last_delta).parsed)
+    assert_equal({x: 1}, result.fetch(:done).parsed)
+    assert_equal({x: 1}, result.fetch(:final).function.parsed)
+
+    result = stream_result([tool_choice(arguments: "null"), extra], hash_tool)
+    assert_nil(result.fetch(:last_delta).parsed)
+    assert_nil(result.fetch(:final).function.parsed)
+
+    initial = tool_choice(arguments: "{\"x\":")
+    initial.dig(:delta, :tool_calls, 0, :function)[:parsed] = {x: 2}
+    result = stream_result([initial, finish_choice], hash_tool)
+    assert_nil(result.fetch(:delta).parsed)
+  end
+
   def test_fragmented_json_is_parsed_only_when_complete
     value = ("abc}\"\\[{" * 300) + "end"
     json = JSON.generate({x: value})
