@@ -36,6 +36,7 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
         ].each do |options, environment_url, prefix, host|
           ENV["AWS_BEDROCK_BASE_URL"] = environment_url
           client = OpenAI::Client.new(
+            default_headers: {"Proxy-Authorization" => "Basic fake-proxy"},
             provider: OpenAI::Providers.bedrock(region: "us-east-1", **authentication, **options)
           )
           responses_url = "https://#{host}#{prefix}/responses"
@@ -50,6 +51,7 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
           )
           [responses_url, chat_url].each do |url|
             assert_requested(:post, url, times: 1) do |request|
+              refute(request.headers.key?("Proxy-Authorization"))
               assert_equal(model.to_s.encode("UTF-8"), JSON.parse(request.body).fetch("model"))
               assert_bedrock_request_authentication(
                 request,
@@ -1007,6 +1009,7 @@ class OpenAI::Test::BedrockProviderTest < Minitest::Test
       assert_equal("Bearer bedrock-token", request.headers["Authorization"])
     else
       signed_headers = request.headers.fetch("Authorization")[/SignedHeaders=([^,]+)/, 1].split(";")
+      refute_includes(signed_headers, "proxy-authorization")
       signature = Aws::Sigv4::Signer
         .new(
           service: service,

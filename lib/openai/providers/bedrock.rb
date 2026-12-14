@@ -161,6 +161,7 @@ module OpenAI
           @base_url = URI(base_url)
           @default_chain = default_chain
           @signer = Aws::Sigv4::Signer.new(
+            unsigned_headers: ["proxy-authorization"],
             service: SERVICES.fetch(endpoint),
             region: region,
             credentials_provider: credentials_provider

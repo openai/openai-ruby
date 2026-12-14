@@ -307,6 +307,12 @@ module OpenAI
               end
 
               calibrate_socket_timeout(conn, deadline)
+              # Only a plain HTTP forward proxy receives the request itself.
+              # Net::HTTP authenticates CONNECT separately before the TLS handshake.
+              if req.key?("proxy-authorization") && (conn.use_ssl? || !conn.proxy?)
+                req.delete("proxy-authorization")
+              end
+
               conn.start unless conn.started?
 
               calibrate_socket_timeout(conn, deadline)

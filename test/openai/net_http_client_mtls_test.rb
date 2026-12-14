@@ -160,7 +160,7 @@ class OpenAI::Test::NetHTTPClientMTLSTest < Minitest::Test
       api_response = execute(
         http_client,
         servers.fetch("api.x509.test").url,
-        headers: {"authorization" => "Bearer #{token}"}
+        headers: {"authorization" => "Bearer #{token}", "PrOxY-AuThOrIzAtIoN" => "Basic fake-caller"}
       )
       alternate_api_response = execute(
         alternate_identity_client,
