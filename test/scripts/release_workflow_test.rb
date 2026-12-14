@@ -2,12 +2,26 @@
 
 require "minitest/autorun"
 require "json"
+require "yaml"
 
 require_relative "../../lib/openai/version"
 
 class ReleaseWorkflowTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
   BEDROCK_LOCKFILE = "gemfiles/bedrock.gemfile.lock"
+
+  def test_publish_uses_frozen_and_immutable_tooling
+    workflow = YAML.safe_load_file(File.join(ROOT, ".github/workflows/create-releases.yml"))
+    install = workflow.dig("jobs", "publish", "steps").find { _1["run"] == "bundle install" }
+    assert_equal("true", install.dig("env", "BUNDLE_FROZEN"))
+
+    revision = File.read(File.join(ROOT, "Gemfile"))[/gem "syntax_tree-rbs".*ref: "([a-f0-9]{40})"/, 1]
+    refute_nil(revision)
+    ["Gemfile.lock", BEDROCK_LOCKFILE, "gemfiles/vertex.gemfile.lock"].each do |path|
+      lock = File.read(File.join(ROOT, path))
+      assert_includes(lock, "  revision: #{revision}\n  ref: #{revision}\n")
+    end
+  end
 
   def test_release_please_updates_bedrock_lockfile
     config = JSON.parse(File.read(File.join(ROOT, "release-please-config.json")))
