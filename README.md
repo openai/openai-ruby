@@ -153,6 +153,16 @@ puts(buffer.string)
 Record a clip and play generated speech with optional FFmpeg/FFplay helpers.
 See the [local audio guide](local-audio.md) for setup, device selection and examples.
 
+### Choosing a WebSocket endpoint
+
+By default the SDK uses the client's API base URL. When you supply
+`websocket_base_url`, the selected server receives the authenticated handshake,
+including API or workload credentials and custom headers. This applies to both
+Realtime and Responses. Choose the entire URL from trusted application
+configuration. Never pass a URL from request data, a model response or a tenant
+directly into this option. For remote connections use `wss://` or `https://`.
+The `ws://` and `http://` forms send credentials in cleartext.
+
 ### Realtime WebSockets
 
 The SDK supports block-scoped, typed Realtime WebSocket sessions for
