@@ -911,7 +911,20 @@ module OpenAI
             send_retry_header: send_retry_header
           ) { log_context }
 
-          result = yield(url, response)
+          # Until conversion returns, the caller cannot close an unread body.
+          begin
+            result = yield(url, response)
+            converted = true
+          ensure
+            unless converted
+              begin
+                OpenAI::Internal::Util.close_fused!(response.body)
+              rescue StandardError
+                # Preserve the original conversion error or cancellation.
+              end
+            end
+          end
+
           if result.is_a?(OpenAI::Internal::Type::BaseStream)
             result = log_context.observe_stream(result, response: response)
           else
@@ -986,6 +999,10 @@ module OpenAI
             stream.set_stream_mode(req[:stream_mode]) if req[:stream_mode]
             stream
           in {page: Class => page}
+            if decoded.is_a?(Enumerator)
+              raise OpenAI::Errors::Error, "Expected a paginated JSON response, received a stream."
+            end
+
             page.new(client: self, req: req, response_metadata: response_metadata, page_data: decoded)
           else
             unwrapped = OpenAI::Internal::Util.dig(decoded, unwrap)

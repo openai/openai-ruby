@@ -103,6 +103,22 @@ class HTTPClientTest < Minitest::Test
     assert_equal(["response body"], response.body.to_a)
   end
 
+  def test_paginated_calls_release_unexpected_streams_without_reading_them
+    ["text/event-stream", "application/jsonl", "application/x-ndjson"].each do |type|
+      source = CloseableBody.new("private response")
+      transport = StubHTTPClient.new do |_request|
+        OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => type}, body: source)
+      end
+
+      client = OpenAI::Client.new(api_key: "fake", http_client: transport)
+
+      error = assert_raises(OpenAI::Errors::Error) { client.models.list }
+      assert_equal(1, source.close_count)
+      assert_equal(0, source.each_count)
+      refute_includes(error.full_message, "private response")
+    end
+  end
+
   def test_http_response_body_is_one_shot_and_closes_its_source
     source = CloseableBody.new("first", "second")
     response = OpenAI::HTTPClient::Response.new(status: 200, headers: {}, body: source)
