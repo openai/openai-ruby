@@ -227,7 +227,13 @@ class OpenAI::Test::ResponsesWebSocketConnectionTest < Minitest::Test
     assert_instance_of(OpenAI::Responses::UnknownServerEvent, event)
     assert_equal(:"response.future", event.type)
     assert_equal(secret, event.data.fetch(:secret))
-    refute_includes(event.inspect, secret)
+    assert_equal("response.future", event.to_h[:type])
+    [event.inspect, event.to_s, [event].inspect].each do |diagnostic|
+      assert_includes(diagnostic, "UnknownServerEvent")
+      refute_includes(diagnostic, "response.future")
+      refute_includes(diagnostic, "turn_1")
+      refute_includes(diagnostic, secret)
+    end
   end
 
   def test_function_call_output_item_without_computed_parsed_is_received
