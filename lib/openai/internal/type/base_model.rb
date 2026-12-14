@@ -12,7 +12,25 @@ module OpenAI
 
         # The generated models own the wire fields. This SDK policy governs only
         # diagnostics, including the raw nested hash returned before coercion.
+        VAULT_SECRETS = %w[Create Rotate]
+          .each_with_object({}) do |action, fields|
+            vaults = "OpenAI::Models::Beta::Agents::Vaults"
+            auth = "#{vaults}::CredentialAuth#{action}Param"
+            endpoint = "#{vaults}::McpOauthTokenEndpointAuth#{action}Param"
+            client = {client_secret: true}.freeze
+            refresh = {refresh_token: true, token_endpoint_auth: client}.freeze
+            credentials = {token: true, secret_value: true, access_token: true, refresh: refresh}.freeze
+            fields["#{endpoint}::ClientSecretBasic"] = client
+            fields["#{endpoint}::ClientSecretPost"] = client
+            fields["#{auth}::McpOauth::Refresh"] = refresh
+            %w[McpOauth StaticBearer EnvironmentVariable].each { fields["#{auth}::#{_1}"] = credentials }
+            params = action == "Create" ? "CredentialCreateParams" : "CredentialUpdateParams"
+            fields["#{vaults}::#{params}"] = {auth: credentials}.freeze
+          end
+          .freeze
+
         DIAGNOSTIC_SECRETS = {
+          **VAULT_SECRETS,
           "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
           "OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse" => {
             api_key: {value: true}.freeze
@@ -30,7 +48,7 @@ module OpenAI
           "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
 
-        private_constant :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
+        private_constant :VAULT_SECRETS, :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
 
         class << self
           # @api private
