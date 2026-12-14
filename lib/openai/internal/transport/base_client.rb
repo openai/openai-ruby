@@ -925,7 +925,20 @@ module OpenAI
           log_context&.request_failed(e)
           raise
         ensure
-          log_context&.call_finished(outcome)
+          # Until the observer returns, the caller cannot close the stream.
+          # A cancellation may unwind via throw as well as an exception.
+          begin
+            log_context&.call_finished(outcome)
+            handed_off = outcome == :success
+          ensure
+            if !handed_off && result.is_a?(OpenAI::Internal::Type::BaseStream)
+              begin
+                result.close
+              rescue StandardError
+                # Preserve the cancellation or original error.
+              end
+            end
+          end
         end
 
         # @api private

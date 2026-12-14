@@ -170,6 +170,41 @@ class RetryObserversTest < Minitest::Test
     assert_equal([429, nil], @finished.map(&:status))
   end
 
+  def test_interrupted_stream_handoff_releases_the_unread_body
+    closes = 0
+    body = Object.new
+    body.define_singleton_method(:each) { raise "unexpected read" }
+    body.define_singleton_method(:close) { closes += 1 }
+    sdk = client(on_call_finished: -> (_event) { Fiber.yield(:ready) }) do
+      response(200, {"content-type" => "text/event-stream"}, body: body)
+    end
+
+    call = Fiber.new { sdk.request(method: :get, path: "stream", stream: OpenAI::Internal::Stream) }
+
+    assert_equal(:ready, call.resume)
+    assert_equal(0, closes)
+    assert_raises(Interrupt) { call.raise Interrupt }
+    assert_equal(1, closes)
+  end
+
+  def test_nonlocal_observer_exit_preserves_cancellation_even_when_close_fails
+    closes = 0
+    body = Object.new
+    body.define_singleton_method(:each) { raise "unexpected read" }
+    body.define_singleton_method(:close) do
+      closes += 1
+      raise IOError, "close failed"
+    end
+
+    sdk = client(on_call_finished: -> (_event) { throw(:cancel, :stopped) }) do
+      response(200, {"content-type" => "text/event-stream"}, body: body)
+    end
+
+    result = catch(:cancel) { sdk.request(method: :get, path: "stream", stream: OpenAI::Internal::Stream) }
+    assert_equal(:stopped, result)
+    assert_equal(1, closes)
+  end
+
   def test_stream_completes_once_at_handoff
     sdk = client { response(200, {"content-type" => "text/event-stream"}, body: "data: {}\n\n") }
     stream = sdk.request(method: :get, path: "stream", stream: OpenAI::Internal::Stream)
