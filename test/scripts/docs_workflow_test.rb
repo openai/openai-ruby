@@ -42,6 +42,20 @@ class DocsWorkflowTest < Minitest::Test
     end
   end
 
+  def test_preview_defaults_to_loopback_and_preserves_explicit_binding
+    Dir.mktmpdir do |directory|
+      write_bundle_probe(directory)
+      {nil => "127.0.0.1", "" => "127.0.0.1", "192.0.2.1" => "192.0.2.1"}.each do |bind, expected|
+        env = unactivated_env.merge("PATH" => executable_path(directory), "YARD_BIND" => bind, "PORT" => "9876")
+        stdout, stderr, status = Open3.capture3(env, File.join(ROOT, "scripts/docs"), "preview", "--debug")
+        assert(status.success?, stderr)
+        args = JSON.parse(stdout).fetch("arguments")
+        assert_equal([expected], args.each_cons(2).filter_map { |flag, value| value if flag == "--bind" })
+        assert_equal(["--port", "9876", "--debug"], args.last(3))
+      end
+    end
+  end
+
   def test_docs_script_defaults_to_repository_config_and_docs_lockfile
     Dir.mktmpdir do |directory|
       bundle = write_bundle_probe(directory)
@@ -240,6 +254,7 @@ class DocsWorkflowTest < Minitest::Test
         require "json"
 
         puts JSON.generate(
+          "arguments" => ARGV,
           "app_config_path" => Bundler.app_config_path.to_s,
           "env" => ENV.select { |key, _value| key.start_with?("BUNDLE_") },
           "gemfile" => Bundler.default_gemfile.to_s,

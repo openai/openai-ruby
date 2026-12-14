@@ -351,6 +351,10 @@ To preview the documentation, run:
 $ PORT=8808 ./scripts/docs preview
 ```
 
+The unauthenticated preview listens on `127.0.0.1` by default. To use a
+different interface, set `YARD_BIND` explicitly. Anyone who can reach that
+interface can read the generated documentation.
+
 The existing `bundle exec rake build:docs` and
 `bundle exec rake docs:preview` tasks delegate to the same docs bundle.
 
