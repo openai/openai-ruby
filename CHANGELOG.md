@@ -1,5 +1,58 @@
 # Changelog
 
+## [1.12.0](https://github.com/openai/openai-ruby/compare/v1.11.0...v1.12.0) (2026-12-14)
+
+
+### Features
+
+* **api:** observe retry waits and final call outcomes ([#1173](https://github.com/openai/openai-ruby/issues/1173)) ([ad76423](https://github.com/openai/openai-ruby/commit/ad76423d71ad9a09e26a891a03ed4eaa0fbc9998))
+
+
+### Bug Fixes
+
+* exclude live client state from page YAML snapshots ([#1183](https://github.com/openai/openai-ruby/issues/1183)) ([e9815be](https://github.com/openai/openai-ruby/commit/e9815be1904bfc98b3e5856e6e718fbed5622f7f))
+* fingerprint response request IDs in routine diagnostics ([#1199](https://github.com/openai/openai-ruby/issues/1199)) ([79974aa](https://github.com/openai/openai-ruby/commit/79974aaac750e0d0b10f664751d6ace2bf6d6d6f))
+* handle deep Realtime event data without exhausting the stack ([#1187](https://github.com/openai/openai-ruby/issues/1187)) ([aac8e16](https://github.com/openai/openai-ruby/commit/aac8e163072994ce87d2d0fe28e96943ee0a6c27))
+* hide email searches and metadata filters from request diagnostics ([#1196](https://github.com/openai/openai-ruby/issues/1196)) ([70c1537](https://github.com/openai/openai-ruby/commit/70c1537903752af70a6c01647055fdf1261d9f39))
+* hide remote event types in Responses WebSocket diagnostics ([#1200](https://github.com/openai/openai-ruby/issues/1200)) ([6f0db6b](https://github.com/openai/openai-ruby/commit/6f0db6b1cc6a71a3e74ce5d3ec6014819fd3b378))
+* keep proxy authorization off REST origin requests ([#1178](https://github.com/openai/openai-ruby/issues/1178)) ([57bd04c](https://github.com/openai/openai-ruby/commit/57bd04ccff0286e5dfc73869aaf7c02d5f4ec51f))
+* keep upload content and local paths out of diagnostics ([#1184](https://github.com/openai/openai-ruby/issues/1184)) ([68e07f3](https://github.com/openai/openai-ruby/commit/68e07f3db14ea7d747574654b4b05c3de17e575c))
+* let Live transcript consumers budget replay history ([#1209](https://github.com/openai/openai-ruby/issues/1209)) ([1cda1d7](https://github.com/openai/openai-ruby/commit/1cda1d77b8fd86520e05d33f8b1eba64767b7548))
+* match steering outcomes to outstanding session submissions ([#1197](https://github.com/openai/openai-ruby/issues/1197)) ([bfe28c2](https://github.com/openai/openai-ruby/commit/bfe28c247d240bd60c1877516c05aa8d3ed00960))
+* memoize recursive structured output conversions per value ([#1195](https://github.com/openai/openai-ruby/issues/1195)) ([960877f](https://github.com/openai/openai-ruby/commit/960877f8344d752800a7ad5e2447972cd2f8a568))
+* preserve the validated WebSocket authority when joining paths ([#1182](https://github.com/openai/openai-ruby/issues/1182)) ([7a9c1bb](https://github.com/openai/openai-ruby/commit/7a9c1bb6807a66c8bfb3ad69177c89eb14cec85b))
+* redact Live session identifiers in WebSocket connection errors ([#1194](https://github.com/openai/openai-ruby/issues/1194)) ([054d9a6](https://github.com/openai/openai-ruby/commit/054d9a6951fe71274843b8604cde1ddc56456d66))
+* redact signing secrets on restored webhook endpoints ([#1177](https://github.com/openai/openai-ruby/issues/1177)) ([b5c9016](https://github.com/openai/openai-ruby/commit/b5c901646d450923fa942c420084dfe1cbd4c77d))
+* redact vault credentials in create and rotation diagnostics ([#1179](https://github.com/openai/openai-ruby/issues/1179)) ([244f5fb](https://github.com/openai/openai-ruby/commit/244f5fb54340933121f58e9219d52a8e6bf3654c))
+* release unread streams when completion observers unwind ([#1186](https://github.com/openai/openai-ruby/issues/1186)) ([d83c7cc](https://github.com/openai/openai-ruby/commit/d83c7cc9d8e25f128958d9ed94337380df2a9891))
+* require the peer verification bit for X.509 transports ([#1204](https://github.com/openai/openai-ruby/issues/1204)) ([fd2a4ac](https://github.com/openai/openai-ruby/commit/fd2a4acb95dd56768b6d60fd73041e93a6d5b9ad))
+* retire least recently used idle HTTP origin pools ([#1190](https://github.com/openai/openai-ruby/issues/1190)) ([0a2fb07](https://github.com/openai/openai-ruby/commit/0a2fb072335395bac120e3b83f0692bdde61eea8))
+* return HTTP leases when a page receives a streaming response ([#1206](https://github.com/openai/openai-ruby/issues/1206)) ([66ac7b6](https://github.com/openai/openai-ruby/commit/66ac7b6813caf10826a4cee5a38fc7f290925335))
+* reuse private Chat stream buffers and scan fragmented tool arguments incrementally ([#1189](https://github.com/openai/openai-ruby/issues/1189)) ([014464b](https://github.com/openai/openai-ruby/commit/014464b3f4165b71a24ff56656c30fadb7a96e7b))
+* sanitize inherited Realtime URLs on connection errors ([#1203](https://github.com/openai/openai-ruby/issues/1203)) ([863e98f](https://github.com/openai/openai-ruby/commit/863e98f627f4b67cc934e6f962be4e02edbc0315))
+* scan streamed lines once across bare CR and dense fragments ([#1205](https://github.com/openai/openai-ruby/issues/1205)) ([de0298b](https://github.com/openai/openai-ruby/commit/de0298b9cc027c6f63a76f74a8d150d7d93a2cb4))
+* scope custom request headers to trusted origins and hide diagnostic values ([#1180](https://github.com/openai/openai-ruby/issues/1180)) ([57f6e02](https://github.com/openai/openai-ruby/commit/57f6e025d535962df495b1c10289879e81a04dce))
+* scope workload identity refresh to the rejected redirect hop ([#1191](https://github.com/openai/openai-ruby/issues/1191)) ([e3aa27c](https://github.com/openai/openai-ruby/commit/e3aa27cec932296d084962f946d5960da74e3842))
+* serialize payload-free API and Realtime error snapshots ([#1188](https://github.com/openai/openai-ruby/issues/1188)) ([90c94f8](https://github.com/openai/openai-ruby/commit/90c94f8b647093f0039f7f602af114f9907b71a5))
+* skip WebSocket compression on default connections ([#1202](https://github.com/openai/openai-ruby/issues/1202)) ([1dbe323](https://github.com/openai/openai-ruby/commit/1dbe3238d9054a6ceb9783151751eb860b557ab5))
+* validate replayed video base64 without a payload-sized regex stack ([#1185](https://github.com/openai/openai-ruby/issues/1185)) ([a8742fa](https://github.com/openai/openai-ruby/commit/a8742fa18e8410a5b9f00c622c7fa94645f835c1))
+
+
+### Chores
+
+* default YARD previews to the loopback interface ([#1192](https://github.com/openai/openai-ruby/issues/1192)) ([65e3872](https://github.com/openai/openai-ruby/commit/65e387269bc3afad5be6f6659ab9abfe4b84a47a))
+
+
+### Documentation
+
+* explain credential trust for custom WebSocket gateways ([#1198](https://github.com/openai/openai-ruby/issues/1198)) ([a079d68](https://github.com/openai/openai-ruby/commit/a079d68dfd971a3421db45b832e8ac47792333e2))
+* show how to bypass ambient proxies for cloud metadata ([#1207](https://github.com/openai/openai-ruby/issues/1207)) ([9d6c883](https://github.com/openai/openai-ruby/commit/9d6c8836d56e74b547c5061836ae198e9c153460))
+
+
+### Build System
+
+* pin the development RBS formatter to its locked Git revision ([#1193](https://github.com/openai/openai-ruby/issues/1193)) ([a659743](https://github.com/openai/openai-ruby/commit/a659743fbff84cb95bd4742f8f4c3688fb1bb728))
+
 ## [1.11.0](https://github.com/openai/openai-ruby/compare/v1.10.0...v1.11.0) (2026-12-12)
 
 
