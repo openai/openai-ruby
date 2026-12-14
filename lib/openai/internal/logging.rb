@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "digest/sha2"
+
 module OpenAI
   module Internal
     # Request logging helpers shared by generated clients.
@@ -119,7 +121,7 @@ module OpenAI
             "[openai] response received log_id=#{id} attempt=#{@attempts} " \
               "status=#{response.status} request_id=#{request_id_field(response.headers["x-request-id"])} " \
               "duration_ms=#{attempt_duration_ms} " \
-              "headers=#{OpenAI::Internal::Logging.format_headers(response.headers)}"
+              "headers=#{response_headers(response.headers)}"
           end
 
           return response unless enabled?(:debug)
@@ -245,8 +247,14 @@ module OpenAI
         private def request_id_field(value)
           return "none" if value.nil?
 
-          text = value.to_s
-          text.match?(/\A[[:alnum:]_.:-]+\z/) ? text : text.dump
+          "sha256-#{Digest::SHA256.hexdigest(value.to_s)[0, 16]}"
+        end
+
+        # Only render known routing fields through the URL sanitizer. Other
+        # response headers can reflect arbitrary application data.
+        private def response_headers(headers)
+          routing = headers.slice("location", "link", "refresh", "content-location", "x-download-url")
+          OpenAI::Internal::Logging.format_headers(routing)
         end
 
         private def log(event_level)

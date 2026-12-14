@@ -264,7 +264,7 @@ class LoggingSecurityTest < Minitest::Test
     assert_includes(response.metadata.inspect, "OpenAI::ResponseMetadata")
     [response.inspect, response.metadata.inspect].each do |diagnostic|
       assert_includes(diagnostic, "status=201")
-      assert_includes(diagnostic, "req_safe_realtime_call")
+      refute_includes(diagnostic, "req_safe_realtime_call")
       refute_includes(diagnostic, call_id)
       refute_includes(diagnostic, "fake-sensitive-token")
       refute_includes(diagnostic, "fake-sensitive-cookie")

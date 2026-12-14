@@ -235,7 +235,7 @@ class LoggingTest < Minitest::Test
     assert_includes(message, "method=POST")
     assert_includes(message, "path=/v1/probe")
     assert_includes(message, "status=200")
-    assert_includes(message, "request_id=req_success")
+    assert_includes(message, "request_id=sha256-bf5367975ed4cb83")
     assert_includes(message, "attempts=1")
     assert_match(/duration_ms=\d+(?:\.\d+)?/, message)
     refute_includes(message, "secret-key")
@@ -256,6 +256,7 @@ class LoggingTest < Minitest::Test
         headers: {
           "content-type" => "application/json",
           "set-cookie" => "session=secret-cookie",
+          "x-custom" => "private-reflection",
           "x-request-id" => "req_debug"
         },
         body: JSON.generate(response_body)
@@ -290,6 +291,8 @@ class LoggingTest < Minitest::Test
     assert_includes(debug_log, "type=object fields=3")
     assert_includes(debug_log, "type=object fields=2")
     assert_includes(debug_log, "[REDACTED]")
+    refute_includes(debug_log, "private-reflection")
+    refute_includes(debug_log, "req_debug")
     refute_includes(debug_log, "request content")
     refute_includes(debug_log, "response content")
     refute_includes(debug_log, "secret-key")
@@ -366,7 +369,7 @@ class LoggingTest < Minitest::Test
     assert_equal("req_good\\nforged", OpenAI::Internal::Logging.safe_field("req_good\nforged"))
   end
 
-  def test_request_ids_are_quoted_as_one_log_field
+  def test_request_ids_are_fingerprinted_as_one_log_field
     logger = CapturingLogger.new
     context = OpenAI::Internal::Logging::Context.new(
       logger: logger,
@@ -382,7 +385,7 @@ class LoggingTest < Minitest::Test
     )
     context.completed(response)
 
-    assert_includes(logger.events.map(&:last).join, "request_id=\"fake level=error\"")
+    assert_includes(logger.events.map(&:last).join, "request_id=sha256-17d53065e6b0e003")
   end
 
   def test_uri_valued_headers_are_sanitized_or_omitted
@@ -487,7 +490,7 @@ class LoggingTest < Minitest::Test
     assert_includes(warning, "status=500")
     assert_includes(warning, "delay_seconds=0")
     completion = logger.events.find { |level,| level == :info }.fetch(1)
-    assert_includes(completion, "request_id=req_2")
+    assert_includes(completion, "request_id=sha256-0b86aaba6f395f65")
     assert_includes(completion, "attempts=2")
   end
 
@@ -598,7 +601,8 @@ class LoggingTest < Minitest::Test
     message = logger.events.fetch(0).fetch(1)
     assert_includes(message, "request failed")
     assert_includes(message, "status=400")
-    assert_includes(message, "request_id=req_error")
+    assert_includes(message, "request_id=sha256-05228a72e7b4d80a")
+    refute_includes(message, "req_error")
     assert_includes(message, "attempts=1")
     refute_includes(message, "sensitive failure")
   end
@@ -965,7 +969,7 @@ class LoggingTest < Minitest::Test
     bodies = logger.events.count { |level, message| level == :debug && message.include?("response body") }
     assert_equal(1, completions)
     assert_equal(1, bodies)
-    assert_includes(logger.events.map(&:last).join("\n"), "request_id=req_raw")
+    assert_includes(logger.events.map(&:last).join("\n"), "request_id=sha256-05cc20af3701f690")
   end
 
   def test_logger_failures_do_not_replace_api_results_or_errors

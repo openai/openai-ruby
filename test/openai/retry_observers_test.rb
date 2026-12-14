@@ -79,6 +79,8 @@ class RetryObserversTest < Minitest::Test
       [event.outcome, event.stop_reason, event.status, event.request_id]
     )
     refute_includes(event.inspect, "private-")
+    refute_includes(event.inspect, "req_200")
+    refute_includes(event.to_s, "req_200")
   end
 
   def test_preserves_connection_error_and_clears_prior_response_even_if_callbacks_raise
