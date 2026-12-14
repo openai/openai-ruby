@@ -6,12 +6,7 @@ module OpenAI
       private def default_message = "Live WebSocket connection error."
 
       private def sanitized_error_url(url)
-        sanitized = url.dup
-        sanitized.user = nil if sanitized.respond_to?(:user=)
-        sanitized.password = nil if sanitized.respond_to?(:password=)
-        sanitized.query = nil if sanitized.respond_to?(:query=)
-        sanitized.fragment = nil if sanitized.respond_to?(:fragment=)
-        sanitized
+        OpenAI::Internal::Logging.sanitized_uri(url).tap { _1.query = nil }
       rescue ArgumentError, URI::Error
         URI("wss://invalid")
       end

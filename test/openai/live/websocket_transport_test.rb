@@ -304,12 +304,14 @@ class OpenAI::Test::LiveWebSocketTransportTest < Minitest::Test
           api.live.sideband.connect("live_source") { flunk }
         }
         assert_equal(403, denied.http_status)
+        assert_equal("/v1/live/sessions/%5BREDACTED%5D/attach", denied.url.path)
         assert_nil(denied.cause)
         refute_includes(denied.full_message, "private-body")
         denied = assert_raises(OpenAI::Errors::LiveConnectionError) {
           api.live.forks.connect("live_stored") { flunk }
         }
         assert_equal(403, denied.http_status)
+        assert_equal("/v1/live/sessions/%5BREDACTED%5D/fork", denied.url.path)
         assert_equal(["GET", "/v1/live/sessions/live_source/attach", "Bearer fake-key"], handshakes.pop(timeout: 1))
         assert_equal(["GET", "/v1/live/sessions/live_stored/fork", "Bearer fake-key"], handshakes.pop(timeout: 1))
 
