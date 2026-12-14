@@ -888,46 +888,45 @@ module OpenAI
         #
         # @return [Enumerable<String>]
         def decode_lines(enum)
-          re = /(\r\n|\r|\n)/
-          buffer = String.new(encoding: Encoding::BINARY)
-          encoding = nil
-          cr_seen = nil
-
           chain_fused(enum) do |y|
+            buffer = String.new(encoding: Encoding::BINARY)
+            encoding = nil
             enum.each do |row|
-              encoding = row.encoding if !row.empty? && (encoding.nil? || encoding == Encoding::US_ASCII)
-              offset = buffer.bytesize
-              buffer << (row.encoding == Encoding::BINARY ? row : row.b)
-              while (match = re.match(buffer, cr_seen || offset))
-                case [match.captures.first, cr_seen]
-                in ["\r", nil]
-                  cr_seen = match.end(1)
-                  next
-                in [terminator, Integer] if terminator != "\n" || match.begin(1) != cr_seen
-                  line = buffer.slice!(..(cr_seen.pred))
-                  line.force_encoding(encoding) unless encoding.nil?
-                  y << line
-                else
-                  line = buffer.slice!(..(match.end(1).pred))
-                  line.force_encoding(encoding) unless encoding.nil?
-                  y << line
+              next if row.empty?
+
+              encoding = row.encoding if encoding.nil? || encoding == Encoding::US_ASCII
+              bytes = row.encoding == Encoding::BINARY ? row : row.b
+              start = 0
+
+              # Only a trailing CR needs lookahead across transport fragments.
+              if buffer.end_with?("\r")
+                if bytes.start_with?("\n")
+                  buffer << "\n"
+                  start = 1
                 end
 
-                offset = 0
-                cr_seen = nil
+                y << buffer.force_encoding(encoding)
+                buffer = String.new(encoding: Encoding::BINARY)
               end
+
+              # Scan just this fragment. Never shift or rescan its remaining suffix.
+              while (at = bytes.index(/[\r\n]/, start))
+                stop = at + 1
+                if bytes.getbyte(at) == 13
+                  break if stop == bytes.bytesize
+                  stop += 1 if bytes.getbyte(stop) == 10
+                end
+
+                buffer << bytes.byteslice(start...stop)
+                y << buffer.force_encoding(encoding)
+                buffer = String.new(encoding: Encoding::BINARY)
+                start = stop
+              end
+
+              buffer << bytes.byteslice(start..) if start < bytes.bytesize
             end
 
-            unless cr_seen.nil?
-              line = buffer.slice!(..(cr_seen.pred))
-              line.force_encoding(encoding) unless encoding.nil?
-              y << line
-            end
-
-            unless buffer.empty?
-              buffer.force_encoding(encoding) unless encoding.nil?
-              y << buffer
-            end
+            y << buffer.force_encoding(encoding) unless buffer.empty?
           end
         end
 

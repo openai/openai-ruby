@@ -973,6 +973,33 @@ class OpenAI::Test::UtilSseTest < Minitest::Test
     end
   end
 
+  def test_bare_cr_does_not_wait_for_another_line_break
+    source = Enumerator.new do |out|
+      out << "first\r"
+      out << ""
+      out << "second"
+      flunk("requested another fragment before yielding the complete line")
+    end
+
+    assert_equal("first\r", OpenAI::Internal::Util.decode_lines(source).first)
+  end
+
+  def test_fragmented_long_lines_after_bare_cr
+    fragments = Array.new(4096, "a" * 512)
+    jsonl = ["1\r", "\"", *fragments, "\"\n"]
+    data = OpenAI::Internal::Util.decode_content({"content-type" => "application/jsonl"}, stream: jsonl)
+    assert_equal([1, fragments.join], data.to_a)
+
+    sse = [":comment\r", "data: ", *fragments, "\r", "", "\n\r\n"]
+    events = OpenAI::Internal::Util.decode_content({"content-type" => "text/event-stream"}, stream: sse)
+    assert_equal([fragments.join + "\n"], events.map { _1[:data] })
+  end
+
+  def test_many_short_lines_in_one_frozen_fragment
+    body = ("a\r\nb\rc\n" * 40_000).freeze
+    assert_equal(120_000, OpenAI::Internal::Util.decode_lines([body]).count)
+  end
+
   def test_mixed_decode_lines
     cases = {
       %w[] => %w[],
