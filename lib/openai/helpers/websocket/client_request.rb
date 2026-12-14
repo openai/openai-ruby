@@ -67,7 +67,8 @@ module OpenAI
 
         uri = URI(value.to_s)
         valid_scheme = %w[http https ws wss].include?(uri.scheme)
-        ambiguous = uri.userinfo || uri.query || uri.fragment
+        # A network-path reference would replace the validated authority in URI.join.
+        ambiguous = uri.userinfo || uri.query || uri.fragment || uri.path.to_s.start_with?("//")
         raise ArgumentError, invalid_message unless uri.absolute? && uri.host && valid_scheme && !ambiguous
 
         uri
@@ -148,6 +149,13 @@ module OpenAI
           OpenAI::Internal::Util.parse_uri(base_url.to_s),
           {path: OpenAI::Internal::Util.interpolate_path(path)}
         )
+        # Reparse the generic URI to compare effective ports, including defaults.
+        destination = URI(url.to_s)
+        origin = OpenAI::Internal::Util.uri_origin(base_url)
+        if destination.userinfo || OpenAI::Internal::Util.uri_origin(destination) != origin
+          raise ArgumentError, "WebSocket request must preserve the websocket_base_url origin"
+        end
+
         url.query = request.fetch(:url).query
         request.merge(url: url)
       end
