@@ -27,6 +27,20 @@ module OpenAI
         # @return [OpenAI::ResponseMetadata]
         attr_reader :last_response
 
+        # YAML snapshots contain public page fields only. Continuing pagination
+        # requires the original live page and its authenticated client.
+        #
+        # @api private
+        # @param coder [Psych::Coder]
+        # @return [void]
+        def encode_with(coder)
+          coder["data"] = @data
+          coder["object"] = @object if defined?(@object)
+          coder["has_more"] = @has_more if defined?(@has_more)
+          coder["last_id"] = @last_id if defined?(@last_id)
+          coder["next_"] = @next_ if defined?(@next_)
+        end
+
         # @api public
         #
         # @return [Boolean]
