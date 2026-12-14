@@ -5,6 +5,9 @@ require "async/http/server"
 require "async/http/endpoint"
 require "protocol/http/response"
 require "json"
+require "openssl"
+require "securerandom"
+require "tempfile"
 
 require "openai"
 
@@ -21,11 +24,13 @@ module OpenAI
           "/style.css" => ["style.css", "text/css; charset=utf-8"]
         }.freeze
 
-        def initialize(client:, port:, model: "gpt-live-1", backend_model: "gpt-6-luna")
+        def initialize(client:, port:, token: SecureRandom.hex(32), model: "gpt-live-1", backend_model: "gpt-6-luna")
           unless port.is_a?(Integer) && (1..65_535).cover?(port)
             raise ArgumentError, "port must be between 1 and 65535"
           end
 
+          raise ArgumentError, "Expected a launch token" unless /\A[0-9a-f]{64}\z/.match?(token)
+          @authorization = "Bearer #{token}"
           @client = client
           @authorities = ["127.0.0.1:#{port}"]
           # Browsers omit the default HTTP port.
@@ -46,6 +51,11 @@ module OpenAI
           return response(404, "Not found") unless request.path == "/session"
           return response(405, "Method not allowed") unless request.method == "POST"
           return response(403, "Forbidden") unless @origins.any? { request.headers["origin"] == [_1] }
+          values = request.headers.to_a.filter_map { |name, value| value if name.downcase == "authorization" }
+          unless values.one? && OpenSSL.secure_compare(@authorization, values.first)
+            return response(403, "Forbidden")
+          end
+
           return response(415, "Expected application/sdp") unless request.headers["content-type"] == "application/sdp"
           return response(409, "Session creation already in progress") if @creating
 
@@ -117,15 +127,29 @@ end
 if $PROGRAM_NAME == __FILE__
   begin
     port = Integer(ENV.fetch("PORT", "4567"))
+    token = SecureRandom.hex(32)
     app = OpenAI::Examples::Live::Conversation.new(
       client: OpenAI::Client.new,
+      token: token,
       port: port,
       model: ENV.fetch("OPENAI_LIVE_MODEL", "gpt-live-1"),
       backend_model: ENV.fetch("OPENAI_LIVE_BACKEND_MODEL", "gpt-6-luna")
     )
     endpoint = Async::HTTP::Endpoint.parse("http://127.0.0.1:#{port}")
-    warn("Open http://127.0.0.1:#{port} and choose Start conversation. Press Ctrl-C to stop the server.")
-    Async::HTTP::Server.new(app, endpoint).run.wait
+    link = "http://127.0.0.1:#{port}/##{token}"
+    server = Async::HTTP::Server.new(app, endpoint)
+    if $stderr.tty?
+      warn("Open this private link to start a conversation. Press Ctrl-C to stop the server.\n#{link}")
+      server.run.wait
+    else
+      Tempfile.create("live-link") do |file|
+        file.puts(link)
+        file.flush
+        warn("Open the private link in #{file.path} to start a conversation.")
+        server.run.wait
+      end
+    end
+
   rescue Interrupt
     warn("Local server stopped. Close any browser conversation separately.")
   rescue StandardError

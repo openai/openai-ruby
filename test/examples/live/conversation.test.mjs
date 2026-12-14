@@ -46,13 +46,15 @@ function harness(iceGatheringState = "complete") {
     AbortController, RTCPeerConnection: Peer,
     navigator: {mediaDevices: {getUserMedia: async () => microphone}},
     fetch: async (_url, options) => {
+      assert.equal(options.headers.Authorization, "Bearer fake-token");
+      assert.equal(options.redirect, "error");
       assert.equal(options.body, "fake offer");
       return {ok: true, json: async () => ({session: {id: "live_fake"}, transport: {type: "webrtc", sdp: "fake answer"}})};
     },
     setTimeout: (callback, ms) => { const id = ++nextTimer; timers.set(id, {callback, ms}); return id; },
     clearTimeout: (id) => timers.delete(id)
   };
-  const controller = createConversation({audio, platform, status: (s) => statuses.push(s),
+  const controller = createConversation({token: "fake-token", audio, platform, status: (s) => statuses.push(s),
     controls: (...args) => buttons.push(args), playbackHint: (s) => hints.push(s)});
   const ready = () => peers.at(-1).channel.emit({type: "session.started", session: {id: "live_fake"}});
   const fire = (ms) => {
@@ -218,4 +220,32 @@ test("playback rejection leaves a usable audio control and releases remote track
   h.controller.dispose();
   assert.equal(remote.track.stopped, true);
   assert.equal(h.audio.srcObject, null);
+});
+
+test("reopening the private link in the same tab clears the fragment and enables Start", async () => {
+  const elements = new Map(["#start", "#stop", "#status", "audio", "#playback-hint"].map(id => [id, new EventTarget()]));
+  const start = elements.get("#start");
+  const location = {hash: ""};
+  const window = new EventTarget();
+  Object.assign(globalThis, {
+    location, window,
+    history: {replaceState(_state, _title, path) { assert.equal(path, "/"); location.hash = ""; }},
+    document: {querySelector: (id) => elements.get(id)}
+  });
+  try {
+    await import("../../../examples/live/conversation/page.mjs");
+    assert.equal(start.disabled, true);
+    location.hash = "#invalid";
+    window.dispatchEvent(new Event("hashchange"));
+    assert.equal(location.hash, "");
+    assert.equal(start.disabled, true);
+    location.hash = "#" + "a".repeat(64);
+    window.dispatchEvent(new Event("hashchange"));
+    assert.equal(location.hash, "");
+    assert.equal(start.disabled, false);
+    assert.equal(elements.get("#stop").disabled, true);
+    assert.match(elements.get("#status").textContent, /Ready/);
+  } finally {
+    for (const key of ["window", "location", "history", "document"]) delete globalThis[key];
+  }
 });
