@@ -594,7 +594,7 @@ module OpenAI
 
           model_class = input_tool[:model] || input_tool.dig(:function, :parameters)
           if model_class.is_a?(Class)
-            OpenAI::Internal::Type::Converter.coerce(model_class, parsed)
+            OpenAI::Internal::Type::Converter.coerce_structured(model_class, parsed)
           else
             parsed
           end
@@ -610,7 +610,7 @@ module OpenAI
           return nil unless parsed
 
           if response_format.is_a?(Class)
-            OpenAI::Internal::Type::Converter.coerce(response_format, parsed)
+            OpenAI::Internal::Type::Converter.coerce_structured(response_format, parsed)
           else
             parsed
           end
@@ -913,7 +913,7 @@ module OpenAI
 
           parsed = JSON.parse(message.content, symbolize_names: true)
           if response_format.is_a?(Class)
-            OpenAI::Internal::Type::Converter.coerce(response_format, parsed)
+            OpenAI::Internal::Type::Converter.coerce_structured(response_format, parsed)
           else
             parsed
           end
@@ -931,7 +931,7 @@ module OpenAI
           parsed = JSON.parse(function.arguments, symbolize_names: true)
 
           if tool[:model]
-            OpenAI::Internal::Type::Converter.coerce(tool[:model], parsed)
+            OpenAI::Internal::Type::Converter.coerce_structured(tool[:model], parsed)
           else
             parsed
           end

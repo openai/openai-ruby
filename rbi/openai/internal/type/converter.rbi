@@ -132,6 +132,11 @@ module OpenAI
           end
 
           # @api private
+          sig { params(target: OpenAI::Internal::Type::Converter::Input, value: T.anything).returns(T.anything) }
+          def self.coerce_structured(target, value)
+          end
+
+          # @api private
           sig {
             params(type_fn: T.proc.returns(T.untyped), state: T.nilable(OpenAI::Internal::Type::Converter::CoerceState))
               .returns(T.untyped)

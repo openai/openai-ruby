@@ -148,6 +148,13 @@ module OpenAI
           end
 
           # @api private
+          # Scope identity caching to one decoded value. Recursive union alternatives
+          # can revisit the same child through multiple candidate types.
+          def coerce_structured(target, value)
+            coerce(target, value, state: new_coerce_state(memoize: true))
+          end
+
+          # @api private
           # Resolve lazy schema types once within an opted-in parse.
           def resolve_type(type_fn, state: nil)
             return type_fn.call unless state && state[:memo]

@@ -30,7 +30,7 @@ module OpenAI
                   parsed = e
                 end
 
-                coerced = OpenAI::Internal::Type::Converter.coerce(model, parsed)
+                coerced = OpenAI::Internal::Type::Converter.coerce_structured(model, parsed)
                 content.store(:parsed, coerced)
               end
           end
@@ -44,7 +44,7 @@ module OpenAI
               parsed = e
             end
 
-            coerced = OpenAI::Internal::Type::Converter.coerce(model, parsed)
+            coerced = OpenAI::Internal::Type::Converter.coerce_structured(model, parsed)
             output.store(:parsed, coerced)
           end
 
@@ -164,7 +164,7 @@ module OpenAI
 
           parse!(raw.merge(output: parsable_output(raw, staged)), model, tool_models)
           staged.each_value do |target, converter, parsed|
-            target.store(:parsed, OpenAI::Internal::Type::Converter.coerce(converter, parsed))
+            target.store(:parsed, OpenAI::Internal::Type::Converter.coerce_structured(converter, parsed))
           end
 
           raw
