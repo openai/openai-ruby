@@ -200,7 +200,8 @@ module OpenAI
         elsif type.to_s == "response.steer" &&
             (steer_parent = data[:previous_response_id]).is_a?(String) &&
             !steer_parent.empty?
-          pending = (@pending_steers[steer_parent] ||= {count: 0, outcomes: {}, unanswered: 0, acknowledged: {}})
+          @pending_steers[steer_parent] ||= {count: 0, outcomes: {}, unanswered: 0, acknowledged: {}, token: Object.new}
+          pending = @pending_steers[steer_parent]
           pending[:count] += 1
           pending[:unanswered] += 1
         end
@@ -234,26 +235,10 @@ module OpenAI
             raise SessionError, "The Responses lane is detached." if @closed
 
             unless @queue.empty?
-              event, bytes, raw_command_sent, buffer_error = @queue.shift
+              event, bytes, raw_command_sent, buffer_error, reservation = @queue.shift
               @bytes -= bytes
               @session.consumed(bytes)
-              if %w[response.steer.pending response.steer.failed].include?(event.type.to_s)
-                parent = event.steer.previous_response_id
-                pending = @pending_steers[parent]
-                id = event.steer.id
-                if pending
-                  previously_pending = pending[:outcomes].delete(id)
-                  if event.type.to_s == "response.steer.pending" && !id.nil?
-                    pending[:outcomes][id] = true
-                  end
-
-                  unless previously_pending
-                    pending[:count] -= 1
-                  end
-
-                  @pending_steers.delete(parent) if pending[:count].zero? && pending[:outcomes].empty?
-                end
-              end
+              consume_steer(event, reservation) if reservation
               # Unregistered named streams remain available for raw inspection,
               # without changing the default lane's response state.
               if event.to_h[:stream_id] == @stream_id
@@ -324,6 +309,55 @@ module OpenAI
         end
 
         ids
+      end
+
+      # Attribute IDs on arrival, including across lanes. A queued event must
+      # never spend a future submission or a replacement parent's reservation.
+      private def reserve_steer(event)
+        type = event.type.to_s
+        return unless %w[response.steer.accepted response.steer.pending response.steer.failed].include?(type)
+
+        steer = event.to_h[:steer]
+        return unless steer.is_a?(Hash) || steer.is_a?(OpenAI::Internal::Type::BaseModel)
+        submission = steer.to_h
+        pending = @pending_steers[submission[:previous_response_id]]
+        return unless pending
+
+        id = submission[:id]
+        failed = type == "response.steer.failed"
+        return unless id.is_a?(String) || (failed && id.nil?)
+
+        previous = pending[:acknowledged][id]
+        unless previous
+          return unless pending[:unanswered].positive?
+          pending[:unanswered] -= 1
+        end
+
+        return if previous == :failed || (previous == :pending && !failed)
+        if type == "response.steer.accepted"
+          pending[:acknowledged][id] = :accepted
+          return
+        end
+
+        pending[:acknowledged][id] = failed ? :failed : :pending if id
+        [pending[:token], previous != :pending]
+      end
+
+      private def consume_steer(event, reservation)
+        token, release = reservation
+        parent = event.steer.previous_response_id
+        pending = @pending_steers[parent]
+        return unless pending && pending[:token].equal?(token)
+
+        id = event.steer.id
+        if event.type.to_s == "response.steer.failed"
+          pending[:outcomes].delete(id)
+        elsif pending[:acknowledged][id] == :pending
+          pending[:outcomes][id] = true
+        end
+
+        pending[:count] -= 1 if release
+        @pending_steers.delete(parent) if pending[:count].zero? && pending[:outcomes].empty?
       end
 
       # Attribute replies on receipt, before a later send can change their meaning.
@@ -539,7 +573,7 @@ module OpenAI
           end
         end
 
-        @queue << [event, bytes, raw_command_sent, buffer_error]
+        @queue << [event, bytes, raw_command_sent, buffer_error, reserve_steer(event)]
         @bytes += bytes
         @changed.signal
         true
@@ -783,30 +817,8 @@ module OpenAI
         value.discard
       end
 
-      # Acknowledgements follow the parent across lanes. Classify them on
-      # receipt, even before the consumer reads that lane's response.
-      private def acknowledge_steer(steer)
-        return unless steer.is_a?(Hash) || steer.is_a?(OpenAI::Internal::Type::BaseModel)
-
-        submission = steer.to_h
-        pending = @pending_steers[submission[:previous_response_id]]
-        return unless pending && pending[:unanswered].positive?
-
-        # A failure after acceptance has the same ID. It cannot acknowledge
-        # another steer submitted to the same parent.
-        id = submission[:id]
-        return if pending[:acknowledged].key?(id)
-
-        pending[:unanswered] -= 1
-        pending[:acknowledged][id] = true if id
-      end
-
       private def dispatch(event)
         data = event.to_h
-        if %w[response.steer.accepted response.steer.failed response.steer.pending].include?(event.type.to_s)
-          acknowledge_steer(data[:steer])
-        end
-
         value = @lanes.fetch(data[:stream_id], @lanes[nil])
         return unless value
 

@@ -2215,6 +2215,68 @@ class OpenAI::Test::ResponsesWebSocketSessionTest < Minitest::Test
     end
   end
 
+  def test_unsolicited_steering_ids_cannot_spend_other_reservations
+    release = Async::Queue.new
+    handler = lambda do |socket, _request|
+      read(socket)
+      write(socket, type: "response.created", response: {id: "resp_parent", status: "in_progress", output: []})
+      read(socket)
+      terminal(socket, nil, id: "resp_parent")
+      32.times do |index|
+        release.dequeue
+        write(
+          socket,
+          type: "response.steer.pending",
+          sequence_number: index + 2,
+          steer: {id: "steer_#{index}", previous_response_id: "resp_parent"},
+          reason: "waiting_for_required_input",
+          required_input: []
+        )
+      end
+
+      read(socket)
+      2.times do
+        release.dequeue
+        write(
+          socket,
+          type: "response.steer.failed",
+          sequence_number: 35,
+          steer: {id: "steer_0", previous_response_id: "resp_parent", input: "first"},
+          error: {type: "invalid_request_error", code: "successor_creation_failed", message: "Synthetic"}
+        )
+      end
+
+      socket.read
+    end
+
+    with_server(handler, wait_for_close: false) do |client|
+      OpenAI::Responses::Session.open(client: client, limits: limits(max_events: 1)) do |session|
+        lane = session.default
+        lane.send_event(type: "response.create")
+        lane.receive
+        lane.send_event(type: "response.steer", previous_response_id: "resp_parent", input: "first")
+        lane.get_final_response
+        32.times do
+          release.enqueue(true)
+          assert_equal("response.steer.pending", lane.receive.type.to_s)
+        end
+
+        pending = session.instance_variable_get(:@pending_steers).fetch("resp_parent")
+        assert_equal(0, pending[:count])
+        assert_equal(["steer_0"], pending[:outcomes].keys)
+        lane.send_event(type: "response.steer", previous_response_id: "resp_parent", input: "second")
+        2.times do
+          release.enqueue(true)
+          assert_equal("response.steer.failed", lane.receive.type.to_s)
+        end
+
+        assert_empty(pending[:outcomes])
+        assert_equal(1, pending[:count])
+        assert_raises(OpenAI::Responses::SessionError) { lane.send_event(type: "response.create") }
+      end
+    end
+  end
+
   def test_pending_failure_after_later_submission
     handler = lambda do |socket, _request|
       assert_equal("response.create", read(socket)["type"])
