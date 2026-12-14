@@ -1152,7 +1152,7 @@ class OpenAITest < Minitest::Test
       headers = request.headers.transform_keys(&:downcase)
       assert_equal("Bearer My API Key", headers["authorization"])
       assert_equal("session=private", headers["cookie"])
-      assert_equal("Basic leaked-proxy", headers["proxy-authorization"])
+      refute_includes(headers, "proxy-authorization")
       assert_equal("spoofed.example", headers["host"])
     end
 
