@@ -53,7 +53,30 @@ module OpenAI
       end
     end
 
+    module DiagnosticSerialization
+      module ClassMethods
+        sig { params(value: String).returns(T.untyped) }
+        def _load(value)
+        end
+      end
+
+      sig { params(coder: T.untyped).void }
+      def encode_with(coder)
+      end
+
+      sig { params(coder: T.untyped).void }
+      def init_with(coder)
+      end
+
+      sig { params(depth: Integer).returns(String) }
+      def _dump(depth)
+      end
+    end
+
     class APIError < OpenAI::Errors::Error
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       sig { returns(URI::Generic) }
       attr_accessor :url
 

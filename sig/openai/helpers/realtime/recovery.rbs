@@ -5,6 +5,9 @@ module OpenAI
     end
 
     class RealtimeReconnectError < OpenAI::Errors::Error
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       attr_reader unsent_messages: Array[String]
       attr_reader uncertain_message: String?
 
