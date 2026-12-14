@@ -152,6 +152,7 @@ module OpenAI
           @url = url
           @error_factory = error_factory
           @aborted = false
+          @writers = {}
         end
 
         def read
@@ -164,11 +165,14 @@ module OpenAI
         end
 
         def write(message)
+          @writers[Fiber.current] = Fiber.scheduler
           @connection.write(message)
           @connection.flush
         rescue StandardError => e
           error = @error_factory.call(url: @url, cause: e)
           raise error, cause: nil
+        ensure
+          @writers.delete(Fiber.current)
         end
 
         def close(code: 1000, reason: "")
@@ -180,10 +184,22 @@ module OpenAI
 
         # @api private
         def abort
+          return if @aborted
+
           framer = @connection.framer
           framer.extend(AbortableFramer) unless framer.respond_to?(:abort)
           framer.abort
           @aborted = true
+          # Ruby 3.3 and 3.4 may leave a congested write parked in io_wait
+          # after close. Wake only fibers still writing on this socket.
+          scheduler = Fiber.scheduler
+          if scheduler.respond_to?(:raise)
+            @writers.keys.each do |writer|
+              next if writer == Fiber.current || !@writers[writer].equal?(scheduler)
+              scheduler.raise writer, IOError, "WebSocket aborted"
+            end
+          end
+
         rescue StandardError => e
           error = @error_factory.call(url: @url, cause: e)
           raise error, cause: nil
@@ -201,9 +217,9 @@ module OpenAI
 
         # Proxy credentials belong only on the CONNECT request assembled from
         # proxy configuration. Never forward a caller-supplied value to the
-        # origin handshake.
+        # origin handshake. The transport also owns extension negotiation.
         headers = headers.reject do |name, _value|
-          name.to_s.casecmp?("proxy-authorization")
+          name.to_s.casecmp?("proxy-authorization") || name.to_s.casecmp?("sec-websocket-extensions")
         end
 
         # Classic WebSocket negotiation uses HTTP/1.1. Pinning ALPN also avoids an
@@ -295,7 +311,10 @@ module OpenAI
         raise error, cause: nil
       end
 
-      private def negotiation_options(_endpoint_options) = {}
+      # An unbounded reader must not implicitly opt into whole-message inflation.
+      private def negotiation_options(_endpoint_options)
+        {extensions: ::Protocol::WebSocket::Extensions::Client.new([])}
+      end
 
       private def negotiate(client, endpoint, request_target:, headers:, timeout:, connect_options:)
         safe_headers = trace_safe_headers(headers)

@@ -107,9 +107,12 @@ end
 ```
 
 The server can still decline compression, in which case both byte budgets apply
-to the uncompressed message. Existing byte-only configurations continue to
-decline compression, as before; no-limit and frame-only configurations retain
-their normal compression negotiation.
+to the uncompressed message. By default the SDK does not offer compression.
+A frame count or decoded byte limit alone also leaves it disabled. Setting
+`max_wire_message_bytes` opts into compression negotiation. Always pair it
+with `max_message_bytes` for untrusted input. A wire limit alone allows a small
+compressed frame to expand without a decoded byte limit.
+
 Exceeding any chosen limit aborts the socket, releases its pool slot, and
 raises `OpenAI::Errors::ResponsesConnectionError`; no requests are replayed.
 Managed sessions accept the same `transport_options`. An injected transport

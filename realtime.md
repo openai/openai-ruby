@@ -551,6 +551,10 @@ string before request construction, so later caller mutation cannot change the
 validated, credential-bearing origin. Provider-configured clients use their
 provider endpoint and reject this override.
 
+The default WebSocket transport does not offer compression. This avoids
+expanding a small compressed message into a large allocation before decoding.
+It does not add a message size limit.
+
 ## Proxies and TLS
 
 The default adapter honors Ruby's standard `http_proxy`, `https_proxy`, and
