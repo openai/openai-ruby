@@ -198,6 +198,10 @@ module OpenAI
         def credential_header?(name)
         end
 
+        sig { params(name: T.any(String, Symbol), value: String).returns(String) }
+        def diagnostic_header_value(name, value)
+        end
+
         sig { params(headers: T::Hash[String, String]).returns(String) }
         def format_headers(headers)
         end

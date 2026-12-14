@@ -573,6 +573,7 @@ class OpenAI::Test::BaseClientRedirectTest < Minitest::Test
             "Authorization" => "Bearer fake-escaped-authorization",
             "cOoKiE" => "session=fake-escaped-cookie",
             "X-Api-Key" => "fake-escaped-api-key",
+            "X-Opaque" => "fake-escaped-opaque",
             "x-safe-trace" => "safe-trace-value"
           )
         )
@@ -606,6 +607,7 @@ class OpenAI::Test::BaseClientRedirectTest < Minitest::Test
           refute(request.headers.keys.any? { _1.casecmp?(header) }, "escaped #{header} reached the redirect")
         end
 
+        refute_includes(request.headers, "X-Opaque")
         assert_equal("safe-trace-value", request.headers.fetch("x-safe-trace"))
       end
     end

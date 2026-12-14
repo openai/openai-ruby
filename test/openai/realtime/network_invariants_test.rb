@@ -45,7 +45,9 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
         default_headers: {
           "api-key" => "azure-secret",
           "PrOxY-AuThOrIzAtIoN" => "Basic proxy-secret",
-          "x-observable" => "visible"
+          "x-observable" => "fake-opaque",
+          "x-gateway-auth" => "fake-gateway",
+          "x-callback-url" => "https://example.com/?sig=fake-signature"
         },
         timeout: 2
       )
@@ -59,7 +61,11 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
     assert_equal("[REDACTED]", traced.fetch("authorization"))
     assert_equal("[REDACTED]", traced.fetch("api-key"))
     refute(traced.key?("proxy-authorization"))
-    assert_equal("visible", traced.fetch("x-observable"))
+    assert_equal("fake-opaque", Array(wire_headers.fetch("x-observable")).first)
+    assert_equal("fake-gateway", Array(wire_headers.fetch("x-gateway-auth")).first)
+    assert_equal("[REDACTED]", traced.fetch("x-observable"))
+    assert_equal("[REDACTED]", traced.fetch("x-gateway-auth"))
+    refute_includes(traced.fetch("x-callback-url"), "fake-signature")
     traced_target = traced_request_target(method: "GET")
     assert_instance_of(String, traced_target)
     assert_equal("/v1/realtime?model=gpt-realtime-2.1", wire_target)

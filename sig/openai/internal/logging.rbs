@@ -84,6 +84,10 @@ module OpenAI
       def self.safe_field: (top? value) -> String
       def self.sensitive_header?: (String | Symbol name) -> bool
       def self.credential_header?: (String | Symbol name) -> bool
+      def self.diagnostic_header_value: (
+        String | Symbol name,
+        String value
+      ) -> String
       def self.format_headers: (::Hash[String, String] headers) -> String
       def self.format_body: (
         top body,

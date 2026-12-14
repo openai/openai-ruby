@@ -1213,6 +1213,10 @@ class OpenAITest < Minitest::Test
         "Idempotency-Key" => "retry-safe-id",
         :"X-Idempotency-Key" => "retry-safe-prefixed-id",
         "Vendor_Idempotency_Key" => "retry-safe-underscore-id",
+        "X-Gateway-Auth" => "fake-gateway",
+        "X-Client-Assertion" => "fake-assertion",
+        "X-Opaque" => "fake-opaque",
+        "X-Callback-URL" => "https://example.com/?sig=fake-signed",
         "X-Trace-Id" => "safe-trace"
       }
     )
@@ -1239,6 +1243,7 @@ class OpenAITest < Minitest::Test
     assert_equal("custom-underscore-suffixed-token", first_headers.fetch("vendor_idempotency_token"))
     assert_equal("custom-prefixed-authorization", first_headers.fetch("authorization-idempotency-key"))
 
+    assert_equal("fake-gateway", first_headers.fetch("x-gateway-auth"))
     redirected_headers = requests.fetch(1).headers
     sensitive_headers = %w[
       api-key
@@ -1249,6 +1254,10 @@ class OpenAITest < Minitest::Test
       host
       proxy-authorization
       set-cookie
+      x-gateway-auth
+      x-client-assertion
+      x-opaque
+      x-callback-url
       vendor_idempotency_token
       vendor_token_idempotency_key
       x-amz-security-token

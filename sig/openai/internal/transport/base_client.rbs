@@ -40,6 +40,8 @@ module OpenAI
 
         PLATFORM_HEADERS: ::Hash[String, String]
 
+        def self.cross_origin_header?: (String | Symbol name) -> bool
+
         def self.validate!: (
           OpenAI::Internal::Transport::BaseClient::request_components req
         ) -> void
