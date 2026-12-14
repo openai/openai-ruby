@@ -523,10 +523,14 @@ module OpenAI
 
         private def redact_query_field(field, redact_call_ids:, extra_key:, replacement:)
           key, equals, = field.partition("=")
-          return field if equals.empty?
 
           name = URI.decode_www_form_component(key)
-          sensitive = SENSITIVE_QUERY_KEY.match?(name) ||
+          # Filter keys inside metadata brackets are also customer data.
+          return "metadata=#{replacement}" if /\Ametadata(?:\[|\z)/i.match?(name)
+          return field if equals.empty?
+
+          sensitive = /\A(?:actor_)?emails?(?:\[|\z)/i.match?(name) ||
+            SENSITIVE_QUERY_KEY.match?(name) ||
             name == extra_key ||
             (redact_call_ids && sensitive_call_id?(name))
           sensitive ? "#{key}=#{replacement}" : field

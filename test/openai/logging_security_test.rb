@@ -5,6 +5,37 @@ require "minitest/mock"
 require_relative "test_helper"
 
 class LoggingSecurityTest < Minitest::Test
+  def test_metadata_names_without_values_stay_private
+    [:info, :debug].each do |level|
+      output, request = logged_request(log_level: level, query: {"metadata[fake-label]" => nil})
+      assert_equal("metadata%5Bfake-label%5D", request.url.query)
+      refute_includes(output, "fake-label")
+      assert_includes(output, "metadata=%5BREDACTED%5D")
+    end
+
+    url = URI("https://example.test/list?limit=1;Metadata%5Bfake-label%5D&flag")
+    refute_includes(OpenAI::Internal::Logging.safe_path(url), "fake-label")
+  end
+
+  def test_search_filters_are_private_in_logs_and_preserved_on_the_wire
+    filters = {
+      "emails[]" => "fake-user@example.invalid",
+      "actor_emails[0]" => "fake-actor@example.invalid",
+      "metadata[fake-label]" => "fake-value",
+      "limit" => "10"
+    }
+    [:info, :debug].each do |level|
+      output, request = logged_request(log_level: level, query: filters)
+      assert_equal(filters, URI.decode_www_form(request.url.query).to_h)
+      refute_includes(output, "fake-")
+      assert_includes(output, "limit=10")
+      assert_includes(output, "%5BREDACTED%5D")
+    end
+
+    url = URI("https://example.test/list?actor%5Femails=fake-actor&limit=10;emails%5B%5D=fake-user")
+    refute_includes(OpenAI::Internal::Logging.safe_path(url), "fake-")
+  end
+
   def test_info_and_debug_logs_redact_camel_case_and_nested_query_credentials
     credentials = {
       "accessToken" => "camel-access-secret",
