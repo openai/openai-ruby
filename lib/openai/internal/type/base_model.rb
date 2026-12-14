@@ -447,7 +447,16 @@ module OpenAI
           #
           # @return [Hash{Symbol=>Object}]
           def recursively_to_h(model, convert:, redact_signing_secrets: false)
+            depth = 0
             rec = -> (x, secrets = nil) do
+              depth += 1
+              # Bound only diagnostic output. Explicit raw conversion must
+              # preserve the entire subtree without consuming the Ruby stack.
+              if depth > 64
+                next "[DEPTH OMITTED]" if redact_signing_secrets
+                next copy_deep_data(x) unless convert
+              end
+
               result = case x
               in OpenAI::Internal::Type::BaseModel
                 if redact_signing_secrets && secrets.nil?
@@ -498,9 +507,38 @@ module OpenAI
               end
 
               result
+            ensure
+              depth -= 1
             end
 
             rec.call(model)
+          end
+
+          private def copy_deep_data(root)
+            pending = []
+            copies = {}.compare_by_identity
+            copy = lambda do |value|
+              value = value.to_h if value.is_a?(OpenAI::Internal::Type::BaseModel)
+              next value unless value.is_a?(Array) || value.is_a?(Hash)
+
+              copies[value] ||= begin
+                target = value.is_a?(Array) ? [] : {}
+                pending << [value, target]
+                target
+              end
+            end
+
+            result = copy.call(root)
+            until pending.empty?
+              source, target = pending.pop
+              if source.is_a?(Array)
+                source.each { target << copy.call(_1) }
+              else
+                source.each { |key, child| target[key] = copy.call(child) }
+              end
+            end
+
+            result
           end
 
           private def diagnostic_secret(secrets, key)

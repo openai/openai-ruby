@@ -19,6 +19,23 @@ class OpenAI::Test::RealtimeDiagnosticRenderingTest < Minitest::Test
     def closed? = false
   end
 
+  def test_deep_known_event_preserves_explicit_data_and_bounds_diagnostics
+    raw = +"{\"type\":\"session.created\",\"event_id\":\"e\",\"session\":{\"type\":\"realtime\",\"id\":\"s\","
+    raw << "\"model\":\"gpt-realtime\",\"tools\":[{\"type\":\"function\",\"name\":\"f\",\"parameters\":"
+    raw << ("{\"next\":[" * 6_000) << "\"deep-marker\"" << ("]}" * 6_000) << "}]}}"
+    event = connect(:realtime, FakeTransport.new(FakeSocket.new(raw)), &:receive)
+
+    assert_equal(:"session.created", event.type)
+    [event.inspect, event.to_s].each do |text|
+      assert_includes(text, "[DEPTH OMITTED]")
+      refute_includes(text, "deep-marker")
+    end
+
+    data = event.deep_to_h.dig(:session, :tools, 0, :parameters)
+    6_000.times { data = data.fetch(:next).first }
+    assert_equal("deep-marker", data)
+  end
+
   def test_unknown_event_rendering_omits_remote_values_but_preserves_explicit_access
     data = {type: "future.synthetic_type_marker", nested: {transcript: "synthetic_payload_marker"}}
     [:realtime, :transcription, :sideband, :translation].each do |kind|
