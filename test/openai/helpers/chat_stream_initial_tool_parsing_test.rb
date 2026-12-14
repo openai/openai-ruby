@@ -59,6 +59,84 @@ class OpenAI::Test::ChatStreamInitialToolParsingTest < Minitest::Test
     assert_nil(incomplete.fetch(:done).parsed)
   end
 
+  def test_fragmented_json_is_parsed_only_when_complete
+    value = ("abc}\"\\[{" * 300) + "end"
+    json = JSON.generate({x: value})
+    fragments = json.chars.each_slice(7).map(&:join)
+    choices = [tool_choice(arguments: fragments.shift)]
+    fragments.each do |fragment|
+      choices << choice(delta: {tool_calls: [{index: 0, function: {arguments: fragment}}]})
+    end
+
+    choices << finish_choice
+    parse = JSON.method(:parse)
+    sizes = []
+    observe = lambda do |source, *args, **kwargs|
+      sizes << source.bytesize if source.start_with?("{\"x\":")
+      parse.call(source, *args, **kwargs)
+    end
+
+    result = JSON.stub(:parse, observe) { stream_result(choices, hash_tool) }
+    assert_equal({x: value}, result.fetch(:last_delta).parsed)
+    assert_nil(result.fetch(:delta).parsed)
+    assert_equal({x: value}, result.fetch(:done).parsed)
+    assert_equal({x: value}, result.fetch(:final).function.parsed)
+    assert_operator(sizes.sum, :<=, json.bytesize * 4)
+
+    WebMock.reset!
+    stub_request(:post, "http://localhost/chat/completions")
+      .to_return(status: 200, headers: {"Content-Type" => "text/event-stream"}, body: sse(choices))
+    stream = @client.chat.completions.stream(
+      messages: [{content: "Synthetic", role: :user}],
+      model: "gpt-4o-mini",
+      tools: [hash_tool]
+    )
+    final = stream.get_final_completion.choices.first.message.tool_calls.first.function
+    assert_equal(json, final.arguments)
+    assert_equal({x: value}, final.parsed)
+  end
+
+  def test_delta_and_final_consumers_do_not_copy_each_prefix
+    choices = [role_choice] + Array.new(300) { choice(delta: {content: "x" * 128}) }
+    choices << choice(delta: {}, finish_reason: "stop")
+    [:text, :get_output_text].each do |method|
+      stream = text_stream(choices)
+      bytes = 0
+      trace = TracePoint.new(:c_return) do |event|
+        next unless event.defined_class == String && event.method_id == :+
+        next unless event.path.end_with?("/chat_completion_stream.rb")
+
+        bytes += event.return_value.bytesize
+      end
+
+      text = trace.enable(target_thread: Thread.current) do
+        method == :text ? stream.text.to_a.join : stream.get_output_text
+      end
+
+      assert_equal("x" * 38_400, text)
+      assert_operator(bytes, :<, text.bytesize * 4)
+    end
+  end
+
+  def test_observing_the_current_snapshot_protects_previously_returned_strings
+    choices = %w[a b c d].map { choice(delta: {content: _1}) }
+    stream = text_stream(choices)
+    prefixes = stream.text.map { stream.current_completion_snapshot.choices.first.message.content }
+    assert_equal(%w[a ab abc abcd], prefixes)
+    stream = text_stream(choices)
+    stream.text
+    deltas = stream.to_a.select { _1.type == :"content.delta" }
+    assert_equal(%w[a ab abc abcd], deltas.map(&:snapshot))
+    assert_equal(%w[a b c d], deltas.map(&:delta))
+  end
+
+  private def text_stream(choices)
+    WebMock.reset!
+    stub_request(:post, "http://localhost/chat/completions")
+      .to_return(status: 200, headers: {"Content-Type" => "text/event-stream"}, body: sse(choices))
+    @client.chat.completions.stream(messages: [{content: "Synthetic", role: :user}], model: "gpt-4o-mini")
+  end
+
   private
 
   def stream_result(choices, tool)
@@ -78,6 +156,7 @@ class OpenAI::Test::ChatStreamInitialToolParsingTest < Minitest::Test
     events = stream.to_a
 
     {
+      last_delta: events.reverse.find { |event| event.type == :"tool_calls.function.arguments.delta" },
       delta: events.find { |event| event.type == :"tool_calls.function.arguments.delta" },
       done: events.find { |event| event.type == :"tool_calls.function.arguments.done" },
       final: stream.get_final_completion.choices.first.message.tool_calls.first
