@@ -16,6 +16,14 @@ module OpenAI
     sig { returns(T.nilable(String)) }
     attr_reader :filename
 
+    sig { returns(String) }
+    def inspect
+    end
+
+    sig { returns(String) }
+    def to_s
+    end
+
     # @api private
     sig do
       params(content: T.any(Pathname, StringIO, IO, String)).returns(

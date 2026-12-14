@@ -26,6 +26,20 @@ module OpenAI
           "OpenAI::Models::Realtime::ClientSecretCreateResponse" => {value: true}.freeze,
           "OpenAI::Models::Realtime::RealtimeTranslationClientSecretCreateResponse" => {value: true}.freeze,
           "OpenAI::Models::Beta::ChatKit::ChatSession" => {client_secret: true}.freeze,
+          # Raw upload strings can appear before coercion to FilePart or IO.
+          "OpenAI::Models::FileCreateParams" => {file: true}.freeze,
+          "OpenAI::Models::Containers::FileCreateParams" => {file: true}.freeze,
+          "OpenAI::Models::ContentProvenanceCheckCreateParams" => {file: true}.freeze,
+          "OpenAI::Models::Uploads::PartCreateParams" => {data: true}.freeze,
+          "OpenAI::Models::ImageCreateVariationParams" => {image: true}.freeze,
+          "OpenAI::Models::ImageEditParams" => {image: true, markup: true, mask: true}.freeze,
+          "OpenAI::Models::Audio::TranscriptionCreateParams" => {file: true}.freeze,
+          "OpenAI::Models::Audio::TranslationCreateParams" => {file: true}.freeze,
+          "OpenAI::Models::Audio::VoiceConsentCreateParams" => {recording: true}.freeze,
+          "OpenAI::Models::Audio::VoiceCreateParams" => {body: {audio_sample: true}.freeze}.freeze,
+          "OpenAI::Models::Audio::VoiceCreateParams::Body::AudioSample" => {audio_sample: true}.freeze,
+          "OpenAI::Models::SkillCreateParams" => {files: true}.freeze,
+          "OpenAI::Models::Skills::VersionCreateParams" => {files: true}.freeze,
           "OpenAI::Models::Responses::ContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS,
           "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
@@ -470,6 +484,9 @@ module OpenAI
                 else
                   x.map(&rec)
                 end
+
+              in Pathname | IO | StringIO
+                redact_signing_secrets ? "[FILE OMITTED]" : x
               else
                 x
               end

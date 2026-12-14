@@ -63,6 +63,12 @@ module OpenAI
     # @return [String, nil]
     attr_reader :filename
 
+    # @return [String]
+    def inspect = "#<#{self.class} [FILE OMITTED]>"
+
+    # @return [String]
+    def to_s = inspect
+
     # Return a copy with different content while preserving multipart behavior.
     #
     # @api private
