@@ -261,7 +261,8 @@ module OpenAI
       private def validate_tls_policy!(connection)
         reject_debug_output!(connection)
 
-        if connection.verify_mode == OpenSSL::SSL::VERIFY_NONE
+        mode = connection.verify_mode
+        unless mode.nil? || (mode.is_a?(Integer) && mode.anybits?(OpenSSL::SSL::VERIFY_PEER))
           raise ArgumentError, "X.509 transport requires server peer verification"
         end
 
