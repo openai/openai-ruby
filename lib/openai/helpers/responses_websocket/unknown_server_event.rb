@@ -33,7 +33,7 @@ module OpenAI
 
       # Keep routine diagnostics payload-free. Callers that explicitly need the
       # unknown JSON can use {#data} or {#to_h}.
-      def inspect = "#<#{self.class} type=#{@type.inspect}>"
+      def inspect = "#<#{self.class}>"
 
       alias to_s inspect
 
