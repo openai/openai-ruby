@@ -12,7 +12,16 @@ on:
 permissions: {}
 
 jobs:
+  verify-main:
+    if: github.repository == 'openai/openai-ruby'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # Actions expression equality ignores case. Check the exact ref before entering any environment.
+      - run: test "$GITHUB_REF" = refs/heads/main
+
   live-smoke:
+    needs: verify-main
     name: live Ruby library smoke
     if: >-
       github.ref == 'refs/heads/main' &&
