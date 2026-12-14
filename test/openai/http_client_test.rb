@@ -1080,6 +1080,42 @@ class HTTPClientTest < Minitest::Test
     assert_instance_of(Timeout::Error, error.cause)
   end
 
+  def test_origin_churn_closes_idle_pools_without_interrupting_active_leases
+    client_class = Class.new(OpenAI::NetHTTPClient) do
+      private def connect(url:)
+        raise IOError, "synthetic setup failure" if url.host == "failed.example"
+        StubNetHTTP.new(use_ssl: true)
+      end
+
+      def hold(url, &block) = with_pool(url, deadline: nil, &block)
+      def pool_count = @pools.size
+    end
+
+    client = client_class.new(size: 1)
+    active = URI("https://active.example")
+    client.hold(active) do |connection|
+      connection.start
+      oldest = checkout_connection(client, URI("https://oldest.example"))
+      recent = nil
+      48.times do |index|
+        recent = checkout_connection(client, URI("https://origin#{index}.example"))
+        assert_raises(IOError) { client.hold(URI("https://failed.example:#{5000 + index}")) { flunk } }
+      end
+
+      assert_predicate(oldest, :finished?)
+      refute_predicate(connection, :finished?)
+      assert_same(recent, checkout_connection(client, URI("https://origin47.example")))
+      assert_operator(client.pool_count, :<=, 17)
+    end
+
+    assert_operator(client.pool_count, :<=, 16)
+    client.close
+    assert_equal(0, client.pool_count)
+    refute_nil(checkout_connection(client, active))
+  ensure
+    client&.close
+  end
+
   def test_net_http_client_close_retires_connections_and_remains_reusable
     connections = []
     client_class = Class.new(OpenAI::NetHTTPClient) do

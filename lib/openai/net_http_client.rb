@@ -17,6 +17,10 @@ module OpenAI
     # https://github.com/golang/go/blob/c8eced8580028328fde7c03cbfcb720ce15b2358/src/net/http/transport.go#L49
     KEEP_ALIVE_TIMEOUT = 30
 
+    # Bound idle origin retention without limiting concurrent destinations.
+    MAX_IDLE_ORIGINS = 16
+    private_constant :MAX_IDLE_ORIGINS
+
     DEFAULT_MAX_CONNECTIONS = [Etc.nprocessors, 99].max
 
     NETWORK_ERRORS = [
@@ -138,9 +142,13 @@ module OpenAI
     # @yieldparam [Net::HTTP]
     private def with_pool(url, deadline:, &blk)
       origin = OpenAI::Internal::Util.uri_origin(url)
-      pool = @mutex.synchronize do
-        @pools[origin] ||= ConnectionPool.new(size: @size) do
-          PooledConnection.new
+      pool = nil
+      ::Thread.handle_interrupt(Object => :never) do
+        @mutex.synchronize do
+          pool = @pools[origin] ||= ConnectionPool.new(size: @size) { PooledConnection.new }
+          # Count waiters too, so eviction cannot race a pending checkout.
+          @pool_users[pool] += 1
+          @idle_origins.delete(origin)
         end
       end
 
@@ -175,6 +183,23 @@ module OpenAI
       rescue ConnectionPool::TimeoutError
         retry unless checked_out
         raise
+      end
+
+    ensure
+      if pool
+        retired = @mutex.synchronize do
+          @pool_users[pool] -= 1
+          next unless @pool_users[pool].zero?
+
+          @pool_users.delete(pool)
+          # close may have replaced it
+          next unless @pools[origin].equal?(pool)
+
+          @idle_origins[origin] = true
+          @pools.delete(@idle_origins.shift.first) if @idle_origins.size > MAX_IDLE_ORIGINS
+        end
+        # User-configured connections may block on finish. Never hold @mutex here.
+        retired&.shutdown { |slot| close_connection(slot.connection) }
       end
     end
 
@@ -221,6 +246,7 @@ module OpenAI
     # @return [void]
     def close
       pools = @mutex.synchronize do
+        @idle_origins.clear
         current_pools = @pools
         @pools = {}
         current_pools
@@ -363,6 +389,8 @@ module OpenAI
       @size = size
       @cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
       @connection_configurator = connection_configurator
+      @pool_users = Hash.new(0).compare_by_identity
+      @idle_origins = {}
       @pools = {}
     end
 
