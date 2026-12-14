@@ -650,6 +650,7 @@ class OpenAI::Test::X509TransportTest < Minitest::Test
     callback_results = []
     configured_client = OpenAI::NetHTTPClient.new(size: 1) do |connection|
       Harness.configure_http_connect_proxy(connection, proxy.uri)
+      connection.verify_mode = OpenSSL::SSL::VERIFY_PEER | OpenSSL::SSL::VERIFY_CLIENT_ONCE
       connection.cert_store = pki.trust_store
       connection.cert = identity.certificate
       connection.extra_chain_cert = [pki.intermediate_certificate]
@@ -756,10 +757,12 @@ class OpenAI::Test::X509TransportTest < Minitest::Test
 
     proxy = Harness::ConnectProxy.new(authority_ports: {}, expected_connections: 0)
     configured_client = nil
-    unsafe_configurations = {
-      "peer verification" => -> (connection) { connection.verify_mode = OpenSSL::SSL::VERIFY_NONE },
-      "hostname verification" => -> (connection) { connection.verify_hostname = false }
-    }
+    unsafe_configurations = [
+      ["peer verification", -> (connection) { connection.verify_mode = OpenSSL::SSL::VERIFY_NONE }],
+      ["peer verification", -> (connection) { connection.verify_mode = OpenSSL::SSL::VERIFY_CLIENT_ONCE }],
+      ["peer verification", -> (connection) { connection.verify_mode = OpenSSL::SSL::VERIFY_FAIL_IF_NO_PEER_CERT }],
+      ["hostname verification", -> (connection) { connection.verify_hostname = false }]
+    ]
 
     unsafe_configurations.each do |verification, configure|
       configured_client = OpenAI::NetHTTPClient.new do |connection|
