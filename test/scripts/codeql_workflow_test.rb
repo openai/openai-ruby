@@ -12,7 +12,7 @@ class CodeQLWorkflowTest < Minitest::Test
   ACTIONS = %w[github/codeql-action/init github/codeql-action/analyze].freeze
 
   def test_codeql_job_names_match_required_status_checks
-    job = YAML.safe_load_file(WORKFLOW).fetch("jobs").fetch("analyze")
+    job = YAML.safe_load_file(WORKFLOW, aliases: true).fetch("jobs").fetch("analyze")
     languages = job.fetch("strategy").fetch("matrix").fetch("language")
     check_names = languages.map { job.fetch("name").sub("${{ matrix.language }}", _1) }
 
@@ -23,7 +23,7 @@ class CodeQLWorkflowTest < Minitest::Test
   end
 
   def test_python_analysis_requires_tracked_python_sources
-    steps = YAML.safe_load_file(WORKFLOW).fetch("jobs").fetch("analyze").fetch("steps")
+    steps = YAML.safe_load_file(WORKFLOW, aliases: true).fetch("jobs").fetch("analyze").fetch("steps")
     detect = steps.find { _1.fetch("name") == "Check for Python sources" }
     assert_equal("matrix.language == 'python'", detect.fetch("if"))
     %w[Initialize Perform Reject].each do |prefix|
@@ -80,7 +80,7 @@ class CodeQLWorkflowTest < Minitest::Test
   end
 
   def test_codeql_covers_all_maintained_languages_on_pull_requests_and_merge_groups
-    workflow = YAML.safe_load_file(WORKFLOW)
+    workflow = YAML.safe_load_file(WORKFLOW, aliases: true)
     analyze = workflow.fetch("jobs").fetch("analyze")
 
     assert_equal("CodeQL (${{ matrix.language }})", analyze.fetch("name"))
@@ -96,17 +96,39 @@ class CodeQLWorkflowTest < Minitest::Test
   end
 
   def test_codeql_preserves_published_security_results
-    workflow = YAML.safe_load_file(WORKFLOW)
+    workflow = YAML.safe_load_file(WORKFLOW, aliases: true)
     analyze = workflow.fetch("jobs").fetch("analyze")
     step = analyze.fetch("steps").find { _1.fetch("name") == "Perform CodeQL analysis" }
 
-    assert_equal("write", analyze.fetch("permissions").fetch("security-events"))
+    assert_empty(workflow.fetch("permissions"))
+    assert_equal(%w[merge_group pull_request push], workflow.fetch(true).keys.sort)
+    assert_equal("github.event_name == 'pull_request' || github.event_name == 'merge_group'", analyze.fetch("if"))
+    assert_equal({"actions" => "read", "contents" => "read"}, analyze.fetch("permissions"))
+    publish = workflow.dig("jobs", "publish")
+    assert_equal("verify-push", publish.fetch("needs"))
+    assert_equal("github.event_name == 'push' && needs.verify-push.result == 'success'", publish.fetch("if"))
+    assert_equal("write", publish.fetch("permissions").fetch("security-events"))
+    assert_equal(analyze.fetch("steps"), publish.fetch("steps"))
+    assert_equal(analyze.fetch("strategy"), publish.fetch("strategy"))
+    assert_equal("${{ github.event_name == 'push' && 'always' || 'never' }}", step.dig("with", "upload"))
+    assert_equal("${{ github.event_name == 'push' }}", step.dig("with", "upload-database"))
+
     assert_equal("analyze", step.fetch("id"))
     assert_equal(
       "${{ runner.temp }}/codeql-results/${{ matrix.language }}",
       step.fetch("with").fetch("output")
     )
-    refute_equal("never", step.fetch("with")["upload"])
+  end
+
+  def test_only_exact_maintained_branches_can_reach_publication
+    job = YAML.safe_load_file(WORKFLOW, aliases: true).dig("jobs", "verify-push")
+    assert_empty(job.fetch("permissions"))
+    assert_equal("github.event_name == 'push'", job.fetch("if"))
+    guard = job.fetch("steps").fetch(0).fetch("run")
+    %w[heads/main heads/next heads/Main heads/NEXT heads/feature/main tags/main pull/12/merge].each do |ref|
+      _, _, status = Open3.capture3({"GITHUB_REF" => "refs/#{ref}"}, "bash", "-c", guard)
+      assert_equal(%w[heads/main heads/next].include?(ref), status.success?, ref)
+    end
   end
 
   def test_findings_gate_accepts_clean_sarif
@@ -176,7 +198,7 @@ class CodeQLWorkflowTest < Minitest::Test
   private
 
   def run_findings_gate(files)
-    workflow = YAML.safe_load_file(WORKFLOW)
+    workflow = YAML.safe_load_file(WORKFLOW, aliases: true)
     step = workflow.fetch("jobs").fetch("analyze").fetch("steps").find do
       _1.fetch("name") == "Reject CodeQL findings"
     end
