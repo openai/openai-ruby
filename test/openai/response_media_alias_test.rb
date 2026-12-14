@@ -345,6 +345,21 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     end
   end
 
+  def test_video_replay_validates_large_pcm_and_rejects_misplaced_padding
+    read = {type: :video_read_call_output, id: "vro_1", call_id: "r", execution: :server, status: :completed}
+    replay = lambda do |data|
+      audio = {start_seconds: 0, audio_url: "data:audio/pcm;base64,#{data}"}
+      OpenAI::Responses::ResponseVideoReadCallOutput.new(**read, output: {audio: audio}).to_input_item
+    end
+
+    pcm = "A" * 4_000_000
+    assert_equal("data:audio/pcm;base64,#{pcm}", replay.call(pcm).output.audio.audio_url)
+    assert_equal("r", replay.call("A\nA\u00a0A=").call_id)
+    ["", "A=AA", "AA=A", "A===", "====", "AA==", "AAA", "AA?=", pcm + "A=AA"].each do |data|
+      assert_raises(ArgumentError) { replay.call(data) }
+    end
+  end
+
   def test_video_replay_limits_each_frame_before_base64_encoding
     read = {type: :video_read_call_output, id: "vro_1", call_id: "r", execution: :server, status: :completed}
     # One padding character gives exactly 50 MiB. A data character adds one byte.

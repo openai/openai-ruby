@@ -205,10 +205,15 @@ module OpenAI
         mime = header[/\A[[:space:]]*data:([^;,]+)(?:;[^;,=]+=[^;,]*)*;(?i:base64)(?:;[^;,=]+=[^;,]*)*\z/, 1]
         return false unless formats.include?(mime)
 
-        data = data.gsub(/[[:space:]]+/, "")
-        return false unless (data.bytesize % 4).zero? && data.match?(%r{\A[A-Za-z0-9+/]+={0,2}\z})
-        # Measure frames and PCM16 samples without decoding their payloads.
+        # Count non-alphabet bytes instead of building a regexp backtracking
+        # stack proportional to the entire encoded frame or audio payload.
+        data = data.ascii_only? ? data.delete(" \t\r\n\f\v") : data.gsub(/[[:space:]]/, "")
+        return false if data.empty? || !(data.bytesize % 4).zero?
+
         padding = data.end_with?("==") ? 2 : (data.end_with?("=") ? 1 : 0)
+        return false unless data.count("^A-Za-z0-9+/") == padding
+
+        # Measure frames and PCM16 samples without decoding their payloads.
         decoded_bytes = (data.bytesize / 4 * 3) - padding
         return decoded_bytes <= MAX_FRAME_BYTES if mime.start_with?("image/")
 
