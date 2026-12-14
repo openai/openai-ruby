@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/ruby-syntax-tree/syntax_tree-rbs.git
   revision: 247832988a850b8df050cf207f652872fda49973
-  branch: main
+  ref: 247832988a850b8df050cf207f652872fda49973
   specs:
     syntax_tree-rbs (1.0.0)
       prettier_print
