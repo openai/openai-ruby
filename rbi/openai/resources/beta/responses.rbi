@@ -200,6 +200,13 @@ module OpenAI
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
+          #
+          # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          # organizations with an approved exception, retirement is scheduled for
+          # 2026-12-14. Use a supported explicit model ID available to your project. For
+          # response creation requests, choose an access_programs.cyber value compatible
+          # with the model and your approved access. See
+          # https://developers.openai.com/api/docs/guides/daybreak.
           model: nil,
           # Body param: Configuration for running moderation on the input and output of this
           # response.
@@ -537,6 +544,13 @@ module OpenAI
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
+          #
+          # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          # organizations with an approved exception, retirement is scheduled for
+          # 2026-12-14. Use a supported explicit model ID available to your project. For
+          # response creation requests, choose an access_programs.cyber value compatible
+          # with the model and your approved access. See
+          # https://developers.openai.com/api/docs/guides/daybreak.
           model: nil,
           # Body param: Configuration for running moderation on the input and output of this
           # response.
@@ -887,6 +901,13 @@ module OpenAI
           # characteristics, and price points. Refer to the
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
+          #
+          # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+          # organizations with an approved exception, retirement is scheduled for
+          # 2026-12-14. Use a supported explicit model ID available to your project. For
+          # response creation requests, choose an access_programs.cyber value compatible
+          # with the model and your approved access. See
+          # https://developers.openai.com/api/docs/guides/daybreak.
           model:,
           # Body param: Request level image options.
           image: nil,
