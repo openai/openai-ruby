@@ -3,6 +3,18 @@
 require_relative "../test_helper"
 
 class OpenAI::Test::RealtimeErrorsTest < Minitest::Test
+  def test_connection_errors_remove_inherited_credentials_with_or_without_query
+    ["", "?model=safe", "?model=safe;Call%5FId=private&token=private"].each do |query|
+      original = URI("wss://private-user:private-password@example.com/v1/realtime#{query}#private")
+      before = original.to_s
+      error = OpenAI::Errors::RealtimeConnectionError.new(url: original)
+      refute_same(original, error.url)
+      refute_includes(error.url.to_s, "private")
+      assert_includes(error.url.to_s, "model=safe") if query.include?("model")
+      assert_equal(before, original.to_s)
+    end
+  end
+
   def test_connection_errors_preserve_ordinary_url_identity
     urls = [
       URI("wss://example.com/v1/realtime"),
@@ -49,7 +61,7 @@ class OpenAI::Test::RealtimeErrorsTest < Minitest::Test
   end
 
   def test_connection_errors_drop_malformed_queries_without_mutating_the_url
-    url = URI("wss://example.com/v1/realtime?call_id=rtc_sensitive")
+    url = URI("wss://private:pass@example.com/v1/realtime?call_id=rtc_sensitive")
     error = nil
 
     url.stub(:query, "call_id=rtc_sensitive&bad%ZZ=value") do

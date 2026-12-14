@@ -182,6 +182,10 @@ module OpenAI
         def enabled?(configured_level, event_level)
         end
 
+        sig { params(url: URI::Generic, realtime: T::Boolean).returns(URI::Generic) }
+        def sanitized_uri(url, realtime: false)
+        end
+
         sig { params(url: URI::Generic).returns(String) }
         def safe_path(url)
         end

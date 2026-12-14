@@ -81,6 +81,10 @@ module OpenAI
       def self.validate_logger!: (OpenAI::_Logger? logger) -> void
       def self.default_logger: -> OpenAI::_Logger
       def self.enabled?: (Symbol configured_level, Symbol event_level) -> bool
+      def self.sanitized_uri: (
+        URI::Generic url,
+        ?realtime: bool
+      ) -> URI::Generic
       def self.safe_path: (URI::Generic url) -> String
       def self.safe_url: (URI::Generic url) -> String
       def self.safe_field: (top? value) -> String
