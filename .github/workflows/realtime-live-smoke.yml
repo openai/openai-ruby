@@ -19,7 +19,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-main:
+    if: github.repository == 'openai/openai-ruby'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # Actions expression equality ignores case. Check the exact ref before entering any environment.
+      - run: test "$GITHUB_REF" = refs/heads/main
+
   realtime-live-smoke:
+    needs: verify-main
     if: >-
       github.ref == 'refs/heads/main' &&
       github.repository == 'openai/openai-ruby'

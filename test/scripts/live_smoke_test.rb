@@ -248,7 +248,7 @@ class LiveSmokeTest < Minitest::Test
     assert_equal(["include_x509"], inputs.keys)
     assert_equal(false, inputs.fetch("include_x509").fetch("default"))
     assert_equal({}, workflow.fetch("permissions"))
-    assert_equal(%w[live-smoke x509-live-smoke], jobs.keys)
+    assert_equal(%w[verify-main live-smoke x509-live-smoke], jobs.keys)
     assert_equal("ci", api_job.fetch("environment"))
     assert_equal("x509-live-smoke", x509_job.fetch("environment"))
     assert_equal("live-smoke", x509_job.fetch("needs"))
