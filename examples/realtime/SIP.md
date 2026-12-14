@@ -126,6 +126,48 @@ instances, or losing the process destroys/bypasses these claims. Abrupt process
 termination can interrupt accept or cleanup. Do not automatically restart and
 replay this sample as an unattended production worker.
 
+When embedding the worker across processes, pass a shared `claim_delivery:`
+callable to `SIPWebhook.new`. It runs after authentication and signature checks
+and receives the configured tenant, signed event ID and signed call ID. It
+must atomically claim **both** identifiers, returning `true` only after commit
+and `false` on a duplicate. Raise on uncertainty. The worker stops before call
+control if a claim raises or returns an unexpected value.
+
+With shared claims, only the store retains the event and call identifiers.
+The worker exposes local progress through `state(call_id)` while handling
+a call and clears it on return or exception. Record outcomes for recovery
+in your application. A duplicate cannot clear another active attempt.
+
+For example, a PostgreSQL store can enforce both uniqueness rules in one insert.
+
+```sql
+CREATE TABLE sip_claims (
+  tenant text NOT NULL,
+  event_id text NOT NULL,
+  call_id text NOT NULL,
+  claimed_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (tenant, event_id),
+  UNIQUE (tenant, call_id)
+);
+```
+
+Use an application-owned connection pool with autocommit and a bounded timeout.
+Do not run this insert inside an enclosing transaction that can roll back
+after the call starts.
+
+```ruby
+claim_delivery = lambda do |tenant:, event_id:, call_id:|
+  pool.with do |connection|
+    sql = "INSERT INTO sip_claims (tenant, event_id, call_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"
+    connection.exec_params(sql, [tenant, event_id, call_id]).cmd_tuples == 1
+  end
+end
+```
+
+The standalone stdin demo still uses local claims. Shared claims prevent a
+second attempt across workers. A crash after commit may leave work unstarted.
+Keep ambiguous claims for reconciliation, including after an uncertain accept.
+
 A production integration needs a durable inbox and queue, atomic tenant-scoped
 event/call claims, retained outcomes, crash recovery, and an owner-approved
 reconciliation policy for uncertain accept/cleanup outcomes. Retention must

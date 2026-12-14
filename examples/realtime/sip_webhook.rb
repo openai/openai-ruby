@@ -23,6 +23,7 @@ module OpenAI
           model:,
           accepting: true,
           call_seconds: 60,
+          claim_delivery: nil,
           transport: nil
         )
           [tenant, application_token, webhook_secret, model].each do |value|
@@ -35,6 +36,11 @@ module OpenAI
 
           raise ArgumentError, "Boolean admission policy required" unless [true, false].include?(accepting)
 
+          unless claim_delivery.nil? || claim_delivery.respond_to?(:call)
+            raise ArgumentError, "Expected a callable shared claim operation"
+          end
+
+          @claim_delivery = claim_delivery
           @client = client
           @tenant = tenant.dup.freeze
           @application_token = application_token.dup.freeze
@@ -67,9 +73,12 @@ module OpenAI
           # No envelope field or SIP header can choose credentials, tenant, or call ID.
           call_id = data.call_id
           return :duplicate unless claim(event.id, call_id)
-          return reject(call_id) unless @accepting
 
-          answer(call_id)
+          begin
+            @accepting ? answer(call_id) : reject(call_id)
+          ensure
+            @mutex.synchronize { @calls.delete(call_id) } if @claim_delivery
+          end
         end
 
         # Local diagnostic state only; contains no durable ownership guarantee.
@@ -87,6 +96,16 @@ module OpenAI
         end
 
         private def claim(event_id, call_id)
+          if @claim_delivery
+            # Reserve both verified identifiers in one durable transaction.
+            # Ambiguous writes must never fall back to a process-local claim.
+            result = @claim_delivery.call(tenant: @tenant, event_id: event_id.dup.freeze, call_id: call_id.dup.freeze)
+            return false if result.equal?(false)
+            raise "Unconfirmed SIP claim" unless result.equal?(true)
+
+            return true
+          end
+
           @mutex.synchronize do
             return false if @events.key?(event_id) || @calls.key?(call_id)
 

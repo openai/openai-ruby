@@ -99,6 +99,64 @@ class OpenAI::Test::SIPWebhookExampleTest < Minitest::Test
     assert_mock(http)
   end
 
+  def test_shared_claim_prevents_replay_across_workers_after_uncertain_accept
+    claims = []
+    reserve = lambda do |tenant:, event_id:, call_id:|
+      assert_equal("fake-tenant", tenant)
+      assert_predicate(event_id, :frozen?)
+      assert_predicate(call_id, :frozen?)
+      next false if claims.any? { |event, call| event == event_id || call == call_id }
+      claims << [event_id, call_id]
+      true
+    end
+
+    http = http_mock
+    expect_http(http, :accept, status: 500)
+    first = worker(http: http, claim_delivery: reserve)
+    assert_raises(OpenAI::Errors::InvalidWebhookSignatureError) { first.handle(envelope(secret: "invalid")) }
+    assert_empty(claims)
+    assert_raises(OpenAI::Errors::InternalServerError) { first.handle(envelope) }
+    assert_nil(first.state(CALL_ID))
+    assert_equal(:duplicate, first.handle(envelope))
+    assert_equal([["evt_fake", CALL_ID]], claims)
+    second = worker(http: http, claim_delivery: reserve)
+    assert_equal(:duplicate, second.handle(envelope(event_id: "evt_new")))
+    assert_equal(:duplicate, second.handle(envelope(call_id: "rtc_other")))
+    assert_nil(second.state(CALL_ID))
+    assert_mock(http)
+  end
+
+  def test_shared_claim_only_tracks_active_calls_and_leaves_no_local_claims
+    http = http_mock
+    reservations = [true, false, true]
+    instance = worker(http: http, accepting: false, claim_delivery: -> (**) { reservations.shift })
+    expect_http(http, :reject) do
+      assert_equal(:reject_unknown, instance.state(CALL_ID))
+      assert_equal(:duplicate, instance.handle(envelope))
+      assert_equal(:reject_unknown, instance.state(CALL_ID))
+    end
+
+    assert_equal(:rejected, instance.handle(envelope))
+    assert_nil(instance.state(CALL_ID))
+    # The shared store alone determines when a reservation expires.
+    expect_http(http, :reject)
+    assert_equal(:rejected, instance.handle(envelope))
+    assert_nil(instance.state(CALL_ID))
+    assert_mock(http)
+  end
+
+  def test_ambiguous_shared_claim_never_falls_back_to_local_admission
+    http = http_mock
+    [-> (**) { nil }, -> (**) { "ok" }, -> (**) { raise "unavailable" }].each do |reserve|
+      instance = worker(http: http, claim_delivery: reserve)
+      assert_raises(RuntimeError) { instance.handle(envelope) }
+      assert_nil(instance.state(CALL_ID))
+    end
+
+    assert_raises(ArgumentError) { worker(http: http, claim_delivery: false) }
+    assert_mock(http)
+  end
+
   def test_duplicate_during_accept_cannot_start_another_lifecycle
     entered = Queue.new
     release = Queue.new
