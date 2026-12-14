@@ -14,7 +14,16 @@ on:
 permissions: {}
 
 jobs:
+  verify-main:
+    if: github.repository == 'openai/openai-ruby'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # Actions expression equality ignores case. Check the exact ref before entering any environment.
+      - run: test "$GITHUB_REF" = refs/heads/main
+
   release:
+    needs: verify-main
     name: release
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -47,9 +56,10 @@ jobs:
 
   publish:
     name: publish
-    needs: release
+    needs: [verify-main, release]
     if: >-
       !cancelled() &&
+      needs.verify-main.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       github.repository == 'openai/openai-ruby' &&
       (needs.release.outputs.releases_created == 'true' ||

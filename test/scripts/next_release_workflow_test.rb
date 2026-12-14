@@ -13,11 +13,29 @@ class NextReleaseWorkflowTest < Minitest::Test
       "github.repository == 'openai/openai-ruby' && " \
       "github.event.inputs.retry_publish != 'true'",
     "publish" => "!cancelled() && " \
+      "needs.verify-main.result == 'success' && " \
       "github.ref == 'refs/heads/main' && " \
       "github.repository == 'openai/openai-ruby' && " \
       "(needs.release.outputs.releases_created == 'true' || " \
       "github.event.inputs.retry_publish == 'true')"
   }.freeze
+
+  def test_release_and_direct_publish_retry_both_require_an_exact_ref
+    jobs = release_workflow.fetch("jobs")
+    check = jobs.fetch("verify-main")
+    assert_empty(check.fetch("permissions"))
+    refute(check.key?("environment"))
+    assert_equal([{"run" => "test \"$GITHUB_REF\" = refs/heads/main"}], check.fetch("steps"))
+    assert_equal("verify-main", jobs.fetch("release").fetch("needs"))
+    publish = jobs.fetch("publish")
+    assert_equal(%w[verify-main release], publish.fetch("needs"))
+    refute(publish.fetch("steps").first.fetch("with").key?("ref"))
+
+    %w[heads/main heads/Main heads/MAIN heads/main/sub tags/main].each do |ref|
+      success = system({"GITHUB_REF" => "refs/#{ref}"}, "bash", "-ec", check.fetch("steps").first.fetch("run"))
+      assert_equal(ref == "heads/main", success, ref)
+    end
+  end
 
   def test_release_jobs_retain_the_canonical_gates
     assert_equal(RELEASE_CONDITIONS, release_conditions(release_workflow))
