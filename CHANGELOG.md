@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.12.1](https://github.com/openai/openai-ruby/compare/v1.12.0...v1.12.1) (2026-12-14)
+
+
+### Chores
+
+* **api:** use native constants for additional fixed schema values ([#1213](https://github.com/openai/openai-ruby/issues/1213)) ([94b2cb1](https://github.com/openai/openai-ruby/commit/94b2cb1e05d925ced1d3cae12b87e3292858a558))
+
+
+### Documentation
+
+* explain how to replace two deprecated Responses aliases ([#1215](https://github.com/openai/openai-ruby/issues/1215)) ([d608ed4](https://github.com/openai/openai-ruby/commit/d608ed4ec00541359f2d4f058da786c7e4023823))
+
 ## [1.12.0](https://github.com/openai/openai-ruby/compare/v1.11.0...v1.12.0) (2026-12-14)
 
 
