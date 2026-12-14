@@ -31,6 +31,7 @@ module OpenAI
           ?assistant_silence_ms: Integer | Float,
           ?backchannel_max_duration_ms: Integer | Float,
           ?backchannel_isolation_ms: Integer | Float,
+          ?max_deduplication_bytes: Integer?,
           ?additional_acknowledgments: Array[String]
         ) -> void
 

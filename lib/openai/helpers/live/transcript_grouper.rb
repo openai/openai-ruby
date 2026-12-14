@@ -29,6 +29,8 @@ module OpenAI
 
       # Timing values are milliseconds, between 0 and 2147483647.
       # Set backchannel_max_duration_ms to zero to disable suppression.
+      # max_deduplication_bytes limits the total ID bytes kept for duplicate
+      # suppression. By default all nonempty transcript IDs survive until close.
       # Callbacks are serialized outside the state lock and may reenter push/close.
       # They run on the caller or the owned timer thread; exceptions propagate.
       def initialize(
@@ -38,6 +40,7 @@ module OpenAI
         assistant_silence_ms: 2000,
         backchannel_max_duration_ms: 1000,
         backchannel_isolation_ms: 2000,
+        max_deduplication_bytes: nil,
         additional_acknowledgments: []
       )
         timings = [min_turn_separation_ms, assistant_silence_ms, backchannel_max_duration_ms, backchannel_isolation_ms]
@@ -56,6 +59,13 @@ module OpenAI
           raise ArgumentError, "Transcript callbacks must respond to call"
         end
 
+        unless max_deduplication_bytes.nil? ||
+            (max_deduplication_bytes.is_a?(Integer) && max_deduplication_bytes.positive?)
+          raise ArgumentError, "max_deduplication_bytes must be a positive Integer or nil"
+        end
+
+        @max_deduplication_bytes = max_deduplication_bytes
+        @id_bytes = 0
         options = Options.new(*timings, additional_acknowledgments)
         @grouping = Grouping.new(options, "segment_#{SecureRandom.hex(8)}")
         @on_segment_updated = on_segment_updated
@@ -91,10 +101,9 @@ module OpenAI
             end
 
             fragment = normalize(event, speaker)
-            return if @seen_ids.key?(event.event_id)
+            return if fragment.text.empty? || @seen_ids.key?(event.event_id)
 
-            @seen_ids[event.event_id.dup.freeze] = true
-            return if fragment.text.empty?
+            remember(event.event_id)
 
             emitted = []
             first = @pending.first
@@ -131,6 +140,22 @@ module OpenAI
 
       private
 
+      # Caller-selected FIFO history. Oversized IDs bypass the cache without
+      # displacing useful history or dropping the transcript itself.
+      def remember(id)
+        if @max_deduplication_bytes
+          return if id.bytesize > @max_deduplication_bytes
+
+          while @id_bytes + id.bytesize > @max_deduplication_bytes
+            oldest, = @seen_ids.shift
+            @id_bytes -= oldest.bytesize
+          end
+        end
+
+        @seen_ids[id.dup.freeze] = true
+        @id_bytes += id.bytesize
+      end
+
       def normalize(event, speaker)
         unless event.event_id.is_a?(String) &&
             !event.event_id.empty? &&
@@ -153,6 +178,7 @@ module OpenAI
         @wake.signal
         emitted = flush_pending + @grouping.close(source_now, reason)
         @seen_ids.clear
+        @id_bytes = 0
         emitted
       end
 
