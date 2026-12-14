@@ -23,7 +23,7 @@ case "${1:-}" in
     ;;
   preview)
     shift
-    exec bundle exec yard server --reload --quiet --bind '[::]' --port "${PORT:-8808}" "$@"
+    exec bundle exec yard server --reload --quiet --bind "${YARD_BIND:-127.0.0.1}" --port "${PORT:-8808}" "$@"
     ;;
   *)
     echo "Usage: $0 {install|build|preview}" >&2
