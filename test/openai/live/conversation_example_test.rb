@@ -16,8 +16,9 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
     super
     WebMock.enable!
     WebMock.disable_net_connect!(allow_localhost: true)
+    @token = "a" * 64
     @client = OpenAI::Client.new(api_key: "fake-example-key")
-    @app = OpenAI::Examples::Live::Conversation.new(client: @client, port: 4567)
+    @app = OpenAI::Examples::Live::Conversation.new(client: @client, token: @token, port: 4567)
   end
 
   def teardown
@@ -48,6 +49,23 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
     assert_equal(["no-store"], response.headers["cache-control"])
   end
 
+  def test_local_peers_cannot_obtain_or_bypass_launch_token
+    [nil, "", "b" * 64].each do |token|
+      assert_equal(403, Sync { @app.call(request(token: token)) }.status)
+    end
+
+    duplicate = request
+    duplicate.headers.add("authorization", "Bearer #{@token}")
+    assert_equal(403, Sync { @app.call(duplicate) }.status)
+    OpenAI::Examples::Live::Conversation::ASSETS.each_key do |path|
+      asset = Sync { @app.call(request(method: "GET", path: path, token: nil)) }
+      assert_equal(200, asset.status)
+      refute_includes(asset.read, @token)
+    end
+
+    assert_not_requested(:post, "https://api.openai.com/v1/live/sessions")
+  end
+
   def test_foreign_missing_or_duplicate_origin_and_host_cannot_create_sessions
     [nil, "null", "http://evil.example", "http://127.0.0.1:4567, http://evil.example"].each do |origin|
       assert_equal(403, Sync { @app.call(request(origin: origin)) }.status)
@@ -61,7 +79,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
   end
 
   def test_default_http_port_accepts_explicit_and_browser_normalized_headers
-    app = OpenAI::Examples::Live::Conversation.new(client: @client, port: 80)
+    app = OpenAI::Examples::Live::Conversation.new(client: @client, token: @token, port: 80)
     stub = stub_request(:post, "https://api.openai.com/v1/live/sessions")
       .to_return_json(body: {session: {id: "live_fake"}, transport: {type: "webrtc", sdp: "fake answer"}})
 
@@ -76,7 +94,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
   end
 
   def test_default_port_equivalence_does_not_allow_other_authorities_or_origins
-    app = OpenAI::Examples::Live::Conversation.new(client: @client, port: 80)
+    app = OpenAI::Examples::Live::Conversation.new(client: @client, token: @token, port: 80)
     ["localhost", "evil.example:80", "127.0.0.1:443", "127.0.0.1:4567"].each do |authority|
       assert_equal(403, Sync { app.call(request(authority: authority, origin: "http://127.0.0.1")) }.status)
     end
@@ -141,7 +159,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
   def test_local_http_server_serves_assets_and_checks_wire_authority
     port = TCPServer.open("127.0.0.1", 0) { |socket| socket.addr[1] }
     endpoint = Async::HTTP::Endpoint.parse("http://127.0.0.1:#{port}")
-    app = OpenAI::Examples::Live::Conversation.new(client: @client, port: port)
+    app = OpenAI::Examples::Live::Conversation.new(client: @client, token: @token, port: port)
     Sync do |task|
       server = task.async { Async::HTTP::Server.new(app, endpoint).run.wait }
       http = Async::HTTP::Client.new(endpoint)
@@ -149,6 +167,19 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
       assert_equal(200, response.status)
       assert_includes(response.read, "Start conversation")
       assert_includes(response.headers["content-security-policy"].join, "frame-ancestors 'none'")
+      stub_request(:post, "https://api.openai.com/v1/live/sessions")
+        .to_return_json(body: {session: {id: "live_fake"}, transport: {type: "webrtc", sdp: "fake answer"}})
+      authorized = http.post(
+        "/session",
+        {
+          "origin" => "http://127.0.0.1:#{port}",
+          "content-type" => "application/sdp",
+          "authorization" => "Bearer #{@token}"
+        },
+        ["fake offer"]
+      )
+      assert_equal(201, authorized.status)
+      authorized.finish
       denied = http.post(
         "/session",
         {"origin" => "http://evil.example", "content-type" => "application/sdp"},
@@ -165,6 +196,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
   private def request(
     authority: "127.0.0.1:4567",
     origin: "http://127.0.0.1:4567",
+    token: @token,
     method: "POST",
     content_type: "application/sdp",
     body: "fake offer",
@@ -172,6 +204,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
   )
     headers = {"content-type" => content_type}
     result = Protocol::HTTP::Request[method, path, headers, [body]]
+    result.headers["authorization"] = "Bearer #{token}" if token
     result.headers["origin"] = origin if origin
     result.authority = authority
     result

@@ -1,6 +1,6 @@
 // The browser owns media and peer negotiation. This controller only owns the
 // example's lifecycle; it does not implement WebRTC or process audio frames.
-export function createConversation({audio, status, playbackHint, controls, platform = globalThis,
+export function createConversation({token, audio, status, playbackHint, controls, platform = globalThis,
   startupMs = 30_000, closeMs = 15_000, sessionMs = 300_000}) {
   let current = null;
   const active = (run) => current === run;
@@ -119,7 +119,8 @@ export function createConversation({audio, status, playbackHint, controls, platf
       await gatherCandidates(peer, run.abort.signal);
       if (!active(run)) return;
       const response = await platform.fetch("/session", {
-        method: "POST", headers: {"Content-Type": "application/sdp"},
+        method: "POST", redirect: "error",
+        headers: {"Content-Type": "application/sdp", Authorization: `Bearer ${token}`},
         body: peer.localDescription.sdp, signal: run.abort.signal
       });
       if (!active(run)) return;

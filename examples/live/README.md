@@ -15,7 +15,11 @@ export OPENAI_API_KEY="your-key"
 bundle exec ruby examples/live/conversation.rb
 ```
 
-Open **http://127.0.0.1:4567** (use that exact host). Choose **Start conversation**,
+Open the private loopback link printed in your terminal. If stderr is redirected,
+the server writes the link to an owner-only temporary file and prints its path.
+The fragment authorizes billable sessions for this run. Keep the link private.
+The page clears the fragment and keeps the token in memory. Reopen the original
+link after refreshing the page. Choose **Start conversation**,
 allow microphone access, and wait for **Connected**. Ask for a short story, then
 interrupt to change its setting. Use the audio Play control if autoplay is blocked.
 Choose **Stop** and wait for **Session finalized** before leaving the page.
