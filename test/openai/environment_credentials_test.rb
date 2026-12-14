@@ -40,6 +40,45 @@ class OpenAI::Test::EnvironmentCredentialsTest < Minitest::Test
     super
   end
 
+  def test_create_and_rotation_hide_write_only_fields_in_diagnostics
+    [
+      [
+        Vaults::CredentialCreateParams,
+        Vaults::CredentialAuthCreateParam,
+        Vaults::McpOauthTokenEndpointAuthCreateParam
+      ],
+      [
+        Vaults::CredentialUpdateParams,
+        Vaults::CredentialAuthRotateParam,
+        Vaults::McpOauthTokenEndpointAuthRotateParam
+      ]
+    ].each do |params, auth, endpoint|
+      token = {type: :client_secret_basic, client_secret: "fake-client"}
+      refresh = {refresh_token: "fake-refresh", token_endpoint_auth: token}
+      oauth = {type: :mcp_oauth, access_token: "fake-access", refresh: refresh}
+      [
+        params.new(auth: oauth),
+        params.new(JSON.parse(JSON.generate({auth: oauth}))),
+        auth::StaticBearer.new(token: "fake-bearer"),
+        auth::EnvironmentVariable.new(secret_value: "fake-env"),
+        auth::McpOauth.new(oauth),
+        auth::McpOauth::Refresh.new(refresh),
+        endpoint::ClientSecretBasic.new(token),
+        endpoint::ClientSecretPost.new(client_secret: "fake-post")
+      ].each do |model|
+        [model.inspect, model.to_s, [model].inspect].each do |text|
+          assert_includes(text, "[REDACTED]")
+          refute_includes(text, "fake-")
+        end
+
+        assert_includes(model.deep_to_h.inspect, "fake-")
+      end
+
+      exported = params.new(auth: oauth).deep_to_h
+      assert_equal("fake-client", exported.dig(:auth, :refresh, :token_endpoint_auth, :client_secret))
+    end
+  end
+
   def test_create_with_limited_networking
     networking = {type: "limited", allowed_hosts: ["service.example.test"]}
     auth = {
