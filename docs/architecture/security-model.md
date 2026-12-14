@@ -62,7 +62,7 @@ flowchart LR
 | Diagnostic logging | Request/response diagnostics | Explicit log level, then `OPENAI_LOG`; supplied logger or stderr | Sanitized metadata and structural body summaries | Caller logger or stderr | Credential/query redaction; multipart, streaming, binary, and large JSON bodies omitted | `lib/openai/internal/logging.rb:10-26`, `lib/openai/internal/logging.rb:299-343` |
 | Dependency acquisition and installation | Gem source, locked revision, transitive gem, native extension, and install/build-script execution | Contributor/CI `Gemfile` selects `syntax_tree-rbs` from GitHub branch `main` and `Gemfile.lock` pins revision `247832988a850b8df050cf207f652872fda49973`; Bedrock CI selects `aws-sdk-core` through `gemfiles/bedrock.gemfile` and its lock; docs lockfiles and gemspec dependencies select other installed code | Locked RubyGems and Git sources plus package metadata from the reviewed revision | CI runners and consumer Bundler/RubyGems installations | Human/source review of dependency and lockfile changes; CI verifies the reviewed checkout but does not make an unreviewed dependency trustworthy | `AGENTS.md:39-42`, `Gemfile:3-15`, `Gemfile.lock:1-20`, `gemfiles/bedrock.gemfile:1-5`, `gemfiles/bedrock.gemfile.lock:1-58`, `.github/workflows/ci-checks.yml:124-144`, `openai.gemspec:18-48`, `docs/Gemfile:1-8`, `docs/Gemfile.lock:1-21` |
 | Ordinary PR CI | Candidate checkout execution | Checked-out PR revision runs lint, typecheck, build, and tests | Candidate code executes with repository-code authority | Ephemeral CI runner | `permissions: {}`, `contents: read`, `persist-credentials: false` | `.github/workflows/ci.yml:18-32`, `.github/workflows/ci-checks.yml:100-120` |
-| CodeQL analysis | Candidate source and branch results | PRs and merge groups run read-only checks. Exact main and next pushes run a separate publishing job. | Candidate SARIF stays local. Only the push job has `security-events: write`. | GitHub code scanning | Pinned actions, no persisted checkout credentials, fresh analysis of the push and a local SARIF gate | `.github/workflows/codeql.yml` |
+| CodeQL analysis | Candidate source and branch results | PRs and merge groups run read-only checks. Exact main and next pushes run a separate publishing job. | PRs report results through GitHub’s pull request exception. Merge groups check SARIF locally. Only the push job has `security-events: write`. | GitHub code scanning | Pinned actions, no persisted checkout credentials, fresh analysis of the push and a local SARIF gate | `.github/workflows/codeql.yml` |
 | Live/release workflows | API keys, X.509 material, GitHub App private key, generated GitHub App token, RubyGems OIDC | Main-only conditions plus named environments; release job passes `OPENAI_SDKS_APP_PRIVATE_KEY` to pinned token action, then passes generated token to Release Please | Referenced long-lived private key as action input; generated short-lived release token; publishing OIDC | Main revision, token action, OpenAI API, GitHub, RubyGems | Repository/ref conditions, separate named environments, least privilege, pinned actions, generated token handoff, OIDC only for publishing | `.github/workflows/live-smoke.yml:17-92`, `.github/workflows/create-releases.yml:17-79` |
 | Examples E2E workflow | Live-example API credential and uploaded reports | Manual dispatch; main/repository condition; named `ci` environment; `OPENAI_API_KEY` secret reference | Credential only in the live-example step; allowlisted `report.json` and `summary.md` under runner temp | OpenAI API and GitHub artifact readers | `permissions: {}`, `contents: read`, checkout without persisted credentials, main/repository condition, allowlisted reports, 14-day retention, focused confidentiality/isolation tests | `.github/workflows/examples-e2e.yml:1-43`, `test/scripts/examples_e2e_test.rb:202-234`, `test/scripts/examples_e2e_test.rb:306-327` |
 
@@ -179,11 +179,14 @@ Important boundaries:
   Please; disclosure of the private key can outlive one generated token
   (`.github/workflows/create-releases.yml:17-46`).
 - CodeQL checks candidate source with read-only permissions and disables
-  SARIF and database uploads. The publishing job runs a fresh analysis after
-  an exact branch check on main and next pushes. It does not import artifacts
-  from candidate runs. External rules must protect those branches and workflow
-  edits. A contributor who can replace the workflow can change its requested
-  permissions (`.github/workflows/codeql.yml`).
+  candidate database uploads. GitHub [accepts pull request results with a
+  read-only token](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/resource-not-accessible).
+  Those results still depend on the candidate workflow. Merge groups apply
+  the same local SARIF gate without publishing. The write-capable job runs a
+  fresh analysis after an exact branch check on main and next pushes and
+  consumes no candidate artifacts. External rules must protect those branches
+  and workflow edits. A contributor who can replace the workflow can change
+  its requested permissions (`.github/workflows/codeql.yml`).
 - The manually dispatched Examples E2E job is a separate live-data boundary:
   its main/repository-gated job references `OPENAI_API_KEY`, runs examples, and
   always uploads only two allowlisted reports. Tests enforce report

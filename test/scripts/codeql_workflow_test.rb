@@ -110,7 +110,7 @@ class CodeQLWorkflowTest < Minitest::Test
     assert_equal("write", publish.fetch("permissions").fetch("security-events"))
     assert_equal(analyze.fetch("steps"), publish.fetch("steps"))
     assert_equal(analyze.fetch("strategy"), publish.fetch("strategy"))
-    assert_equal("${{ github.event_name == 'push' && 'always' || 'never' }}", step.dig("with", "upload"))
+    assert_equal("${{ github.event_name == 'merge_group' && 'never' || 'always' }}", step.dig("with", "upload"))
     assert_equal("${{ github.event_name == 'push' }}", step.dig("with", "upload-database"))
 
     assert_equal("analyze", step.fetch("id"))
@@ -120,7 +120,7 @@ class CodeQLWorkflowTest < Minitest::Test
     )
   end
 
-  def test_only_exact_maintained_branches_can_reach_publication
+  def test_only_exact_maintained_branches_can_reach_write_capable_publication
     job = YAML.safe_load_file(WORKFLOW, aliases: true).dig("jobs", "verify-push")
     assert_empty(job.fetch("permissions"))
     assert_equal("github.event_name == 'push'", job.fetch("if"))

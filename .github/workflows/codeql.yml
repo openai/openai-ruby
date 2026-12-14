@@ -75,7 +75,9 @@ jobs:
         id: analyze
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          upload: ${{ github.event_name == 'push' && 'always' || 'never' }}
+          # GitHub accepts PR-scoped results with read-only permissions.
+          # Queue checks enforce the SARIF gate locally.
+          upload: ${{ github.event_name == 'merge_group' && 'never' || 'always' }}
           upload-database: ${{ github.event_name == 'push' }}
           category: '/language:${{ matrix.language }}'
           output: ${{ runner.temp }}/codeql-results/${{ matrix.language }}
