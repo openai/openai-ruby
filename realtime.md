@@ -539,6 +539,12 @@ client.realtime.connect(
 end
 ```
 
+Only select a gateway you trust to receive the client's bearer token and
+headers. URL validation checks syntax. It does not restrict the gateway to the
+REST host. If users choose a region, map their authorized region to a fixed
+`wss://` URL in your application and reject unknown choices before calling
+`connect`. Keep cleartext endpoints confined to isolated tests with fake keys.
+
 `websocket_base_url` must be an absolute `http`, `https`, `ws`, or `wss` URL
 without user information, query, or fragment. `connect` snapshots the supplied
 string before request construction, so later caller mutation cannot change the
