@@ -171,7 +171,9 @@ jobs:
       - package
       - test-bedrock
       - test-ruby
-    if: ${{ always() }}
+    # Let superseded pushes cancel cleanly. Still report failures and always
+    # check every prerequisite on pull requests and merge groups.
+    if: ${{ github.event_name != 'push' || !cancelled() || failure() }}
     permissions: {}
     runs-on: ${{ inputs.runner }}
     steps:
