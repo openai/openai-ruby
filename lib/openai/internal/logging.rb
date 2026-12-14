@@ -427,13 +427,16 @@ module OpenAI
         # @api private
         # @param url [URI::Generic]
         # @return [URI::Generic]
-        def sanitized_uri(url)
+        def sanitized_uri(url, realtime: false)
           uri = url.dup
           uri.user = nil
           uri.password = nil
           uri.fragment = nil
           sensitive_route = sanitize_route!(uri)
-          if uri.query
+          if realtime && url.query
+            # Connection errors preserve the original spelling of safe query fields.
+            uri.query = sanitized_query(url.query, redact_call_ids: true, replacement: "[REDACTED]")
+          elsif uri.query
             query = sanitized_query(uri.query, redact_call_ids: sensitive_route)
             uri.query = query && URI.encode_www_form(URI.decode_www_form(query.tr(";", "&")))
           end
