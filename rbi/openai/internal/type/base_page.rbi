@@ -20,6 +20,10 @@ module OpenAI
         def last_response
         end
 
+        sig { params(coder: T.untyped).void }
+        def encode_with(coder)
+        end
+
         sig { overridable.returns(T::Boolean) }
         def next_page?
         end
