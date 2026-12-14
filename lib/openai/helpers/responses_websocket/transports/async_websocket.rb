@@ -179,7 +179,7 @@ module OpenAI
           max_bytes = endpoint_options.delete(:max_message_bytes)
           max_frames = endpoint_options.delete(:max_message_frames)
           max_wire_bytes = endpoint_options.delete(:max_wire_message_bytes)
-          return {} if max_bytes.nil? && max_frames.nil? && max_wire_bytes.nil?
+          return super if max_bytes.nil? && max_frames.nil? && max_wire_bytes.nil?
 
           {max_message_bytes: max_bytes, max_message_frames: max_frames, max_wire_message_bytes: max_wire_bytes}.each do |
               name,
@@ -210,11 +210,10 @@ module OpenAI
             connection
           end
 
-          options = {handler: handler}
-          # A decoded-byte limit cannot safely use the gem's whole-message inflate.
-          # No byte limit keeps the gem's default compression negotiation unchanged.
-          options[:extensions] = ::Protocol::WebSocket::Extensions::Client.new([]) if max_bytes && !max_wire_bytes
-          options
+          # An explicit wire budget retains the existing compressed-wire
+          # contract. With both byte budgets, BoundedInflate limits expansion.
+          options = max_wire_bytes ? {} : super
+          options.merge(handler: handler)
         end
       end
     end

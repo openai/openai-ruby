@@ -63,10 +63,10 @@ class OpenAI::Test::ResponsesWebSocketContractTest < Minitest::Test
       ]
     }
     [
-      [{}, true],
-      [{max_message_bytes: nil, max_message_frames: nil}, true],
+      [{}, false],
+      [{max_message_bytes: nil, max_message_frames: nil}, false],
       [{max_wire_message_bytes: nil, max_message_bytes: 1_024}, false],
-      [{max_message_frames: 2}, true],
+      [{max_message_frames: 2}, false],
       [{max_message_bytes: 1_024, max_message_frames: 2}, false],
       [{max_wire_message_bytes: 1_024}, true],
       [{max_wire_message_bytes: 1_024, max_message_bytes: 1_024, max_message_frames: 2}, true]

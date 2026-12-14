@@ -43,6 +43,7 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
         api_key: "origin-secret",
         base_url: base_url.to_s,
         default_headers: {
+          "Sec-WebSocket-Extensions" => "permessage-deflate",
           "api-key" => "azure-secret",
           "PrOxY-AuThOrIzAtIoN" => "Basic proxy-secret",
           "x-observable" => "visible"
@@ -55,6 +56,7 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
     assert_equal("Bearer origin-secret", Array(wire_headers.fetch("authorization")).first)
     assert_equal("azure-secret", Array(wire_headers.fetch("api-key")).first)
     refute(wire_headers.key?("proxy-authorization"))
+    refute(wire_headers.key?("sec-websocket-extensions"))
     traced = traced_request_headers(method: "GET")
     assert_equal("[REDACTED]", traced.fetch("authorization"))
     assert_equal("[REDACTED]", traced.fetch("api-key"))
@@ -443,6 +445,45 @@ class OpenAI::Test::RealtimeNetworkInvariantsTest < Minitest::Test
       proxy&.close
       proxy_thread&.kill
       proxy_thread&.join
+    end
+  end
+
+  def test_abort_interrupts_a_writer_even_if_close_does_not_wake_the_scheduler
+    Sync do |task|
+      blocked = Async::Queue.new
+      framer = Object.new
+      def framer.abort = nil
+      connection = Object.new
+      connection.define_singleton_method(:framer) { framer }
+      connection.define_singleton_method(:write) { |_message| nil }
+      flushed = false
+      connection.define_singleton_method(:flush) do
+        blocked.dequeue if flushed
+        flushed = true
+      end
+
+      socket = OpenAI::Realtime::Transports::AsyncWebSocket::Socket.new(connection, url: URI("ws://localhost"))
+      previous = task.async do
+        socket.write("already sent")
+        blocked.dequeue
+      end
+
+      writer = task.async do
+        socket.write("test")
+      rescue OpenAI::Errors::RealtimeConnectionError
+        :interrupted
+      end
+
+      refute_predicate(writer, :finished?)
+      socket.abort
+      assert_predicate(writer, :finished?)
+      assert_equal(:interrupted, writer.wait)
+      refute_predicate(previous, :finished?)
+      blocked.enqueue(:resumed)
+      assert_equal(:resumed, previous.wait)
+    ensure
+      previous&.stop
+      writer&.stop
     end
   end
 
