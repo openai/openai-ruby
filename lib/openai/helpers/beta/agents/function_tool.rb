@@ -57,7 +57,7 @@ module OpenAI
             yield :arguments if block_given?
             values = JSON.parse(arguments.is_a?(String) ? arguments : JSON.generate(arguments), symbolize_names: true)
             raise ArgumentError, "Tool arguments must be a JSON object" unless values.is_a?(Hash)
-            parsed = ModelAdapter.coerce(@arguments, values)
+            parsed = ModelAdapter.coerce(@arguments, values, memoize: true)
             unless parsed
               raise ArgumentError, "Tool arguments cannot be parsed into the argument model"
             end

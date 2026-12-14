@@ -71,6 +71,12 @@ module OpenAI
         ) -> top
 
         # @api private
+        def self.coerce_structured: (
+          OpenAI::Internal::Type::Converter::input target,
+          top value
+        ) -> top
+
+        # @api private
         def self.resolve_type: (
           ^-> untyped type_fn,
           ?state: coerce_state?

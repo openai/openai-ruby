@@ -20,7 +20,7 @@ module OpenAI
                   parsed = e
                 end
 
-                coerced = OpenAI::Internal::Type::Converter.coerce(model, parsed)
+                coerced = OpenAI::Internal::Type::Converter.coerce_structured(model, parsed)
                 message.store(:parsed, coerced)
               end
             end
@@ -39,7 +39,7 @@ module OpenAI
                   parsed = e
                 end
 
-                coerced = OpenAI::Internal::Type::Converter.coerce(model, parsed)
+                coerced = OpenAI::Internal::Type::Converter.coerce_structured(model, parsed)
                 func.store(:parsed, coerced)
               end
             end

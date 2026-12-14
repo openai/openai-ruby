@@ -263,7 +263,7 @@ module OpenAI
 
           begin
             parsed = JSON.parse(text, symbolize_names: true)
-            OpenAI::Internal::Type::Converter.coerce(@text_format, parsed)
+            OpenAI::Internal::Type::Converter.coerce_structured(@text_format, parsed)
           rescue JSON::ParserError
             raise(
               "Failed to parse structured text as JSON for #{@text_format}",

@@ -31,6 +31,44 @@ class OpenAI::Test::StructuredOutputRecursiveRefsTest < Minitest::Test
     required :left, -> { MutualLeft }, nil?: true
   end
 
+  class BranchA < OpenAI::BaseModel
+    required :child, -> { OpenAI::UnionOf[BranchA, BranchB] }, nil?: true
+    required :kind, const: :a
+  end
+
+  class BranchB < OpenAI::BaseModel
+    required :child, -> { OpenAI::UnionOf[BranchA, BranchB] }, nil?: true
+    required :kind, const: :b
+  end
+
+  class BranchReport < OpenAI::BaseModel
+    required :branch, OpenAI::UnionOf[BranchA, BranchB]
+  end
+
+  def test_overlapping_union_subtrees_are_converted_once_per_structured_value
+    value = nil
+    12.times { value = {child: value, kind: "b"} }
+    text = JSON.generate(branch: value)
+    part = {type: "output_text", text: text}
+    call = {type: "function_call", name: "test", arguments: text}
+    raw = {output: [{type: "message", content: [part]}, call]}
+    function = {name: "test", arguments: text}
+    message = {content: text, tool_calls: [{function: function}]}
+    tools = {"test" => BranchReport}
+    chat = OpenAI::Helpers::StructuredOutput::ChatCompletionParser.build_unwrap(BranchReport, tools)
+    calls = 0
+    trace = TracePoint.new(:call) { calls += 1 if _1.method_id == :coerce }
+    trace.enable do
+      OpenAI::Helpers::StructuredOutput::ResponseParser.parse!(raw, BranchReport, tools)
+      chat.call(choices: [{message: message}])
+    end
+
+    assert_operator(calls, :<, 2000)
+    branches = [part, call, message, function].map { _1.fetch(:parsed).branch }
+    branches.each { assert_instance_of(BranchB, _1.child) }
+    assert_equal(4, branches.map(&:object_id).uniq.size)
+  end
+
   def test_recursive_model_references_are_finite_and_resolvable
     schemas = [
       RecursivePlain,
