@@ -30,7 +30,20 @@ module OpenAI
       ) -> void
     end
 
+    module DiagnosticSerialization
+      module ClassMethods
+        def _load: (String value) -> untyped
+      end
+
+      def encode_with: (top coder) -> void
+      def init_with: (top coder) -> void
+      def _dump: (Integer depth) -> String
+    end
+
     class APIError < OpenAI::Errors::Error
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       attr_accessor url: URI::Generic
 
       attr_accessor status: Integer?

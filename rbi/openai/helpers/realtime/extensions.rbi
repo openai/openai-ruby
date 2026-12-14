@@ -49,6 +49,9 @@ module OpenAI
 
   module Errors
     class RealtimeConnectionError < OpenAI::Errors::WebSocketConnectionError
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       sig { returns(URI::Generic) }
       attr_reader :url
 
@@ -75,6 +78,9 @@ module OpenAI
     end
 
     class RealtimeProtocolError < OpenAI::Errors::WebSocketProtocolError
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       sig { returns(String) }
       attr_reader :data
 

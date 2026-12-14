@@ -9,6 +9,9 @@ module OpenAI
     end
 
     class RealtimeReconnectError < OpenAI::Errors::Error
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       sig { returns(T::Array[String]) }
       attr_reader :unsent_messages
 

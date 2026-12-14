@@ -24,6 +24,9 @@ module OpenAI
 
   module Errors
     class RealtimeConnectionError < OpenAI::Errors::WebSocketConnectionError
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       attr_reader url: URI::Generic
 
       # @api private
@@ -40,6 +43,9 @@ module OpenAI
     end
 
     class RealtimeProtocolError < OpenAI::Errors::WebSocketProtocolError
+      include OpenAI::Errors::DiagnosticSerialization
+      extend OpenAI::Errors::DiagnosticSerialization::ClassMethods
+
       attr_reader data: String
       def cause: -> StandardError?
 

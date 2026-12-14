@@ -70,7 +70,52 @@ module OpenAI
       end
     end
 
+    # @api private
+    # Persist a diagnostic snapshot, never live requests, remote messages,
+    # backtraces, causes, or queued user events.
+    module DiagnosticSerialization
+      # Exception subclasses cannot use marshal_load on all supported Rubies.
+      # Use a plain decimal string, never a nested serialized object.
+      module ClassMethods
+        def _load(value)
+          status = Integer(value, 10, exception: false) if value.bytesize <= 3
+          allocate.tap { _1.init_with("status" => status) }
+        end
+      end
+
+      def self.included(base) = base.extend(ClassMethods)
+
+      def _dump(_depth)
+        status = @status || @http_status
+        status.is_a?(Integer) ? status.to_s : ""
+      end
+
+      def encode_with(coder)
+        status = @status || @http_status
+        coder["status"] = status if status.is_a?(Integer)
+      end
+
+      def init_with(coder)
+        status = coder["status"]
+        status = nil unless status.is_a?(Integer)
+        case self
+        when APIError
+          APIError.instance_method(:initialize).bind_call(self, url: URI(""), status: status)
+          # A diagnostic snapshot cannot prove a failed request was never sent.
+          @request_may_have_been_sent = true if is_a?(APIConnectionError)
+        when RealtimeConnectionError
+          initialize(url: URI(""), http_status: status)
+        when RealtimeProtocolError
+          initialize(data: "[REDACTED]")
+        when RealtimeReconnectError
+          initialize(message: "Realtime reconnection failed.")
+        end
+      end
+    end
+
     class APIError < OpenAI::Errors::Error
+      include DiagnosticSerialization
+
       # @return [URI::Generic]
       attr_accessor :url
 

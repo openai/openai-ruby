@@ -10,6 +10,8 @@ module OpenAI
     # Terminal recovery failure. Payloads are available only through explicit
     # accessors, never included in the message or default exception rendering.
     class RealtimeReconnectError < OpenAI::Errors::Error
+      include OpenAI::Errors::DiagnosticSerialization
+
       attr_reader :unsent_messages, :uncertain_message
 
       # @api private
@@ -22,6 +24,8 @@ module OpenAI
 
     # Raised when a Realtime WebSocket cannot be opened or used.
     class RealtimeConnectionError < OpenAI::Errors::WebSocketConnectionError
+      include OpenAI::Errors::DiagnosticSerialization
+
       private def default_message = "Realtime WebSocket connection error."
 
       private def sanitized_error_url(url)
@@ -47,6 +51,8 @@ module OpenAI
 
     # Raised when a Realtime WebSocket message cannot be parsed as a typed event.
     class RealtimeProtocolError < OpenAI::Errors::WebSocketProtocolError
+      include OpenAI::Errors::DiagnosticSerialization
+
       # @return [String]
       attr_reader :data
 
