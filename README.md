@@ -680,6 +680,23 @@ response = client.responses.create(
 )
 ```
 
+### Proxy settings for cloud metadata
+
+The Azure and GCP providers fetch short-lived tokens over HTTP from the local
+metadata service. Ruby's Net::HTTP honors the process proxy settings. A proxy
+on that path can read or replace the token. Before starting the application,
+configure direct access to both metadata hosts unless your deployment requires
+a trusted metadata proxy.
+
+```sh
+# Keep existing exclusions and append the two fixed metadata destinations.
+export no_proxy="${no_proxy:-${NO_PROXY:-}},169.254.169.254,metadata.google.internal"
+```
+
+Check this setting in the running application's environment, including any
+container or service manager overrides. It affects other HTTP clients in the
+same process that honor `no_proxy`.
+
 ### Azure Managed Identity
 
 ```ruby
