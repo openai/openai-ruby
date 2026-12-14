@@ -912,10 +912,12 @@ module OpenAI
         # @yield [URI::Generic, OpenAI::HTTPClient::Response]
         # @return [Object]
         private def perform_request(req, on_response: nil)
+          outcome = :cancelled
+          result = nil
+          handed_off = false
           self.class.validate!(req)
           opts = req[:options].to_h
           OpenAI::RequestOptions.validate!(opts)
-          outcome = :cancelled
           log_context = OpenAI::Internal::Logging::Context.new(
             logger: @logger,
             log_level: @log_level,
@@ -967,7 +969,20 @@ module OpenAI
           log_context&.request_failed(e)
           raise
         ensure
-          log_context&.call_finished(outcome)
+          # Until the observer returns, the caller cannot close the stream.
+          # A cancellation may unwind via throw as well as an exception.
+          begin
+            log_context&.call_finished(outcome)
+            handed_off = outcome == :success
+          ensure
+            if !handed_off && result.is_a?(OpenAI::Internal::Type::BaseStream)
+              begin
+                result.close
+              rescue StandardError
+                # Preserve the cancellation or original error.
+              end
+            end
+          end
         end
 
         # @api private
