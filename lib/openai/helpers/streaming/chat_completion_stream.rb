@@ -34,7 +34,7 @@ module OpenAI
         end
 
         def until_done
-          each { |_event| next }
+          text.each { |_delta| nil }
           self
         end
 
@@ -44,9 +44,17 @@ module OpenAI
 
         def text
           OpenAI::Internal::Util.chain_fused(@iterator) do |yielder|
+            @text_only = true
             @iterator.each do |event|
-              yielder << event.delta if event.is_a?(ChatContentDeltaEvent)
+              next unless event.is_a?(ChatContentDeltaEvent)
+
+              @text_only = false
+              yielder << event.delta
+              @text_only = true
             end
+
+          ensure
+            @text_only = false
           end
         end
 
@@ -56,7 +64,7 @@ module OpenAI
           @iterator ||= OpenAI::Internal::Util.chain_fused(@raw_stream) do |y|
             @raw_stream.each do |raw_event|
               next unless valid_chat_completion_chunk?(raw_event)
-              @state.handle_chunk(raw_event).each do |event|
+              @state.handle_chunk(raw_event, text_only: @text_only == true).each do |event|
                 y << event
               end
             end
@@ -74,9 +82,15 @@ module OpenAI
       end
 
       class ChatCompletionStreamState
-        attr_reader :current_completion_snapshot
+        def current_completion_snapshot
+          # Callers can retain the live completion and read it again later.
+          @buffers = nil
+          @current_completion_snapshot
+        end
 
         def initialize(response_format: nil, input_tools: nil)
+          @buffers = {}.compare_by_identity
+          @argument_boundaries = {}
           @current_completion_snapshot = nil
           @choice_snapshots_by_index = {}
           @tool_call_snapshots_by_choice_index = {}
@@ -103,11 +117,12 @@ module OpenAI
         #   2. Filters out non-ChatCompletionChunk objects
         #   3. Accumulates the chunk data into the current completion snapshot
         #   4. Generates appropriate events based on the chunk's content
-        def handle_chunk(chunk)
+        def handle_chunk(chunk, text_only: false)
           chunk = chunk.chunk if chunk.is_a?(ChatChunkEvent)
 
           return [] unless chunk.is_a?(OpenAI::Chat::ChatCompletionChunk)
 
+          @buffers = nil unless text_only
           validate_chunk_indices!(chunk)
           @current_completion_snapshot = accumulate_chunk(chunk)
           build_events(chunk: chunk, completion_snapshot: @current_completion_snapshot)
@@ -139,7 +154,7 @@ module OpenAI
               handle_finish_reason(choice.finish_reason, completion_snapshot) if choice.finish_reason
 
               tool_calls_by_index = @tool_call_snapshots_by_choice_index.fetch(choice.index)
-              parse_tool_calls!(choice.delta.tool_calls, tool_calls_by_index)
+              parse_tool_calls!(choice.index, choice.delta.tool_calls, tool_calls_by_index)
             end
 
             return completion_snapshot
@@ -182,7 +197,7 @@ module OpenAI
             handle_finish_reason(choice.finish_reason, completion_snapshot)
           end
 
-          parse_tool_calls!(choice.delta.tool_calls, tool_calls_by_index)
+          parse_tool_calls!(choice.index, choice.delta.tool_calls, tool_calls_by_index)
         end
 
         def create_new_choice_snapshot(choice)
@@ -194,6 +209,27 @@ module OpenAI
 
         def update_existing_choice_snapshot(choice, choice_snapshot)
           delta_data = model_dump(choice.delta)
+          # The common text-only case need not rebuild a typed message.
+          if @buffers && delta_data.keys == [:content] && delta_data[:content].is_a?(String)
+            message = choice_snapshot.message
+            message.content = append_fragment(message.content || "", delta_data.fetch(:content))
+            return
+          end
+
+          if @buffers && delta_data.keys == [:tool_calls]
+            case delta_data[:tool_calls]
+            in [{index: Integer => index, function: {arguments: String => fragment, **nil}, **nil}]
+              tool = @tool_call_snapshots_by_choice_index.dig(choice.index, index)
+              if tool.is_a?(OpenAI::Chat::ChatCompletionMessageFunctionToolCall) && tool.function
+                function = tool.function
+                function.arguments = append_fragment(function.arguments || "", fragment)
+                return
+              end
+            else
+              # Mixed or initial deltas still need the full merge.
+            end
+          end
+
           message_hash = model_dump(choice_snapshot.message)
 
           accumulated_data = accumulate_delta(message_hash, delta_data)
@@ -324,7 +360,78 @@ module OpenAI
           end
         end
 
-        def parse_tool_calls!(delta_tool_calls, tool_calls_by_index)
+        # Locate the end of a strict tool's JSON container across fragments.
+        # JSON.parse remains the authority on syntax and typed conversion.
+        class ArgumentBoundary
+          def initialize
+            @offset = @depth = 0
+            @quoted = @escaped = @started = false
+          end
+
+          # Only the argument bytes determine the parsed value. A later
+          # delta may include extra fields, even after the JSON is complete.
+          def parse(arguments)
+            @parsed = JSON.parse(arguments, symbolize_names: true) if ready?(arguments)
+            @parsed
+          rescue JSON::ParserError
+            @parsed = nil
+          end
+
+          private def ready?(arguments)
+            return true if @scalar
+            return false if @complete
+
+            while @offset < arguments.bytesize
+              byte = arguments.getbyte(@offset)
+              @offset += 1
+              unless @started
+                next if [9, 10, 13, 32].include?(byte)
+
+                @started = true
+                unless [123, 91, 34].include?(byte)
+                  # A scalar number can be valid at more than one prefix.
+                  @scalar = byte == 45 || byte.between?(48, 57)
+                  return true if @scalar
+
+                  @literal_end = @offset + {116 => 3, 102 => 4, 110 => 3}.fetch(byte, 0)
+                end
+              end
+
+              if @literal_end
+                next if @offset < @literal_end
+
+                @complete = true
+                return true
+              end
+
+              if @escaped
+                @escaped = false
+              elsif @quoted && byte == "\\".ord
+                @escaped = true
+              elsif byte == "\"".ord
+                @quoted = !@quoted
+              elsif !@quoted
+                case byte
+                when "{".ord, "[".ord
+                  @depth += 1
+                when "}".ord, "]".ord
+                  @depth -= 1
+                end
+              end
+
+              next if @quoted || @depth.positive?
+
+              @complete = true
+              return true
+            end
+
+            false
+          end
+        end
+
+        private_constant :ArgumentBoundary
+
+        def parse_tool_calls!(choice_index, delta_tool_calls, tool_calls_by_index)
           return unless delta_tool_calls
 
           delta_tool_calls.each do |tool_call_chunk|
@@ -333,16 +440,11 @@ module OpenAI
 
             input_tool = find_input_tool(tool_call_snapshot.function.name)
             next unless input_tool&.dig(:function, :strict)
-            next unless tool_call_snapshot.function.arguments
+            arguments = tool_call_snapshot.function.arguments
+            next unless arguments
 
-            begin
-              tool_call_snapshot.function.parsed = JSON.parse(
-                tool_call_snapshot.function.arguments,
-                symbolize_names: true
-              )
-            rescue JSON::ParserError
-              nil
-            end
+            boundary = @argument_boundaries[[choice_index, tool_call_chunk.index]] ||= ArgumentBoundary.new
+            tool_call_snapshot.function.parsed = boundary.parse(arguments)
           end
         end
 
@@ -553,6 +655,15 @@ module OpenAI
           )
         end
 
+        # Never mutate strings from wire chunks or caller-visible snapshots.
+        def append_fragment(value, delta)
+          return value << delta if @buffers&.key?(value)
+
+          buffer = value + delta
+          @buffers[buffer] = true if @buffers
+          buffer
+        end
+
         def accumulate_delta(acc, delta)
           return acc if delta.nil?
 
@@ -576,9 +687,8 @@ module OpenAI
               next
             end
 
-            # rubocop:disable Lint/DuplicateBranch
             if acc_value.is_a?(String) && delta_value.is_a?(String)
-              acc[key] = acc_value + delta_value
+              acc[key] = append_fragment(acc_value, delta_value)
             elsif acc_value.is_a?(Numeric) && delta_value.is_a?(Numeric)
               acc[key] = acc_value + delta_value
             elsif acc_value.is_a?(Hash) && delta_value.is_a?(Hash)
@@ -644,7 +754,6 @@ module OpenAI
             else
               acc[key] = acc_value
             end
-            # rubocop:enable Lint/DuplicateBranch
           end
 
           acc
