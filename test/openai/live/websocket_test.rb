@@ -732,6 +732,7 @@ class OpenAI::Test::LiveWebSocketTest < Minitest::Test
     transport = FakeTransport.new(FakeSocket.new)
     [
       "https://user:private-value@example.com",
+      "wss://socket.example.test//other.invalid/v1",
       "wss://example.com/ws?model=gpt-live-1",
       "wss://example.com/#secret",
       "file:///tmp/private"

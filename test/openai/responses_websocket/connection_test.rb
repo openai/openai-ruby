@@ -761,6 +761,9 @@ class OpenAI::Test::ResponsesWebSocketConnectionTest < Minitest::Test
     [
       "/socket",
       "ftp://socket.example.test/v1",
+      "wss:opaque",
+      "wss://socket.example.test//other.invalid:8443/path",
+      "https://socket.example.test///other.invalid",
       "wss://user:secret@socket.example.test/v1",
       "wss://socket.example.test/v1?tenant=one",
       "wss://socket.example.test/v1#fragment"
