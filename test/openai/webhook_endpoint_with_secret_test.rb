@@ -41,6 +41,23 @@ class OpenAI::Test::WebhookEndpointWithSecretTest < Minitest::Test
     refute_includes(webhook.inspect, "whsec_fake_replacement")
   end
 
+  def test_restored_and_mixed_key_secrets_are_redacted_recursively
+    data = JSON.parse(
+      "{\"id\":\"whe_test\",\"signing_secret\":\"fake-restored\",\"extra\":[{\"signing_secret\":\"fake-nested\"}]}"
+    )
+    model = OpenAI::Models::Webhooks::WebhookEndpointWithSecret.new(data)
+    [model, model.class.new(data.merge(signing_secret: "fake-symbol"))].each do |webhook|
+      [webhook.inspect, webhook.to_s, [webhook].inspect].each do |diagnostic|
+        refute_includes(diagnostic, "fake-")
+        assert_includes(diagnostic, "[REDACTED]")
+        assert_includes(diagnostic, "whe_test")
+      end
+
+      assert_equal("fake-restored", webhook.deep_to_h.fetch("signing_secret"))
+      assert_equal("fake-nested", webhook.deep_to_h.dig("extra", 0, "signing_secret"))
+    end
+  end
+
   def test_signing_secret_is_redacted_from_diagnostics
     secret = "whsec_test_only_do_not_log"
     webhook = OpenAI::Models::Webhooks::WebhookEndpointWithSecret.new(
