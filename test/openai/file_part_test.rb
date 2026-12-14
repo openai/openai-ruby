@@ -4,6 +4,41 @@ require_relative "test_helper"
 require "tempfile"
 
 class OpenAI::Test::FilePartTest < Minitest::Test
+  def test_diagnostics_do_not_read_or_print_uploads
+    Tempfile.create("fake-upload") do |io|
+      io.write("fake-contents")
+      io.rewind
+      [io, Pathname(io.path), StringIO.new("fake-contents"), "fake-contents"].each do |source|
+        part = OpenAI::FilePart.new(source, filename: "fake-name")
+        [part.inspect, part.to_s, [part].inspect].each do |text|
+          refute_includes(text, "fake-")
+          assert_includes(text, "[FILE OMITTED]")
+        end
+
+        assert_same(source, part.content)
+        [part, source].each do |input|
+          model = OpenAI::Models::FileCreateParams.new(file: input, purpose: :assistants)
+          refute_includes(model.inspect, "fake-")
+          refute_includes(model.to_s, "fake-")
+          assert_same(input, model.to_h.fetch(:file))
+        end
+      end
+
+      assert_equal(0, io.pos)
+    end
+  end
+
+  def test_raw_upload_fields_are_hidden_without_hiding_ordinary_data
+    part = OpenAI::Models::Uploads::PartCreateParams.new("data" => "fake-upload")
+    images = OpenAI::Models::ImageEditParams.new(image: ["fake-upload"])
+    [part, images].each do |model|
+      refute_includes(model.inspect, "fake-upload")
+      refute_includes(model.to_s, "fake-upload")
+    end
+
+    assert_includes(OpenAI::Internal::Type::BaseModel.new(data: "visible").inspect, "visible")
+  end
+
   def test_to_json
     text = "gray"
     filepart = OpenAI::FilePart.new(StringIO.new(text))
