@@ -883,10 +883,12 @@ module OpenAI
         # @yield [URI::Generic, OpenAI::HTTPClient::Response]
         # @return [Object]
         private def perform_request(req, on_response: nil)
+          outcome = :cancelled
+          result = nil
+          handed_off = false
           self.class.validate!(req)
           opts = req[:options].to_h
           OpenAI::RequestOptions.validate!(opts)
-          outcome = :cancelled
           log_context = OpenAI::Internal::Logging::Context.new(
             logger: @logger,
             log_level: @log_level,
