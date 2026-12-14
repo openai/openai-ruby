@@ -1070,7 +1070,7 @@ OPENAI_LOG=info bundle exec ruby app.rb
 A completion message includes the logical request and retry context:
 
 ```text
-[openai] request complete log_id=log_a1b2c3d4e5f6 method=POST path=/v1/responses status=200 request_id=req_123 attempts=1 duration_ms=42.7
+[openai] request complete log_id=log_a1b2c3d4e5f6 method=POST path=/v1/responses status=200 request_id=sha256-30c7954a89574886 attempts=1 duration_ms=42.7
 ```
 
 | Level | Behavior |
@@ -1082,10 +1082,14 @@ A completion message includes the logical request and retry context:
 | `:debug` | Per-attempt headers and bounded structural body diagnostics |
 
 Info, warning, and error logs include operational fields such as the HTTP
-method, sanitized path, status, request ID, duration, and attempt count. They
+method, sanitized path, status, request ID fingerprint, duration, and attempt count. They
 never include headers or bodies. Debug logs redact credential-bearing headers
 and query parameters, including authorization, API-key, cookie, token,
 credential, and signature values.
+
+The fingerprint uses the first 16 hexadecimal characters of SHA-256 so logs can
+correlate requests without repeating a server-supplied value. Use the explicit
+request ID accessors below when you need the original ID for support.
 
 Debug body diagnostics never include customer-controlled object keys, string
 values, prompts, model responses, tool arguments, form fields, or signed URLs.

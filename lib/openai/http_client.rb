@@ -46,7 +46,7 @@ module OpenAI
     # Inspect metadata without exposing sensitive response headers.
     #
     # @return [String]
-    def inspect = "#<#{self.class} status=#{@status} request_id=#{@request_id.inspect}>"
+    def inspect = "#<#{self.class} status=#{@status}>"
 
     # Keep retained response bodies out of Psych object serialization.
     #
@@ -183,7 +183,11 @@ module OpenAI
     :elapsed,
     :status,
     :request_id
-  )
+  ) do
+    def inspect = "#<#{self.class} outcome=#{outcome} status=#{status}>"
+
+    alias to_s inspect
+  end
 
   # The transport boundary used by {OpenAI::Client}.
   #
@@ -269,7 +273,7 @@ module OpenAI
       # Inspect response metadata without exposing sensitive headers or body content.
       #
       # @return [String]
-      def inspect = "#<#{self.class} status=#{@status} request_id=#{@metadata.request_id.inspect}>"
+      def inspect = "#<#{self.class} status=#{@status}>"
     end
 
     # Executes one SDK-prepared HTTP request.
