@@ -48,7 +48,7 @@ class OpenAI::Test::Resources::ModelsTest < OpenAI::Test::ResourceTest
   end
 
   def test_delete
-    response = @openai.models.delete("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
+    response = @openai.models.delete("YOUR_FINE_TUNED_MODEL_ID")
 
     assert_pattern do
       response => OpenAI::ModelDeleted

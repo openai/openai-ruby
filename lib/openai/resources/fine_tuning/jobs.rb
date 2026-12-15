@@ -9,8 +9,12 @@ module OpenAI
         # @return [OpenAI::Resources::FineTuning::Jobs::Checkpoints]
         attr_reader :checkpoints
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Creates a fine-tuning job which begins the process of creating a new model from
         # a given dataset.
@@ -23,8 +27,9 @@ module OpenAI
         # @overload create(model:, training_file:, hyperparameters: nil, integrations: nil, metadata: nil, method_: nil, seed: nil, suffix: nil, validation_file: nil, request_options: {})
         #
         # @param model [String, Symbol, OpenAI::Models::FineTuning::JobCreateParams::Model]
-        #   The name of the model to fine-tune. You can select one of the
-        #   [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        #   The base model of a historical or restricted-access fine-tuning job. Self-serve
+        #   training ended on December 15, 2026. See the
+        #   [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # @param training_file [String]
         #   The ID of an uploaded file that contains training data.
@@ -108,8 +113,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Get info about a fine-tuning job.
         #
@@ -135,8 +144,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # List your organization's fine-tuning jobs
         #
@@ -176,8 +189,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Immediately cancel a fine-tune job.
         #
@@ -201,8 +218,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Get status updates for a fine-tuning job.
         #
@@ -236,8 +257,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Pause a fine-tune job.
         #
@@ -261,8 +286,12 @@ module OpenAI
           )
         end
 
-        # This endpoint shuts down on December 15, 2026. See the
-        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        # @deprecated
+        #
+        # This operation shut down for self-serve fine-tuning on December 15, 2026.
+        # Existing fine-tuned models can serve requests until their base model shuts down.
+        # See the
+        # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         # Resume a fine-tune job.
         #

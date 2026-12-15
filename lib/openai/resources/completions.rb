@@ -5,21 +5,23 @@ module OpenAI
     # Given a prompt, the model will return one or more predicted completions, and can
     # also return the probabilities of alternative tokens at each position.
     class Completions
+      # @deprecated
+      #
       # See {OpenAI::Resources::Completions#create_streaming} for streaming counterpart.
       #
-      # Creates a completion for the provided prompt and parameters.
-      #
-      # Returns a completion object, or a sequence of completion objects if the request
-      # is streamed.
+      # All listed base models for this legacy endpoint shut down on September 28, 2026.
+      # [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+      # For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+      # with `gpt-6-luna`. Read `output_text` in the SDK or handle
+      # `response.output_text.delta` events when streaming. The legacy `suffix`
+      # parameter has no direct equivalent.
       #
       # @overload create(model:, prompt:, best_of: nil, echo: nil, frequency_penalty: nil, logit_bias: nil, logprobs: nil, max_tokens: nil, n: nil, presence_penalty: nil, seed: nil, stop: nil, stream_options: nil, suffix: nil, temperature: nil, top_p: nil, user: nil, request_options: {})
       #
       # @param model [String, Symbol, OpenAI::Models::CompletionCreateParams::Model]
-      #   ID of the model to use. You can use the
-      #   [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #   API to see all of your available models, or see our
-      #   [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #   of them.
+      #   The named base models for this legacy endpoint have shut down. Use the
+      #   [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      #   for new requests.
       #
       # @param prompt [String, Array<String>, Array<Integer>, Array<Array<Integer>>, nil]
       #   The prompt(s) to generate completions for, encoded as a string, array of
@@ -106,7 +108,8 @@ module OpenAI
       #   response parameter to monitor changes in the backend.
       #
       # @param stop [String, Array<String>, nil]
-      #   Not supported with reasoning models `o3` and `o4-mini`.
+      #   Omit `stop` for models that do not support stop sequences, including
+      #   `gpt-6.3-astra` and `gpt-6-luna`.
       #
       #   Up to 4 sequences where the API will stop generating further tokens. The
       #   returned text will not contain the stop sequence.
@@ -160,21 +163,23 @@ module OpenAI
         )
       end
 
+      # @deprecated
+      #
       # See {OpenAI::Resources::Completions#create} for non-streaming counterpart.
       #
-      # Creates a completion for the provided prompt and parameters.
-      #
-      # Returns a completion object, or a sequence of completion objects if the request
-      # is streamed.
+      # All listed base models for this legacy endpoint shut down on September 28, 2026.
+      # [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+      # For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+      # with `gpt-6-luna`. Read `output_text` in the SDK or handle
+      # `response.output_text.delta` events when streaming. The legacy `suffix`
+      # parameter has no direct equivalent.
       #
       # @overload create_streaming(model:, prompt:, best_of: nil, echo: nil, frequency_penalty: nil, logit_bias: nil, logprobs: nil, max_tokens: nil, n: nil, presence_penalty: nil, seed: nil, stop: nil, stream_options: nil, suffix: nil, temperature: nil, top_p: nil, user: nil, request_options: {})
       #
       # @param model [String, Symbol, OpenAI::Models::CompletionCreateParams::Model]
-      #   ID of the model to use. You can use the
-      #   [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #   API to see all of your available models, or see our
-      #   [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #   of them.
+      #   The named base models for this legacy endpoint have shut down. Use the
+      #   [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      #   for new requests.
       #
       # @param prompt [String, Array<String>, Array<Integer>, Array<Array<Integer>>, nil]
       #   The prompt(s) to generate completions for, encoded as a string, array of
@@ -261,7 +266,8 @@ module OpenAI
       #   response parameter to monitor changes in the backend.
       #
       # @param stop [String, Array<String>, nil]
-      #   Not supported with reasoning models `o3` and `o4-mini`.
+      #   Omit `stop` for models that do not support stop sequences, including
+      #   `gpt-6.3-astra` and `gpt-6-luna`.
       #
       #   Up to 4 sequences where the API will stop generating further tokens. The
       #   returned text will not contain the stop sequence.

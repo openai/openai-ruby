@@ -173,6 +173,9 @@ module OpenAI
 
           # @!group
 
+          # @deprecated Announced shutdown date: 2027-06-01. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_LIVE_1 = :"gpt-live-1"
           GPT_LIVE_1_1 = :"gpt-live-1.1"
 

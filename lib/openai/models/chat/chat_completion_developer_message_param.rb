@@ -25,8 +25,8 @@ module OpenAI
 
         # @!method initialize(content:, name: nil, role: :developer)
         #   Developer-provided instructions that the model should follow, regardless of
-        #   messages sent by the user. With o1 models and newer, `developer` messages
-        #   replace the previous `system` messages.
+        #   messages sent by the user. On current reasoning models, `developer` messages
+        #   replace `system` messages.
         #
         #   @param content [String, Array<OpenAI::Models::Chat::ChatCompletionContentPartText>]
         #     The contents of the developer message.

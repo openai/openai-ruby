@@ -158,12 +158,9 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project. Set `access_programs.cyber` to
+        # match your approved access.
         attr_reader model: OpenAI::Models::Beta::ResponseCreateParams::model?
 
         # Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
@@ -172,12 +169,9 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project. Set `access_programs.cyber` to
+        # match your approved access.
         def model=: (
           OpenAI::Models::Beta::ResponseCreateParams::model
         ) -> OpenAI::Models::Beta::ResponseCreateParams::model
@@ -281,9 +275,10 @@ module OpenAI
         #   `service_tier=priority` regardless of if you specify `service_tier=fast` or
         #   `priority` in your request.
         # - If set to 'ultrafast', then the request will be processed with the
-        #   access-controlled Ultrafast Processing service tier. This tier is currently
-        #   available for `gpt-5.6-sol`; a response served through it will show
-        #   `service_tier=ultrafast`.
+        #   access-controlled Ultrafast Processing service tier. Check
+        #   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+        #   for eligible models and access requirements. A response served through this
+        #   tier shows `service_tier=ultrafast`.
         # - When not set, the default behavior is 'auto'.
         #
         # When the `service_tier` parameter is set, the response body will include the
@@ -502,12 +497,9 @@ module OpenAI
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
         #   compare available models.
         #
-        #   The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        #   organizations with an approved exception, retirement is scheduled for
-        #   2026-12-14. Use a supported explicit model ID available to your project. For
-        #   response creation requests, choose an access_programs.cyber value compatible
-        #   with the model and your approved access. See
-        #   https://developers.openai.com/api/docs/guides/daybreak.
+        #   For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        #   explicit model ID approved for your project. Set `access_programs.cyber` to
+        #   match your approved access.
         # @param moderation
         #   Configuration for running moderation on the input and output of this response.
         # @param multi_agent
@@ -585,9 +577,10 @@ module OpenAI
         #     `service_tier=priority` regardless of if you specify `service_tier=fast` or
         #     `priority` in your request.
         #   - If set to 'ultrafast', then the request will be processed with the
-        #     access-controlled Ultrafast Processing service tier. This tier is currently
-        #     available for `gpt-5.6-sol`; a response served through it will show
-        #     `service_tier=ultrafast`.
+        #     access-controlled Ultrafast Processing service tier. Check
+        #     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+        #     for eligible models and access requirements. A response served through this
+        #     tier shows `service_tier=ultrafast`.
         #   - When not set, the default behavior is 'auto'.
         #
         #   When the `service_tier` parameter is set, the response body will include the
@@ -1534,8 +1527,8 @@ module OpenAI
           # debugging and understanding the model's reasoning process. One of `auto`,
           # `concise`, or `detailed`.
           #
-          # `concise` is supported for `computer-use-preview` models and all reasoning
-          # models after `gpt-5`.
+          # Summary formats vary by model. Use `auto` to select the most detailed supported
+          # summary.
           attr_accessor summary: OpenAI::Models::Beta::ResponseCreateParams::Reasoning::summary?
 
           # @param context
@@ -1569,8 +1562,8 @@ module OpenAI
           #   debugging and understanding the model's reasoning process. One of `auto`,
           #   `concise`, or `detailed`.
           #
-          #   `concise` is supported for `computer-use-preview` models and all reasoning
-          #   models after `gpt-5`.
+          #   Summary formats vary by model. Use `auto` to select the most detailed supported
+          #   summary.
           def initialize: (
             ?context: OpenAI::Models::Beta::ResponseCreateParams::Reasoning::context?,
             ?effort: OpenAI::Models::Beta::ResponseCreateParams::Reasoning::effort?,

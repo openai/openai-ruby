@@ -15,11 +15,9 @@ module OpenAI
         )
       end
 
-      # ID of the model to use. You can use the
-      # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      # API to see all of your available models, or see our
-      # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      # of them.
+      # The named base models for this legacy endpoint have shut down. Use the
+      # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      # for new requests.
       sig { returns(T.any(String, OpenAI::CompletionCreateParams::Model::OrSymbol)) }
       attr_accessor :model
 
@@ -117,7 +115,8 @@ module OpenAI
       sig { returns(T.nilable(Integer)) }
       attr_accessor :seed
 
-      # Not supported with reasoning models `o3` and `o4-mini`.
+      # Omit `stop` for models that do not support stop sequences, including
+      # `gpt-6.3-astra` and `gpt-6-luna`.
       #
       # Up to 4 sequences where the API will stop generating further tokens. The
       # returned text will not contain the stop sequence.
@@ -205,11 +204,9 @@ module OpenAI
       end
       def self.new(
 
-        # ID of the model to use. You can use the
-        # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-        # API to see all of your available models, or see our
-        # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-        # of them.
+        # The named base models for this legacy endpoint have shut down. Use the
+        # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+        # for new requests.
         model:,
 
         # The prompt(s) to generate completions for, encoded as a string, array of
@@ -296,7 +293,8 @@ module OpenAI
         # response parameter to monitor changes in the backend.
         seed: nil,
 
-        # Not supported with reasoning models `o3` and `o4-mini`.
+        # Omit `stop` for models that do not support stop sequences, including
+        # `gpt-6.3-astra` and `gpt-6-luna`.
         #
         # Up to 4 sequences where the API will stop generating further tokens. The
         # returned text will not contain the stop sequence.
@@ -360,11 +358,9 @@ module OpenAI
       def to_hash
       end
 
-      # ID of the model to use. You can use the
-      # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      # API to see all of your available models, or see our
-      # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      # of them.
+      # The named base models for this legacy endpoint have shut down. Use the
+      # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      # for new requests.
       module Model
         extend OpenAI::Internal::Type::Union
 
@@ -418,7 +414,8 @@ module OpenAI
 
       end
 
-      # Not supported with reasoning models `o3` and `o4-mini`.
+      # Omit `stop` for models that do not support stop sequences, including
+      # `gpt-6.3-astra` and `gpt-6-luna`.
       #
       # Up to 4 sequences where the API will stop generating further tokens. The
       # returned text will not contain the stop sequence.

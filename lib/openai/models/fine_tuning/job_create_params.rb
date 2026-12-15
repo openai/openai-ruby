@@ -9,8 +9,9 @@ module OpenAI
         include OpenAI::Internal::Type::RequestParameters
 
         # @!attribute model
-        #   The name of the model to fine-tune. You can select one of the
-        #   [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        #   The base model of a historical or restricted-access fine-tuning job. Self-serve
+        #   training ended on December 15, 2026. See the
+        #   [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         #   @return [String, Symbol, OpenAI::Models::FineTuning::JobCreateParams::Model]
         required :model, union: -> { OpenAI::FineTuning::JobCreateParams::Model }
@@ -112,8 +113,9 @@ module OpenAI
 
         # @!method initialize(model:, training_file:, hyperparameters: nil, integrations: nil, metadata: nil, method_: nil, seed: nil, suffix: nil, validation_file: nil, request_options: {})
         #   @param model [String, Symbol, OpenAI::Models::FineTuning::JobCreateParams::Model]
-        #     The name of the model to fine-tune. You can select one of the
-        #     [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        #     The base model of a historical or restricted-access fine-tuning job. Self-serve
+        #     training ended on December 15, 2026. See the
+        #     [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         #
         #   @param training_file [String]
         #     The ID of an uploaded file that contains training data.
@@ -182,8 +184,9 @@ module OpenAI
         #
         #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-        # The name of the model to fine-tune. You can select one of the
-        # [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        # The base model of a historical or restricted-access fine-tuning job. Self-serve
+        # training ended on December 15, 2026. See the
+        # [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         module Model
           extend OpenAI::Internal::Type::Union
 
@@ -208,10 +211,25 @@ module OpenAI
 
           # @!group
 
+          # @deprecated Announced shutdown date: 2027-01-14. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4_1_MINI_2025_04_14 = :"gpt-4.1-mini-2025-04-14"
+          # @deprecated Announced shutdown date: 2026-09-28. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           BABBAGE_002 = :"babbage-002"
+          # @deprecated Announced shutdown date: 2026-09-28. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           DAVINCI_002 = :"davinci-002"
+          # @deprecated Announced shutdown date: 2026-10-23. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_3_5_TURBO = :"gpt-3.5-turbo"
+          # @deprecated Announced shutdown date: 2027-01-14. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_MINI = :"gpt-4o-mini"
 
           # @!endgroup

@@ -31,6 +31,10 @@ module OpenAI
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
         #   compare available models.
         #
+        #   For
+        #   [audio input or output](https://developers.openai.com/api/docs/guides/audio),
+        #   use `gpt-audio-1.5` with Chat Completions.
+        #
         #   @return [String, Symbol, OpenAI::Models::ChatModel]
         required :model, union: -> { OpenAI::Chat::CompletionCreateParams::Model }
 
@@ -143,7 +147,7 @@ module OpenAI
         #
         #   `["text"]`
         #
-        #   The `gpt-4o-audio-preview` model can also be used to
+        #   The `gpt-audio-1.5` model can also be used to
         #   [generate audio](https://developers.openai.com/api/docs/guides/audio). To
         #   request that this model generate both text and audio responses, you can use:
         #
@@ -324,7 +328,8 @@ module OpenAI
         optional :service_tier, enum: -> { OpenAI::Chat::CompletionCreateParams::ServiceTier }, nil?: true
 
         # @!attribute stop
-        #   Not supported with reasoning models `o3` and `o4-mini`.
+        #   Omit `stop` for models that do not support stop sequences, including
+        #   `gpt-6.3-astra` and `gpt-6-luna`.
         #
         #   Up to 4 sequences where the API will stop generating further tokens. The
         #   returned text will not contain the stop sequence.
@@ -458,6 +463,10 @@ module OpenAI
         #     [model guide](https://developers.openai.com/api/docs/models) to browse and
         #     compare available models.
         #
+        #     For
+        #     [audio input or output](https://developers.openai.com/api/docs/guides/audio),
+        #     use `gpt-audio-1.5` with Chat Completions.
+        #
         #   @param audio [OpenAI::Models::Chat::ChatCompletionAudioParam, nil]
         #     Parameters for audio output. Required when audio output is requested with
         #     `modalities: ["audio"]`.
@@ -531,7 +540,7 @@ module OpenAI
         #
         #     `["text"]`
         #
-        #     The `gpt-4o-audio-preview` model can also be used to
+        #     The `gpt-audio-1.5` model can also be used to
         #     [generate audio](https://developers.openai.com/api/docs/guides/audio). To
         #     request that this model generate both text and audio responses, you can use:
         #
@@ -658,7 +667,8 @@ module OpenAI
         #     parameter.
         #
         #   @param stop [String, Array<String>, nil]
-        #     Not supported with reasoning models `o3` and `o4-mini`.
+        #     Omit `stop` for models that do not support stop sequences, including
+        #     `gpt-6.3-astra` and `gpt-6-luna`.
         #
         #     Up to 4 sequences where the API will stop generating further tokens. The
         #     returned text will not contain the stop sequence.
@@ -741,6 +751,10 @@ module OpenAI
         # and price points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
+        #
+        # For
+        # [audio input or output](https://developers.openai.com/api/docs/guides/audio),
+        # use `gpt-audio-1.5` with Chat Completions.
         module Model
           extend OpenAI::Internal::Type::Union
 
@@ -750,6 +764,8 @@ module OpenAI
           # offers a wide range of models with different capabilities, performance
           # characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models)
           # to browse and compare available models.
+          #
+          # For [audio input or output](https://developers.openai.com/api/docs/guides/audio), use `gpt-audio-1.5` with Chat Completions.
           variant enum: -> { OpenAI::ChatModel }
 
           # @!method self.variants
@@ -1140,7 +1156,8 @@ module OpenAI
           #   @return [Array<Symbol>]
         end
 
-        # Not supported with reasoning models `o3` and `o4-mini`.
+        # Omit `stop` for models that do not support stop sequences, including
+        # `gpt-6.3-astra` and `gpt-6-luna`.
         #
         # Up to 4 sequences where the API will stop generating further tokens. The
         # returned text will not contain the stop sequence.

@@ -16,10 +16,8 @@ module OpenAI
       #   an array of multi-modal input objects similar to other models.
       #
       # @param model [String, Symbol, OpenAI::Models::ModerationModel]
-      #   The content moderation model you would like to use. Learn more in
-      #   [the moderation guide](https://developers.openai.com/api/docs/guides/moderation),
-      #   and learn about available models
-      #   [here](https://developers.openai.com/api/docs/guides/moderation).
+      #   Use `omni-moderation-latest` for
+      #   [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
       #
       # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
       #

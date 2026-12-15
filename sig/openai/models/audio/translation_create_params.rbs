@@ -25,8 +25,9 @@ module OpenAI
         # content type.
         attr_accessor file: OpenAI::Internal::file_input
 
-        # ID of the model to use. Only `whisper-1` (which is powered by our open source
-        # Whisper V2 model) is currently available.
+        # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        # February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        # `/v1/realtime/translations`.
         attr_accessor model: OpenAI::Models::Audio::TranslationCreateParams::model
 
         # An optional text to guide the model's style or continue a previous audio
@@ -75,8 +76,9 @@ module OpenAI
         #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
         #   content type.
         # @param model
-        #   ID of the model to use. Only `whisper-1` (which is powered by our open source
-        #   Whisper V2 model) is currently available.
+        #   This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        #   February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        #   `/v1/realtime/translations`.
         # @param prompt
         #   An optional text to guide the model's style or continue a previous audio
         #   segment. The

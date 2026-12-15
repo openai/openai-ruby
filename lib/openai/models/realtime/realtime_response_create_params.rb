@@ -76,7 +76,7 @@ module OpenAI
 
         # @!attribute parallel_tool_calls
         #   Whether the model may call multiple tools in parallel. Only supported by
-        #   reasoning Realtime models such as `gpt-realtime-2`.
+        #   reasoning Realtime models such as `gpt-realtime-2.1`.
         #
         #   @return [Boolean, nil]
         optional :parallel_tool_calls, OpenAI::Internal::Type::Boolean
@@ -94,7 +94,7 @@ module OpenAI
         optional :prompt, -> { OpenAI::Responses::ResponsePrompt }, nil?: true
 
         # @!attribute reasoning
-        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeReasoning, nil]
         optional :reasoning, -> { OpenAI::Realtime::RealtimeReasoning }
@@ -166,7 +166,7 @@ module OpenAI
         #
         #   @param parallel_tool_calls [Boolean]
         #     Whether the model may call multiple tools in parallel. Only supported by
-        #     reasoning Realtime models such as `gpt-realtime-2`.
+        #     reasoning Realtime models such as `gpt-realtime-2.1`.
         #
         #   @param prompt [OpenAI::Models::Responses::ResponsePrompt, nil]
         #     Reference to a prompt template and its variables.
@@ -176,7 +176,7 @@ module OpenAI
         #     OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @param reasoning [OpenAI::Models::Realtime::RealtimeReasoning]
-        #     Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        #     Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         #
         #   @param tool_choice [Symbol, OpenAI::Models::Responses::ToolChoiceOptions, OpenAI::Models::Responses::ToolChoiceFunction, OpenAI::Models::Responses::ToolChoiceMcp]
         #     How the model chooses tools. Provide one of the string modes or force a specific

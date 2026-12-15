@@ -99,14 +99,16 @@ module OpenAI
             OpenAI::Realtime::AudioTranscription
           ) -> OpenAI::Realtime::AudioTranscription
 
-          # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          # means that the model will detect the start and end of speech based on audio
-          # volume and respond at the end of user speech.
+          # Server VAD detects when speech starts and stops based on audio volume. Omitting
+          # this field keeps its previous value. The legacy Ruby type does not accept `nil`.
+          # To disable VAD, use the current Realtime API and pass `turn_detection: nil` to
+          # `RealtimeTranscriptionSessionAudioInput`.
           attr_reader turn_detection: OpenAI::Realtime::TranscriptionSessionUpdate::Session::TurnDetection?
 
-          # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          # means that the model will detect the start and end of speech based on audio
-          # volume and respond at the end of user speech.
+          # Server VAD detects when speech starts and stops based on audio volume. Omitting
+          # this field keeps its previous value. The legacy Ruby type does not accept `nil`.
+          # To disable VAD, use the current Realtime API and pass `turn_detection: nil` to
+          # `RealtimeTranscriptionSessionAudioInput`.
           def turn_detection=: (
             OpenAI::Realtime::TranscriptionSessionUpdate::Session::TurnDetection
           ) -> OpenAI::Realtime::TranscriptionSessionUpdate::Session::TurnDetection
@@ -129,9 +131,10 @@ module OpenAI
           #   language and prompt for transcription, these offer additional guidance to the
           #   transcription service.
           # @param turn_detection
-          #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          #   means that the model will detect the start and end of speech based on audio
-          #   volume and respond at the end of user speech.
+          #   Server VAD detects when speech starts and stops based on audio volume. Omitting
+          #   this field keeps its previous value. The legacy Ruby type does not accept `nil`.
+          #   To disable VAD, use the current Realtime API and pass `turn_detection: nil` to
+          #   `RealtimeTranscriptionSessionAudioInput`.
           def initialize: (
             ?include: ::Array[OpenAI::Models::Realtime::TranscriptionSessionUpdate::Session::include_],
             ?input_audio_format: OpenAI::Models::Realtime::TranscriptionSessionUpdate::Session::input_audio_format,

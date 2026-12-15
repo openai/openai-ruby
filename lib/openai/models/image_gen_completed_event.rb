@@ -53,10 +53,8 @@ module OpenAI
       required :usage, -> { OpenAI::ImageGenCompletedEvent::Usage }
 
       # @!attribute model
-      #   The image model ID for this request. For some model names, the API returns a
-      #   dated version. For example, requesting `gpt-image-2` returns
-      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      #   the endpoint’s default model ID.
+      #   The model used to generate the image. The API may return a dated snapshot in
+      #   place of the requested alias or the endpoint’s default model ID.
       #
       #   @return [String, nil]
       optional :model, String
@@ -95,10 +93,8 @@ module OpenAI
       #     generation.
       #
       #   @param model [String]
-      #     The image model ID for this request. For some model names, the API returns a
-      #     dated version. For example, requesting `gpt-image-2` returns
-      #     `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      #     the endpoint’s default model ID.
+      #     The model used to generate the image. The API may return a dated snapshot in
+      #     place of the requested alias or the endpoint’s default model ID.
       #
       #   @param safety_identifier [String, nil]
       #     The effective safety identifier used for safety monitoring and abuse detection.

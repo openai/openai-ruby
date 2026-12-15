@@ -45,7 +45,8 @@ module OpenAI
         # Additional fields to include in server outputs.
         #
         # - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        #   transcription.
+        #   transcription on supported models. Omit this option with
+        #   `gpt-live-transcribe`.
         sig {
           returns(
             T.nilable(T::Array[OpenAI::Realtime::RealtimeTranscriptionSessionCreateResponse::Include::TaggedSymbol])
@@ -94,7 +95,8 @@ module OpenAI
           # Additional fields to include in server outputs.
           #
           # - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-          #   transcription.
+          #   transcription on supported models. Omit this option with
+          #   `gpt-live-transcribe`.
           include: nil,
 
           # The type of session. Always `transcription` for transcription sessions.
@@ -204,10 +206,8 @@ module OpenAI
             sig { params(transcription: OpenAI::Realtime::AudioTranscription::OrHash).void }
             attr_writer :transcription
 
-            # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            # means that the model will detect the start and end of speech based on audio
-            # volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-            # must be `null`; VAD is not supported.
+            # On supported models, server VAD detects the start and end of speech based on
+            # audio volume and responds at the end of a turn.
             sig { returns(T.nilable(OpenAI::Realtime::RealtimeTranscriptionSessionTurnDetection)) }
             attr_reader :turn_detection
 
@@ -246,10 +246,8 @@ module OpenAI
 
               transcription: nil,
 
-              # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-              # means that the model will detect the start and end of speech based on audio
-              # volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-              # must be `null`; VAD is not supported.
+              # On supported models, server VAD detects the start and end of speech based on
+              # audio volume and responds at the end of a turn.
 
               turn_detection: nil
             )

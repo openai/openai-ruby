@@ -16,8 +16,7 @@ module OpenAI
         # model configuration to use to test. The datasource will be validated against the
         # schema specified in the config of the evaluation.
         #
-        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
-        # 2026.
+        # The Evals API shut down on November 30, 2026.
         # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(
@@ -52,8 +51,7 @@ module OpenAI
 
         # Get an evaluation run by ID.
         #
-        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
-        # 2026.
+        # The Evals API shut down on November 30, 2026.
         # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
@@ -71,8 +69,7 @@ module OpenAI
 
         # Get a list of runs for an evaluation.
         #
-        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
-        # 2026.
+        # The Evals API shut down on November 30, 2026.
         # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(
@@ -104,8 +101,7 @@ module OpenAI
 
         # Delete an eval run.
         #
-        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
-        # 2026.
+        # The Evals API shut down on November 30, 2026.
         # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
@@ -123,8 +119,7 @@ module OpenAI
 
         # Cancel an ongoing evaluation run.
         #
-        # Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
-        # 2026.
+        # The Evals API shut down on November 30, 2026.
         # [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
         sig {
           params(run_id: String, eval_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(

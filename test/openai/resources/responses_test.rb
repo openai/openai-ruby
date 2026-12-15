@@ -168,7 +168,7 @@ class OpenAI::Test::Resources::ResponsesTest < OpenAI::Test::ResourceTest
   end
 
   def test_compact_required_params
-    response = @openai.responses.compact(model: :"gpt-6-astra")
+    response = @openai.responses.compact(model: :"gpt-6.3-astra")
 
     assert_pattern do
       response => OpenAI::Responses::CompactedResponse

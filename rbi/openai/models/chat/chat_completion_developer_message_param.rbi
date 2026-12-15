@@ -33,8 +33,8 @@ module OpenAI
         attr_writer :name
 
         # Developer-provided instructions that the model should follow, regardless of
-        # messages sent by the user. With o1 models and newer, `developer` messages
-        # replace the previous `system` messages.
+        # messages sent by the user. On current reasoning models, `developer` messages
+        # replace `system` messages.
         sig do
           params(
 

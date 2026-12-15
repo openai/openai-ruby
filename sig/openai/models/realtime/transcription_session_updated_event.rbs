@@ -80,14 +80,12 @@ module OpenAI
             ::Array[OpenAI::Models::Realtime::TranscriptionSessionUpdatedEvent::Session::modality]
           ) -> ::Array[OpenAI::Models::Realtime::TranscriptionSessionUpdatedEvent::Session::modality]
 
-          # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          # means that the model will detect the start and end of speech based on audio
-          # volume and respond at the end of user speech.
+          # This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          # detects when speech starts and stops based on audio volume.
           attr_reader turn_detection: OpenAI::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection?
 
-          # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          # means that the model will detect the start and end of speech based on audio
-          # volume and respond at the end of user speech.
+          # This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          # detects when speech starts and stops based on audio volume.
           def turn_detection=: (
             OpenAI::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection
           ) -> OpenAI::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection
@@ -101,9 +99,8 @@ module OpenAI
           #   The set of modalities the model can respond with. To disable audio, set this to
           #   ["text"].
           # @param turn_detection
-          #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          #   means that the model will detect the start and end of speech based on audio
-          #   volume and respond at the end of user speech.
+          #   This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          #   detects when speech starts and stops based on audio volume.
           def initialize: (
             client_secret: OpenAI::Realtime::TranscriptionSessionUpdatedEvent::Session::ClientSecret,
             ?input_audio_format: String,

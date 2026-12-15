@@ -25,9 +25,8 @@ module OpenAI
         attr_accessor :role
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of each assistant message that includes one. Omit it for user messages.
         sig { returns(T.nilable(OpenAI::Live::DecisionStoredAssistantMessage::Phase::OrSymbol)) }
         attr_accessor :phase
 
@@ -60,9 +59,8 @@ module OpenAI
           content:,
 
           # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-          # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-          # sending follow-up requests, preserve and resend phase on all assistant messages
-          # — dropping it can degrade performance. Not used for user messages.
+          # final answer (`final_answer`). When sending follow-up requests, preserve the
+          # phase of each assistant message that includes one. Omit it for user messages.
           phase: nil,
 
           type: nil,
@@ -207,9 +205,8 @@ module OpenAI
         end
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of each assistant message that includes one. Omit it for user messages.
         module Phase
           extend OpenAI::Internal::Type::Enum
 

@@ -22,11 +22,10 @@ module OpenAI
       required :input, union: -> { OpenAI::EmbeddingCreateParams::Input }
 
       # @!attribute model
-      #   ID of the model to use. You can use the
-      #   [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #   API to see all of your available models, or see our
-      #   [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #   of them.
+      #   Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+      #   higher-quality retrieval. When changing embedding models, re-embed the corpus
+      #   and queries with the same model. See the
+      #   [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
       #
       #   @return [String, Symbol, OpenAI::Models::EmbeddingModel]
       required :model, union: -> { OpenAI::EmbeddingCreateParams::Model }
@@ -66,11 +65,10 @@ module OpenAI
       #     request.
       #
       #   @param model [String, Symbol, OpenAI::Models::EmbeddingModel]
-      #     ID of the model to use. You can use the
-      #     [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #     API to see all of your available models, or see our
-      #     [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #     of them.
+      #     Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+      #     higher-quality retrieval. When changing embedding models, re-embed the corpus
+      #     and queries with the same model. See the
+      #     [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
       #
       #   @param dimensions [Integer]
       #     The number of dimensions the resulting output embeddings should have. Only
@@ -124,17 +122,18 @@ module OpenAI
         ArrayOfToken2DArray = OpenAI::Internal::Type::ArrayOf[OpenAI::Internal::Type::ArrayOf[Integer]]
       end
 
-      # ID of the model to use. You can use the
-      # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      # API to see all of your available models, or see our
-      # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      # of them.
+      # Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+      # higher-quality retrieval. When changing embedding models, re-embed the corpus
+      # and queries with the same model. See the
+      # [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
       module Model
         extend OpenAI::Internal::Type::Union
 
         variant String
 
-        # ID of the model to use. You can use the [List models](https://developers.openai.com/api/reference/resources/models/methods/list) API to see all of your available models, or see our [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
+        # Use `text-embedding-3-small` for general use or `text-embedding-3-large` for higher-quality retrieval.
+        # When changing embedding models, re-embed the corpus and queries with the same model.
+        # See the [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
         variant enum: -> { OpenAI::EmbeddingModel }
 
         # @!method self.variants

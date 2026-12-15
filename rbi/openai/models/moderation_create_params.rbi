@@ -20,10 +20,8 @@ module OpenAI
       sig { returns(OpenAI::ModerationCreateParams::Input::Variants) }
       attr_accessor :input
 
-      # The content moderation model you would like to use. Learn more in
-      # [the moderation guide](https://developers.openai.com/api/docs/guides/moderation),
-      # and learn about available models
-      # [here](https://developers.openai.com/api/docs/guides/moderation).
+      # Use `omni-moderation-latest` for
+      # [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
       sig { returns(T.nilable(T.any(String, OpenAI::ModerationModel::OrSymbol))) }
       attr_reader :model
 
@@ -47,10 +45,8 @@ module OpenAI
         # an array of multi-modal input objects similar to other models.
         input:,
 
-        # The content moderation model you would like to use. Learn more in
-        # [the moderation guide](https://developers.openai.com/api/docs/guides/moderation),
-        # and learn about available models
-        # [here](https://developers.openai.com/api/docs/guides/moderation).
+        # Use `omni-moderation-latest` for
+        # [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
         model: nil,
 
         request_options: {}
@@ -94,10 +90,8 @@ module OpenAI
 
       end
 
-      # The content moderation model you would like to use. Learn more in
-      # [the moderation guide](https://developers.openai.com/api/docs/guides/moderation),
-      # and learn about available models
-      # [here](https://developers.openai.com/api/docs/guides/moderation).
+      # Use `omni-moderation-latest` for
+      # [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
       module Model
         extend OpenAI::Internal::Type::Union
 

@@ -9,10 +9,12 @@ module OpenAI
 
       # See {OpenAI::Resources::Completions#create_streaming} for streaming counterpart.
       #
-      # Creates a completion for the provided prompt and parameters.
-      #
-      # Returns a completion object, or a sequence of completion objects if the request
-      # is streamed.
+      # All listed base models for this legacy endpoint shut down on September 28, 2026.
+      # [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+      # For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+      # with `gpt-6-luna`. Read `output_text` in the SDK or handle
+      # `response.output_text.delta` events when streaming. The legacy `suffix`
+      # parameter has no direct equivalent.
       sig {
         params(
           model: T.any(String, OpenAI::CompletionCreateParams::Model::OrSymbol),
@@ -38,11 +40,9 @@ module OpenAI
           .returns(OpenAI::Completion)
       }
       def create(
-        # ID of the model to use. You can use the
-        # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-        # API to see all of your available models, or see our
-        # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-        # of them.
+        # The named base models for this legacy endpoint have shut down. Use the
+        # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+        # for new requests.
         model:,
         # The prompt(s) to generate completions for, encoded as a string, array of
         # strings, array of tokens, or array of token arrays.
@@ -118,7 +118,8 @@ module OpenAI
         # Determinism is not guaranteed, and you should refer to the `system_fingerprint`
         # response parameter to monitor changes in the backend.
         seed: nil,
-        # Not supported with reasoning models `o3` and `o4-mini`.
+        # Omit `stop` for models that do not support stop sequences, including
+        # `gpt-6.3-astra` and `gpt-6-luna`.
         #
         # Up to 4 sequences where the API will stop generating further tokens. The
         # returned text will not contain the stop sequence.
@@ -154,10 +155,12 @@ module OpenAI
 
       # See {OpenAI::Resources::Completions#create} for non-streaming counterpart.
       #
-      # Creates a completion for the provided prompt and parameters.
-      #
-      # Returns a completion object, or a sequence of completion objects if the request
-      # is streamed.
+      # All listed base models for this legacy endpoint shut down on September 28, 2026.
+      # [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+      # For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+      # with `gpt-6-luna`. Read `output_text` in the SDK or handle
+      # `response.output_text.delta` events when streaming. The legacy `suffix`
+      # parameter has no direct equivalent.
       sig {
         params(
           model: T.any(String, OpenAI::CompletionCreateParams::Model::OrSymbol),
@@ -183,11 +186,9 @@ module OpenAI
           .returns(OpenAI::Internal::Stream[OpenAI::Completion])
       }
       def create_streaming(
-        # ID of the model to use. You can use the
-        # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-        # API to see all of your available models, or see our
-        # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-        # of them.
+        # The named base models for this legacy endpoint have shut down. Use the
+        # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+        # for new requests.
         model:,
         # The prompt(s) to generate completions for, encoded as a string, array of
         # strings, array of tokens, or array of token arrays.
@@ -263,7 +264,8 @@ module OpenAI
         # Determinism is not guaranteed, and you should refer to the `system_fingerprint`
         # response parameter to monitor changes in the backend.
         seed: nil,
-        # Not supported with reasoning models `o3` and `o4-mini`.
+        # Omit `stop` for models that do not support stop sequences, including
+        # `gpt-6.3-astra` and `gpt-6-luna`.
         #
         # Up to 4 sequences where the API will stop generating further tokens. The
         # returned text will not contain the stop sequence.

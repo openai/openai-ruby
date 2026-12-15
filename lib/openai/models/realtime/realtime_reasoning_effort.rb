@@ -4,7 +4,7 @@ module OpenAI
   module Models
     module Realtime
       # Constrains effort on reasoning for reasoning-capable Realtime models such as
-      # `gpt-realtime-2`.
+      # `gpt-realtime-2.1`.
       module RealtimeReasoningEffort
         extend OpenAI::Internal::Type::Enum
 

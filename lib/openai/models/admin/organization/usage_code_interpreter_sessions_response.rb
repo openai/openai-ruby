@@ -488,8 +488,8 @@ module OpenAI
                 optional :api_key_id, String, nil?: true
 
                 # @!attribute model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @return [String, nil]
                 optional :model, String, nil?: true
@@ -522,8 +522,8 @@ module OpenAI
                 #     usage result.
                 #
                 #   @param model [String, nil]
-                #     When `group_by=model`, this field provides the model name of the grouped usage
-                #     result.
+                #     When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #     can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped
@@ -562,8 +562,8 @@ module OpenAI
                 optional :api_key_id, String, nil?: true
 
                 # @!attribute model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @return [String, nil]
                 optional :model, String, nil?: true
@@ -596,8 +596,8 @@ module OpenAI
                 #     usage result.
                 #
                 #   @param model [String, nil]
-                #     When `group_by=model`, this field provides the model name of the grouped usage
-                #     result.
+                #     When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #     can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped
@@ -636,8 +636,8 @@ module OpenAI
                 optional :api_key_id, String, nil?: true
 
                 # @!attribute model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @return [String, nil]
                 optional :model, String, nil?: true
@@ -684,8 +684,8 @@ module OpenAI
                 #     usage result.
                 #
                 #   @param model [String, nil]
-                #     When `group_by=model`, this field provides the model name of the grouped usage
-                #     result.
+                #     When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #     can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped
@@ -732,8 +732,8 @@ module OpenAI
                 optional :api_key_id, String, nil?: true
 
                 # @!attribute model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @return [String, nil]
                 optional :model, String, nil?: true
@@ -766,8 +766,8 @@ module OpenAI
                 #     usage result.
                 #
                 #   @param model [String, nil]
-                #     When `group_by=model`, this field provides the model name of the grouped usage
-                #     result.
+                #     When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #     can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped
@@ -806,8 +806,8 @@ module OpenAI
                 optional :api_key_id, String, nil?: true
 
                 # @!attribute model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @return [String, nil]
                 optional :model, String, nil?: true
@@ -840,8 +840,8 @@ module OpenAI
                 #     usage result.
                 #
                 #   @param model [String, nil]
-                #     When `group_by=model`, this field provides the model name of the grouped usage
-                #     result.
+                #     When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #     can differ from the alias used in the request. Otherwise this field is null.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped

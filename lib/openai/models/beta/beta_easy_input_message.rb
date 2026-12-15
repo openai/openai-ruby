@@ -20,9 +20,9 @@ module OpenAI
 
         # @!attribute phase
         #   Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        #   final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        #   sending follow-up requests, preserve and resend phase on all assistant messages
-        #   — dropping it can degrade performance. Not used for user messages.
+        #   final answer (`final_answer`). When sending follow-up requests, preserve the
+        #   phase of every assistant message that includes it. Dropping the phase can
+        #   degrade performance. User messages do not use this field.
         #
         #   @return [Symbol, OpenAI::Models::Beta::BetaEasyInputMessage::Phase, nil]
         optional :phase, enum: -> { OpenAI::Beta::BetaEasyInputMessage::Phase }, nil?: true
@@ -50,9 +50,9 @@ module OpenAI
         #
         #   @param phase [Symbol, OpenAI::Models::Beta::BetaEasyInputMessage::Phase, nil]
         #     Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        #     final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        #     sending follow-up requests, preserve and resend phase on all assistant messages
-        #     — dropping it can degrade performance. Not used for user messages.
+        #     final answer (`final_answer`). When sending follow-up requests, preserve the
+        #     phase of every assistant message that includes it. Dropping the phase can
+        #     degrade performance. User messages do not use this field.
         #
         #   @param type [Symbol, OpenAI::Models::Beta::BetaEasyInputMessage::Type]
         #     The type of the message input. Always `message`.
@@ -92,9 +92,9 @@ module OpenAI
         end
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of every assistant message that includes it. Dropping the phase can
+        # degrade performance. User messages do not use this field.
         #
         # @see OpenAI::Models::Beta::BetaEasyInputMessage#phase
         module Phase

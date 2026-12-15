@@ -6,7 +6,7 @@ class OpenAI::Test::Resources::Beta::ResponsesTest < OpenAI::Test::ResourceTest
   def test_create
     response = @openai.beta.responses.create(
       input: "Write a one-sentence bedtime story about a unicorn.",
-      model: "gpt-6.3-astra"
+      model: "gpt-6.2-sol"
     )
 
     assert_pattern do
@@ -171,7 +171,7 @@ class OpenAI::Test::Resources::Beta::ResponsesTest < OpenAI::Test::ResourceTest
   end
 
   def test_compact_required_params
-    response = @openai.beta.responses.compact(model: :"gpt-6-astra")
+    response = @openai.beta.responses.compact(model: :"gpt-6.3-astra")
 
     assert_pattern do
       response => OpenAI::Beta::BetaCompactedResponse

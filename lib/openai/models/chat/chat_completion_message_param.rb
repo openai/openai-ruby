@@ -4,21 +4,19 @@ module OpenAI
   module Models
     module Chat
       # Developer-provided instructions that the model should follow, regardless of
-      # messages sent by the user. With o1 models and newer, `developer` messages
-      # replace the previous `system` messages.
+      # messages sent by the user. On current reasoning models, `developer` messages
+      # replace `system` messages.
       module ChatCompletionMessageParam
         extend OpenAI::Internal::Type::Union
 
         discriminator :role
 
-        # Developer-provided instructions that the model should follow, regardless of
-        # messages sent by the user. With o1 models and newer, `developer` messages
-        # replace the previous `system` messages.
+        # Developer-provided instructions that the model should follow, regardless of messages sent by the user.
+        # On current reasoning models, `developer` messages replace `system` messages.
         variant :developer, -> { OpenAI::Chat::ChatCompletionDeveloperMessageParam }
 
-        # Developer-provided instructions that the model should follow, regardless of
-        # messages sent by the user. With o1 models and newer, use `developer` messages
-        # for this purpose instead.
+        # Developer-provided instructions that the model should follow, regardless of messages sent by the user.
+        # Use `developer` messages for instructions on current reasoning models.
         variant :system, -> { OpenAI::Chat::ChatCompletionSystemMessageParam }
 
         # Messages sent by an end user, containing prompts or additional context

@@ -6,8 +6,12 @@ module OpenAI
       class Alpha
         # Manage fine-tuning jobs to tailor a model to your specific training data.
         class Graders
-          # This endpoint shuts down on December 15, 2026. See the
-          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+          # @deprecated
+          #
+          # This operation shut down for self-serve fine-tuning on December 15, 2026.
+          # Existing fine-tuned models can serve requests until their base model shuts down.
+          # See the
+          # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
           #
           # Run a grader.
           #
@@ -46,8 +50,12 @@ module OpenAI
             )
           end
 
-          # This endpoint shuts down on December 15, 2026. See the
-          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+          # @deprecated
+          #
+          # This operation shut down for self-serve fine-tuning on December 15, 2026.
+          # Existing fine-tuned models can serve requests until their base model shuts down.
+          # See the
+          # [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
           #
           # Validate a grader.
           #

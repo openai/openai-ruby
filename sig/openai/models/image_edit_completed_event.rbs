@@ -45,16 +45,12 @@ module OpenAI
       # generation.
       attr_accessor usage: OpenAI::ImageEditCompletedEvent::Usage
 
-      # The image model ID for this request. For some model names, the API returns a
-      # dated version. For example, requesting `gpt-image-2` returns
-      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      # the endpoint’s default model ID.
+      # The model used to generate the image. The API may return a dated snapshot in
+      # place of the requested alias or the endpoint’s default model ID.
       attr_reader model: String?
 
-      # The image model ID for this request. For some model names, the API returns a
-      # dated version. For example, requesting `gpt-image-2` returns
-      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      # the endpoint’s default model ID.
+      # The model used to generate the image. The API may return a dated snapshot in
+      # place of the requested alias or the endpoint’s default model ID.
       def model=: (String) -> String
 
       # The effective safety identifier used for safety monitoring and abuse detection.
@@ -78,10 +74,8 @@ module OpenAI
       #   For the GPT image models only, the token usage information for the image
       #   generation.
       # @param model
-      #   The image model ID for this request. For some model names, the API returns a
-      #   dated version. For example, requesting `gpt-image-2` returns
-      #   `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      #   the endpoint’s default model ID.
+      #   The model used to generate the image. The API may return a dated snapshot in
+      #   place of the requested alias or the endpoint’s default model ID.
       # @param safety_identifier
       #   The effective safety identifier used for safety monitoring and abuse detection.
       #   This is the non-empty `safety_identifier` from the request, or the deprecated

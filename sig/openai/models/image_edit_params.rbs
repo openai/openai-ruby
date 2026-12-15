@@ -30,14 +30,8 @@ module OpenAI
       extend OpenAI::Internal::Type::RequestParameters::Converter
       include OpenAI::Internal::Type::RequestParameters
 
-      # The image(s) to edit. Must be a supported image file or an array of images.
-      #
-      # For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-      # `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-      # `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-      # `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or
-      # `jpg` file less than 50MB. You can provide up to 16 images.
-      # `chatgpt-image-latest` follows the same input constraints as GPT image models.
+      # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      # than 50 MB.
       #
       # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
       # metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -76,15 +70,13 @@ module OpenAI
       # per frame. Only supported with output_format=gif.
       attr_accessor frame_duration_ms: Integer?
 
-      # Control how much effort the model will exert to match the style and features,
-      # especially facial features, of input images. Supports `high` and `low` on
-      # `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-      # this parameter. Defaults to `low` on supported models.
+      # Legacy control for matching the style and features of input images. Omit this
+      # parameter for GPT Image 2 and later.
       attr_accessor input_fidelity: OpenAI::Models::ImageEditParams::input_fidelity?
 
       # A transparent PNG overlaid on the first image to guide the edit. Must match that
-      # image's dimensions after orientation and contain transparent pixels. Supports
-      # GPT Image 2.5. Cannot be combined with mask.
+      # image's dimensions after orientation and contain transparent pixels. Supported
+      # by GPT Image 2.5 and 2.6. Cannot be combined with `mask`.
       #
       # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
       # metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -92,8 +84,8 @@ module OpenAI
       attr_reader markup: OpenAI::Internal::file_input?
 
       # A transparent PNG overlaid on the first image to guide the edit. Must match that
-      # image's dimensions after orientation and contain transparent pixels. Supports
-      # GPT Image 2.5. Cannot be combined with mask.
+      # image's dimensions after orientation and contain transparent pixels. Supported
+      # by GPT Image 2.5 and 2.6. Cannot be combined with `mask`.
       #
       # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
       # metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -122,14 +114,8 @@ module OpenAI
       # content type.
       def mask=: (OpenAI::Internal::file_input) -> OpenAI::Internal::file_input
 
-      # The GPT image model to use for image editing (`gpt-image-1-mini`,
-      # `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-      # `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-      # `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
-      # `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or `chatgpt-image-latest`).
-      #
-      # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-      # `gpt-image-2.5-flare` instead.
+      # Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+      # fine detail. Specify the model explicitly.
       attr_accessor model: OpenAI::Models::ImageEditParams::model?
 
       # Controls content filtering for GPT Image edits. Use `auto` for standard
@@ -163,10 +149,8 @@ module OpenAI
       # are generated if the full image is generated more quickly.
       attr_accessor partial_images: Integer?
 
-      # The quality of the image that will be generated for GPT image models. The GPT
-      # image models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-      # `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support
-      # `xhigh` and `max`. Defaults to `auto`.
+      # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+      # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
       attr_accessor quality: OpenAI::Models::ImageEditParams::quality?
 
       # Legacy response format parameter for retired image models. Unsupported for GPT
@@ -181,17 +165,13 @@ module OpenAI
       # [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
       attr_accessor safety_identifier: String?
 
-      # The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-      # `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-      # `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-      # `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-      # `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-      # divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-      # Resolutions above `2560x1440` are experimental, and the maximum supported
-      # resolution is `3840x2160`. The requested size must also satisfy the model's
-      # current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`, and
-      # `1024x1536` are supported by the GPT image models; `auto` is supported for
-      # models that allow automatic sizing.
+      # Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+      # `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+      # `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+      # support custom sizes until their scheduled shutdown on February 10, 2027. Both
+      # edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+      # between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+      # 2.5, resolutions above `2560x1440` are experimental.
       attr_accessor size: OpenAI::Models::ImageEditParams::size?
 
       # Selects the author model and reasoning effort for `output_format=svg`. Supply
@@ -213,14 +193,8 @@ module OpenAI
       def user=: (String) -> String
 
       # @param image
-      #   The image(s) to edit. Must be a supported image file or an array of images.
-      #
-      #   For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-      #   `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-      #   `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-      #   `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or
-      #   `jpg` file less than 50MB. You can provide up to 16 images.
-      #   `chatgpt-image-latest` follows the same input constraints as GPT image models.
+      #   Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      #   than 50 MB.
       #
       #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
       #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -253,14 +227,12 @@ module OpenAI
       #   GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
       #   per frame. Only supported with output_format=gif.
       # @param input_fidelity
-      #   Control how much effort the model will exert to match the style and features,
-      #   especially facial features, of input images. Supports `high` and `low` on
-      #   `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-      #   this parameter. Defaults to `low` on supported models.
+      #   Legacy control for matching the style and features of input images. Omit this
+      #   parameter for GPT Image 2 and later.
       # @param markup
       #   A transparent PNG overlaid on the first image to guide the edit. Must match that
-      #   image's dimensions after orientation and contain transparent pixels. Supports
-      #   GPT Image 2.5. Cannot be combined with mask.
+      #   image's dimensions after orientation and contain transparent pixels. Supported
+      #   by GPT Image 2.5 and 2.6. Cannot be combined with `mask`.
       #
       #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
       #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -275,14 +247,8 @@ module OpenAI
       #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
       #   content type.
       # @param model
-      #   The GPT image model to use for image editing (`gpt-image-1-mini`,
-      #   `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-      #   `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-      #   `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
-      #   `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or `chatgpt-image-latest`).
-      #
-      #   `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-      #   `gpt-image-2.5-flare` instead.
+      #   Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+      #   fine detail. Specify the model explicitly.
       # @param moderation
       #   Controls content filtering for GPT Image edits. Use `auto` for standard
       #   filtering or `low` for less restrictive filtering.
@@ -304,10 +270,8 @@ module OpenAI
       #   Note that the final image may be sent before the full number of partial images
       #   are generated if the full image is generated more quickly.
       # @param quality
-      #   The quality of the image that will be generated for GPT image models. The GPT
-      #   image models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-      #   `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support
-      #   `xhigh` and `max`. Defaults to `auto`.
+      #   Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+      #   2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
       # @param response_format
       #   Legacy response format parameter for retired image models. Unsupported for GPT
       #   image models, which always return base64-encoded images.
@@ -319,17 +283,13 @@ module OpenAI
       #   when available.
       #   [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
       # @param size
-      #   The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-      #   `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-      #   `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-      #   `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-      #   `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-      #   divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-      #   Resolutions above `2560x1440` are experimental, and the maximum supported
-      #   resolution is `3840x2160`. The requested size must also satisfy the model's
-      #   current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`, and
-      #   `1024x1536` are supported by the GPT image models; `auto` is supported for
-      #   models that allow automatic sizing.
+      #   Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+      #   `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+      #   `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+      #   support custom sizes until their scheduled shutdown on February 10, 2027. Both
+      #   edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+      #   between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+      #   2.5, resolutions above `2560x1440` are experimental.
       # @param svg
       #   Selects the author model and reasoning effort for `output_format=svg`. Supply
       #   `svg.model` when SVG model selection is enabled. Otherwise, omit this object.

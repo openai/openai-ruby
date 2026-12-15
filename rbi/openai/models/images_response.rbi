@@ -31,10 +31,8 @@ module OpenAI
       sig { params(data: T::Array[OpenAI::Image::OrHash]).void }
       attr_writer :data
 
-      # The image model ID for this request. For some model names, the API returns a
-      # dated version. For example, requesting `gpt-image-2` returns
-      # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-      # the endpoint’s default model ID.
+      # The model used to generate the image. The API may return a dated snapshot in
+      # place of the requested alias or the endpoint’s default model ID.
       sig { returns(T.nilable(String)) }
       attr_reader :model
 
@@ -121,10 +119,8 @@ module OpenAI
         # The list of generated images.
         data: nil,
 
-        # The image model ID for this request. For some model names, the API returns a
-        # dated version. For example, requesting `gpt-image-2` returns
-        # `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-        # the endpoint’s default model ID.
+        # The model used to generate the image. The API may return a dated snapshot in
+        # place of the requested alias or the endpoint’s default model ID.
         model: nil,
 
         # The output format of the generated or edited image.

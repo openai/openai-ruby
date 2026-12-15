@@ -15,14 +15,14 @@ module OpenAI
         end
 
         # Constrains effort on reasoning for reasoning-capable Realtime models such as
-        # `gpt-realtime-2`.
+        # `gpt-realtime-2.1`.
         sig { returns(T.nilable(OpenAI::Realtime::RealtimeReasoningEffort::OrSymbol)) }
         attr_reader :effort
 
         sig { params(effort: OpenAI::Realtime::RealtimeReasoningEffort::OrSymbol).void }
         attr_writer :effort
 
-        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         sig do
           params(
 
@@ -33,7 +33,7 @@ module OpenAI
         def self.new(
 
           # Constrains effort on reasoning for reasoning-capable Realtime models such as
-          # `gpt-realtime-2`.
+          # `gpt-realtime-2.1`.
 
           effort: nil
         )

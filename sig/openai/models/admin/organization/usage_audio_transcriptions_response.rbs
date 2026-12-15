@@ -411,8 +411,8 @@ module OpenAI
                 # usage result.
                 attr_accessor api_key_id: String?
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 attr_accessor model: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -431,8 +431,8 @@ module OpenAI
                 #   When `group_by=api_key_id`, this field provides the API key ID of the grouped
                 #   usage result.
                 # @param model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   usage result.
@@ -484,8 +484,8 @@ module OpenAI
                 # usage result.
                 attr_accessor api_key_id: String?
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 attr_accessor model: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -504,8 +504,8 @@ module OpenAI
                 #   When `group_by=api_key_id`, this field provides the API key ID of the grouped
                 #   usage result.
                 # @param model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   usage result.
@@ -559,8 +559,8 @@ module OpenAI
                 # usage result.
                 attr_accessor api_key_id: String?
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 attr_accessor model: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -587,8 +587,8 @@ module OpenAI
                 #   When `group_by=api_key_id`, this field provides the API key ID of the grouped
                 #   usage result.
                 # @param model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   usage result.
@@ -650,8 +650,8 @@ module OpenAI
                 # usage result.
                 attr_accessor api_key_id: String?
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 attr_accessor model: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -670,8 +670,8 @@ module OpenAI
                 #   When `group_by=api_key_id`, this field provides the API key ID of the grouped
                 #   usage result.
                 # @param model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   usage result.
@@ -723,8 +723,8 @@ module OpenAI
                 # usage result.
                 attr_accessor api_key_id: String?
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 attr_accessor model: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -743,8 +743,8 @@ module OpenAI
                 #   When `group_by=api_key_id`, this field provides the API key ID of the grouped
                 #   usage result.
                 # @param model
-                #   When `group_by=model`, this field provides the model name of the grouped usage
-                #   result.
+                #   When grouped by `model`, the resolved model identifier for this usage bucket. It
+                #   can differ from the alias used in the request. Otherwise this field is null.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   usage result.

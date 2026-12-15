@@ -58,8 +58,8 @@ module OpenAI
       # debugging and understanding the model's reasoning process. One of `auto`,
       # `concise`, or `detailed`.
       #
-      # `concise` is supported for `computer-use-preview` models and all reasoning
-      # models after `gpt-5`.
+      # Summary formats vary by model. Use `auto` to select the most detailed supported
+      # summary.
       attr_accessor summary: OpenAI::Models::Reasoning::summary?
 
       # @param context
@@ -93,8 +93,8 @@ module OpenAI
       #   debugging and understanding the model's reasoning process. One of `auto`,
       #   `concise`, or `detailed`.
       #
-      #   `concise` is supported for `computer-use-preview` models and all reasoning
-      #   models after `gpt-5`.
+      #   Summary formats vary by model. Use `auto` to select the most detailed supported
+      #   summary.
       def initialize: (
         ?context: OpenAI::Models::Reasoning::context?,
         ?effort: OpenAI::Models::reasoning_effort?,

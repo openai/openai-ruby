@@ -34,10 +34,8 @@ module OpenAI
         optional :type, String
 
         # @!method initialize(prefix_padding_ms: nil, silence_duration_ms: nil, threshold: nil, type: nil)
-        #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-        #   means that the model will detect the start and end of speech based on audio
-        #   volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-        #   must be `null`; VAD is not supported.
+        #   On supported models, server VAD detects the start and end of speech based on
+        #   audio volume and responds at the end of a turn.
         #
         #   @param prefix_padding_ms [Integer]
         #     Amount of audio to include before the VAD detected speech (in milliseconds).

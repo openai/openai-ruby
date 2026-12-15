@@ -19,8 +19,9 @@ module OpenAI
         extend OpenAI::Internal::Type::RequestParameters::Converter
         include OpenAI::Internal::Type::RequestParameters
 
-        # The name of the model to fine-tune. You can select one of the
-        # [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        # The base model of a historical or restricted-access fine-tuning job. Self-serve
+        # training ended on December 15, 2026. See the
+        # [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         attr_accessor model: OpenAI::Models::FineTuning::JobCreateParams::model
 
         # The ID of an uploaded file that contains training data.
@@ -100,8 +101,9 @@ module OpenAI
         attr_accessor validation_file: String?
 
         # @param model
-        #   The name of the model to fine-tune. You can select one of the
-        #   [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        #   The base model of a historical or restricted-access fine-tuning job. Self-serve
+        #   training ended on December 15, 2026. See the
+        #   [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         # @param training_file
         #   The ID of an uploaded file that contains training data.
         #

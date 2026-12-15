@@ -25,9 +25,9 @@ module OpenAI
         attr_accessor :role
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of every assistant message that includes it. Dropping the phase can
+        # degrade performance. User messages do not use this field.
         sig { returns(T.nilable(OpenAI::Responses::EasyInputMessage::Phase::OrSymbol)) }
         attr_accessor :phase
 
@@ -67,9 +67,9 @@ module OpenAI
           role:,
 
           # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-          # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-          # sending follow-up requests, preserve and resend phase on all assistant messages
-          # — dropping it can degrade performance. Not used for user messages.
+          # final answer (`final_answer`). When sending follow-up requests, preserve the
+          # phase of every assistant message that includes it. Dropping the phase can
+          # degrade performance. User messages do not use this field.
           phase: nil,
 
           # The type of the message input. Always `message`.
@@ -123,9 +123,9 @@ module OpenAI
         end
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of every assistant message that includes it. Dropping the phase can
+        # degrade performance. User messages do not use this field.
         module Phase
           extend OpenAI::Internal::Type::Enum
 

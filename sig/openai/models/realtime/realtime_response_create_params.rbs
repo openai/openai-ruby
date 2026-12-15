@@ -114,11 +114,11 @@ module OpenAI
         ) -> ::Array[OpenAI::Models::Realtime::RealtimeResponseCreateParams::output_modality]
 
         # Whether the model may call multiple tools in parallel. Only supported by
-        # reasoning Realtime models such as `gpt-realtime-2`.
+        # reasoning Realtime models such as `gpt-realtime-2.1`.
         attr_reader parallel_tool_calls: bool?
 
         # Whether the model may call multiple tools in parallel. Only supported by
-        # reasoning Realtime models such as `gpt-realtime-2`.
+        # reasoning Realtime models such as `gpt-realtime-2.1`.
         def parallel_tool_calls=: (bool) -> bool
 
         # Reference to a prompt template and its variables.
@@ -128,10 +128,10 @@ module OpenAI
         # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         attr_accessor prompt: OpenAI::Responses::ResponsePrompt?
 
-        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         attr_reader reasoning: OpenAI::Realtime::RealtimeReasoning?
 
-        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         def reasoning=: (
           OpenAI::Realtime::RealtimeReasoning
         ) -> OpenAI::Realtime::RealtimeReasoning
@@ -195,7 +195,7 @@ module OpenAI
         #   model.
         # @param parallel_tool_calls
         #   Whether the model may call multiple tools in parallel. Only supported by
-        #   reasoning Realtime models such as `gpt-realtime-2`.
+        #   reasoning Realtime models such as `gpt-realtime-2.1`.
         # @param prompt
         #   Reference to a prompt template and its variables.
         #
@@ -203,7 +203,7 @@ module OpenAI
         #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
         #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         # @param reasoning
-        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         # @param tool_choice
         #   How the model chooses tools. Provide one of the string modes or force a specific
         #   function/MCP tool.

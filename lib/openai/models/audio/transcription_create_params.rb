@@ -24,10 +24,11 @@ module OpenAI
         required :file, OpenAI::Internal::Type::FileInput
 
         # @!attribute model
-        #   ID of the model to use. The options are `gpt-transcribe`, `gpt-4o-transcribe`,
-        #   `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`, `whisper-1`
-        #   (which is powered by our open source Whisper V2 model), and
-        #   `gpt-4o-transcribe-diarize`.
+        #   Use `gpt-transcribe` for
+        #   [file transcription](https://developers.openai.com/api/docs/guides/transcription).
+        #   For speaker labels, `gpt-4o-transcribe-diarize` requires `diarized_json`. For
+        #   word or segment timestamps, `whisper-1` requires `verbose_json`. Both legacy
+        #   models are scheduled to shut down on February 26, 2027.
         #
         #   @return [String, Symbol, OpenAI::Models::AudioModel]
         required :model, union: -> { OpenAI::Audio::TranscriptionCreateParams::Model }
@@ -48,12 +49,10 @@ module OpenAI
         )
 
         # @!attribute include
-        #   Additional information to include in the transcription response. `logprobs` will
-        #   return the log probabilities of the tokens in the response to understand the
-        #   model's confidence in the transcription. `logprobs` only works with
-        #   response_format set to `json` and only with the models `gpt-4o-transcribe`,
-        #   `gpt-4o-mini-transcribe`, and `gpt-4o-mini-transcribe-2025-12-15`. This field is
-        #   not supported when using `gpt-4o-transcribe-diarize`.
+        #   Include `logprobs` to return token log probabilities with
+        #   `response_format=json`. Supported by `gpt-transcribe` and the legacy
+        #   `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` models, including
+        #   `gpt-4o-mini-transcribe-2025-12-15`. Diarization does not support this option.
         #
         #   @return [Array<Symbol, OpenAI::Models::Audio::TranscriptionInclude>, nil]
         optional :include, -> { OpenAI::Internal::Type::ArrayOf[enum: OpenAI::Audio::TranscriptionInclude] }
@@ -84,9 +83,10 @@ module OpenAI
         optional :known_speaker_references, OpenAI::Internal::Type::ArrayOf[String]
 
         # @!attribute language
-        #   The language of the input audio. Supplying the input language in
-        #   [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-        #   format will improve accuracy and latency.
+        #   The language of the input audio in
+        #   [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) format for
+        #   models that accept a single language hint. For `gpt-transcribe`, use `languages`
+        #   instead. Do not send both fields.
         #
         #   @return [String, nil]
         optional :language, String
@@ -110,11 +110,11 @@ module OpenAI
         optional :prompt, String
 
         # @!attribute response_format
-        #   The format of the output, in one of these options: `json`, `text`, `srt`,
-        #   `verbose_json`, `vtt`, or `diarized_json`. For `gpt-4o-transcribe` and
-        #   `gpt-4o-mini-transcribe`, the only supported format is `json`. For
-        #   `gpt-4o-transcribe-diarize`, the supported formats are `json`, `text`, and
-        #   `diarized_json`, with `diarized_json` required to receive speaker annotations.
+        #   Use `json` with `gpt-transcribe`. This model does not support `verbose_json` or
+        #   `diarized_json`. Legacy `whisper-1` also supports `text`, `srt`, `verbose_json`
+        #   and `vtt`. The legacy `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` models
+        #   support `json`. For `gpt-4o-transcribe-diarize`, use `json`, `text`, or
+        #   `diarized_json`. Only `diarized_json` returns speaker annotations.
         #
         #   @return [Symbol, OpenAI::Models::AudioResponseFormat, nil]
         optional :response_format, enum: -> { OpenAI::AudioResponseFormat }
@@ -155,10 +155,11 @@ module OpenAI
         #     content type.
         #
         #   @param model [String, Symbol, OpenAI::Models::AudioModel]
-        #     ID of the model to use. The options are `gpt-transcribe`, `gpt-4o-transcribe`,
-        #     `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`, `whisper-1`
-        #     (which is powered by our open source Whisper V2 model), and
-        #     `gpt-4o-transcribe-diarize`.
+        #     Use `gpt-transcribe` for
+        #     [file transcription](https://developers.openai.com/api/docs/guides/transcription).
+        #     For speaker labels, `gpt-4o-transcribe-diarize` requires `diarized_json`. For
+        #     word or segment timestamps, `whisper-1` requires `verbose_json`. Both legacy
+        #     models are scheduled to shut down on February 26, 2027.
         #
         #   @param chunking_strategy [Symbol, :auto, OpenAI::Models::Audio::TranscriptionCreateParams::ChunkingStrategy::VadConfig, nil]
         #     Controls how the audio is cut into chunks. When set to `"auto"`, the server
@@ -169,12 +170,10 @@ module OpenAI
         #     seconds.
         #
         #   @param include [Array<Symbol, OpenAI::Models::Audio::TranscriptionInclude>]
-        #     Additional information to include in the transcription response. `logprobs` will
-        #     return the log probabilities of the tokens in the response to understand the
-        #     model's confidence in the transcription. `logprobs` only works with
-        #     response_format set to `json` and only with the models `gpt-4o-transcribe`,
-        #     `gpt-4o-mini-transcribe`, and `gpt-4o-mini-transcribe-2025-12-15`. This field is
-        #     not supported when using `gpt-4o-transcribe-diarize`.
+        #     Include `logprobs` to return token log probabilities with
+        #     `response_format=json`. Supported by `gpt-transcribe` and the legacy
+        #     `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` models, including
+        #     `gpt-4o-mini-transcribe-2025-12-15`. Diarization does not support this option.
         #
         #   @param keywords [Array<String>]
         #     Words or phrases to guide transcription of the input audio. Supported by
@@ -193,9 +192,10 @@ module OpenAI
         #     formats supported by `file`.
         #
         #   @param language [String]
-        #     The language of the input audio. Supplying the input language in
-        #     [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-        #     format will improve accuracy and latency.
+        #     The language of the input audio in
+        #     [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) format for
+        #     models that accept a single language hint. For `gpt-transcribe`, use `languages`
+        #     instead. Do not send both fields.
         #
         #   @param languages [Array<String>]
         #     Possible languages of the input audio, in
@@ -210,11 +210,11 @@ module OpenAI
         #     `gpt-4o-transcribe-diarize`.
         #
         #   @param response_format [Symbol, OpenAI::Models::AudioResponseFormat]
-        #     The format of the output, in one of these options: `json`, `text`, `srt`,
-        #     `verbose_json`, `vtt`, or `diarized_json`. For `gpt-4o-transcribe` and
-        #     `gpt-4o-mini-transcribe`, the only supported format is `json`. For
-        #     `gpt-4o-transcribe-diarize`, the supported formats are `json`, `text`, and
-        #     `diarized_json`, with `diarized_json` required to receive speaker annotations.
+        #     Use `json` with `gpt-transcribe`. This model does not support `verbose_json` or
+        #     `diarized_json`. Legacy `whisper-1` also supports `text`, `srt`, `verbose_json`
+        #     and `vtt`. The legacy `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` models
+        #     support `json`. For `gpt-4o-transcribe-diarize`, use `json`, `text`, or
+        #     `diarized_json`. Only `diarized_json` returns speaker annotations.
         #
         #   @param temperature [Float]
         #     The sampling temperature, between 0 and 1. Higher values like 0.8 will make the
@@ -233,16 +233,20 @@ module OpenAI
         #
         #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-        # ID of the model to use. The options are `gpt-transcribe`, `gpt-4o-transcribe`,
-        # `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`, `whisper-1`
-        # (which is powered by our open source Whisper V2 model), and
-        # `gpt-4o-transcribe-diarize`.
+        # Use `gpt-transcribe` for
+        # [file transcription](https://developers.openai.com/api/docs/guides/transcription).
+        # For speaker labels, `gpt-4o-transcribe-diarize` requires `diarized_json`. For
+        # word or segment timestamps, `whisper-1` requires `verbose_json`. Both legacy
+        # models are scheduled to shut down on February 26, 2027.
         module Model
           extend OpenAI::Internal::Type::Union
 
           variant String
 
-          # ID of the model to use. The options are `gpt-transcribe`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`, `whisper-1` (which is powered by our open source Whisper V2 model), and `gpt-4o-transcribe-diarize`.
+          # Use `gpt-transcribe` for [file transcription](https://developers.openai.com/api/docs/guides/transcription).
+          # For speaker labels, `gpt-4o-transcribe-diarize` requires `diarized_json`.
+          # For word or segment timestamps, `whisper-1` requires `verbose_json`.
+          # Both legacy models are scheduled to shut down on February 26, 2027.
           variant enum: -> { OpenAI::AudioModel }
 
           # @!method self.variants

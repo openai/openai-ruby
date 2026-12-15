@@ -28,8 +28,9 @@ module OpenAI
         sig { returns(OpenAI::Internal::FileInput) }
         attr_accessor :file
 
-        # ID of the model to use. Only `whisper-1` (which is powered by our open source
-        # Whisper V2 model) is currently available.
+        # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        # February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        # `/v1/realtime/translations`.
         sig { returns(T.any(String, OpenAI::AudioModel::OrSymbol)) }
         attr_accessor :model
 
@@ -91,8 +92,9 @@ module OpenAI
           # content type.
           file:,
 
-          # ID of the model to use. Only `whisper-1` (which is powered by our open source
-          # Whisper V2 model) is currently available.
+          # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+          # February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+          # `/v1/realtime/translations`.
           model:,
 
           # An optional text to guide the model's style or continue a previous audio
@@ -131,8 +133,9 @@ module OpenAI
         def to_hash
         end
 
-        # ID of the model to use. Only `whisper-1` (which is powered by our open source
-        # Whisper V2 model) is currently available.
+        # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        # February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        # `/v1/realtime/translations`.
         module Model
           extend OpenAI::Internal::Type::Union
 
