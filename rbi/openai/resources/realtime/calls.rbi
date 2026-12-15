@@ -71,7 +71,7 @@ module OpenAI
           # Additional fields to include in server outputs.
           #
           # `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-          # transcription.
+          # transcription on supported models. Omit this option with `gpt-live-transcribe`.
           include: nil,
           # The default system instructions (i.e. system message) prepended to model calls.
           # This field allows the client to guide the model on desired responses. The model
@@ -97,7 +97,7 @@ module OpenAI
           # request both `text` and `audio` at the same time.
           output_modalities: nil,
           # Whether the model may call multiple tools in parallel. Only supported by
-          # reasoning Realtime models such as `gpt-realtime-2`.
+          # reasoning Realtime models such as `gpt-realtime-2.1`.
           parallel_tool_calls: nil,
           # Reference to a prompt template and its variables.
           #
@@ -105,7 +105,7 @@ module OpenAI
           # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
           # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
-          # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+          # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
           reasoning: nil,
           # How the model chooses tools. Provide one of the string modes or force a specific
           # function/MCP tool.

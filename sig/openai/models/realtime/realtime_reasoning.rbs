@@ -6,18 +6,18 @@ module OpenAI
 
       class RealtimeReasoning < OpenAI::Internal::Type::BaseModel
         # Constrains effort on reasoning for reasoning-capable Realtime models such as
-        # `gpt-realtime-2`.
+        # `gpt-realtime-2.1`.
         attr_reader effort: OpenAI::Models::Realtime::realtime_reasoning_effort?
 
         # Constrains effort on reasoning for reasoning-capable Realtime models such as
-        # `gpt-realtime-2`.
+        # `gpt-realtime-2.1`.
         def effort=: (
           OpenAI::Models::Realtime::realtime_reasoning_effort
         ) -> OpenAI::Models::Realtime::realtime_reasoning_effort
 
         # @param effort
         #   Constrains effort on reasoning for reasoning-capable Realtime models such as
-        #   `gpt-realtime-2`.
+        #   `gpt-realtime-2.1`.
         def initialize: (
           ?effort: OpenAI::Models::Realtime::realtime_reasoning_effort
         ) -> void

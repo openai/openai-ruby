@@ -56,8 +56,8 @@ module OpenAI
       #   debugging and understanding the model's reasoning process. One of `auto`,
       #   `concise`, or `detailed`.
       #
-      #   `concise` is supported for `computer-use-preview` models and all reasoning
-      #   models after `gpt-5`.
+      #   Summary formats vary by model. Use `auto` to select the most detailed supported
+      #   summary.
       #
       #   @return [Symbol, OpenAI::Models::Reasoning::Summary, nil]
       optional :summary, enum: -> { OpenAI::Reasoning::Summary }, nil?: true
@@ -102,8 +102,8 @@ module OpenAI
       #     debugging and understanding the model's reasoning process. One of `auto`,
       #     `concise`, or `detailed`.
       #
-      #     `concise` is supported for `computer-use-preview` models and all reasoning
-      #     models after `gpt-5`.
+      #     Summary formats vary by model. Use `auto` to select the most detailed supported
+      #     summary.
 
       # Controls which reasoning items are rendered back to the model on later turns. If
       # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
@@ -218,8 +218,8 @@ module OpenAI
       # debugging and understanding the model's reasoning process. One of `auto`,
       # `concise`, or `detailed`.
       #
-      # `concise` is supported for `computer-use-preview` models and all reasoning
-      # models after `gpt-5`.
+      # Summary formats vary by model. Use `auto` to select the most detailed supported
+      # summary.
       #
       # @see OpenAI::Models::Reasoning#summary
       module Summary

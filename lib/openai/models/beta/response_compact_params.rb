@@ -15,12 +15,8 @@ module OpenAI
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
         #   compare available models.
         #
-        #   The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        #   organizations with an approved exception, retirement is scheduled for
-        #   2026-12-14. Use a supported explicit model ID available to your project. For
-        #   response creation requests, choose an access_programs.cyber value compatible
-        #   with the model and your approved access. See
-        #   https://developers.openai.com/api/docs/guides/daybreak.
+        #   For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        #   explicit model ID approved for your project.
         #
         #   @return [Symbol, String, OpenAI::Models::Beta::ResponseCompactParams::Model, nil]
         required :model, union: -> { OpenAI::Beta::ResponseCompactParams::Model }, nil?: true
@@ -147,12 +143,8 @@ module OpenAI
         #     [model guide](https://developers.openai.com/api/docs/models) to browse and
         #     compare available models.
         #
-        #     The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        #     organizations with an approved exception, retirement is scheduled for
-        #     2026-12-14. Use a supported explicit model ID available to your project. For
-        #     response creation requests, choose an access_programs.cyber value compatible
-        #     with the model and your approved access. See
-        #     https://developers.openai.com/api/docs/guides/daybreak.
+        #     For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        #     explicit model ID approved for your project.
         #
         #   @param image [OpenAI::Models::Beta::ResponseCompactParams::Image]
         #     Request level image options.
@@ -226,12 +218,8 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project.
         module Model
           extend OpenAI::Internal::Type::Union
 
@@ -848,18 +836,16 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_5_1_CODEX_MAX = :"gpt-5.1-codex-max"
-          # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-          # For organizations with an approved exception, retirement is scheduled for
-          # 2026-12-14. Use a supported explicit model ID available to your project. For
-          # response creation requests, choose an access_programs.cyber value compatible
-          # with the model and your approved access. See
+          # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+          # exception. Use an explicit model ID approved for your project. For response
+          # creation requests, choose an `access_programs.cyber` value compatible with the
+          # model and your access. See
           # https://developers.openai.com/api/docs/guides/daybreak.
           GPT_DAYBREAK_BLUE_LATEST = :"gpt-daybreak-blue-latest"
-          # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-          # For organizations with an approved exception, retirement is scheduled for
-          # 2026-12-14. Use a supported explicit model ID available to your project. For
-          # response creation requests, choose an access_programs.cyber value compatible
-          # with the model and your approved access. See
+          # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+          # exception. Use an explicit model ID approved for your project. For response
+          # creation requests, choose an `access_programs.cyber` value compatible with the
+          # model and your access. See
           # https://developers.openai.com/api/docs/guides/daybreak.
           GPT_DAYBREAK_RED_LATEST = :"gpt-daybreak-red-latest"
           GPT_5_6_CYBER = :"gpt-5.6-cyber"
@@ -1095,8 +1081,8 @@ module OpenAI
           #   debugging and understanding the model's reasoning process. One of `auto`,
           #   `concise`, or `detailed`.
           #
-          #   `concise` is supported for `computer-use-preview` models and all reasoning
-          #   models after `gpt-5`.
+          #   Summary formats vary by model. Use `auto` to select the most detailed supported
+          #   summary.
           #
           #   @return [Symbol, OpenAI::Models::Beta::ResponseCompactParams::Reasoning::Summary, nil]
           optional(
@@ -1146,8 +1132,8 @@ module OpenAI
           #     debugging and understanding the model's reasoning process. One of `auto`,
           #     `concise`, or `detailed`.
           #
-          #     `concise` is supported for `computer-use-preview` models and all reasoning
-          #     models after `gpt-5`.
+          #     Summary formats vary by model. Use `auto` to select the most detailed supported
+          #     summary.
 
           # Controls which reasoning items are rendered back to the model on later turns. If
           # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
@@ -1301,8 +1287,8 @@ module OpenAI
           # debugging and understanding the model's reasoning process. One of `auto`,
           # `concise`, or `detailed`.
           #
-          # `concise` is supported for `computer-use-preview` models and all reasoning
-          # models after `gpt-5`.
+          # Summary formats vary by model. Use `auto` to select the most detailed supported
+          # summary.
           #
           # @see OpenAI::Models::Beta::ResponseCompactParams::Reasoning#summary
           module Summary

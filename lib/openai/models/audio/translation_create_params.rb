@@ -22,8 +22,9 @@ module OpenAI
         required :file, OpenAI::Internal::Type::FileInput
 
         # @!attribute model
-        #   ID of the model to use. Only `whisper-1` (which is powered by our open source
-        #   Whisper V2 model) is currently available.
+        #   This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        #   February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        #   `/v1/realtime/translations`.
         #
         #   @return [String, Symbol, OpenAI::Models::AudioModel]
         required :model, union: -> { OpenAI::Audio::TranslationCreateParams::Model }
@@ -66,8 +67,9 @@ module OpenAI
         #     content type.
         #
         #   @param model [String, Symbol, OpenAI::Models::AudioModel]
-        #     ID of the model to use. Only `whisper-1` (which is powered by our open source
-        #     Whisper V2 model) is currently available.
+        #     This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        #     February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        #     `/v1/realtime/translations`.
         #
         #   @param prompt [String]
         #     An optional text to guide the model's style or continue a previous audio
@@ -88,14 +90,16 @@ module OpenAI
         #
         #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-        # ID of the model to use. Only `whisper-1` (which is powered by our open source
-        # Whisper V2 model) is currently available.
+        # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on
+        # February 26, 2027. For streaming translation, use `gpt-realtime-translate` on
+        # `/v1/realtime/translations`.
         module Model
           extend OpenAI::Internal::Type::Union
 
           variant String
 
-          # ID of the model to use. Only `whisper-1` (which is powered by our open source Whisper V2 model) is currently available.
+          # This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on February 26, 2027.
+          # For streaming translation, use `gpt-realtime-translate` on `/v1/realtime/translations`.
           variant enum: -> { OpenAI::AudioModel }
 
           # @!method self.variants

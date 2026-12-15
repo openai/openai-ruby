@@ -28,20 +28,17 @@ module OpenAI
         )
 
         # @!attribute transcription
-        #   Configuration for input audio transcription, defaults to off and can be set to
-        #   `null` to turn off once on. Input audio transcription is not native to the
-        #   model, since the model consumes audio directly. Transcription runs
-        #   asynchronously through
-        #   [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-        #   and should be treated as guidance of input audio content rather than precisely
-        #   what the model heard. The client can optionally set the language and prompt for
-        #   transcription, these offer additional guidance to the transcription service.
+        #   Optional input transcription runs separately from the voice model. The
+        #   transcript may differ from what the model heard. Set this field to `null` to
+        #   turn transcription off. See
+        #   [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+        #   for model and language options.
         #
         #   @return [OpenAI::Models::Realtime::AudioTranscription, nil]
         optional :transcription, -> { OpenAI::Realtime::AudioTranscription }
 
         # @!attribute turn_detection
-        #   Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+        #   Configuration for turn detection, either Server VAD or Semantic VAD. This can be
         #   set to `null` to turn off, in which case the client must manually trigger model
         #   response.
         #
@@ -55,13 +52,17 @@ module OpenAI
         #   wait longer for the user to continue speaking. This can be useful for more
         #   natural conversations, but may have a higher latency.
         #
-        #   For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-        #   `null`; VAD is not supported.
+        #   For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+        #   detection must be set to `null`. These models do not support VAD.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeAudioInputTurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeAudioInputTurnDetection::SemanticVad, nil]
         optional :turn_detection, union: -> { OpenAI::Realtime::RealtimeAudioInputTurnDetection }, nil?: true
 
         # @!method initialize(format_: nil, noise_reduction: nil, transcription: nil, turn_detection: nil)
+        #   Leave turn detection at its default for automatic replies. The example uses
+        #   manual turns for live transcription. Send `input_audio_buffer.commit` after each
+        #   turn, then `response.create` to trigger a reply.
+        #
         #   @param format_ [OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCM, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMU, OpenAI::Models::Realtime::RealtimeAudioFormats::AudioPCMA]
         #     The format of the input audio.
         #
@@ -74,17 +75,14 @@ module OpenAI
         #     perception of the input audio.
         #
         #   @param transcription [OpenAI::Models::Realtime::AudioTranscription]
-        #     Configuration for input audio transcription, defaults to off and can be set to
-        #     `null` to turn off once on. Input audio transcription is not native to the
-        #     model, since the model consumes audio directly. Transcription runs
-        #     asynchronously through
-        #     [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-        #     and should be treated as guidance of input audio content rather than precisely
-        #     what the model heard. The client can optionally set the language and prompt for
-        #     transcription, these offer additional guidance to the transcription service.
+        #     Optional input transcription runs separately from the voice model. The
+        #     transcript may differ from what the model heard. Set this field to `null` to
+        #     turn transcription off. See
+        #     [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+        #     for model and language options.
         #
         #   @param turn_detection [OpenAI::Models::Realtime::RealtimeAudioInputTurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeAudioInputTurnDetection::SemanticVad, nil]
-        #     Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+        #     Configuration for turn detection, either Server VAD or Semantic VAD. This can be
         #     set to `null` to turn off, in which case the client must manually trigger model
         #     response.
         #
@@ -98,8 +96,8 @@ module OpenAI
         #     wait longer for the user to continue speaking. This can be useful for more
         #     natural conversations, but may have a higher latency.
         #
-        #     For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-        #     `null`; VAD is not supported.
+        #     For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+        #     detection must be set to `null`. These models do not support VAD.
 
         # @see OpenAI::Models::Realtime::RealtimeAudioConfigInput#noise_reduction
         class NoiseReduction < OpenAI::Internal::Type::BaseModel

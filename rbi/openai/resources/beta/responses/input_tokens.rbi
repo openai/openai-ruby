@@ -80,9 +80,9 @@ module OpenAI
             # response will not be carried over to the next response. This makes it simple to
             # swap out system (or developer) messages in new responses.
             instructions: nil,
-            # Body param: Model ID used to generate the response, like `gpt-4o` or `o3`.
-            # OpenAI offers a wide range of models with different capabilities, performance
-            # characteristics, and price points. Refer to the
+            # Body param: Use the same model ID as in your Responses request. OpenAI offers a
+            # wide range of models with different capabilities, performance characteristics,
+            # and price points. Refer to the
             # [model guide](https://developers.openai.com/api/docs/models) to browse and
             # compare available models.
             model: nil,
@@ -97,7 +97,7 @@ module OpenAI
             # [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
             # Cannot be used in conjunction with `conversation`.
             previous_response_id: nil,
-            # Body param: **gpt-5 and o-series models only** Configuration options for
+            # Body param: Configuration options for
             # [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
             reasoning: nil,
             # Body param: Configuration options for a text response from the model. Can be

@@ -111,7 +111,7 @@ module OpenAI
         sig { params(prompt: T.nilable(OpenAI::Responses::ResponsePrompt::OrHash)).void }
         attr_writer :prompt
 
-        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         sig { returns(T.nilable(OpenAI::Realtime::RealtimeReasoning)) }
         attr_reader :reasoning
 
@@ -297,7 +297,7 @@ module OpenAI
           # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           prompt: nil,
 
-          # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+          # Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
           reasoning: nil,
 
           # How the model chooses tools. Provide one of the string modes or force a specific
@@ -467,7 +467,7 @@ module OpenAI
             sig { params(transcription: OpenAI::Realtime::AudioTranscription::OrHash).void }
             attr_writer :transcription
 
-            # Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+            # Configuration for turn detection, either Server VAD or Semantic VAD. This can be
             # set to `null` to turn off, in which case the client must manually trigger model
             # response.
             #
@@ -481,8 +481,8 @@ module OpenAI
             # wait longer for the user to continue speaking. This can be useful for more
             # natural conversations, but may have a higher latency.
             #
-            # For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-            # `null`; VAD is not supported.
+            # For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+            # detection must be set to `null`. These models do not support VAD.
             sig {
               returns(T.nilable(OpenAI::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::Variants))
             }
@@ -526,7 +526,7 @@ module OpenAI
 
               transcription: nil,
 
-              # Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+              # Configuration for turn detection, either Server VAD or Semantic VAD. This can be
               # set to `null` to turn off, in which case the client must manually trigger model
               # response.
               #
@@ -540,8 +540,8 @@ module OpenAI
               # wait longer for the user to continue speaking. This can be useful for more
               # natural conversations, but may have a higher latency.
               #
-              # For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-              # `null`; VAD is not supported.
+              # For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+              # detection must be set to `null`. These models do not support VAD.
 
               turn_detection: nil
             )
@@ -629,7 +629,7 @@ module OpenAI
 
             end
 
-            # Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+            # Configuration for turn detection, either Server VAD or Semantic VAD. This can be
             # set to `null` to turn off, in which case the client must manually trigger model
             # response.
             #
@@ -643,8 +643,8 @@ module OpenAI
             # wait longer for the user to continue speaking. This can be useful for more
             # natural conversations, but may have a higher latency.
             #
-            # For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-            # `null`; VAD is not supported.
+            # For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+            # detection must be set to `null`. These models do not support VAD.
             module TurnDetection
               extend OpenAI::Internal::Type::Union
 

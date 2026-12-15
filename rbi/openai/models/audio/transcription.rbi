@@ -26,9 +26,9 @@ module OpenAI
         sig { params(languages: T::Array[OpenAI::Audio::TranscriptionLanguage::OrHash]).void }
         attr_writer :languages
 
-        # The log probabilities of the tokens in the transcription. Only returned with the
-        # models `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added
-        # to the `include` array.
+        # Token log probabilities for the transcription. Returned when `include` contains
+        # `logprobs` with `response_format=json` on `gpt-transcribe` or a supported legacy
+        # transcription model.
         sig { returns(T.nilable(T::Array[OpenAI::Audio::Transcription::Logprob])) }
         attr_reader :logprobs
 
@@ -77,9 +77,9 @@ module OpenAI
           # array indicates that no language could be reliably detected.
           languages: nil,
 
-          # The log probabilities of the tokens in the transcription. Only returned with the
-          # models `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added
-          # to the `include` array.
+          # Token log probabilities for the transcription. Returned when `include` contains
+          # `logprobs` with `response_format=json` on `gpt-transcribe` or a supported legacy
+          # transcription model.
           logprobs: nil,
 
           # Token usage statistics for the request.

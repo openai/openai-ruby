@@ -104,7 +104,7 @@ module OpenAI
         optional :prompt, -> { OpenAI::Responses::ResponsePrompt }, nil?: true
 
         # @!attribute reasoning
-        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        #   Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeReasoning, nil]
         optional :reasoning, -> { OpenAI::Realtime::RealtimeReasoning }
@@ -213,7 +213,7 @@ module OpenAI
         #     OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
         #
         #   @param reasoning [OpenAI::Models::Realtime::RealtimeReasoning]
-        #     Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+        #     Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
         #
         #   @param tool_choice [Symbol, OpenAI::Models::Responses::ToolChoiceOptions, OpenAI::Models::Responses::ToolChoiceFunction, OpenAI::Models::Responses::ToolChoiceMcp]
         #     How the model chooses tools. Provide one of the string modes or force a specific
@@ -303,7 +303,7 @@ module OpenAI
             optional :transcription, -> { OpenAI::Realtime::AudioTranscription }
 
             # @!attribute turn_detection
-            #   Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+            #   Configuration for turn detection, either Server VAD or Semantic VAD. This can be
             #   set to `null` to turn off, in which case the client must manually trigger model
             #   response.
             #
@@ -317,8 +317,8 @@ module OpenAI
             #   wait longer for the user to continue speaking. This can be useful for more
             #   natural conversations, but may have a higher latency.
             #
-            #   For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-            #   `null`; VAD is not supported.
+            #   For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+            #   detection must be set to `null`. These models do not support VAD.
             #
             #   @return [OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::SemanticVad, nil]
             optional(
@@ -343,7 +343,7 @@ module OpenAI
             #   @param transcription [OpenAI::Models::Realtime::AudioTranscription]
             #
             #   @param turn_detection [OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input::TurnDetection::SemanticVad, nil]
-            #     Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+            #     Configuration for turn detection, either Server VAD or Semantic VAD. This can be
             #     set to `null` to turn off, in which case the client must manually trigger model
             #     response.
             #
@@ -357,8 +357,8 @@ module OpenAI
             #     wait longer for the user to continue speaking. This can be useful for more
             #     natural conversations, but may have a higher latency.
             #
-            #     For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-            #     `null`; VAD is not supported.
+            #     For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+            #     detection must be set to `null`. These models do not support VAD.
 
             # @see OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input#noise_reduction
             class NoiseReduction < OpenAI::Internal::Type::BaseModel
@@ -396,7 +396,7 @@ module OpenAI
               #     conference room microphones.
             end
 
-            # Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+            # Configuration for turn detection, either Server VAD or Semantic VAD. This can be
             # set to `null` to turn off, in which case the client must manually trigger model
             # response.
             #
@@ -410,8 +410,8 @@ module OpenAI
             # wait longer for the user to continue speaking. This can be useful for more
             # natural conversations, but may have a higher latency.
             #
-            # For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-            # `null`; VAD is not supported.
+            # For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+            # detection must be set to `null`. These models do not support VAD.
             #
             # @see OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Audio::Input#turn_detection
             module TurnDetection
@@ -867,6 +867,9 @@ module OpenAI
           # replacements.
           GPT_REALTIME = :"gpt-realtime"
           GPT_REALTIME_1_5 = :"gpt-realtime-1.5"
+          # @deprecated Announced shutdown date: 2027-06-01. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_REALTIME_2 = :"gpt-realtime-2"
           GPT_REALTIME_2_1 = :"gpt-realtime-2.1"
           GPT_REALTIME_2_1_MINI = :"gpt-realtime-2.1-mini"
@@ -874,16 +877,37 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_REALTIME_2025_08_28 = :"gpt-realtime-2025-08-28"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW = :"gpt-4o-realtime-preview"
+          # @deprecated Announced shutdown date: 2025-10-10. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2024_10_01 = :"gpt-4o-realtime-preview-2024-10-01"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2024_12_17 = :"gpt-4o-realtime-preview-2024-12-17"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2025_06_03 = :"gpt-4o-realtime-preview-2025-06-03"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_MINI_REALTIME_PREVIEW = :"gpt-4o-mini-realtime-preview"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17 = :"gpt-4o-mini-realtime-preview-2024-12-17"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_REALTIME_MINI = :"gpt-realtime-mini"
+          # @deprecated Announced shutdown date: 2026-07-23. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_REALTIME_MINI_2025_10_06 = :"gpt-realtime-mini-2025-10-06"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -894,6 +918,9 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_AUDIO_MINI = :"gpt-audio-mini"
+          # @deprecated Announced shutdown date: 2026-07-23. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_AUDIO_MINI_2025_10_06 = :"gpt-audio-mini-2025-10-06"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended

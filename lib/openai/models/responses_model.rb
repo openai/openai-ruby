@@ -72,18 +72,16 @@ module OpenAI
         # https://developers.openai.com/api/docs/deprecations for details and recommended
         # replacements.
         GPT_5_1_CODEX_MAX = :"gpt-5.1-codex-max"
-        # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-        # For organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
+        # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+        # exception. Use an explicit model ID approved for your project. For response
+        # creation requests, choose an `access_programs.cyber` value compatible with the
+        # model and your access. See
         # https://developers.openai.com/api/docs/guides/daybreak.
         GPT_DAYBREAK_BLUE_LATEST = :"gpt-daybreak-blue-latest"
-        # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-        # For organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
+        # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+        # exception. Use an explicit model ID approved for your project. For response
+        # creation requests, choose an `access_programs.cyber` value compatible with the
+        # model and your access. See
         # https://developers.openai.com/api/docs/guides/daybreak.
         GPT_DAYBREAK_RED_LATEST = :"gpt-daybreak-red-latest"
         GPT_5_6_CYBER = :"gpt-5.6-cyber"

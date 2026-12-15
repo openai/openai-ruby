@@ -23,12 +23,8 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project.
         sig { returns(T.nilable(T.any(OpenAI::Beta::ResponseCompactParams::Model::OrSymbol, String))) }
         attr_accessor :model
 
@@ -213,12 +209,8 @@ module OpenAI
           # [model guide](https://developers.openai.com/api/docs/models) to browse and
           # compare available models.
           #
-          # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-          # organizations with an approved exception, retirement is scheduled for
-          # 2026-12-14. Use a supported explicit model ID available to your project. For
-          # response creation requests, choose an access_programs.cyber value compatible
-          # with the model and your approved access. See
-          # https://developers.openai.com/api/docs/guides/daybreak.
+          # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+          # explicit model ID approved for your project.
           model:,
 
           # Request level image options.
@@ -341,12 +333,8 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project.
         module Model
           extend OpenAI::Internal::Type::Union
 
@@ -891,8 +879,8 @@ module OpenAI
           # debugging and understanding the model's reasoning process. One of `auto`,
           # `concise`, or `detailed`.
           #
-          # `concise` is supported for `computer-use-preview` models and all reasoning
-          # models after `gpt-5`.
+          # Summary formats vary by model. Use `auto` to select the most detailed supported
+          # summary.
           sig { returns(T.nilable(OpenAI::Beta::ResponseCompactParams::Reasoning::Summary::OrSymbol)) }
           attr_accessor :summary
 
@@ -951,8 +939,8 @@ module OpenAI
             # debugging and understanding the model's reasoning process. One of `auto`,
             # `concise`, or `detailed`.
             #
-            # `concise` is supported for `computer-use-preview` models and all reasoning
-            # models after `gpt-5`.
+            # Summary formats vary by model. Use `auto` to select the most detailed supported
+            # summary.
 
             summary: nil
           )
@@ -1192,8 +1180,8 @@ module OpenAI
           # debugging and understanding the model's reasoning process. One of `auto`,
           # `concise`, or `detailed`.
           #
-          # `concise` is supported for `computer-use-preview` models and all reasoning
-          # models after `gpt-5`.
+          # Summary formats vary by model. Use `auto` to select the most detailed supported
+          # summary.
           module Summary
             extend OpenAI::Internal::Type::Enum
 

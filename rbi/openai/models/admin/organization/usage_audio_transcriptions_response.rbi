@@ -594,8 +594,8 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :api_key_id
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
@@ -641,8 +641,8 @@ module OpenAI
                   # usage result.
                   api_key_id: nil,
 
-                  # When `group_by=model`, this field provides the model name of the grouped usage
-                  # result.
+                  # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                  # can differ from the alias used in the request. Otherwise this field is null.
                   model: nil,
 
                   # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -699,8 +699,8 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :api_key_id
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
@@ -746,8 +746,8 @@ module OpenAI
                   # usage result.
                   api_key_id: nil,
 
-                  # When `group_by=model`, this field provides the model name of the grouped usage
-                  # result.
+                  # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                  # can differ from the alias used in the request. Otherwise this field is null.
                   model: nil,
 
                   # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -804,8 +804,8 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :api_key_id
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
@@ -865,8 +865,8 @@ module OpenAI
                   # usage result.
                   api_key_id: nil,
 
-                  # When `group_by=model`, this field provides the model name of the grouped usage
-                  # result.
+                  # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                  # can differ from the alias used in the request. Otherwise this field is null.
                   model: nil,
 
                   # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -933,8 +933,8 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :api_key_id
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
@@ -980,8 +980,8 @@ module OpenAI
                   # usage result.
                   api_key_id: nil,
 
-                  # When `group_by=model`, this field provides the model name of the grouped usage
-                  # result.
+                  # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                  # can differ from the alias used in the request. Otherwise this field is null.
                   model: nil,
 
                   # When `group_by=project_id`, this field provides the project ID of the grouped
@@ -1038,8 +1038,8 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :api_key_id
 
-                # When `group_by=model`, this field provides the model name of the grouped usage
-                # result.
+                # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                # can differ from the alias used in the request. Otherwise this field is null.
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
@@ -1085,8 +1085,8 @@ module OpenAI
                   # usage result.
                   api_key_id: nil,
 
-                  # When `group_by=model`, this field provides the model name of the grouped usage
-                  # result.
+                  # When grouped by `model`, the resolved model identifier for this usage bucket. It
+                  # can differ from the alias used in the request. Otherwise this field is null.
                   model: nil,
 
                   # When `group_by=project_id`, this field provides the project ID of the grouped

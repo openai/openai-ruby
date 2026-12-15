@@ -29,9 +29,9 @@ module OpenAI
           #   swap out system (or developer) messages in new responses.
           #
           # @param model [String, nil]
-          #   Body param: Model ID used to generate the response, like `gpt-4o` or `o3`.
-          #   OpenAI offers a wide range of models with different capabilities, performance
-          #   characteristics, and price points. Refer to the
+          #   Body param: Use the same model ID as in your Responses request. OpenAI offers a
+          #   wide range of models with different capabilities, performance characteristics,
+          #   and price points. Refer to the
           #   [model guide](https://developers.openai.com/api/docs/models) to browse and
           #   compare available models.
           #
@@ -50,7 +50,7 @@ module OpenAI
           #   Cannot be used in conjunction with `conversation`.
           #
           # @param reasoning [OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning, nil]
-          #   Body param: **gpt-5 and o-series models only** Configuration options for
+          #   Body param: Configuration options for
           #   [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
           #
           # @param text [OpenAI::Models::Beta::Responses::InputTokenCountParams::Text, nil]

@@ -18,9 +18,9 @@ module OpenAI
         optional :languages, -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Audio::TranscriptionLanguage] }
 
         # @!attribute logprobs
-        #   The log probabilities of the tokens in the transcription. Only returned with the
-        #   models `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added
-        #   to the `include` array.
+        #   Token log probabilities for the transcription. Returned when `include` contains
+        #   `logprobs` with `response_format=json` on `gpt-transcribe` or a supported legacy
+        #   transcription model.
         #
         #   @return [Array<OpenAI::Models::Audio::Transcription::Logprob>, nil]
         optional :logprobs, -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Audio::Transcription::Logprob] }
@@ -43,9 +43,9 @@ module OpenAI
         #     array indicates that no language could be reliably detected.
         #
         #   @param logprobs [Array<OpenAI::Models::Audio::Transcription::Logprob>]
-        #     The log probabilities of the tokens in the transcription. Only returned with the
-        #     models `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added
-        #     to the `include` array.
+        #     Token log probabilities for the transcription. Returned when `include` contains
+        #     `logprobs` with `response_format=json` on `gpt-transcribe` or a supported legacy
+        #     transcription model.
         #
         #   @param usage [OpenAI::Models::Audio::Transcription::Usage::Tokens, OpenAI::Models::Audio::Transcription::Usage::Duration]
         #     Token usage statistics for the request.

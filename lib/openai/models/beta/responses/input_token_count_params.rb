@@ -38,9 +38,9 @@ module OpenAI
           optional :instructions, String, nil?: true
 
           # @!attribute model
-          #   Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-          #   wide range of models with different capabilities, performance characteristics,
-          #   and price points. Refer to the
+          #   Use the same model ID as in your Responses request. OpenAI offers a wide range
+          #   of models with different capabilities, performance characteristics, and price
+          #   points. Refer to the
           #   [model guide](https://developers.openai.com/api/docs/models) to browse and
           #   compare available models.
           #
@@ -71,7 +71,7 @@ module OpenAI
           optional :previous_response_id, String, nil?: true
 
           # @!attribute reasoning
-          #   **gpt-5 and o-series models only** Configuration options for
+          #   Configuration options for
           #   [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
           #
           #   @return [OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning, nil]
@@ -149,9 +149,9 @@ module OpenAI
           #     system (or developer) messages in new responses.
           #
           #   @param model [String, nil]
-          #     Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-          #     wide range of models with different capabilities, performance characteristics,
-          #     and price points. Refer to the
+          #     Use the same model ID as in your Responses request. OpenAI offers a wide range
+          #     of models with different capabilities, performance characteristics, and price
+          #     points. Refer to the
           #     [model guide](https://developers.openai.com/api/docs/models) to browse and
           #     compare available models.
           #
@@ -170,7 +170,7 @@ module OpenAI
           #     Cannot be used in conjunction with `conversation`.
           #
           #   @param reasoning [OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning, nil]
-          #     **gpt-5 and o-series models only** Configuration options for
+          #     Configuration options for
           #     [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
           #
           #   @param text [OpenAI::Models::Beta::Responses::InputTokenCountParams::Text, nil]
@@ -331,8 +331,8 @@ module OpenAI
             #   debugging and understanding the model's reasoning process. One of `auto`,
             #   `concise`, or `detailed`.
             #
-            #   `concise` is supported for `computer-use-preview` models and all reasoning
-            #   models after `gpt-5`.
+            #   Summary formats vary by model. Use `auto` to select the most detailed supported
+            #   summary.
             #
             #   @return [Symbol, OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Summary, nil]
             optional(
@@ -342,7 +342,7 @@ module OpenAI
             )
 
             # @!method initialize(context: nil, effort: nil, experimental: nil, generate_summary: nil, mode: nil, summary: nil)
-            #   **gpt-5 and o-series models only** Configuration options for
+            #   Configuration options for
             #   [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
             #
             #   @param context [Symbol, OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning::Context, nil]
@@ -381,8 +381,8 @@ module OpenAI
             #     debugging and understanding the model's reasoning process. One of `auto`,
             #     `concise`, or `detailed`.
             #
-            #     `concise` is supported for `computer-use-preview` models and all reasoning
-            #     models after `gpt-5`.
+            #     Summary formats vary by model. Use `auto` to select the most detailed supported
+            #     summary.
 
             # Controls which reasoning items are rendered back to the model on later turns. If
             # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
@@ -543,8 +543,8 @@ module OpenAI
             # debugging and understanding the model's reasoning process. One of `auto`,
             # `concise`, or `detailed`.
             #
-            # `concise` is supported for `computer-use-preview` models and all reasoning
-            # models after `gpt-5`.
+            # Summary formats vary by model. Use `auto` to select the most detailed supported
+            # summary.
             #
             # @see OpenAI::Models::Beta::Responses::InputTokenCountParams::Reasoning#summary
             module Summary
@@ -568,8 +568,6 @@ module OpenAI
             #   [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
             #
             #   The default format is `{ "type": "text" }` with no additional options.
-            #
-            #   **Not recommended for gpt-4o and newer models:**
             #
             #   Setting to `{ "type": "json_object" }` enables the older JSON mode, which
             #   ensures the message the model generates is valid JSON. Using `json_schema` is
@@ -606,8 +604,6 @@ module OpenAI
             #     [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
             #
             #     The default format is `{ "type": "text" }` with no additional options.
-            #
-            #     **Not recommended for gpt-4o and newer models:**
             #
             #     Setting to `{ "type": "json_object" }` enables the older JSON mode, which
             #     ensures the message the model generates is valid JSON. Using `json_schema` is

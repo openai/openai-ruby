@@ -37,9 +37,9 @@ module OpenAI
         # system (or developer) messages in new responses.
         attr_accessor instructions: String?
 
-        # Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-        # wide range of models with different capabilities, performance characteristics,
-        # and price points. Refer to the
+        # Use the same model ID as in your Responses request. OpenAI offers a wide range
+        # of models with different capabilities, performance characteristics, and price
+        # points. Refer to the
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         attr_accessor model: String?
@@ -65,7 +65,7 @@ module OpenAI
         # Cannot be used in conjunction with `conversation`.
         attr_accessor previous_response_id: String?
 
-        # **gpt-5 and o-series models only** Configuration options for
+        # Configuration options for
         # [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
         attr_accessor reasoning: OpenAI::Reasoning?
 
@@ -127,9 +127,9 @@ module OpenAI
         #   will not be carried over to the next response. This makes it simple to swap out
         #   system (or developer) messages in new responses.
         # @param model
-        #   Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-        #   wide range of models with different capabilities, performance characteristics,
-        #   and price points. Refer to the
+        #   Use the same model ID as in your Responses request. OpenAI offers a wide range
+        #   of models with different capabilities, performance characteristics, and price
+        #   points. Refer to the
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
         #   compare available models.
         # @param parallel_tool_calls
@@ -144,7 +144,7 @@ module OpenAI
         #   [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
         #   Cannot be used in conjunction with `conversation`.
         # @param reasoning
-        #   **gpt-5 and o-series models only** Configuration options for
+        #   Configuration options for
         #   [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
         # @param text
         #   Configuration options for a text response from the model. Can be plain text or
@@ -246,8 +246,6 @@ module OpenAI
           #
           # The default format is `{ "type": "text" }` with no additional options.
           #
-          # **Not recommended for gpt-4o and newer models:**
-          #
           # Setting to `{ "type": "json_object" }` enables the older JSON mode, which
           # ensures the message the model generates is valid JSON. Using `json_schema` is
           # preferred for models that support it.
@@ -260,8 +258,6 @@ module OpenAI
           # [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
           #
           # The default format is `{ "type": "text" }` with no additional options.
-          #
-          # **Not recommended for gpt-4o and newer models:**
           #
           # Setting to `{ "type": "json_object" }` enables the older JSON mode, which
           # ensures the message the model generates is valid JSON. Using `json_schema` is
@@ -284,8 +280,6 @@ module OpenAI
           #   [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
           #
           #   The default format is `{ "type": "text" }` with no additional options.
-          #
-          #   **Not recommended for gpt-4o and newer models:**
           #
           #   Setting to `{ "type": "json_object" }` enables the older JSON mode, which
           #   ensures the message the model generates is valid JSON. Using `json_schema` is

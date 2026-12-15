@@ -63,12 +63,9 @@ module OpenAI
         #   [model guide](https://developers.openai.com/api/docs/models) to browse and
         #   compare available models.
         #
-        #   The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        #   organizations with an approved exception, retirement is scheduled for
-        #   2026-12-14. Use a supported explicit model ID available to your project. For
-        #   response creation requests, choose an access_programs.cyber value compatible
-        #   with the model and your approved access. See
-        #   https://developers.openai.com/api/docs/guides/daybreak.
+        #   For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        #   explicit model ID approved for your project. Set `access_programs.cyber` to
+        #   match your approved access.
         #
         #   @return [Symbol, String, OpenAI::Models::Beta::BetaResponse::Model]
         required :model, union: -> { OpenAI::Beta::BetaResponse::Model }
@@ -314,9 +311,10 @@ module OpenAI
         #     `service_tier=priority` regardless of if you specify `service_tier=fast` or
         #     `priority` in your request.
         #   - If set to 'ultrafast', then the request will be processed with the
-        #     access-controlled Ultrafast Processing service tier. This tier is currently
-        #     available for `gpt-5.6-sol`; a response served through it will show
-        #     `service_tier=ultrafast`.
+        #     access-controlled Ultrafast Processing service tier. Check
+        #     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+        #     for eligible models and access requirements. A response served through this
+        #     tier shows `service_tier=ultrafast`.
         #   - When not set, the default behavior is 'auto'.
         #
         #   When the `service_tier` parameter is set, the response body will include the
@@ -438,12 +436,9 @@ module OpenAI
         #     [model guide](https://developers.openai.com/api/docs/models) to browse and
         #     compare available models.
         #
-        #     The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        #     organizations with an approved exception, retirement is scheduled for
-        #     2026-12-14. Use a supported explicit model ID available to your project. For
-        #     response creation requests, choose an access_programs.cyber value compatible
-        #     with the model and your approved access. See
-        #     https://developers.openai.com/api/docs/guides/daybreak.
+        #     For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        #     explicit model ID approved for your project. Set `access_programs.cyber` to
+        #     match your approved access.
         #
         #   @param output [Array<OpenAI::Models::Beta::BetaResponseOutputMessage, OpenAI::Models::Beta::BetaResponseFileSearchToolCall, OpenAI::Models::Beta::BetaResponseFunctionToolCall, OpenAI::Models::Beta::BetaResponseFunctionToolCallOutputItem, OpenAI::Models::Beta::BetaResponseOutputItem::AgentMessage, OpenAI::Models::Beta::BetaResponseOutputItem::MultiAgentCall, OpenAI::Models::Beta::BetaResponseOutputItem::MultiAgentCallOutput, OpenAI::Models::Beta::BetaResponseFunctionWebSearch, OpenAI::Models::Beta::BetaResponseComputerToolCall, OpenAI::Models::Beta::BetaResponseComputerToolCallOutputItem, OpenAI::Models::Beta::BetaResponseReasoningItem, OpenAI::Models::Beta::BetaResponseReasoningDeadline, OpenAI::Models::Beta::BetaResponseCurrentTimeReminder, OpenAI::Models::Beta::BetaResponseClockCall, OpenAI::Models::Beta::BetaResponseClockCallOutput, OpenAI::Models::Beta::BetaResponseOutputItem::Program, OpenAI::Models::Beta::BetaResponseOutputItem::ProgramOutput, OpenAI::Models::Beta::BetaResponseToolSearchCall, OpenAI::Models::Beta::BetaResponseToolSearchOutputItem, OpenAI::Models::Beta::BetaResponseOutputItem::AdditionalTools, OpenAI::Models::Beta::BetaResponseCompactionItem, OpenAI::Models::Beta::BetaResponseOutputItem::ImageGenerationCall, OpenAI::Models::Beta::BetaResponseCodeInterpreterToolCall, OpenAI::Models::Beta::BetaResponseOutputItem::LocalShellCall, OpenAI::Models::Beta::BetaResponseOutputItem::LocalShellCallOutput, OpenAI::Models::Beta::BetaResponseFunctionShellToolCall, OpenAI::Models::Beta::BetaResponseFunctionShellToolCallOutput, OpenAI::Models::Beta::BetaResponseApplyPatchToolCall, OpenAI::Models::Beta::BetaResponseApplyPatchToolCallOutput, OpenAI::Models::Beta::BetaResponseOutputItem::McpCall, OpenAI::Models::Beta::BetaResponseOutputItem::McpListTools, OpenAI::Models::Beta::BetaResponseOutputItem::McpApprovalRequest, OpenAI::Models::Beta::BetaResponseOutputItem::McpApprovalResponse, OpenAI::Models::Beta::BetaResponseCustomToolCall, OpenAI::Models::Beta::BetaResponseCustomToolCallOutputItem, OpenAI::Models::Beta::BetaResponseVideoMetadataCall, OpenAI::Models::Beta::BetaResponseVideoMetadataCallOutput, OpenAI::Models::Beta::BetaResponseVideoReadCall, OpenAI::Models::Beta::BetaResponseVideoReadCallOutput>]
         #     An array of content items generated by the model.
@@ -603,9 +598,10 @@ module OpenAI
         #       `service_tier=priority` regardless of if you specify `service_tier=fast` or
         #       `priority` in your request.
         #     - If set to 'ultrafast', then the request will be processed with the
-        #       access-controlled Ultrafast Processing service tier. This tier is currently
-        #       available for `gpt-5.6-sol`; a response served through it will show
-        #       `service_tier=ultrafast`.
+        #       access-controlled Ultrafast Processing service tier. Check
+        #       [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+        #       for eligible models and access requirements. A response served through this
+        #       tier shows `service_tier=ultrafast`.
         #     - When not set, the default behavior is 'auto'.
         #
         #     When the `service_tier` parameter is set, the response body will include the
@@ -765,12 +761,9 @@ module OpenAI
         # [model guide](https://developers.openai.com/api/docs/models) to browse and
         # compare available models.
         #
-        # The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-        # organizations with an approved exception, retirement is scheduled for
-        # 2026-12-14. Use a supported explicit model ID available to your project. For
-        # response creation requests, choose an access_programs.cyber value compatible
-        # with the model and your approved access. See
-        # https://developers.openai.com/api/docs/guides/daybreak.
+        # For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+        # explicit model ID approved for your project. Set `access_programs.cyber` to
+        # match your approved access.
         #
         # @see OpenAI::Models::Beta::BetaResponse#model
         module Model
@@ -1383,18 +1376,16 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_5_1_CODEX_MAX = :"gpt-5.1-codex-max"
-          # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-          # For organizations with an approved exception, retirement is scheduled for
-          # 2026-12-14. Use a supported explicit model ID available to your project. For
-          # response creation requests, choose an access_programs.cyber value compatible
-          # with the model and your approved access. See
+          # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+          # exception. Use an explicit model ID approved for your project. For response
+          # creation requests, choose an `access_programs.cyber` value compatible with the
+          # model and your access. See
           # https://developers.openai.com/api/docs/guides/daybreak.
           GPT_DAYBREAK_BLUE_LATEST = :"gpt-daybreak-blue-latest"
-          # @deprecated The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated.
-          # For organizations with an approved exception, retirement is scheduled for
-          # 2026-12-14. Use a supported explicit model ID available to your project. For
-          # response creation requests, choose an access_programs.cyber value compatible
-          # with the model and your approved access. See
+          # @deprecated This alias retired on December 14, 2026 for organizations with an approved
+          # exception. Use an explicit model ID approved for your project. For response
+          # creation requests, choose an `access_programs.cyber` value compatible with the
+          # model and your access. See
           # https://developers.openai.com/api/docs/guides/daybreak.
           GPT_DAYBREAK_RED_LATEST = :"gpt-daybreak-red-latest"
           GPT_5_6_CYBER = :"gpt-5.6-cyber"
@@ -2109,8 +2100,8 @@ module OpenAI
           #   debugging and understanding the model's reasoning process. One of `auto`,
           #   `concise`, or `detailed`.
           #
-          #   `concise` is supported for `computer-use-preview` models and all reasoning
-          #   models after `gpt-5`.
+          #   Summary formats vary by model. Use `auto` to select the most detailed supported
+          #   summary.
           #
           #   @return [Symbol, OpenAI::Models::Beta::BetaResponse::Reasoning::Summary, nil]
           optional :summary, enum: -> { OpenAI::Beta::BetaResponse::Reasoning::Summary }, nil?: true
@@ -2155,8 +2146,8 @@ module OpenAI
           #     debugging and understanding the model's reasoning process. One of `auto`,
           #     `concise`, or `detailed`.
           #
-          #     `concise` is supported for `computer-use-preview` models and all reasoning
-          #     models after `gpt-5`.
+          #     Summary formats vary by model. Use `auto` to select the most detailed supported
+          #     summary.
 
           # Controls which reasoning items are rendered back to the model on later turns. If
           # omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
@@ -2310,8 +2301,8 @@ module OpenAI
           # debugging and understanding the model's reasoning process. One of `auto`,
           # `concise`, or `detailed`.
           #
-          # `concise` is supported for `computer-use-preview` models and all reasoning
-          # models after `gpt-5`.
+          # Summary formats vary by model. Use `auto` to select the most detailed supported
+          # summary.
           #
           # @see OpenAI::Models::Beta::BetaResponse::Reasoning#summary
           module Summary
@@ -2343,9 +2334,10 @@ module OpenAI
         #   `service_tier=priority` regardless of if you specify `service_tier=fast` or
         #   `priority` in your request.
         # - If set to 'ultrafast', then the request will be processed with the
-        #   access-controlled Ultrafast Processing service tier. This tier is currently
-        #   available for `gpt-5.6-sol`; a response served through it will show
-        #   `service_tier=ultrafast`.
+        #   access-controlled Ultrafast Processing service tier. Check
+        #   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+        #   for eligible models and access requirements. A response served through this
+        #   tier shows `service_tier=ultrafast`.
         # - When not set, the default behavior is 'auto'.
         #
         # When the `service_tier` parameter is set, the response body will include the

@@ -1331,10 +1331,8 @@ module OpenAI
             sig { params(frame_duration_ms: Integer).void }
             attr_writer :frame_duration_ms
 
-            # Control how much effort the model will exert to match the style and features,
-            # especially facial features, of input images. Supports `high` and `low` on
-            # `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-            # this parameter. Defaults to `low` on supported models.
+            # Legacy control for matching the style and features of input images. Omit this
+            # parameter for GPT Image 2 and later.
             sig {
               returns(
                 T.nilable(
@@ -1361,15 +1359,8 @@ module OpenAI
             }
             attr_writer :input_image_mask
 
-            # The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-            # `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-            # `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-            # `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-            # `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-            # `gpt-image-2.6-sunburst`.
-            #
-            # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-            # `gpt-image-2.5-flare` instead.
+            # Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+            # fine detail. The default is `gpt-image-2.6-sunburst`.
             sig {
               returns(
                 T.nilable(
@@ -1449,10 +1440,8 @@ module OpenAI
             sig { params(partial_images: Integer).void }
             attr_writer :partial_images
 
-            # The quality of the generated image. The GPT image models support `low`,
-            # `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-            # including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-            # `auto`.
+            # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+            # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
             sig {
               returns(
                 T.nilable(
@@ -1470,16 +1459,13 @@ module OpenAI
             }
             attr_writer :quality
 
-            # The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-            # `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-            # `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-            # resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-            # Width and height must both be divisible by 16 and the requested aspect ratio
-            # must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-            # the maximum supported resolution is `3840x2160`. The requested size must also
-            # satisfy the model's current pixel and edge limits. The standard sizes
-            # `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-            # `auto` is supported for models that allow automatic sizing.
+            # Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+            # `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+            # `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+            # support custom sizes until their scheduled shutdown on February 10, 2027. Both
+            # edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+            # between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+            # 2.5, resolutions above `2560x1440` are experimental.
             sig {
               returns(
                 T.nilable(
@@ -1593,25 +1579,16 @@ module OpenAI
               # `output_format` to be `gif`. Default: 200.
               frame_duration_ms: nil,
 
-              # Control how much effort the model will exert to match the style and features,
-              # especially facial features, of input images. Supports `high` and `low` on
-              # `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-              # this parameter. Defaults to `low` on supported models.
+              # Legacy control for matching the style and features of input images. Omit this
+              # parameter for GPT Image 2 and later.
               input_fidelity: nil,
 
               # Optional mask for inpainting. Contains `image_url` (string, optional) and
               # `file_id` (string, optional).
               input_image_mask: nil,
 
-              # The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-              # `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-              # `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-              # `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-              # `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-              # `gpt-image-2.6-sunburst`.
-              #
-              # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-              # `gpt-image-2.5-flare` instead.
+              # Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+              # fine detail. The default is `gpt-image-2.6-sunburst`.
               model: nil,
 
               # Moderation level for the generated image. Default: `auto`.
@@ -1632,22 +1609,17 @@ module OpenAI
               # to 3.
               partial_images: nil,
 
-              # The quality of the generated image. The GPT image models support `low`,
-              # `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-              # including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-              # `auto`.
+              # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+              # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
               quality: nil,
 
-              # The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-              # `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-              # `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-              # resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-              # Width and height must both be divisible by 16 and the requested aspect ratio
-              # must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-              # the maximum supported resolution is `3840x2160`. The requested size must also
-              # satisfy the model's current pixel and edge limits. The standard sizes
-              # `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-              # `auto` is supported for models that allow automatic sizing.
+              # Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+              # `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+              # `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+              # support custom sizes until their scheduled shutdown on February 10, 2027. Both
+              # edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+              # between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+              # 2.5, resolutions above `2560x1440` are experimental.
               size: nil,
 
               # SVG author model settings. Requires `output_format` to be `svg`. When SVG model
@@ -1806,10 +1778,8 @@ module OpenAI
               end
             end
 
-            # Control how much effort the model will exert to match the style and features,
-            # especially facial features, of input images. Supports `high` and `low` on
-            # `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-            # this parameter. Defaults to `low` on supported models.
+            # Legacy control for matching the style and features of input images. Omit this
+            # parameter for GPT Image 2 and later.
             module InputFidelity
               extend OpenAI::Internal::Type::Enum
 
@@ -1895,15 +1865,8 @@ module OpenAI
 
             end
 
-            # The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-            # `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-            # `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-            # `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-            # `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-            # `gpt-image-2.6-sunburst`.
-            #
-            # `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-            # `gpt-image-2.5-flare` instead.
+            # Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+            # fine detail. The default is `gpt-image-2.6-sunburst`.
             module Model
               extend OpenAI::Internal::Type::Union
 
@@ -2054,10 +2017,8 @@ module OpenAI
               end
             end
 
-            # The quality of the generated image. The GPT image models support `low`,
-            # `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-            # including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-            # `auto`.
+            # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+            # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
             module Quality
               extend OpenAI::Internal::Type::Enum
 
@@ -2102,16 +2063,13 @@ module OpenAI
               end
             end
 
-            # The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-            # `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-            # `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-            # resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-            # Width and height must both be divisible by 16 and the requested aspect ratio
-            # must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-            # the maximum supported resolution is `3840x2160`. The requested size must also
-            # satisfy the model's current pixel and edge limits. The standard sizes
-            # `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-            # `auto` is supported for models that allow automatic sizing.
+            # Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+            # `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+            # `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+            # support custom sizes until their scheduled shutdown on February 10, 2027. Both
+            # edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+            # between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+            # 2.5, resolutions above `2560x1440` are experimental.
             module Size
               extend OpenAI::Internal::Type::Union
 

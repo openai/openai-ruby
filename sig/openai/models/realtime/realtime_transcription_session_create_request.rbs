@@ -24,13 +24,13 @@ module OpenAI
         # Additional fields to include in server outputs.
         #
         # `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        # transcription.
+        # transcription on supported models. Omit this option with `gpt-live-transcribe`.
         attr_reader include: ::Array[OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateRequest::include_]?
 
         # Additional fields to include in server outputs.
         #
         # `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        # transcription.
+        # transcription on supported models. Omit this option with `gpt-live-transcribe`.
         def include=: (
           ::Array[OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateRequest::include_]
         ) -> ::Array[OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateRequest::include_]
@@ -41,7 +41,7 @@ module OpenAI
         #   Additional fields to include in server outputs.
         #
         #   `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        #   transcription.
+        #   transcription on supported models. Omit this option with `gpt-live-transcribe`.
         # @param type
         #   The type of session to create. Always `transcription` for transcription
         #   sessions.

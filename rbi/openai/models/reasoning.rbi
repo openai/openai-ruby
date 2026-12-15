@@ -58,8 +58,8 @@ module OpenAI
       # debugging and understanding the model's reasoning process. One of `auto`,
       # `concise`, or `detailed`.
       #
-      # `concise` is supported for `computer-use-preview` models and all reasoning
-      # models after `gpt-5`.
+      # Summary formats vary by model. Use `auto` to select the most detailed supported
+      # summary.
       sig { returns(T.nilable(OpenAI::Reasoning::Summary::OrSymbol)) }
       attr_accessor :summary
 
@@ -119,8 +119,8 @@ module OpenAI
         # debugging and understanding the model's reasoning process. One of `auto`,
         # `concise`, or `detailed`.
         #
-        # `concise` is supported for `computer-use-preview` models and all reasoning
-        # models after `gpt-5`.
+        # Summary formats vary by model. Use `auto` to select the most detailed supported
+        # summary.
 
         summary: nil
       )
@@ -298,8 +298,8 @@ module OpenAI
       # debugging and understanding the model's reasoning process. One of `auto`,
       # `concise`, or `detailed`.
       #
-      # `concise` is supported for `computer-use-preview` models and all reasoning
-      # models after `gpt-5`.
+      # Summary formats vary by model. Use `auto` to select the most detailed supported
+      # summary.
       module Summary
         extend OpenAI::Internal::Type::Enum
 

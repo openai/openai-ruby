@@ -29,9 +29,9 @@ module OpenAI
         attr_accessor type: :message
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of every assistant message that includes it. Dropping the phase can
+        # degrade performance. User messages do not use this field.
         attr_accessor phase: OpenAI::Models::Responses::ResponseOutputMessage::phase?
 
         # @param id
@@ -43,9 +43,9 @@ module OpenAI
         #   `incomplete`. Populated when input items are returned via API.
         # @param phase
         #   Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        #   final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        #   sending follow-up requests, preserve and resend phase on all assistant messages
-        #   — dropping it can degrade performance. Not used for user messages.
+        #   final answer (`final_answer`). When sending follow-up requests, preserve the
+        #   phase of every assistant message that includes it. Dropping the phase can
+        #   degrade performance. User messages do not use this field.
         # @param role
         #   The role of the output message. Always `assistant`.
         # @param type

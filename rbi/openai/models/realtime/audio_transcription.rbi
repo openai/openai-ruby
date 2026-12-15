@@ -31,9 +31,9 @@ module OpenAI
         sig { params(keywords: T::Array[String]).void }
         attr_writer :keywords
 
-        # The language of the input audio. Supplying the input language in
-        # [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-        # format will improve accuracy and latency.
+        # An ISO-639-1 language code for models that accept a single hint. For
+        # `gpt-transcribe` and `gpt-live-transcribe`, use `languages` instead. Do not send
+        # both fields.
         sig { returns(T.nilable(String)) }
         attr_reader :language
 
@@ -49,23 +49,27 @@ module OpenAI
         sig { params(languages: T::Array[String]).void }
         attr_writer :languages
 
-        # The model to use for transcription. Current options are `whisper-1`,
-        # `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-        # `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-        # `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-        # `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+        # Use `gpt-live-transcribe` for
+        # [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+        # This model does not support voice activity detection (VAD). When switching an
+        # existing session to this model, set `audio.input.turn_detection` to `null` in
+        # `session.update`. Omitting the field leaves the previous setting in place. In
+        # Ruby, use a current Realtime transcription session and pass
+        # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
+        # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
+        # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
+        # models are scheduled to shut down on February 26, 2027.
         sig { returns(T.nilable(T.any(String, OpenAI::Realtime::AudioTranscription::Model::OrSymbol))) }
         attr_reader :model
 
         sig { params(model: T.any(String, OpenAI::Realtime::AudioTranscription::Model::OrSymbol)).void }
         attr_writer :model
 
-        # An optional text to guide the model's style or continue a previous audio
-        # segment. For `whisper-1`, the
-        # [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-        # For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the
-        # prompt is a free text string, for example "expect words related to technology".
-        # Prompt is not supported with `gpt-realtime-whisper` in GA Realtime sessions.
+        # Provide context about the recording, such as its topic or setting, for
+        # `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
+        # The `gpt-realtime-whisper` model does not support prompts. For legacy
+        # `whisper-1` requests, supply a
+        # [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
         sig { returns(T.nilable(String)) }
         attr_reader :prompt
 
@@ -100,9 +104,9 @@ module OpenAI
           # `gpt-transcribe` and `gpt-live-transcribe`.
           keywords: nil,
 
-          # The language of the input audio. Supplying the input language in
-          # [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-          # format will improve accuracy and latency.
+          # An ISO-639-1 language code for models that accept a single hint. For
+          # `gpt-transcribe` and `gpt-live-transcribe`, use `languages` instead. Do not send
+          # both fields.
           language: nil,
 
           # Possible languages of the input audio, in
@@ -110,19 +114,23 @@ module OpenAI
           # Supported by `gpt-transcribe` and `gpt-live-transcribe`.
           languages: nil,
 
-          # The model to use for transcription. Current options are `whisper-1`,
-          # `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-          # `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-          # `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-          # `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+          # Use `gpt-live-transcribe` for
+          # [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+          # This model does not support voice activity detection (VAD). When switching an
+          # existing session to this model, set `audio.input.turn_detection` to `null` in
+          # `session.update`. Omitting the field leaves the previous setting in place. In
+          # Ruby, use a current Realtime transcription session and pass
+          # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
+          # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
+          # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
+          # models are scheduled to shut down on February 26, 2027.
           model: nil,
 
-          # An optional text to guide the model's style or continue a previous audio
-          # segment. For `whisper-1`, the
-          # [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-          # For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the
-          # prompt is a free text string, for example "expect words related to technology".
-          # Prompt is not supported with `gpt-realtime-whisper` in GA Realtime sessions.
+          # Provide context about the recording, such as its topic or setting, for
+          # `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
+          # The `gpt-realtime-whisper` model does not support prompts. For legacy
+          # `whisper-1` requests, supply a
+          # [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
 
           prompt: nil
         )
@@ -163,11 +171,16 @@ module OpenAI
           end
         end
 
-        # The model to use for transcription. Current options are `whisper-1`,
-        # `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-        # `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-        # `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-        # `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+        # Use `gpt-live-transcribe` for
+        # [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+        # This model does not support voice activity detection (VAD). When switching an
+        # existing session to this model, set `audio.input.turn_detection` to `null` in
+        # `session.update`. Omitting the field leaves the previous setting in place. In
+        # Ruby, use a current Realtime transcription session and pass
+        # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
+        # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
+        # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
+        # models are scheduled to shut down on February 26, 2027.
         module Model
           extend OpenAI::Internal::Type::Union
 

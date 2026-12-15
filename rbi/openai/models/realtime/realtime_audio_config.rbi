@@ -14,6 +14,9 @@ module OpenAI
           )
         end
 
+        # Leave turn detection at its default for automatic replies. The example uses
+        # manual turns for live transcription. Send `input_audio_buffer.commit` after each
+        # turn, then `response.create` to trigger a reply.
         sig { returns(T.nilable(OpenAI::Realtime::RealtimeAudioConfigInput)) }
         attr_reader :input
 
@@ -38,6 +41,9 @@ module OpenAI
         end
         def self.new(
 
+          # Leave turn detection at its default for automatic replies. The example uses
+          # manual turns for live transcription. Send `input_audio_buffer.commit` after each
+          # turn, then `response.create` to trigger a reply.
           input: nil,
 
           output: nil

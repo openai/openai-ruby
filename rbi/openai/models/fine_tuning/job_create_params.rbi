@@ -17,8 +17,9 @@ module OpenAI
           )
         end
 
-        # The name of the model to fine-tune. You can select one of the
-        # [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        # The base model of a historical or restricted-access fine-tuning job. Self-serve
+        # training ended on December 15, 2026. See the
+        # [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         sig { returns(T.any(String, OpenAI::FineTuning::JobCreateParams::Model::OrSymbol)) }
         attr_accessor :model
 
@@ -128,8 +129,9 @@ module OpenAI
         end
         def self.new(
 
-          # The name of the model to fine-tune. You can select one of the
-          # [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+          # The base model of a historical or restricted-access fine-tuning job. Self-serve
+          # training ended on December 15, 2026. See the
+          # [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
           model:,
 
           # The ID of an uploaded file that contains training data.
@@ -220,8 +222,9 @@ module OpenAI
         def to_hash
         end
 
-        # The name of the model to fine-tune. You can select one of the
-        # [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+        # The base model of a historical or restricted-access fine-tuning job. Self-serve
+        # training ended on December 15, 2026. See the
+        # [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
         module Model
           extend OpenAI::Internal::Type::Union
 

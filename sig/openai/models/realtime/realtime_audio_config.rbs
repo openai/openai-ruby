@@ -8,8 +8,14 @@ module OpenAI
         }
 
       class RealtimeAudioConfig < OpenAI::Internal::Type::BaseModel
+        # Leave turn detection at its default for automatic replies. The example uses
+        # manual turns for live transcription. Send `input_audio_buffer.commit` after each
+        # turn, then `response.create` to trigger a reply.
         attr_reader input: OpenAI::Realtime::RealtimeAudioConfigInput?
 
+        # Leave turn detection at its default for automatic replies. The example uses
+        # manual turns for live transcription. Send `input_audio_buffer.commit` after each
+        # turn, then `response.create` to trigger a reply.
         def input=: (
           OpenAI::Realtime::RealtimeAudioConfigInput
         ) -> OpenAI::Realtime::RealtimeAudioConfigInput
@@ -20,6 +26,10 @@ module OpenAI
           OpenAI::Realtime::RealtimeAudioConfigOutput
         ) -> OpenAI::Realtime::RealtimeAudioConfigOutput
 
+        # @param input
+        #   Leave turn detection at its default for automatic replies. The example uses
+        #   manual turns for live transcription. Send `input_audio_buffer.commit` after each
+        #   turn, then `response.create` to trigger a reply.
         def initialize: (
           ?input: OpenAI::Realtime::RealtimeAudioConfigInput,
           ?output: OpenAI::Realtime::RealtimeAudioConfigOutput

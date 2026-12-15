@@ -10,11 +10,9 @@ module OpenAI
       include OpenAI::Internal::Type::RequestParameters
 
       # @!attribute model
-      #   ID of the model to use. You can use the
-      #   [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #   API to see all of your available models, or see our
-      #   [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #   of them.
+      #   The named base models for this legacy endpoint have shut down. Use the
+      #   [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      #   for new requests.
       #
       #   @return [String, Symbol, OpenAI::Models::CompletionCreateParams::Model]
       required :model, union: -> { OpenAI::CompletionCreateParams::Model }
@@ -134,7 +132,8 @@ module OpenAI
       optional :seed, Integer, nil?: true
 
       # @!attribute stop
-      #   Not supported with reasoning models `o3` and `o4-mini`.
+      #   Omit `stop` for models that do not support stop sequences, including
+      #   `gpt-6.3-astra` and `gpt-6-luna`.
       #
       #   Up to 4 sequences where the API will stop generating further tokens. The
       #   returned text will not contain the stop sequence.
@@ -186,11 +185,9 @@ module OpenAI
 
       # @!method initialize(model:, prompt:, best_of: nil, echo: nil, frequency_penalty: nil, logit_bias: nil, logprobs: nil, max_tokens: nil, n: nil, presence_penalty: nil, seed: nil, stop: nil, stream_options: nil, suffix: nil, temperature: nil, top_p: nil, user: nil, request_options: {})
       #   @param model [String, Symbol, OpenAI::Models::CompletionCreateParams::Model]
-      #     ID of the model to use. You can use the
-      #     [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      #     API to see all of your available models, or see our
-      #     [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      #     of them.
+      #     The named base models for this legacy endpoint have shut down. Use the
+      #     [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      #     for new requests.
       #
       #   @param prompt [String, Array<String>, Array<Integer>, Array<Array<Integer>>, nil]
       #     The prompt(s) to generate completions for, encoded as a string, array of
@@ -277,7 +274,8 @@ module OpenAI
       #     response parameter to monitor changes in the backend.
       #
       #   @param stop [String, Array<String>, nil]
-      #     Not supported with reasoning models `o3` and `o4-mini`.
+      #     Omit `stop` for models that do not support stop sequences, including
+      #     `gpt-6.3-astra` and `gpt-6-luna`.
       #
       #     Up to 4 sequences where the API will stop generating further tokens. The
       #     returned text will not contain the stop sequence.
@@ -311,11 +309,9 @@ module OpenAI
       #
       #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
 
-      # ID of the model to use. You can use the
-      # [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-      # API to see all of your available models, or see our
-      # [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-      # of them.
+      # The named base models for this legacy endpoint have shut down. Use the
+      # [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+      # for new requests.
       module Model
         extend OpenAI::Internal::Type::Union
 
@@ -336,8 +332,17 @@ module OpenAI
 
         # @!group
 
+        # @deprecated Announced shutdown date: 2026-09-28. See
+        # https://developers.openai.com/api/docs/deprecations for details and recommended
+        # replacements.
         GPT_3_5_TURBO_INSTRUCT = :"gpt-3.5-turbo-instruct"
+        # @deprecated Announced shutdown date: 2026-09-28. See
+        # https://developers.openai.com/api/docs/deprecations for details and recommended
+        # replacements.
         DAVINCI_002 = :"davinci-002"
+        # @deprecated Announced shutdown date: 2026-09-28. See
+        # https://developers.openai.com/api/docs/deprecations for details and recommended
+        # replacements.
         BABBAGE_002 = :"babbage-002"
 
         # @!endgroup
@@ -373,7 +378,8 @@ module OpenAI
         ArrayOfToken2DArray = OpenAI::Internal::Type::ArrayOf[OpenAI::Internal::Type::ArrayOf[Integer]]
       end
 
-      # Not supported with reasoning models `o3` and `o4-mini`.
+      # Omit `stop` for models that do not support stop sequences, including
+      # `gpt-6.3-astra` and `gpt-6-luna`.
       #
       # Up to 4 sequences where the API will stop generating further tokens. The
       # returned text will not contain the stop sequence.

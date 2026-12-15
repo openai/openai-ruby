@@ -20,9 +20,8 @@ module OpenAI
         attr_accessor id: String?
 
         # Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        # final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        # sending follow-up requests, preserve and resend phase on all assistant messages
-        # — dropping it can degrade performance. Not used for user messages.
+        # final answer (`final_answer`). When sending follow-up requests, preserve the
+        # phase of each assistant message that includes one. Omit it for user messages.
         attr_accessor phase: OpenAI::Models::Live::DecisionAssistantMessage::phase?
 
         attr_reader type: OpenAI::Models::Live::DecisionAssistantMessage::type_?
@@ -37,9 +36,8 @@ module OpenAI
         #   The unique ID of this message item.
         # @param phase
         #   Labels an `assistant` message as intermediate commentary (`commentary`) or the
-        #   final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-        #   sending follow-up requests, preserve and resend phase on all assistant messages
-        #   — dropping it can degrade performance. Not used for user messages.
+        #   final answer (`final_answer`). When sending follow-up requests, preserve the
+        #   phase of each assistant message that includes one. Omit it for user messages.
         def initialize: (
           content: OpenAI::Models::Live::DecisionAssistantMessage::content,
           ?id: String?,

@@ -29,7 +29,7 @@ module OpenAI
         # Additional fields to include in server outputs.
         #
         # `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        # transcription.
+        # transcription on supported models. Omit this option with `gpt-live-transcribe`.
         sig {
           returns(T.nilable(T::Array[OpenAI::Realtime::RealtimeTranscriptionSessionCreateRequest::Include::OrSymbol]))
         }
@@ -60,7 +60,7 @@ module OpenAI
           # Additional fields to include in server outputs.
           #
           # `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-          # transcription.
+          # transcription on supported models. Omit this option with `gpt-live-transcribe`.
           include: nil,
 
           # The type of session to create. Always `transcription` for transcription

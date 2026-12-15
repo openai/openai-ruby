@@ -38,7 +38,8 @@ module OpenAI
         #   Additional fields to include in server outputs.
         #
         #   - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        #     transcription.
+        #     transcription on supported models. Omit this option with
+        #     `gpt-live-transcribe`.
         #
         #   @return [Array<Symbol, OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateResponse::Include>, nil]
         optional(
@@ -67,7 +68,8 @@ module OpenAI
         #     Additional fields to include in server outputs.
         #
         #     - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-        #       transcription.
+        #       transcription on supported models. Omit this option with
+        #       `gpt-live-transcribe`.
         #
         #   @param type [Symbol, :transcription]
         #     The type of session. Always `transcription` for transcription sessions.
@@ -110,10 +112,8 @@ module OpenAI
             optional :transcription, -> { OpenAI::Realtime::AudioTranscription }
 
             # @!attribute turn_detection
-            #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            #   means that the model will detect the start and end of speech based on audio
-            #   volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-            #   must be `null`; VAD is not supported.
+            #   On supported models, server VAD detects the start and end of speech based on
+            #   audio volume and responds at the end of a turn.
             #
             #   @return [OpenAI::Models::Realtime::RealtimeTranscriptionSessionTurnDetection, nil]
             optional(
@@ -134,10 +134,8 @@ module OpenAI
             #   @param transcription [OpenAI::Models::Realtime::AudioTranscription]
             #
             #   @param turn_detection [OpenAI::Models::Realtime::RealtimeTranscriptionSessionTurnDetection, nil]
-            #     Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            #     means that the model will detect the start and end of speech based on audio
-            #     volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-            #     must be `null`; VAD is not supported.
+            #     On supported models, server VAD detects the start and end of speech based on
+            #     audio volume and responds at the end of a turn.
 
             # @see OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateResponse::Audio::Input#noise_reduction
             class NoiseReduction < OpenAI::Internal::Type::BaseModel

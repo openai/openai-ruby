@@ -167,7 +167,7 @@ module OpenAI
         optional :tracing, union: -> { OpenAI::Realtime::RealtimeSession::Tracing }, nil?: true
 
         # @!attribute turn_detection
-        #   Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+        #   Configuration for turn detection, either Server VAD or Semantic VAD. This can be
         #   set to `null` to turn off, in which case the client must manually trigger model
         #   response.
         #
@@ -181,8 +181,8 @@ module OpenAI
         #   wait longer for the user to continue speaking. This can be useful for more
         #   natural conversations, but may have a higher latency.
         #
-        #   For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-        #   `null`; VAD is not supported.
+        #   For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+        #   detection must be set to `null`. These models do not support VAD.
         #
         #   @return [OpenAI::Models::Realtime::RealtimeSession::TurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeSession::TurnDetection::SemanticVad, nil]
         optional :turn_detection, union: -> { OpenAI::Realtime::RealtimeSession::TurnDetection }, nil?: true
@@ -295,7 +295,7 @@ module OpenAI
         #     name, group id, and metadata.
         #
         #   @param turn_detection [OpenAI::Models::Realtime::RealtimeSession::TurnDetection::ServerVad, OpenAI::Models::Realtime::RealtimeSession::TurnDetection::SemanticVad, nil]
-        #     Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+        #     Configuration for turn detection, either Server VAD or Semantic VAD. This can be
         #     set to `null` to turn off, in which case the client must manually trigger model
         #     response.
         #
@@ -309,8 +309,8 @@ module OpenAI
         #     wait longer for the user to continue speaking. This can be useful for more
         #     natural conversations, but may have a higher latency.
         #
-        #     For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-        #     `null`; VAD is not supported.
+        #     For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+        #     detection must be set to `null`. These models do not support VAD.
         #
         #   @param voice [String, Symbol, OpenAI::Models::Realtime::RealtimeSession::Voice]
         #     The voice the model uses to respond. Voice cannot be changed during the session
@@ -450,16 +450,37 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_REALTIME_2025_08_28 = :"gpt-realtime-2025-08-28"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW = :"gpt-4o-realtime-preview"
+          # @deprecated Announced shutdown date: 2025-10-10. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2024_10_01 = :"gpt-4o-realtime-preview-2024-10-01"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2024_12_17 = :"gpt-4o-realtime-preview-2024-12-17"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_REALTIME_PREVIEW_2025_06_03 = :"gpt-4o-realtime-preview-2025-06-03"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_MINI_REALTIME_PREVIEW = :"gpt-4o-mini-realtime-preview"
+          # @deprecated Announced shutdown date: 2026-05-07. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17 = :"gpt-4o-mini-realtime-preview-2024-12-17"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_REALTIME_MINI = :"gpt-realtime-mini"
+          # @deprecated Announced shutdown date: 2026-07-23. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_REALTIME_MINI_2025_10_06 = :"gpt-realtime-mini-2025-10-06"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -470,6 +491,9 @@ module OpenAI
           # https://developers.openai.com/api/docs/deprecations for details and recommended
           # replacements.
           GPT_AUDIO_MINI = :"gpt-audio-mini"
+          # @deprecated Announced shutdown date: 2026-07-23. See
+          # https://developers.openai.com/api/docs/deprecations for details and recommended
+          # replacements.
           GPT_AUDIO_MINI_2025_10_06 = :"gpt-audio-mini-2025-10-06"
           # @deprecated Announced shutdown date: 2027-01-20. See
           # https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -564,7 +588,7 @@ module OpenAI
           #   @return [Array(Symbol, :auto, OpenAI::Models::Realtime::RealtimeSession::Tracing::TracingConfiguration)]
         end
 
-        # Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+        # Configuration for turn detection, either Server VAD or Semantic VAD. This can be
         # set to `null` to turn off, in which case the client must manually trigger model
         # response.
         #
@@ -578,8 +602,8 @@ module OpenAI
         # wait longer for the user to continue speaking. This can be useful for more
         # natural conversations, but may have a higher latency.
         #
-        # For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-        # `null`; VAD is not supported.
+        # For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+        # detection must be set to `null`. These models do not support VAD.
         #
         # @see OpenAI::Models::Realtime::RealtimeSession#turn_detection
         module TurnDetection

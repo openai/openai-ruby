@@ -78,9 +78,8 @@ module OpenAI
           )
 
           # @!attribute turn_detection
-          #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          #   means that the model will detect the start and end of speech based on audio
-          #   volume and respond at the end of user speech.
+          #   This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          #   detects when speech starts and stops based on audio volume.
           #
           #   @return [OpenAI::Models::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection, nil]
           optional(
@@ -109,9 +108,8 @@ module OpenAI
           #     ["text"].
           #
           #   @param turn_detection [OpenAI::Models::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection]
-          #     Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          #     means that the model will detect the start and end of speech based on audio
-          #     volume and respond at the end of user speech.
+          #     This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          #     detects when speech starts and stops based on audio volume.
 
           # @see OpenAI::Models::Realtime::TranscriptionSessionUpdatedEvent::Session#client_secret
           class ClientSecret < OpenAI::Internal::Type::BaseModel
@@ -186,9 +184,8 @@ module OpenAI
             optional :type, String
 
             # @!method initialize(prefix_padding_ms: nil, silence_duration_ms: nil, threshold: nil, type: nil)
-            #   Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            #   means that the model will detect the start and end of speech based on audio
-            #   volume and respond at the end of user speech.
+            #   This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+            #   detects when speech starts and stops based on audio volume.
             #
             #   @param prefix_padding_ms [Integer]
             #     Amount of audio to include before the VAD detected speech (in milliseconds).

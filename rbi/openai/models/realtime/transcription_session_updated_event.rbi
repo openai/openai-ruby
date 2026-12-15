@@ -121,9 +121,8 @@ module OpenAI
           }
           attr_writer :modalities
 
-          # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-          # means that the model will detect the start and end of speech based on audio
-          # volume and respond at the end of user speech.
+          # This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+          # detects when speech starts and stops based on audio volume.
           sig { returns(T.nilable(OpenAI::Realtime::TranscriptionSessionUpdatedEvent::Session::TurnDetection)) }
           attr_reader :turn_detection
 
@@ -168,9 +167,8 @@ module OpenAI
             # ["text"].
             modalities: nil,
 
-            # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            # means that the model will detect the start and end of speech based on audio
-            # volume and respond at the end of user speech.
+            # This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+            # detects when speech starts and stops based on audio volume.
 
             turn_detection: nil
           )
@@ -305,9 +303,8 @@ module OpenAI
             sig { params(type: String).void }
             attr_writer :type
 
-            # Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-            # means that the model will detect the start and end of speech based on audio
-            # volume and respond at the end of user speech.
+            # This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+            # detects when speech starts and stops based on audio volume.
             sig do
               params(
 
