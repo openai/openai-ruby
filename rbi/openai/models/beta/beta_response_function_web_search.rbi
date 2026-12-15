@@ -48,6 +48,20 @@ module OpenAI
         sig { params(agent: T.nilable(OpenAI::Beta::BetaResponseFunctionWebSearch::Agent::OrHash)).void }
         attr_writer :agent
 
+        sig {
+          returns(
+            T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult,
+                  OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult
+                )
+              ]
+            )
+          )
+        }
+        attr_accessor :results
+
         # The results of a web search tool call. See the
         # [web search guide](https://developers.openai.com/api/docs/guides/tools-web-search)
         # for more information.
@@ -65,6 +79,15 @@ module OpenAI
             status: OpenAI::Beta::BetaResponseFunctionWebSearch::Status::OrSymbol,
 
             agent: T.nilable(OpenAI::Beta::BetaResponseFunctionWebSearch::Agent::OrHash),
+
+            results: T.nilable(
+              T::Array[
+                T.any(
+                  OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult::OrHash,
+                  OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult::OrHash
+                )
+              ]
+            ),
 
             type: Symbol
           )
@@ -85,6 +108,8 @@ module OpenAI
           # The agent that produced this item.
           agent: nil,
 
+          results: nil,
+
           # The type of the web search tool call. Always `web_search_call`.
 
           type: :web_search_call
@@ -102,7 +127,15 @@ module OpenAI
               ),
               status: OpenAI::Beta::BetaResponseFunctionWebSearch::Status::OrSymbol,
               type: Symbol,
-              agent: T.nilable(OpenAI::Beta::BetaResponseFunctionWebSearch::Agent)
+              agent: T.nilable(OpenAI::Beta::BetaResponseFunctionWebSearch::Agent),
+              results: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult,
+                    OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult
+                  )
+                ]
+              )
             }
           )
         end
@@ -411,6 +444,231 @@ module OpenAI
             )
           end
           def to_hash
+          end
+
+        end
+
+        module Result
+          extend OpenAI::Internal::Type::Union
+
+          Variants = T.type_alias {
+            T.any(
+              OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult,
+              OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult
+            )
+          }
+
+          class TextResult < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            sig { returns(Symbol) }
+            attr_accessor :type
+
+            # The snippet of the webpage result.
+            sig { returns(T.nilable(String)) }
+            attr_reader :snippet
+
+            sig { params(snippet: String).void }
+            attr_writer :snippet
+
+            # The title of the webpage result.
+            sig { returns(T.nilable(String)) }
+            attr_reader :title
+
+            sig { params(title: String).void }
+            attr_writer :title
+
+            # The URL of the webpage result.
+            sig { returns(T.nilable(String)) }
+            attr_reader :url
+
+            sig { params(url: String).void }
+            attr_writer :url
+
+            sig do
+              params(
+
+                snippet: String,
+
+                title: String,
+
+                url: String,
+
+                type: Symbol
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The snippet of the webpage result.
+              snippet: nil,
+
+              # The title of the webpage result.
+              title: nil,
+
+              # The URL of the webpage result.
+              url: nil,
+
+              type: :text_result
+            )
+            end
+
+            sig do
+              override.returns(
+                {type: Symbol, snippet: String, title: String, url: String}
+              )
+            end
+            def to_hash
+            end
+
+          end
+
+          class ImageResult < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # An optional caption describing the image result.
+            sig { returns(T.nilable(String)) }
+            attr_accessor :caption
+
+            # The canonical image URL for the result.
+            sig { returns(String) }
+            attr_accessor :image_url
+
+            # The source website that published the image.
+            sig { returns(String) }
+            attr_accessor :source_website_url
+
+            # An optional thumbnail URL for the image result.
+            sig { returns(T.nilable(String)) }
+            attr_accessor :thumbnail_url
+
+            # The result type. Always `image_result`.
+            sig { returns(Symbol) }
+            attr_accessor :type
+
+            # Indexed original image height in pixels, when available. May differ from the
+            # current asset.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :image_height
+
+            sig { params(image_height: Integer).void }
+            attr_writer :image_height
+
+            # Indexed original image width in pixels, when available. May differ from the
+            # current asset.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :image_width
+
+            sig { params(image_width: Integer).void }
+            attr_writer :image_width
+
+            # Indexed thumbnail height in pixels, when available. May differ from the current
+            # asset.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :thumbnail_height
+
+            sig { params(thumbnail_height: Integer).void }
+            attr_writer :thumbnail_height
+
+            # Indexed thumbnail width in pixels, when available. May differ from the current
+            # asset.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :thumbnail_width
+
+            sig { params(thumbnail_width: Integer).void }
+            attr_writer :thumbnail_width
+
+            sig do
+              params(
+
+                caption: T.nilable(String),
+
+                image_url: String,
+
+                source_website_url: String,
+
+                thumbnail_url: T.nilable(String),
+
+                image_height: Integer,
+
+                image_width: Integer,
+
+                thumbnail_height: Integer,
+
+                thumbnail_width: Integer,
+
+                type: Symbol
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # An optional caption describing the image result.
+              caption:,
+
+              # The canonical image URL for the result.
+              image_url:,
+
+              # The source website that published the image.
+              source_website_url:,
+
+              # An optional thumbnail URL for the image result.
+              thumbnail_url:,
+
+              # Indexed original image height in pixels, when available. May differ from the
+              # current asset.
+              image_height: nil,
+
+              # Indexed original image width in pixels, when available. May differ from the
+              # current asset.
+              image_width: nil,
+
+              # Indexed thumbnail height in pixels, when available. May differ from the current
+              # asset.
+              thumbnail_height: nil,
+
+              # Indexed thumbnail width in pixels, when available. May differ from the current
+              # asset.
+              thumbnail_width: nil,
+
+              # The result type. Always `image_result`.
+
+              type: :image_result
+            )
+            end
+
+            sig do
+              override.returns(
+                {
+                  caption: T.nilable(String),
+                  image_url: String,
+                  source_website_url: String,
+                  thumbnail_url: T.nilable(String),
+                  type: Symbol,
+                  image_height: Integer,
+                  image_width: Integer,
+                  thumbnail_height: Integer,
+                  thumbnail_width: Integer
+                }
+              )
+            end
+            def to_hash
+            end
+
+          end
+
+          sig { override.returns(T::Array[OpenAI::Beta::BetaResponseFunctionWebSearch::Result::Variants]) }
+          def self.variants
           end
 
         end

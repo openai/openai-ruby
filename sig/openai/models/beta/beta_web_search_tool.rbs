@@ -8,6 +8,8 @@ module OpenAI
           type: OpenAI::Models::Beta::BetaWebSearchTool::type_,
           ?external_web_access: bool,
           ?filters: OpenAI::Beta::BetaWebSearchTool::Filters?,
+          ?image_settings: OpenAI::Beta::BetaWebSearchTool::ImageSettings,
+          ?search_content_types: ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type],
           ?search_context_size: OpenAI::Models::Beta::BetaWebSearchTool::search_context_size,
           ?user_location: OpenAI::Beta::BetaWebSearchTool::UserLocation?
         }
@@ -28,6 +30,22 @@ module OpenAI
 
         # Filters for the search.
         attr_accessor filters: OpenAI::Beta::BetaWebSearchTool::Filters?
+
+        # Image settings applied to web search.
+        attr_reader image_settings: OpenAI::Beta::BetaWebSearchTool::ImageSettings?
+
+        # Image settings applied to web search.
+        def image_settings=: (
+          OpenAI::Beta::BetaWebSearchTool::ImageSettings
+        ) -> OpenAI::Beta::BetaWebSearchTool::ImageSettings
+
+        # The content types to include in web search results.
+        attr_reader search_content_types: ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type]?
+
+        # The content types to include in web search results.
+        def search_content_types=: (
+          ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type]
+        ) -> ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type]
 
         # High level guidance for the amount of context window space to use for the
         # search. One of `low`, `medium`, or `high`. `medium` is the default.
@@ -52,6 +70,10 @@ module OpenAI
         #   new external content.
         # @param filters
         #   Filters for the search.
+        # @param image_settings
+        #   Image settings applied to web search.
+        # @param search_content_types
+        #   The content types to include in web search results.
         # @param search_context_size
         #   High level guidance for the amount of context window space to use for the
         #   search. One of `low`, `medium`, or `high`. `medium` is the default.
@@ -63,6 +85,8 @@ module OpenAI
           type: OpenAI::Models::Beta::BetaWebSearchTool::type_,
           ?external_web_access: bool,
           ?filters: OpenAI::Beta::BetaWebSearchTool::Filters?,
+          ?image_settings: OpenAI::Beta::BetaWebSearchTool::ImageSettings,
+          ?search_content_types: ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type],
           ?search_context_size: OpenAI::Models::Beta::BetaWebSearchTool::search_context_size,
           ?user_location: OpenAI::Beta::BetaWebSearchTool::UserLocation?
         ) -> void
@@ -71,6 +95,8 @@ module OpenAI
           type: OpenAI::Models::Beta::BetaWebSearchTool::type_,
           ?external_web_access: bool,
           ?filters: OpenAI::Beta::BetaWebSearchTool::Filters?,
+          ?image_settings: OpenAI::Beta::BetaWebSearchTool::ImageSettings,
+          ?search_content_types: ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type],
           ?search_context_size: OpenAI::Models::Beta::BetaWebSearchTool::search_context_size,
           ?user_location: OpenAI::Beta::BetaWebSearchTool::UserLocation?
         }
@@ -103,6 +129,35 @@ module OpenAI
           def initialize: (?allowed_domains: ::Array[String]?) -> void
 
           def to_hash: -> { ?allowed_domains: ::Array[String]? }
+        end
+
+        type image_settings = { ?caption: bool?, ?max_results: Integer? }
+
+        class ImageSettings < OpenAI::Internal::Type::BaseModel
+          # Whether to include captions for image results.
+          attr_accessor caption: bool?
+
+          # The maximum number of image results to return.
+          attr_accessor max_results: Integer?
+
+          # @param caption
+          #   Whether to include captions for image results.
+          # @param max_results
+          #   The maximum number of image results to return.
+          def initialize: (?caption: bool?, ?max_results: Integer?) -> void
+
+          def to_hash: -> { ?caption: bool?, ?max_results: Integer? }
+        end
+
+        type search_content_type = :text | :image
+
+        module SearchContentType
+          extend OpenAI::Internal::Type::Enum
+
+          TEXT: :text
+          IMAGE: :image
+
+          def self?.values: -> ::Array[OpenAI::Models::Beta::BetaWebSearchTool::search_content_type]
         end
 
         type search_context_size = :low | :medium | :high

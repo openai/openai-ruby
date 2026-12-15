@@ -35,7 +35,18 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Agent, nil]
         optional :agent, -> { OpenAI::Beta::BetaResponseFunctionWebSearch::Agent }, nil?: true
 
-        # @!method initialize(id:, action:, status:, agent: nil, type: :web_search_call)
+        # @!attribute results
+        #
+        #   @return [Array<OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::TextResult, OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::ImageResult>, nil]
+        optional(
+          :results,
+          -> {
+            OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseFunctionWebSearch::Result]
+          },
+          nil?: true
+        )
+
+        # @!method initialize(id:, action:, status:, agent: nil, results: nil, type: :web_search_call)
         #   The results of a web search tool call. See the
         #   [web search guide](https://developers.openai.com/api/docs/guides/tools-web-search)
         #   for more information.
@@ -52,6 +63,8 @@ module OpenAI
         #
         #   @param agent [OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Agent, nil]
         #     The agent that produced this item.
+        #
+        #   @param results [Array<OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::TextResult, OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::ImageResult>, nil]
         #
         #   @param type [Symbol, :web_search_call]
         #     The type of the web search tool call. Always `web_search_call`.
@@ -232,6 +245,148 @@ module OpenAI
           #
           #   @param agent_name [String]
           #     The canonical name of the agent that produced this item.
+        end
+
+        module Result
+          extend OpenAI::Internal::Type::Union
+
+          discriminator :type
+
+          variant :text_result, -> { OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult }
+
+          variant :image_result, -> { OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult }
+
+          class TextResult < OpenAI::Internal::Type::BaseModel
+            # @!attribute type
+            #
+            #   @return [Symbol, :text_result]
+            required :type, const: :text_result
+
+            # @!attribute snippet
+            #   The snippet of the webpage result.
+            #
+            #   @return [String, nil]
+            optional :snippet, String
+
+            # @!attribute title
+            #   The title of the webpage result.
+            #
+            #   @return [String, nil]
+            optional :title, String
+
+            # @!attribute url
+            #   The URL of the webpage result.
+            #
+            #   @return [String, nil]
+            optional :url, String
+
+            # @!method initialize(snippet: nil, title: nil, url: nil, type: :text_result)
+            #   @param snippet [String]
+            #     The snippet of the webpage result.
+            #
+            #   @param title [String]
+            #     The title of the webpage result.
+            #
+            #   @param url [String]
+            #     The URL of the webpage result.
+            #
+            #   @param type [Symbol, :text_result]
+          end
+
+          class ImageResult < OpenAI::Internal::Type::BaseModel
+            # @!attribute caption
+            #   An optional caption describing the image result.
+            #
+            #   @return [String, nil]
+            required :caption, String, nil?: true
+
+            # @!attribute image_url
+            #   The canonical image URL for the result.
+            #
+            #   @return [String]
+            required :image_url, String
+
+            # @!attribute source_website_url
+            #   The source website that published the image.
+            #
+            #   @return [String]
+            required :source_website_url, String
+
+            # @!attribute thumbnail_url
+            #   An optional thumbnail URL for the image result.
+            #
+            #   @return [String, nil]
+            required :thumbnail_url, String, nil?: true
+
+            # @!attribute type
+            #   The result type. Always `image_result`.
+            #
+            #   @return [Symbol, :image_result]
+            required :type, const: :image_result
+
+            # @!attribute image_height
+            #   Indexed original image height in pixels, when available. May differ from the
+            #   current asset.
+            #
+            #   @return [Integer, nil]
+            optional :image_height, Integer
+
+            # @!attribute image_width
+            #   Indexed original image width in pixels, when available. May differ from the
+            #   current asset.
+            #
+            #   @return [Integer, nil]
+            optional :image_width, Integer
+
+            # @!attribute thumbnail_height
+            #   Indexed thumbnail height in pixels, when available. May differ from the current
+            #   asset.
+            #
+            #   @return [Integer, nil]
+            optional :thumbnail_height, Integer
+
+            # @!attribute thumbnail_width
+            #   Indexed thumbnail width in pixels, when available. May differ from the current
+            #   asset.
+            #
+            #   @return [Integer, nil]
+            optional :thumbnail_width, Integer
+
+            # @!method initialize(caption:, image_url:, source_website_url:, thumbnail_url:, image_height: nil, image_width: nil, thumbnail_height: nil, thumbnail_width: nil, type: :image_result)
+            #   @param caption [String, nil]
+            #     An optional caption describing the image result.
+            #
+            #   @param image_url [String]
+            #     The canonical image URL for the result.
+            #
+            #   @param source_website_url [String]
+            #     The source website that published the image.
+            #
+            #   @param thumbnail_url [String, nil]
+            #     An optional thumbnail URL for the image result.
+            #
+            #   @param image_height [Integer]
+            #     Indexed original image height in pixels, when available. May differ from the
+            #     current asset.
+            #
+            #   @param image_width [Integer]
+            #     Indexed original image width in pixels, when available. May differ from the
+            #     current asset.
+            #
+            #   @param thumbnail_height [Integer]
+            #     Indexed thumbnail height in pixels, when available. May differ from the current
+            #     asset.
+            #
+            #   @param thumbnail_width [Integer]
+            #     Indexed thumbnail width in pixels, when available. May differ from the current
+            #     asset.
+            #
+            #   @param type [Symbol, :image_result]
+            #     The result type. Always `image_result`.
+          end
+
+          # @!method self.variants
+          #   @return [Array(OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::TextResult, OpenAI::Models::Beta::BetaResponseFunctionWebSearch::Result::ImageResult)]
         end
       end
     end

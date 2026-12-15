@@ -73,7 +73,8 @@ class OpenAI::Test::Resources::Responses::InputItemsTest < OpenAI::Test::Resourc
             type: :web_search_call,
             id: String,
             action: OpenAI::Responses::ResponseFunctionWebSearch::Action,
-            status: OpenAI::Responses::ResponseFunctionWebSearch::Status
+            status: OpenAI::Responses::ResponseFunctionWebSearch::Status,
+            results: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseFunctionWebSearch::Result]) | nil
           } | {
             type: :function_call_output,
             id: String,
