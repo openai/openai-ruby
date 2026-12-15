@@ -303,10 +303,16 @@ module OpenAI
           # Up to 4 sequences where the API will stop generating further tokens. The
           # returned text will not contain the stop sequence.
           stop: nil,
-          # Whether or not to store the output of this chat completion request for use in
-          # our
-          # [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-          # or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+          # Whether to store this chat completion for later retrieval,
+          # [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+          # or [evals](https://developers.openai.com/api/docs/guides/evals).
+          #
+          # If you omit `store`, the API uses your project's
+          # [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+          # New organizations start with **Enabled per call**, so omitting `store` has the
+          # same effect as setting it to `false`. If logging is enabled by default for your
+          # project, omitting `store` has the same effect as setting it to `true`. Set
+          # `store` to `false` to opt out for this request.
           #
           # Supports text and image inputs. Note: image inputs over 8MB will be dropped.
           store: nil,
@@ -648,10 +654,16 @@ module OpenAI
           # Up to 4 sequences where the API will stop generating further tokens. The
           # returned text will not contain the stop sequence.
           stop: nil,
-          # Whether or not to store the output of this chat completion request for use in
-          # our
-          # [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-          # or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+          # Whether to store this chat completion for later retrieval,
+          # [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+          # or [evals](https://developers.openai.com/api/docs/guides/evals).
+          #
+          # If you omit `store`, the API uses your project's
+          # [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+          # New organizations start with **Enabled per call**, so omitting `store` has the
+          # same effect as setting it to `false`. If logging is enabled by default for your
+          # project, omitting `store` has the same effect as setting it to `true`. Set
+          # `store` to `false` to opt out for this request.
           #
           # Supports text and image inputs. Note: image inputs over 8MB will be dropped.
           store: nil,
@@ -710,8 +722,9 @@ module OpenAI
         )
         end
 
-        # Get a stored chat completion. Only Chat Completions that have been created with
-        # the `store` parameter set to `true` will be returned.
+        # Get a chat completion stored with `store: true` or by default through your
+        # project's
+        # [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
         sig {
           params(completion_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
             OpenAI::Chat::ChatCompletion
@@ -724,9 +737,8 @@ module OpenAI
         )
         end
 
-        # Modify a stored chat completion. Only Chat Completions that have been created
-        # with the `store` parameter set to `true` can be modified. Currently, the only
-        # supported modification is to update the `metadata` field.
+        # Update the `metadata` field of a stored chat completion. This is the only field
+        # you can modify.
         sig {
           params(
             completion_id: String,
@@ -748,8 +760,9 @@ module OpenAI
         )
         end
 
-        # List stored Chat Completions. Only Chat Completions that have been stored with
-        # the `store` parameter set to `true` will be returned.
+        # List chat completions stored with `store: true` or by default through your
+        # project's
+        # [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
         sig {
           params(
             after: String,
@@ -779,8 +792,7 @@ module OpenAI
         )
         end
 
-        # Delete a stored chat completion. Only Chat Completions that have been created
-        # with the `store` parameter set to `true` can be deleted.
+        # Delete a stored chat completion.
         sig {
           params(completion_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
             OpenAI::Chat::ChatCompletionDeleted
