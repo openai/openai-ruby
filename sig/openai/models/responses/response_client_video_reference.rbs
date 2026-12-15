@@ -2,7 +2,12 @@ module OpenAI
   module Models
     module Responses
       type response_client_video_reference =
-        { ?execution: :client, ?type: :input_video_reference, video_id: String }
+        {
+          ?execution: :client,
+          ?type: :input_video_reference,
+          video_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseClientVideoReference::PromptCacheBreakpoint?
+        }
 
       class ResponseClientVideoReference < OpenAI::Internal::Type::BaseModel
         attr_accessor execution: :client
@@ -12,10 +17,16 @@ module OpenAI
         # The client video ID, 1 to 64 UTF-8 bytes.
         attr_accessor video_id: String
 
+        # Marks the end of the prompt prefix through this reference, before any reads.
+        attr_accessor prompt_cache_breakpoint: OpenAI::Responses::ResponseClientVideoReference::PromptCacheBreakpoint?
+
         # @param video_id
         #   The client video ID, 1 to 64 UTF-8 bytes.
+        # @param prompt_cache_breakpoint
+        #   Marks the end of the prompt prefix through this reference, before any reads.
         def initialize: (
           video_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseClientVideoReference::PromptCacheBreakpoint?,
           ?execution: :client,
           ?type: :input_video_reference
         ) -> void
@@ -23,8 +34,53 @@ module OpenAI
         def to_hash: -> {
           ?execution: :client,
           ?type: :input_video_reference,
-          video_id: String
+          video_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseClientVideoReference::PromptCacheBreakpoint?
         }
+
+        type prompt_cache_breakpoint =
+          {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl
+          }
+
+        class PromptCacheBreakpoint < OpenAI::Internal::Type::BaseModel
+          # The breakpoint mode. Always `explicit`.
+          attr_accessor mode: :explicit
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          attr_reader ttl: OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl?
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          def ttl=: (
+            OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl
+          ) -> OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl
+
+          # @param ttl
+          #   The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          # @param mode
+          #   The breakpoint mode. Always `explicit`.
+          def initialize: (
+            ?ttl: OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl,
+            ?mode: :explicit
+          ) -> void
+
+          def to_hash: -> {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl
+          }
+
+          type ttl = :"30m" | :"12h"
+
+          module Ttl
+            extend OpenAI::Internal::Type::Enum
+
+            TTL_30M: :"30m"
+            TTL_12H: :"12h"
+
+            def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseClientVideoReference::PromptCacheBreakpoint::ttl]
+          end
+        end
       end
     end
   end

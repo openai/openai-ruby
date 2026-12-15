@@ -279,6 +279,23 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     assert_equal(JSON.parse(JSON.generate(items)), transport.input)
   end
 
+  def test_video_output_replay_preserves_prompt_cache_breakpoint
+    transport = Capture.new
+    api = client(http_client: transport)
+    breakpoint = {mode: "explicit", ttl: "12h"}
+    [api.responses, api.beta.responses].each do |responses|
+      item = {type: "video_read_call_output", id: "vro_1", call_id: "r", execution: "client", status: "completed"}
+      transport.output = [item.merge(output: {prompt_cache_breakpoint: breakpoint}), item.merge(output: {})]
+      results = responses.create(model: "test", input: "Replay the clip").output
+      responses.create(model: "test", store: false, input: results.map(&:to_input_item))
+      assert_equal(
+        {"mode" => "explicit", "ttl" => "12h"},
+        transport.input[0].fetch("output").fetch("prompt_cache_breakpoint")
+      )
+      refute(transport.input[1].fetch("output").key?("prompt_cache_breakpoint"))
+    end
+  end
+
   def test_video_replay_checks_call_and_source_ids
     transport = Capture.new
     api = client(http_client: transport)
