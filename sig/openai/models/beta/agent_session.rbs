@@ -69,12 +69,10 @@ module OpenAI
         # Default prompt cache lifetime for turns in this session, when configured.
         attr_accessor prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?
 
-        # Review applied to eligible actions in this session. Omitted when review is none
-        # and automatic review is not enabled. Omission means none.
+        # Review applied to eligible actions in this session. Omission means none.
         attr_reader review: OpenAI::Models::Beta::AgentSession::review?
 
-        # Review applied to eligible actions in this session. Omitted when review is none
-        # and automatic review is not enabled. Omission means none.
+        # Review applied to eligible actions in this session. Omission means none.
         def review=: (
           OpenAI::Models::Beta::AgentSession::review
         ) -> OpenAI::Models::Beta::AgentSession::review
@@ -110,8 +108,7 @@ module OpenAI
         # @param prompt_cache_options
         #   Default prompt cache lifetime for turns in this session, when configured.
         # @param review
-        #   Review applied to eligible actions in this session. Omitted when review is none
-        #   and automatic review is not enabled. Omission means none.
+        #   Review applied to eligible actions in this session. Omission means none.
         # @param object
         #   The object type. Always `agent.session`.
         def initialize: (
