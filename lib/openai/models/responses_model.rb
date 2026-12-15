@@ -91,6 +91,7 @@ module OpenAI
         GPT_ROSALIND_RESEARCH = :"gpt-rosalind-research"
         GPT_6_ROSALIND = :"gpt-6-rosalind"
         GPT_6_2_ASTRA_LAW = :"gpt-6.2-astra-law"
+        GPT_6_3_ASTRA_LAW = :"gpt-6.3-astra-law"
         GPT_6_ASTRA_HEALTHCARE = :"gpt-6-astra-healthcare"
         GPT_6_1_SOL_HEALTHCARE = :"gpt-6.1-sol-healthcare"
         GPT_6_2_ASTRA_HEALTHCARE = :"gpt-6.2-astra-healthcare"
