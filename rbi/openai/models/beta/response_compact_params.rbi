@@ -568,6 +568,7 @@ module OpenAI
           )
           GPT_6_ROSALIND = T.let(:"gpt-6-rosalind", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_2_ASTRA_LAW = T.let(:"gpt-6.2-astra-law", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
+          GPT_6_3_ASTRA_LAW = T.let(:"gpt-6.3-astra-law", OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol)
           GPT_6_ASTRA_HEALTHCARE = T.let(
             :"gpt-6-astra-healthcare",
             OpenAI::Beta::ResponseCompactParams::Model::TaggedSymbol

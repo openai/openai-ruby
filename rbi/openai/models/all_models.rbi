@@ -55,6 +55,7 @@ module OpenAI
         GPT_ROSALIND_RESEARCH = T.let(:"gpt-rosalind-research", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_ROSALIND = T.let(:"gpt-6-rosalind", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_2_ASTRA_LAW = T.let(:"gpt-6.2-astra-law", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
+        GPT_6_3_ASTRA_LAW = T.let(:"gpt-6.3-astra-law", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_ASTRA_HEALTHCARE = T.let(:"gpt-6-astra-healthcare", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_1_SOL_HEALTHCARE = T.let(:"gpt-6.1-sol-healthcare", OpenAI::AllModels::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_2_ASTRA_HEALTHCARE = T.let(

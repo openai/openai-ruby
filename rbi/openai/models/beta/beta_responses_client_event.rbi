@@ -1883,6 +1883,10 @@ module OpenAI
               :"gpt-6.2-astra-law",
               OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Model::TaggedSymbol
             )
+            GPT_6_3_ASTRA_LAW = T.let(
+              :"gpt-6.3-astra-law",
+              OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Model::TaggedSymbol
+            )
             GPT_6_ASTRA_HEALTHCARE = T.let(
               :"gpt-6-astra-healthcare",
               OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate::Model::TaggedSymbol
