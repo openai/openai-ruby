@@ -100,8 +100,7 @@ module OpenAI
         optional :prompt_cache_options, -> { OpenAI::Beta::AgentSession::PromptCacheOptions }, nil?: true
 
         # @!attribute review
-        #   Review applied to eligible actions in this session. Omitted when review is none
-        #   and automatic review is not enabled. Omission means none.
+        #   Review applied to eligible actions in this session. Omission means none.
         #
         #   @return [Symbol, OpenAI::Models::Beta::AgentSession::Review, nil]
         optional :review, enum: -> { OpenAI::Beta::AgentSession::Review }
@@ -154,8 +153,7 @@ module OpenAI
         #     Default prompt cache lifetime for turns in this session, when configured.
         #
         #   @param review [Symbol, OpenAI::Models::Beta::AgentSession::Review]
-        #     Review applied to eligible actions in this session. Omitted when review is none
-        #     and automatic review is not enabled. Omission means none.
+        #     Review applied to eligible actions in this session. Omission means none.
         #
         #   @param object [Symbol, :"agent.session"]
         #     The object type. Always `agent.session`.
@@ -816,8 +814,7 @@ module OpenAI
           end
         end
 
-        # Review applied to eligible actions in this session. Omitted when review is none
-        # and automatic review is not enabled. Omission means none.
+        # Review applied to eligible actions in this session. Omission means none.
         #
         # @see OpenAI::Models::Beta::AgentSession#review
         module Review

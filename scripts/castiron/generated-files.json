@@ -1387,7 +1387,7 @@
     },
     "lib/openai/models/beta/agent_session.rb": {
       "mode": "100644",
-      "sha256": "8f2ef7d334807685aa586117bf4aa9418a4b13d8b3e1930d38ae82cdcbf0be40"
+      "sha256": "9b669fc38bd6ced7a808276cf901cac440a6e74e3a4abf37103fadc117cdf2e4"
     },
     "lib/openai/models/beta/agent_session_access_programs.rb": {
       "mode": "100644",
@@ -8179,7 +8179,7 @@
     },
     "rbi/openai/models/beta/agent_session.rbi": {
       "mode": "100644",
-      "sha256": "97fca8ac11105405f90746e549f0d4d37a21a5a3915b1b88ecc05cd0c9ad8abb"
+      "sha256": "825b5d9596c6101603f4148eea2f2770138ba30262b68c49e3642e55e82d3264"
     },
     "rbi/openai/models/beta/agent_session_access_programs.rbi": {
       "mode": "100644",
@@ -14971,7 +14971,7 @@
     },
     "sig/openai/models/beta/agent_session.rbs": {
       "mode": "100644",
-      "sha256": "243595e9bb13bcb3e9e9dfdf65e5bf02e8f0453f9d540432dab8802cf8a29462"
+      "sha256": "a8e8b8da16dfe95b1b13c07cb083fdfcef9278e3ff12b2001956bae8c873f180"
     },
     "sig/openai/models/beta/agent_session_access_programs.rbs": {
       "mode": "100644",
