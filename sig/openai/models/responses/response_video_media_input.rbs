@@ -4,7 +4,8 @@ module OpenAI
       type response_video_media_input =
         {
           ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
-          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint?
         }
 
       class ResponseVideoMediaInput < OpenAI::Internal::Type::BaseModel
@@ -16,19 +17,26 @@ module OpenAI
         # even when both were requested.
         attr_accessor frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
 
+        # Marks the end of the prompt prefix through all frames and audio in this read.
+        attr_accessor prompt_cache_breakpoint: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint?
+
         # @param frames
         #   Frames in strictly increasing timestamp order. For a client read, supply at
         #   least one frame if frames were requested. For a server read, replay the returned
         #   media unchanged. The requested interval may contain only audio or only frames,
         #   even when both were requested.
+        # @param prompt_cache_breakpoint
+        #   Marks the end of the prompt prefix through all frames and audio in this read.
         def initialize: (
           ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
-          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint?
         ) -> void
 
         def to_hash: -> {
           ?audio: OpenAI::Responses::ResponseVideoMediaInput::Audio?,
-          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?
+          ?frames: ::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]?,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint?
         }
 
         type audio = { audio_url: String, start_seconds: Float }
@@ -77,6 +85,50 @@ module OpenAI
           def initialize: (image_url: String, timestamp_seconds: Float) -> void
 
           def to_hash: -> { image_url: String, timestamp_seconds: Float }
+        end
+
+        type prompt_cache_breakpoint =
+          {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl
+          }
+
+        class PromptCacheBreakpoint < OpenAI::Internal::Type::BaseModel
+          # The breakpoint mode. Always `explicit`.
+          attr_accessor mode: :explicit
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          attr_reader ttl: OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl?
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          def ttl=: (
+            OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl
+          ) -> OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl
+
+          # @param ttl
+          #   The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          # @param mode
+          #   The breakpoint mode. Always `explicit`.
+          def initialize: (
+            ?ttl: OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl,
+            ?mode: :explicit
+          ) -> void
+
+          def to_hash: -> {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl
+          }
+
+          type ttl = :"30m" | :"12h"
+
+          module Ttl
+            extend OpenAI::Internal::Type::Enum
+
+            TTL_30M: :"30m"
+            TTL_12H: :"12h"
+
+            def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::ttl]
+          end
         end
       end
     end

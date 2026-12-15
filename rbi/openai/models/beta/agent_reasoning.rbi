@@ -71,6 +71,7 @@ module OpenAI
           HIGH = T.let(:high, OpenAI::Beta::AgentReasoning::Effort::TaggedSymbol)
           XHIGH = T.let(:xhigh, OpenAI::Beta::AgentReasoning::Effort::TaggedSymbol)
           MAX = T.let(:max, OpenAI::Beta::AgentReasoning::Effort::TaggedSymbol)
+          PERSISTENT = T.let(:persistent, OpenAI::Beta::AgentReasoning::Effort::TaggedSymbol)
 
           sig { override.returns(T::Array[OpenAI::Beta::AgentReasoning::Effort::TaggedSymbol]) }
           def self.values

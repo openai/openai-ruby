@@ -41,6 +41,7 @@ module OpenAI
           HIGH = :high
           XHIGH = :xhigh
           MAX = :max
+          PERSISTENT = :persistent
 
           # @!method self.values
           #   @return [Array<Symbol>]

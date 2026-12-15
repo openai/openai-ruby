@@ -6,6 +6,7 @@ module OpenAI
           execution: OpenAI::Models::Responses::ResponseReturnedVideoReference::execution,
           ?type: :input_video_reference,
           ?file_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint,
           ?video_id: String
         }
 
@@ -20,6 +21,18 @@ module OpenAI
         # The uploaded file ID returned for server execution.
         def file_id=: (String) -> String
 
+        # Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        # breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        # not rounded to a token block.
+        attr_reader prompt_cache_breakpoint: OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint?
+
+        # Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        # breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        # not rounded to a token block.
+        def prompt_cache_breakpoint=: (
+          OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint
+        ) -> OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint
+
         # The local identifier returned for client execution.
         attr_reader video_id: String?
 
@@ -28,11 +41,16 @@ module OpenAI
 
         # @param file_id
         #   The uploaded file ID returned for server execution.
+        # @param prompt_cache_breakpoint
+        #   Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+        #   breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+        #   not rounded to a token block.
         # @param video_id
         #   The local identifier returned for client execution.
         def initialize: (
           execution: OpenAI::Models::Responses::ResponseReturnedVideoReference::execution,
           ?file_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint,
           ?video_id: String,
           ?type: :input_video_reference
         ) -> void
@@ -41,6 +59,7 @@ module OpenAI
           execution: OpenAI::Models::Responses::ResponseReturnedVideoReference::execution,
           ?type: :input_video_reference,
           ?file_id: String,
+          ?prompt_cache_breakpoint: OpenAI::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint,
           ?video_id: String
         }
 
@@ -53,6 +72,50 @@ module OpenAI
           SERVER: :server
 
           def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseReturnedVideoReference::execution]
+        end
+
+        type prompt_cache_breakpoint =
+          {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl
+          }
+
+        class PromptCacheBreakpoint < OpenAI::Internal::Type::BaseModel
+          # The breakpoint mode. Always `explicit`.
+          attr_accessor mode: :explicit
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          attr_reader ttl: OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl?
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          def ttl=: (
+            OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl
+          ) -> OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl
+
+          # @param ttl
+          #   The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          # @param mode
+          #   The breakpoint mode. Always `explicit`.
+          def initialize: (
+            ?ttl: OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl,
+            ?mode: :explicit
+          ) -> void
+
+          def to_hash: -> {
+            ?mode: :explicit,
+            ?ttl: OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl
+          }
+
+          type ttl = :"30m" | :"12h"
+
+          module Ttl
+            extend OpenAI::Internal::Type::Enum
+
+            TTL_30M: :"30m"
+            TTL_12H: :"12h"
+
+            def self?.values: -> ::Array[OpenAI::Models::Responses::ResponseReturnedVideoReference::PromptCacheBreakpoint::ttl]
+          end
         end
       end
     end

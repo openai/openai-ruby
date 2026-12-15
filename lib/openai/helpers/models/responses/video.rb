@@ -120,7 +120,13 @@ module OpenAI
         if output.is_a?(String)
           validate_diagnostic!(output)
         else
-          media = output.to_h.slice(:audio, :frames)
+          media = output.to_h.slice(:audio, :frames, :prompt_cache_breakpoint)
+          if (breakpoint = media[:prompt_cache_breakpoint])
+            media[:prompt_cache_breakpoint] = media_type::PromptCacheBreakpoint.new(
+              **breakpoint.to_h.slice(:mode, :ttl)
+            )
+          end
+
           audio, frames = media.values_at(:audio, :frames)
           if output.nil? || (item.execution.to_s == "server" && !audio && !frames&.any?)
             raise ArgumentError, "Video result has no replayable media."
