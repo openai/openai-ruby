@@ -27,13 +27,31 @@ module OpenAI
         sig { returns(T.nilable(T::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame])) }
         attr_accessor :frames
 
+        # Marks the end of the prompt prefix through all frames and audio in this read.
+        sig { returns(T.nilable(OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint)) }
+        attr_reader :prompt_cache_breakpoint
+
+        sig {
+          params(
+            prompt_cache_breakpoint: T.nilable(
+              OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::OrHash
+            )
+          )
+            .void
+        }
+        attr_writer :prompt_cache_breakpoint
+
         # Timestamped frames and audio for a requested video interval.
         sig do
           params(
 
             audio: T.nilable(OpenAI::Responses::ResponseVideoMediaInput::Audio::OrHash),
 
-            frames: T.nilable(T::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame::OrHash])
+            frames: T.nilable(T::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame::OrHash]),
+
+            prompt_cache_breakpoint: T.nilable(
+              OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::OrHash
+            )
           )
             .returns(T.attached_class)
         end
@@ -45,8 +63,11 @@ module OpenAI
           # least one frame if frames were requested. For a server read, replay the returned
           # media unchanged. The requested interval may contain only audio or only frames,
           # even when both were requested.
+          frames: nil,
 
-          frames: nil
+          # Marks the end of the prompt prefix through all frames and audio in this read.
+
+          prompt_cache_breakpoint: nil
         )
         end
 
@@ -54,7 +75,8 @@ module OpenAI
           override.returns(
             {
               audio: T.nilable(OpenAI::Responses::ResponseVideoMediaInput::Audio),
-              frames: T.nilable(T::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame])
+              frames: T.nilable(T::Array[OpenAI::Responses::ResponseVideoMediaInput::Frame]),
+              prompt_cache_breakpoint: T.nilable(OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint)
             }
           )
         end
@@ -163,6 +185,82 @@ module OpenAI
           def to_hash
           end
 
+        end
+
+        class PromptCacheBreakpoint < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # The breakpoint mode. Always `explicit`.
+          sig { returns(Symbol) }
+          attr_accessor :mode
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          sig { returns(T.nilable(OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::OrSymbol)) }
+          attr_reader :ttl
+
+          sig { params(ttl: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::OrSymbol).void }
+          attr_writer :ttl
+
+          # Marks the end of the prompt prefix through all frames and audio in this read.
+          sig do
+            params(
+
+              ttl: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::OrSymbol,
+
+              mode: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+            ttl: nil,
+
+            # The breakpoint mode. Always `explicit`.
+
+            mode: :explicit
+          )
+          end
+
+          sig do
+            override.returns(
+              {mode: Symbol, ttl: OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::OrSymbol}
+            )
+          end
+          def to_hash
+          end
+
+          # The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+          module Ttl
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias {
+              T.all(Symbol, OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl)
+            }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            TTL_30M = T.let(
+              :"30m",
+              OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::TaggedSymbol
+            )
+            TTL_12H = T.let(
+              :"12h",
+              OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::TaggedSymbol
+            )
+
+            sig {
+              override.returns(
+                T::Array[OpenAI::Responses::ResponseVideoMediaInput::PromptCacheBreakpoint::Ttl::TaggedSymbol]
+              )
+            }
+            def self.values
+            end
+          end
         end
 
       end

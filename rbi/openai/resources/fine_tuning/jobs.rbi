@@ -12,6 +12,9 @@ module OpenAI
         sig { returns(OpenAI::Resources::FineTuning::Jobs::Checkpoints) }
         attr_reader :checkpoints
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Creates a fine-tuning job which begins the process of creating a new model from
         # a given dataset.
         #
@@ -99,6 +102,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Get info about a fine-tuning job.
         #
         # [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
@@ -114,6 +120,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # List your organization's fine-tuning jobs
         sig {
           params(
@@ -141,6 +150,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Immediately cancel a fine-tune job.
         sig {
           params(fine_tuning_job_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
@@ -154,6 +166,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Get status updates for a fine-tuning job.
         sig {
           params(
@@ -175,6 +190,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Pause a fine-tune job.
         sig {
           params(fine_tuning_job_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(
@@ -188,6 +206,9 @@ module OpenAI
         )
         end
 
+        # This endpoint shuts down on December 15, 2026. See the
+        # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+        #
         # Resume a fine-tune job.
         sig {
           params(fine_tuning_job_id: String, request_options: OpenAI::RequestOptions::OrHash).returns(

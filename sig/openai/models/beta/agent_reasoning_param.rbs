@@ -30,7 +30,15 @@ module OpenAI
           ?summary: OpenAI::Models::Beta::AgentReasoningParam::summary?
         }
 
-        type effort = :none | :minimal | :low | :medium | :high | :xhigh | :max
+        type effort =
+          :none
+          | :minimal
+          | :low
+          | :medium
+          | :high
+          | :xhigh
+          | :max
+          | :persistent
 
         module Effort
           extend OpenAI::Internal::Type::Enum
@@ -42,6 +50,7 @@ module OpenAI
           HIGH: :high
           XHIGH: :xhigh
           MAX: :max
+          PERSISTENT: :persistent
 
           def self?.values: -> ::Array[OpenAI::Models::Beta::AgentReasoningParam::effort]
         end

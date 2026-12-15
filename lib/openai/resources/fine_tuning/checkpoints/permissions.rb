@@ -6,6 +6,9 @@ module OpenAI
       class Checkpoints
         # Manage fine-tuning jobs to tailor a model to your specific training data.
         class Permissions
+          # This endpoint shuts down on December 15, 2026. See the
+          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+          #
           # **NOTE:** Calling this endpoint requires an
           # [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
           #
@@ -39,6 +42,9 @@ module OpenAI
           end
 
           # @deprecated Retrieve is deprecated. Please swap to the paginated list method instead.
+          #
+          # This endpoint shuts down on December 15, 2026. See the
+          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
           #
           # **NOTE:** This endpoint requires an
           # [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
@@ -81,6 +87,9 @@ module OpenAI
             )
           end
 
+          # This endpoint shuts down on December 15, 2026. See the
+          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+          #
           # **NOTE:** This endpoint requires an
           # [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
           #
@@ -123,6 +132,9 @@ module OpenAI
             )
           end
 
+          # This endpoint shuts down on December 15, 2026. See the
+          # [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+          #
           # **NOTE:** This endpoint requires an
           # [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
           #
