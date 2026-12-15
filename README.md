@@ -287,7 +287,7 @@ audio = OpenAI::FilePart.new(
   content_type: "audio/wav"
 )
 transcription = openai.audio.transcriptions.create(
-  model: "gpt-4o-transcribe",
+  model: "gpt-transcribe",
   file: audio
 )
 puts(transcription.text)
@@ -296,7 +296,7 @@ puts(transcription.text)
 image = OpenAI::FilePart.new(Pathname("dog.jpg"), content_type: "image/jpeg")
 edited = openai.images.edit(
   prompt: "make this image look like a painting",
-  model: "gpt-image-2",
+  model: "gpt-image-2.6-flare",
   size: "1024x1024",
   image: image
 )
@@ -1037,7 +1037,8 @@ When the library is unable to connect to the API, or if the API returns a non-su
 
 ```ruby
 begin
-  job = openai.fine_tuning.jobs.create(model: "gpt-4o", training_file: "file-abc123")
+  # A negative token limit triggers an HTTP 400 BadRequestError.
+  openai.responses.create(model: "gpt-6.2-sol", input: "Hello!", max_output_tokens: -1)
 rescue OpenAI::Errors::APIConnectionError => e
   puts("The server could not be reached")
   puts(e.cause)  # an underlying Exception, likely raised within `net/http`
@@ -1152,9 +1153,9 @@ puts(response.last_response.headers["x-request-id"]) # req_123
 puts(response.last_response.request_id)             # req_123
 puts(response._request_id)                           # req_123
 
-audio = openai.audio.speech.create(input: "Hello!", model: "tts-1", voice: "alloy")
-puts(audio.last_response.headers["x-request-id"])    # req_456
-puts(audio._request_id)                               # req_456
+page = openai.models.list
+puts(page.last_response.headers["x-request-id"])     # req_456
+puts(page._request_id)                                # req_456
 ```
 
 Header names and values are normalized to strings, header names are lowercase,

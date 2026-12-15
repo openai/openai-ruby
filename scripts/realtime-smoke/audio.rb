@@ -14,6 +14,14 @@ module RealtimeSmoke
     OUTPUT_TOKENS = 128
     SPEECH = "Say hello."
 
+    class SpeechBuffer < StringIO
+      def write(bytes)
+        raise "Synthetic fixture outside smoke bounds" if size + bytes.bytesize > INPUT_BYTES
+
+        super
+      end
+    end
+
     def initialize(client:, deadline: DEADLINE)
       @client = client
       @deadline = deadline
@@ -21,12 +29,12 @@ module RealtimeSmoke
 
     def run
       Timeout.timeout(@deadline) do
-        pcm = synthetic_speech
         File.open(File::NULL, "wb") do |sink|
+          pcm = synthetic_speech(sink)
           OpenAI::Examples::Realtime::WebSocketTranscription.run(
             client: @client,
             input: StringIO.new(pcm),
-            model: "gpt-4o-mini-transcribe",
+            model: "gpt-transcribe",
             output: sink
           )
           voice(pcm, sink)
@@ -35,21 +43,26 @@ module RealtimeSmoke
       end
     end
 
-    private def synthetic_speech
-      speech = @client.audio.speech.create(
-        model: "gpt-4o-mini-tts",
-        voice: "marin",
-        response_format: :pcm,
-        input: SPEECH
-      )
-      pcm = speech.read(INPUT_BYTES + 1)
-      unless pcm && pcm.bytesize.between?(4_800, INPUT_BYTES) && pcm.bytesize.even?
-        raise "Synthetic fixture outside smoke bounds"
-      end
+    private def synthetic_speech(sink)
+      @client.realtime.connect(model: "gpt-realtime-2.1-mini", reconnect: false) do |connection|
+        connection.response.create(
+          output_modalities: [:audio],
+          audio: {output: {format: {type: :"audio/pcm", rate: 24_000}, voice: "marin"}},
+          instructions: "Read the user text aloud verbatim. Do not answer it or add a preamble.",
+          input: [{type: :message, role: :user, content: [{type: :input_text, text: SPEECH}]}],
+          max_output_tokens: OUTPUT_TOKENS
+        )
+        SpeechBuffer.open("".b) do |speech|
+          OpenAI::Examples::Realtime::WebSocketVoiceTurn.stream_response(
+            connection,
+            audio_output: speech,
+            output: sink
+          )
+          raise "Synthetic fixture outside smoke bounds" if speech.size < 4_800 || speech.size.odd?
 
-      pcm
-    ensure
-      speech&.close
+          speech.string
+        end
+      end
     end
 
     private def wait_for_commit(connection)

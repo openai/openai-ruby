@@ -222,7 +222,7 @@ $ OPENAI_API_KEY=sk-example bundle exec rake test:live:smoke
 ```
 
 The test verifies model discovery, a normal Responses API request, and a
-completed streaming response. Override the default `gpt-4o-mini` model with
+completed streaming response. Override the default `gpt-6-luna` model with
 `OPENAI_LIVE_SMOKE_MODEL` when needed. It emits only pass/fail diagnostics,
 never API response content, request bodies, or credentials.
 
@@ -374,10 +374,11 @@ run:
 OPENAI_REALTIME_LIVE_SMOKE=1 bundle exec ruby scripts/realtime-smoke/run.rb audio
 ```
 
-The fixed scenario makes at most one short `gpt-4o-mini-tts` request for synthetic
-speech, one committed `gpt-4o-mini-transcribe` session, and one `gpt-realtime-2.1`
-voice response capped at 128 output tokens. The fixture is at most six seconds
-of 24 kHz mono PCM16, reused in memory for both sessions. No microphone or
+The fixed scenario uses one `gpt-realtime-2.1-mini` session to synthesize
+speech, then sends the same audio to a `gpt-transcribe` session for committed
+transcription and a `gpt-realtime-2.1` session for a voice response. Both
+speech responses are capped at 128 output tokens. The in-memory fixture is
+at most six seconds of 24 kHz mono PCM16. No microphone or
 speaker is opened; no input files, prompts or model overrides are accepted.
 All HTTP retries and conversational reconnect are disabled. HTTP operations
 have ten-second timeouts, the scenario has a sixty-second deadline, and its

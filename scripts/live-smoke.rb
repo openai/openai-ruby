@@ -49,7 +49,7 @@ end
 
 if $PROGRAM_NAME == __FILE__
   success = OpenAILiveSmoke.run_cli(
-    model: ENV.fetch("OPENAI_LIVE_SMOKE_MODEL", "gpt-4o-mini"),
+    model: ENV.fetch("OPENAI_LIVE_SMOKE_MODEL", "gpt-6-luna"),
     output: $stdout,
     error_output: $stderr
   )

@@ -25,7 +25,7 @@ class OpenAI::Test::LiveWebRTCExampleTest < Minitest::Test
     assert_equal(:post, client.request_params[:method])
     assert_equal("live/sessions", client.request_params[:path])
     assert_equal(
-      {session: {model: "gpt-live-1"}, transport: {type: :webrtc, sdp: "offer"}},
+      {session: {model: "gpt-live-1.1"}, transport: {type: :webrtc, sdp: "offer"}},
       client.request_params[:body]
     )
     assert_equal("live_session_example", result.session.id)
