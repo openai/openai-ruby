@@ -70,7 +70,8 @@ class OpenAI::Test::Resources::Conversations::ItemsTest < OpenAI::Test::Resource
             type: :web_search_call,
             id: String,
             action: OpenAI::Responses::ResponseFunctionWebSearch::Action,
-            status: OpenAI::Responses::ResponseFunctionWebSearch::Status
+            status: OpenAI::Responses::ResponseFunctionWebSearch::Status,
+            results: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseFunctionWebSearch::Result]) | nil
           } | {
             type: :image_generation_call,
             id: String,
@@ -295,7 +296,8 @@ class OpenAI::Test::Resources::Conversations::ItemsTest < OpenAI::Test::Resource
             type: :web_search_call,
             id: String,
             action: OpenAI::Responses::ResponseFunctionWebSearch::Action,
-            status: OpenAI::Responses::ResponseFunctionWebSearch::Status
+            status: OpenAI::Responses::ResponseFunctionWebSearch::Status,
+            results: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Responses::ResponseFunctionWebSearch::Result]) | nil
           } | {
             type: :image_generation_call,
             id: String,

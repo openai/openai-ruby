@@ -24,6 +24,21 @@ module OpenAI
         #   @return [OpenAI::Models::Responses::WebSearchTool::Filters, nil]
         optional :filters, -> { OpenAI::Responses::WebSearchTool::Filters }, nil?: true
 
+        # @!attribute image_settings
+        #   Image settings applied to web search.
+        #
+        #   @return [OpenAI::Models::Responses::WebSearchTool::ImageSettings, nil]
+        optional :image_settings, -> { OpenAI::Responses::WebSearchTool::ImageSettings }
+
+        # @!attribute search_content_types
+        #   The content types to include in web search results.
+        #
+        #   @return [Array<Symbol, OpenAI::Models::Responses::WebSearchTool::SearchContentType>, nil]
+        optional(
+          :search_content_types,
+          -> { OpenAI::Internal::Type::ArrayOf[enum: OpenAI::Responses::WebSearchTool::SearchContentType] }
+        )
+
         # @!attribute search_context_size
         #   High level guidance for the amount of context window space to use for the
         #   search. One of `low`, `medium`, or `high`. `medium` is the default.
@@ -39,7 +54,7 @@ module OpenAI
         #   @return [OpenAI::Models::Responses::WebSearchTool::UserLocation, nil]
         optional :user_location, -> { OpenAI::Responses::WebSearchTool::UserLocation }, nil?: true
 
-        # @!method initialize(type:, external_web_access: nil, filters: nil, search_context_size: nil, user_location: nil)
+        # @!method initialize(type:, external_web_access: nil, filters: nil, image_settings: nil, search_content_types: nil, search_context_size: nil, user_location: nil)
         #   Search the Internet for sources related to the prompt. Learn more about the
         #   [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search).
         #
@@ -53,6 +68,12 @@ module OpenAI
         #
         #   @param filters [OpenAI::Models::Responses::WebSearchTool::Filters, nil]
         #     Filters for the search.
+        #
+        #   @param image_settings [OpenAI::Models::Responses::WebSearchTool::ImageSettings]
+        #     Image settings applied to web search.
+        #
+        #   @param search_content_types [Array<Symbol, OpenAI::Models::Responses::WebSearchTool::SearchContentType>]
+        #     The content types to include in web search results.
         #
         #   @param search_context_size [Symbol, OpenAI::Models::Responses::WebSearchTool::SearchContextSize]
         #     High level guidance for the amount of context window space to use for the
@@ -95,6 +116,40 @@ module OpenAI
           #     Subdomains of the provided domains are allowed as well.
           #
           #     Example: `["pubmed.ncbi.nlm.nih.gov"]`
+        end
+
+        # @see OpenAI::Models::Responses::WebSearchTool#image_settings
+        class ImageSettings < OpenAI::Internal::Type::BaseModel
+          # @!attribute caption
+          #   Whether to include captions for image results.
+          #
+          #   @return [Boolean, nil]
+          optional :caption, OpenAI::Internal::Type::Boolean, nil?: true
+
+          # @!attribute max_results
+          #   The maximum number of image results to return.
+          #
+          #   @return [Integer, nil]
+          optional :max_results, Integer, nil?: true
+
+          # @!method initialize(caption: nil, max_results: nil)
+          #   Image settings applied to web search.
+          #
+          #   @param caption [Boolean, nil]
+          #     Whether to include captions for image results.
+          #
+          #   @param max_results [Integer, nil]
+          #     The maximum number of image results to return.
+        end
+
+        module SearchContentType
+          extend OpenAI::Internal::Type::Enum
+
+          TEXT = :text
+          IMAGE = :image
+
+          # @!method self.values
+          #   @return [Array<Symbol>]
         end
 
         # High level guidance for the amount of context window space to use for the

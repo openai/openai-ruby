@@ -79,7 +79,8 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
             id: String,
             action: OpenAI::Beta::BetaResponseFunctionWebSearch::Action,
             status: OpenAI::Beta::BetaResponseFunctionWebSearch::Status,
-            agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent | nil
+            agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent | nil,
+            results: ^(OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::BetaResponseFunctionWebSearch::Result]) | nil
           } | {
             type: :function_call_output,
             id: String,

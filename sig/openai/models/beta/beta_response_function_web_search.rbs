@@ -9,7 +9,8 @@ module OpenAI
           action: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::action,
           status: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::status,
           ?type: :web_search_call,
-          ?agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?
+          ?agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?,
+          ?results: ::Array[OpenAI::Models::Beta::BetaResponseFunctionWebSearch::result]?
         }
 
       class BetaResponseFunctionWebSearch < OpenAI::Internal::Type::BaseModel
@@ -29,6 +30,8 @@ module OpenAI
         # The agent that produced this item.
         attr_accessor agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?
 
+        attr_accessor results: ::Array[OpenAI::Models::Beta::BetaResponseFunctionWebSearch::result]?
+
         # @param id
         #   The unique ID of the web search tool call.
         # @param action
@@ -45,6 +48,7 @@ module OpenAI
           action: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::action,
           status: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::status,
           ?agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?,
+          ?results: ::Array[OpenAI::Models::Beta::BetaResponseFunctionWebSearch::result]?,
           ?type: :web_search_call
         ) -> void
 
@@ -53,7 +57,8 @@ module OpenAI
           action: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::action,
           status: OpenAI::Models::Beta::BetaResponseFunctionWebSearch::status,
           ?type: :web_search_call,
-          ?agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?
+          ?agent: OpenAI::Beta::BetaResponseFunctionWebSearch::Agent?,
+          ?results: ::Array[OpenAI::Models::Beta::BetaResponseFunctionWebSearch::result]?
         }
 
         type action =
@@ -216,6 +221,174 @@ module OpenAI
           def initialize: (agent_name: String) -> void
 
           def to_hash: -> { agent_name: String }
+        end
+
+        type result =
+          OpenAI::Beta::BetaResponseFunctionWebSearch::Result::TextResult
+          | OpenAI::Beta::BetaResponseFunctionWebSearch::Result::ImageResult
+
+        module Result
+          extend OpenAI::Internal::Type::Union
+
+          type text_result =
+            {
+              ?type: :text_result,
+              ?snippet: String,
+              ?title: String,
+              ?url: String
+            }
+
+          class TextResult < OpenAI::Internal::Type::BaseModel
+            attr_accessor type: :text_result
+
+            # The snippet of the webpage result.
+            attr_reader snippet: String?
+
+            # The snippet of the webpage result.
+            def snippet=: (String) -> String
+
+            # The title of the webpage result.
+            attr_reader title: String?
+
+            # The title of the webpage result.
+            def title=: (String) -> String
+
+            # The URL of the webpage result.
+            attr_reader url: String?
+
+            # The URL of the webpage result.
+            def url=: (String) -> String
+
+            # @param snippet
+            #   The snippet of the webpage result.
+            # @param title
+            #   The title of the webpage result.
+            # @param url
+            #   The URL of the webpage result.
+            def initialize: (
+              ?snippet: String,
+              ?title: String,
+              ?url: String,
+              ?type: :text_result
+            ) -> void
+
+            def to_hash: -> {
+              ?type: :text_result,
+              ?snippet: String,
+              ?title: String,
+              ?url: String
+            }
+          end
+
+          type image_result =
+            {
+              caption: String?,
+              image_url: String,
+              source_website_url: String,
+              thumbnail_url: String?,
+              ?type: :image_result,
+              ?image_height: Integer,
+              ?image_width: Integer,
+              ?thumbnail_height: Integer,
+              ?thumbnail_width: Integer
+            }
+
+          class ImageResult < OpenAI::Internal::Type::BaseModel
+            # An optional caption describing the image result.
+            attr_accessor caption: String?
+
+            # The canonical image URL for the result.
+            attr_accessor image_url: String
+
+            # The source website that published the image.
+            attr_accessor source_website_url: String
+
+            # An optional thumbnail URL for the image result.
+            attr_accessor thumbnail_url: String?
+
+            # The result type. Always `image_result`.
+            attr_accessor type: :image_result
+
+            # Indexed original image height in pixels, when available. May differ from the
+            # current asset.
+            attr_reader image_height: Integer?
+
+            # Indexed original image height in pixels, when available. May differ from the
+            # current asset.
+            def image_height=: (Integer) -> Integer
+
+            # Indexed original image width in pixels, when available. May differ from the
+            # current asset.
+            attr_reader image_width: Integer?
+
+            # Indexed original image width in pixels, when available. May differ from the
+            # current asset.
+            def image_width=: (Integer) -> Integer
+
+            # Indexed thumbnail height in pixels, when available. May differ from the current
+            # asset.
+            attr_reader thumbnail_height: Integer?
+
+            # Indexed thumbnail height in pixels, when available. May differ from the current
+            # asset.
+            def thumbnail_height=: (Integer) -> Integer
+
+            # Indexed thumbnail width in pixels, when available. May differ from the current
+            # asset.
+            attr_reader thumbnail_width: Integer?
+
+            # Indexed thumbnail width in pixels, when available. May differ from the current
+            # asset.
+            def thumbnail_width=: (Integer) -> Integer
+
+            # @param caption
+            #   An optional caption describing the image result.
+            # @param image_url
+            #   The canonical image URL for the result.
+            # @param source_website_url
+            #   The source website that published the image.
+            # @param thumbnail_url
+            #   An optional thumbnail URL for the image result.
+            # @param image_height
+            #   Indexed original image height in pixels, when available. May differ from the
+            #   current asset.
+            # @param image_width
+            #   Indexed original image width in pixels, when available. May differ from the
+            #   current asset.
+            # @param thumbnail_height
+            #   Indexed thumbnail height in pixels, when available. May differ from the current
+            #   asset.
+            # @param thumbnail_width
+            #   Indexed thumbnail width in pixels, when available. May differ from the current
+            #   asset.
+            # @param type
+            #   The result type. Always `image_result`.
+            def initialize: (
+              caption: String?,
+              image_url: String,
+              source_website_url: String,
+              thumbnail_url: String?,
+              ?image_height: Integer,
+              ?image_width: Integer,
+              ?thumbnail_height: Integer,
+              ?thumbnail_width: Integer,
+              ?type: :image_result
+            ) -> void
+
+            def to_hash: -> {
+              caption: String?,
+              image_url: String,
+              source_website_url: String,
+              thumbnail_url: String?,
+              ?type: :image_result,
+              ?image_height: Integer,
+              ?image_width: Integer,
+              ?thumbnail_height: Integer,
+              ?thumbnail_width: Integer
+            }
+          end
+
+          def self?.variants: -> ::Array[OpenAI::Models::Beta::BetaResponseFunctionWebSearch::result]
         end
       end
     end

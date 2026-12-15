@@ -34,6 +34,22 @@ module OpenAI
         sig { params(filters: T.nilable(OpenAI::Responses::WebSearchTool::Filters::OrHash)).void }
         attr_writer :filters
 
+        # Image settings applied to web search.
+        sig { returns(T.nilable(OpenAI::Responses::WebSearchTool::ImageSettings)) }
+        attr_reader :image_settings
+
+        sig { params(image_settings: OpenAI::Responses::WebSearchTool::ImageSettings::OrHash).void }
+        attr_writer :image_settings
+
+        # The content types to include in web search results.
+        sig { returns(T.nilable(T::Array[OpenAI::Responses::WebSearchTool::SearchContentType::OrSymbol])) }
+        attr_reader :search_content_types
+
+        sig {
+          params(search_content_types: T::Array[OpenAI::Responses::WebSearchTool::SearchContentType::OrSymbol]).void
+        }
+        attr_writer :search_content_types
+
         # High level guidance for the amount of context window space to use for the
         # search. One of `low`, `medium`, or `high`. `medium` is the default.
         sig { returns(T.nilable(OpenAI::Responses::WebSearchTool::SearchContextSize::OrSymbol)) }
@@ -62,6 +78,10 @@ module OpenAI
 
             filters: T.nilable(OpenAI::Responses::WebSearchTool::Filters::OrHash),
 
+            image_settings: OpenAI::Responses::WebSearchTool::ImageSettings::OrHash,
+
+            search_content_types: T::Array[OpenAI::Responses::WebSearchTool::SearchContentType::OrSymbol],
+
             search_context_size: OpenAI::Responses::WebSearchTool::SearchContextSize::OrSymbol,
 
             user_location: T.nilable(OpenAI::Responses::WebSearchTool::UserLocation::OrHash)
@@ -81,6 +101,12 @@ module OpenAI
           # Filters for the search.
           filters: nil,
 
+          # Image settings applied to web search.
+          image_settings: nil,
+
+          # The content types to include in web search results.
+          search_content_types: nil,
+
           # High level guidance for the amount of context window space to use for the
           # search. One of `low`, `medium`, or `high`. `medium` is the default.
           search_context_size: nil,
@@ -99,6 +125,8 @@ module OpenAI
               type: OpenAI::Responses::WebSearchTool::Type::OrSymbol,
               external_web_access: T::Boolean,
               filters: T.nilable(OpenAI::Responses::WebSearchTool::Filters),
+              image_settings: OpenAI::Responses::WebSearchTool::ImageSettings,
+              search_content_types: T::Array[OpenAI::Responses::WebSearchTool::SearchContentType::OrSymbol],
               search_context_size: OpenAI::Responses::WebSearchTool::SearchContextSize::OrSymbol,
               user_location: T.nilable(OpenAI::Responses::WebSearchTool::UserLocation)
             }
@@ -164,6 +192,67 @@ module OpenAI
           def to_hash
           end
 
+        end
+
+        class ImageSettings < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Responses::WebSearchTool::ImageSettings,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # Whether to include captions for image results.
+          sig { returns(T.nilable(T::Boolean)) }
+          attr_accessor :caption
+
+          # The maximum number of image results to return.
+          sig { returns(T.nilable(Integer)) }
+          attr_accessor :max_results
+
+          # Image settings applied to web search.
+          sig do
+            params(
+
+              caption: T.nilable(T::Boolean),
+
+              max_results: T.nilable(Integer)
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # Whether to include captions for image results.
+            caption: nil,
+
+            # The maximum number of image results to return.
+
+            max_results: nil
+          )
+          end
+
+          sig do
+            override.returns(
+              {caption: T.nilable(T::Boolean), max_results: T.nilable(Integer)}
+            )
+          end
+          def to_hash
+          end
+
+        end
+
+        module SearchContentType
+          extend OpenAI::Internal::Type::Enum
+
+          TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Responses::WebSearchTool::SearchContentType) }
+          OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+          TEXT = T.let(:text, OpenAI::Responses::WebSearchTool::SearchContentType::TaggedSymbol)
+          IMAGE = T.let(:image, OpenAI::Responses::WebSearchTool::SearchContentType::TaggedSymbol)
+
+          sig { override.returns(T::Array[OpenAI::Responses::WebSearchTool::SearchContentType::TaggedSymbol]) }
+          def self.values
+          end
         end
 
         # High level guidance for the amount of context window space to use for the
