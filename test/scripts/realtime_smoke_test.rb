@@ -65,27 +65,22 @@ class RealtimeSmokeTest < Minitest::Test
   end
 
   def test_audio_uses_one_synthetic_fixture_and_commits_both_sessions_with_bounded_voice
+    speech = synthetic_speech
     transcription = FakeSocket.new(*transcription_events)
     voice = FakeSocket.new(*voice_events)
-    speech = StringIO.new("\0\0" * 4_800)
-    sdk = client(max_retries: 0, timeout: 10, log_level: :off)
-    speech_resource = sdk.audio.speech
-    transports = [FakeTransport.new(transcription), FakeTransport.new(voice)]
-    speech_calls = []
-    generate = lambda do |**params|
-      speech_calls << params
-      speech
-    end
 
-    speech_resource.stub(:create, generate) do
-      OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { transports.shift || flunk("Unexpected session") }) do
-        assert_nil(RealtimeSmoke::Audio.new(client: sdk).run)
-      end
-    end
-
-    assert_equal(1, speech_calls.length)
-    assert_equal("Say hello.", speech_calls.first.fetch(:input))
-    assert_equal(:pcm, speech_calls.first.fetch(:response_format))
+    transports = run_audio(speech, transcription, voice)
+    assert_includes(transports.first.open_args.fetch(:url).to_s, "model=gpt-realtime-2.1-mini")
+    assert_equal(1, speech.writes.length)
+    event = JSON.parse(speech.writes.first)
+    assert_equal("response.create", event.fetch("type"))
+    response = event.fetch("response")
+    assert_equal("Say hello.", response.dig("input", 0, "content", 0, "text"))
+    assert_equal(["audio"], response.fetch("output_modalities"))
+    assert_equal(128, response.fetch("max_output_tokens"))
+    assert_equal({"type" => "audio/pcm", "rate" => 24_000}, response.dig("audio", "output", "format"))
+    session = JSON.parse(transcription.writes.first).fetch("session")
+    assert_equal("gpt-transcribe", session.dig("audio", "input", "transcription", "model"))
     assert_predicate(speech, :closed?)
     assert_predicate(transcription, :closed?)
     assert_predicate(voice, :closed?)
@@ -114,44 +109,38 @@ class RealtimeSmokeTest < Minitest::Test
         error: {type: "fake", message: "fake-private"}
       )
     )
-    sdk = client(max_retries: 0, log_level: :off)
-    transport = Minitest::Mock.new
-    transport.expect(:open, nil) { |**_options, &block| block.call(socket) }
-    sdk.audio.speech.stub(:create, StringIO.new("\0\0" * 4_800)) do
-      OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { transport }) do
-        assert_raises(RuntimeError) { RealtimeSmoke::Audio.new(client: sdk).run }
-      end
-    end
-
+    assert_raises(RuntimeError) { run_audio(synthetic_speech, socket) }
     assert_predicate(socket, :aborted?)
-    transport.verify
   end
 
-  def test_invalid_fixture_cannot_open_paid_realtime_sessions
-    ["", "x", "x" * (RealtimeSmoke::Audio::INPUT_BYTES + 2)].each do |pcm|
-      sdk = client(max_retries: 0, log_level: :off)
-      speech = StringIO.new(pcm)
-      sdk.audio.speech.stub(:create, speech) do
-        OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { flunk("Invalid fixture opened session") }) do
-          assert_raises(RuntimeError) { RealtimeSmoke::Audio.new(client: sdk).run }
-        end
-      end
-
-      assert_predicate(speech, :closed?)
+  def test_invalid_fixture_cannot_open_transcription_or_voice
+    ["", "x", "x" * 4_798, "x" * 4_801, "x" * (RealtimeSmoke::Audio::INPUT_BYTES + 2)].each do |pcm|
+      speech = synthetic_speech(pcm)
+      assert_raises(RuntimeError) { run_audio(speech) }
+      assert_predicate(speech, :aborted?)
     end
+  end
+
+  def test_speech_limit_applies_across_chunks_before_the_response_finishes
+    chunk = JSON.parse(voice_events[1])
+    chunk["delta"] = ["x" * RealtimeSmoke::Audio::INPUT_BYTES].pack("m0")
+    speech = FakeSocket.new(JSON.generate(chunk), voice_events[1])
+
+    error = assert_raises(RuntimeError) { run_audio(speech) }
+    assert_equal("Synthetic fixture outside smoke bounds", error.message)
+    assert_predicate(speech, :aborted?)
+  end
+
+  def test_incomplete_speech_aborts_before_transcription
+    speech = FakeSocket.new(*voice_events.drop(1).take(2))
+    assert_raises(RuntimeError) { run_audio(speech) }
+    assert_predicate(speech, :aborted?)
   end
 
   def test_deadline_aborts_stalled_transcription_without_opening_voice
     socket = FakeSocket.new
     socket.define_singleton_method(:read) { sleep(60) }
-    sdk = client(max_retries: 0, log_level: :off)
-    transports = [FakeTransport.new(socket)]
-    sdk.audio.speech.stub(:create, StringIO.new("\0\0" * 4_800)) do
-      OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { transports.shift || flunk("Retried session") }) do
-        assert_raises(Timeout::Error) { RealtimeSmoke::Audio.new(client: sdk, deadline: 0.05).run }
-      end
-    end
-
+    assert_raises(Timeout::Error) { run_audio(synthetic_speech, socket, deadline: 0.05) }
     assert_predicate(socket, :aborted?)
   end
 
@@ -164,14 +153,7 @@ class RealtimeSmokeTest < Minitest::Test
     ].each do |events|
       transcription = FakeSocket.new(*transcription_events)
       voice = FakeSocket.new(*events)
-      sdk = client(max_retries: 0, log_level: :off)
-      transports = [FakeTransport.new(transcription), FakeTransport.new(voice)]
-      sdk.audio.speech.stub(:create, StringIO.new("\0\0" * 4_800)) do
-        OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { transports.shift || flunk("Retried session") }) do
-          assert_raises(RuntimeError) { RealtimeSmoke::Audio.new(client: sdk).run }
-        end
-      end
-
+      assert_raises(RuntimeError) { run_audio(synthetic_speech, transcription, voice) }
       assert_predicate(transcription, :closed?)
       assert_predicate(voice, :aborted?)
     end
@@ -180,14 +162,7 @@ class RealtimeSmokeTest < Minitest::Test
   def test_voice_cannot_pass_without_commit_acknowledgement_or_create_a_response
     transcription = FakeSocket.new(*transcription_events)
     voice = FakeSocket.new(*voice_events.drop(1))
-    sdk = client(max_retries: 0, log_level: :off)
-    transports = [FakeTransport.new(transcription), FakeTransport.new(voice)]
-    sdk.audio.speech.stub(:create, StringIO.new("\0\0" * 4_800)) do
-      OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, -> { transports.shift || flunk("Retried session") }) do
-        assert_raises(RuntimeError) { RealtimeSmoke::Audio.new(client: sdk).run }
-      end
-    end
-
+    assert_raises(RuntimeError) { run_audio(synthetic_speech, transcription, voice) }
     assert_predicate(voice, :aborted?)
     events = voice.writes.map { JSON.parse(_1) }
     refute(events.any? { _1["type"] == "response.create" })
@@ -230,6 +205,24 @@ class RealtimeSmokeTest < Minitest::Test
       File.write(worker, source)
       yield(worker)
     end
+  end
+
+  private def run_audio(*sockets, deadline: RealtimeSmoke::Audio::DEADLINE)
+    sdk = client(max_retries: 0, timeout: 10, log_level: :off)
+    transports = sockets.map { FakeTransport.new(_1) }
+    remaining = transports.dup
+    open_transport = -> { remaining.shift || flunk("Unexpected Realtime session") }
+    OpenAI::Realtime::Transports::AsyncWebSocket.stub(:new, open_transport) do
+      assert_nil(RealtimeSmoke::Audio.new(client: sdk, deadline: deadline).run)
+    end
+
+    transports
+  end
+
+  private def synthetic_speech(pcm = "\0\0" * 4_800)
+    events = voice_events.drop(1)
+    events[0] = JSON.generate(JSON.parse(events.first).merge("delta" => [pcm].pack("m0")))
+    FakeSocket.new(*events)
   end
 
   private def transcription_events

@@ -27,12 +27,12 @@ No new SDK API is introduced.
 
 | User goal | Model and service entry point | Ruby starting point / example decision |
 | --- | --- | --- |
-| Talk with an assistant that listens while speaking and handles interruptions | `gpt-live-1`; Live API. Browser session creation: `POST /v1/live/sessions`. Server audio: `wss://api.openai.com/v1/live/sessions`. | Browser control starts with `client.live.create` and [`../live/webrtc.rb`](../live/webrtc.rb). For primary server WebSockets, use `client.live.connect` and [`../live/websocket.rb`](../live/websocket.rb). |
+| Talk with an assistant that listens while speaking and handles interruptions | `gpt-live-1.1`; Live API. Browser session creation: `POST /v1/live/sessions`. Server audio: `wss://api.openai.com/v1/live/sessions`. | Browser control starts with `client.live.create` and [`../live/webrtc.rb`](../live/webrtc.rb). For primary server WebSockets, use `client.live.connect` and [`../live/websocket.rb`](../live/websocket.rb). |
 | Show captions as someone speaks, without an assistant reply | `gpt-live-transcribe`; **Realtime transcription**, despite “live” in the model name. The existing Ruby WebSocket helper opens `/v1/realtime?intent=transcription`; configure `type: :transcription` and the model in `session.update`. | `client.realtime.connect_transcription`. A future example must demonstrate captions before commit and serve a distinct transcription-only need. |
 | Transcribe an explicitly completed turn within a Realtime session | `gpt-transcribe`; the same Realtime transcription WebSocket, with explicit audio-buffer commit. | Keep [`websocket_transcription.rb`](websocket_transcription.rb), clearly labeled as a committed-turn protocol example. Do not promote it as the default live-caption workflow. |
 | Transcribe an existing recording | A file-transcription model such as `gpt-transcribe`; `POST /v1/audio/transcriptions`. | `client.audio.transcriptions.create` or `create_streaming`; prefer this simpler path for recorded files. Streaming the transcript response does not make the source a live microphone session. |
 
-[GPT-Live model guidance](https://developers.openai.com/api/docs/models/gpt-live-1)
+[GPT-Live model guidance](https://developers.openai.com/api/docs/models/gpt-live-1.1)
 identifies simultaneous listening/speaking and interruption handling.
 [Live session creation](https://developers.openai.com/api/reference/typescript/resources/live/methods/create)
 and the [Live WebSocket guide](https://developers.openai.com/api/docs/guides/voice-websockets?api=live)
@@ -54,7 +54,7 @@ Realtime workflows for customers who need their protocol and behavior.
 
 The checked source includes the generated `client.live.create` resource and a
 small browser-offer/backend-answer example. Its request carries
-`session: {model: "gpt-live-1"}` and `transport: {type: :webrtc, sdp: offer}`.
+`session: {model: "gpt-live-1.1"}` and `transport: {type: :webrtc, sdp: offer}`.
 The response supplies the session ID and answer SDP. This is session creation,
 not a complete conversation or media-lifecycle example.
 

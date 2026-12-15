@@ -14,7 +14,7 @@ module OpenAI
         # Run on your backend, after authenticating the browser's request. Keep the
         # API key on the backend. The browser creates the peer connection, adds its
         # audio track and data channel, and sends its local SDP offer here.
-        def create(client:, offer_sdp:, model: "gpt-live-1")
+        def create(client:, offer_sdp:, model: "gpt-live-1.1")
           client.live.create(
             session: {model: model},
             transport: {type: :webrtc, sdp: offer_sdp}
@@ -33,7 +33,7 @@ if $PROGRAM_NAME == __FILE__
   result = OpenAI::Examples::Live::WebRTC.create(
     client: OpenAI::Client.new,
     offer_sdp: $stdin.read,
-    model: ENV.fetch("OPENAI_LIVE_MODEL", "gpt-live-1")
+    model: ENV.fetch("OPENAI_LIVE_MODEL", "gpt-live-1.1")
   )
   puts(JSON.generate({session: {id: result.session.id}, transport: {type: "webrtc", sdp: result.transport.sdp}}))
 end

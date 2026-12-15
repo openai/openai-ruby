@@ -39,7 +39,7 @@ class OpenAI::Test::LiveConversationExampleTest < Minitest::Test
     response = Sync { @app.call(request) }
     assert_equal(201, response.status)
     assert_equal("fake offer", sent.dig("transport", "sdp"))
-    assert_equal("gpt-live-1", sent.dig("session", "model"))
+    assert_equal("gpt-live-1.1", sent.dig("session", "model"))
     assert_equal(false, sent.dig("session", "store"))
     assert_equal("responses", sent.dig("session", "delegation", "type"))
     assert_equal([], sent.dig("session", "delegation", "responses", "tools"))

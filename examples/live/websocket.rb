@@ -19,7 +19,7 @@ client.live.connect do |connection|
   # Bound this short demonstration's start-and-close exchange. Choose a
   # deadline appropriate for your application when doing real session work.
   Timeout.timeout(30, deadline_error) do
-    connection.send_event(type: "session.start", session: {model: "gpt-live-1", store: false})
+    connection.send_event(type: "session.start", session: {model: "gpt-live-1.1", store: false})
     connection.each do |event|
       case event
       when OpenAI::Live::SessionStartedEvent

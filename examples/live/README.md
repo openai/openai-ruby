@@ -1,6 +1,6 @@
 # Live conversation in a browser
 
-This example uses `gpt-live-1` for simultaneous listening and speaking, including
+This example uses `gpt-live-1.1` for simultaneous listening and speaking, including
 natural interruptions. Ruby creates the session through `client.live.create`;
 the browser's native WebRTC APIs own microphone audio, playback, and negotiation.
 It does not use the ordinary Realtime conversation protocol or a Ruby media engine.
@@ -32,7 +32,7 @@ SDK runtime. Ruby 3.3 or newer and a modern browser are required.
 Optional settings:
 
 - `PORT`: local port, default `4567`; binding remains `127.0.0.1`.
-- `OPENAI_LIVE_MODEL`: default `gpt-live-1`.
+- `OPENAI_LIVE_MODEL`: default `gpt-live-1.1`.
 - `OPENAI_LIVE_BACKEND_MODEL`: default `gpt-6-luna`, for managed Responses delegation.
 
 Voice sessions and delegated model usage are billed separately. The backend has
