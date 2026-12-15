@@ -3311,7 +3311,7 @@
     },
     "lib/openai/models/chat/completion_create_params.rb": {
       "mode": "100644",
-      "sha256": "eee1d072cdb1710950c7c19e50c738240bfe4094fcaaf4a57e500c286017b6ed"
+      "sha256": "bc711244acf4a021aa1912d1f2892a28b0cc329dc0ba1dd3e6a5c998ebde9ce7"
     },
     "lib/openai/models/chat/completion_delete_params.rb": {
       "mode": "100644",
@@ -6583,11 +6583,11 @@
     },
     "lib/openai/resources/chat/completions.rb": {
       "mode": "100644",
-      "sha256": "68bf4b1bfadcf966dc652e0471badff738efebf9ea8327152d597cbffc56685d"
+      "sha256": "74c24c36fb992f92dfb6163e97416c12492eb446e1b8fff0a0f83e7bbe7ac713"
     },
     "lib/openai/resources/chat/completions/messages.rb": {
       "mode": "100644",
-      "sha256": "636c67ee7edb9a87a72784434508592e8155359e1a82bdb0ba6e9ab292eac625"
+      "sha256": "cf6d8c1c9922978a9dc6260dda3bb2fa8b1528360c8c9009327818e886649758"
     },
     "lib/openai/resources/completions.rb": {
       "mode": "100644",
@@ -10103,7 +10103,7 @@
     },
     "rbi/openai/models/chat/completion_create_params.rbi": {
       "mode": "100644",
-      "sha256": "43d34e88fa9d36879c6a5b3a4bb37958085342c77b5099d906957423d3091494"
+      "sha256": "d0f4a4c6d89679e913d2d3fc68ab7333d2d327aaf4531e1b395227edf88c3c97"
     },
     "rbi/openai/models/chat/completion_delete_params.rbi": {
       "mode": "100644",
@@ -13375,11 +13375,11 @@
     },
     "rbi/openai/resources/chat/completions.rbi": {
       "mode": "100644",
-      "sha256": "03e7faa3eab4b8902a7df3ad011d8cef93984d3ccd3c5025ef98f52d4b889959"
+      "sha256": "663bbe125e9d1e6ab6330719c4f953dff130a88e9ca1cca372b5ccc741b8a34f"
     },
     "rbi/openai/resources/chat/completions/messages.rbi": {
       "mode": "100644",
-      "sha256": "05688ee151f84ce1be5713a1dfccab9a21ad6eed8df65b5ef84c9fef9c3cec61"
+      "sha256": "087473adfa813d4e4a3b063495bc0fad87e61da67066c861bff6c47914484ed8"
     },
     "rbi/openai/resources/completions.rbi": {
       "mode": "100644",
@@ -16895,7 +16895,7 @@
     },
     "sig/openai/models/chat/completion_create_params.rbs": {
       "mode": "100644",
-      "sha256": "c97e51fbefe93047e70345b67b1d933cce671e4b7f1afe01bcd8534cfda45d3e"
+      "sha256": "5319712ae3c023f58dffc33cfc47e8e59597f79484dbfe0c1705aa0d56a5effd"
     },
     "sig/openai/models/chat/completion_delete_params.rbs": {
       "mode": "100644",

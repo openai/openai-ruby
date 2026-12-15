@@ -7,8 +7,7 @@ module OpenAI
         # Given a list of messages comprising a conversation, the model will return a
         # response.
         class Messages
-          # Get the messages in a stored chat completion. Only Chat Completions that have
-          # been created with the `store` parameter set to `true` will be returned.
+          # Get the messages in a stored chat completion.
           #
           # @overload list(completion_id, after: nil, limit: nil, order: nil, request_options: {})
           #
