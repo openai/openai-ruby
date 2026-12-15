@@ -1839,7 +1839,7 @@
     },
     "lib/openai/models/beta/agents/session_list_params.rb": {
       "mode": "100644",
-      "sha256": "18990fcd145ab458a280bb660a4336342195cf0cded8f9f5ecac26c38657d16b"
+      "sha256": "eb3d1e7bf47fe4a507daea7af2f84e7cd0693dabf1f9b609b12a65876391c07a"
     },
     "lib/openai/models/beta/agents/session_retrieve_params.rb": {
       "mode": "100644",
@@ -6503,7 +6503,7 @@
     },
     "lib/openai/resources/beta/agents/sessions.rb": {
       "mode": "100644",
-      "sha256": "ab739db1b48a721e9f1d42f42900bf6c8fa5f7f18f1f9ddb5b763c0b21e89cf8"
+      "sha256": "57589238c063dc97f07347905a9100ee88b0bf8a28c1d20690734f327ce64467"
     },
     "lib/openai/resources/beta/agents/sessions/artifacts.rb": {
       "mode": "100644",
@@ -8631,7 +8631,7 @@
     },
     "rbi/openai/models/beta/agents/session_list_params.rbi": {
       "mode": "100644",
-      "sha256": "8b2c683a63b7afce71e9e874138fb7924726d598b9bcc103f762d6b1024d98f1"
+      "sha256": "aa2cd466400038133be8f955d39ade1e4f1db924b491fd8a353871d475f31dd5"
     },
     "rbi/openai/models/beta/agents/session_retrieve_params.rbi": {
       "mode": "100644",
@@ -13295,7 +13295,7 @@
     },
     "rbi/openai/resources/beta/agents/sessions.rbi": {
       "mode": "100644",
-      "sha256": "2853f5979bff0d59edde8954de85753ede1edefdc8fe1dd0deba26682fbe8e2e"
+      "sha256": "972c7fd1aeaaf3bc5a8f14c6c33f4f21a4a37b6f7ad75802a38e9c9d93e8267d"
     },
     "rbi/openai/resources/beta/agents/sessions/artifacts.rbi": {
       "mode": "100644",
@@ -15423,7 +15423,7 @@
     },
     "sig/openai/models/beta/agents/session_list_params.rbs": {
       "mode": "100644",
-      "sha256": "56997a1908ae3049613db0c0defb4265945c4ba218475c88928a8727d9d0c57e"
+      "sha256": "a9ce0cfef7027e2d21846197d09f5bd30ac174c3312e6b821cc0a5283e499f88"
     },
     "sig/openai/models/beta/agents/session_retrieve_params.rbs": {
       "mode": "100644",
@@ -20087,7 +20087,7 @@
     },
     "sig/openai/resources/beta/agents/sessions.rbs": {
       "mode": "100644",
-      "sha256": "8b7169f2da2a0d2aade596531250e6ccf5d7a1cb57584a684445454ecf7b7302"
+      "sha256": "77879f4cf2b0e31e27c03f3af3d043095398a9f32e3111a176e9c6ba95d25171"
     },
     "sig/openai/resources/beta/agents/sessions/artifacts.rbs": {
       "mode": "100644",

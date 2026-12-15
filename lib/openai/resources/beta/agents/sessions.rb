@@ -288,7 +288,7 @@ module OpenAI
           # order. See
           # [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
           #
-          # @overload list(after: nil, agent_id: nil, limit: nil, metadata: nil, order: nil, request_options: {})
+          # @overload list(after: nil, agent_id: nil, fleet_id: nil, limit: nil, metadata: nil, order: nil, request_options: {})
           #
           # @param after [String]
           #   Return resources after this resource ID in the selected order.
@@ -296,6 +296,9 @@ module OpenAI
           # @param agent_id [String]
           #   Only return sessions whose root agent has this ID. Omit to return sessions for
           #   all agents.
+          #
+          # @param fleet_id [String]
+          #   Filter by authenticated fleet membership, including finalizers.
           #
           # @param limit [Integer]
           #   The maximum number of resources to return, between 1 and 100. Defaults to 20.
