@@ -22,6 +22,12 @@ module OpenAI
           #   @return [String, nil]
           optional :agent_id, String
 
+          # @!attribute fleet_id
+          #   Filter by authenticated fleet membership, including finalizers.
+          #
+          #   @return [String, nil]
+          optional :fleet_id, String
+
           # @!attribute limit
           #   The maximum number of resources to return, between 1 and 100. Defaults to 20.
           #
@@ -43,13 +49,16 @@ module OpenAI
           #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionListParams::Order, nil]
           optional :order, enum: -> { OpenAI::Beta::Agents::SessionListParams::Order }
 
-          # @!method initialize(after: nil, agent_id: nil, limit: nil, metadata: nil, order: nil, request_options: {})
+          # @!method initialize(after: nil, agent_id: nil, fleet_id: nil, limit: nil, metadata: nil, order: nil, request_options: {})
           #   @param after [String]
           #     Return resources after this resource ID in the selected order.
           #
           #   @param agent_id [String]
           #     Only return sessions whose root agent has this ID. Omit to return sessions for
           #     all agents.
+          #
+          #   @param fleet_id [String]
+          #     Filter by authenticated fleet membership, including finalizers.
           #
           #   @param limit [Integer]
           #     The maximum number of resources to return, between 1 and 100. Defaults to 20.

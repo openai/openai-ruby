@@ -243,6 +243,7 @@ module OpenAI
             params(
               after: String,
               agent_id: String,
+              fleet_id: String,
               limit: Integer,
               metadata: T::Hash[Symbol, String],
               order: OpenAI::Beta::Agents::SessionListParams::Order::OrSymbol,
@@ -256,6 +257,8 @@ module OpenAI
             # Only return sessions whose root agent has this ID. Omit to return sessions for
             # all agents.
             agent_id: nil,
+            # Filter by authenticated fleet membership, including finalizers.
+            fleet_id: nil,
             # The maximum number of resources to return, between 1 and 100. Defaults to 20.
             limit: nil,
             # Exact string matches supplied as `metadata[key]=value`. All supplied pairs must

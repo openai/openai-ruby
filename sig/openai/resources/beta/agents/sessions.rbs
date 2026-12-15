@@ -70,6 +70,7 @@ module OpenAI
           def list: (
             ?after: String,
             ?agent_id: String,
+            ?fleet_id: String,
             ?limit: Integer,
             ?metadata: ::Hash[Symbol, String],
             ?order: OpenAI::Models::Beta::Agents::SessionListParams::order,

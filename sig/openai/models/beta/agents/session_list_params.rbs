@@ -6,6 +6,7 @@ module OpenAI
           {
             ?after: String,
             ?agent_id: String,
+            ?fleet_id: String,
             ?limit: Integer,
             ?metadata: ::Hash[Symbol, String],
             ?order: OpenAI::Models::Beta::Agents::SessionListParams::order,
@@ -29,6 +30,12 @@ module OpenAI
           # Only return sessions whose root agent has this ID. Omit to return sessions for
           # all agents.
           def agent_id=: (String) -> String
+
+          # Filter by authenticated fleet membership, including finalizers.
+          attr_reader fleet_id: String?
+
+          # Filter by authenticated fleet membership, including finalizers.
+          def fleet_id=: (String) -> String
 
           # The maximum number of resources to return, between 1 and 100. Defaults to 20.
           attr_reader limit: Integer?
@@ -61,6 +68,8 @@ module OpenAI
           # @param agent_id
           #   Only return sessions whose root agent has this ID. Omit to return sessions for
           #   all agents.
+          # @param fleet_id
+          #   Filter by authenticated fleet membership, including finalizers.
           # @param limit
           #   The maximum number of resources to return, between 1 and 100. Defaults to 20.
           # @param metadata
@@ -73,6 +82,7 @@ module OpenAI
           def initialize: (
             ?after: String,
             ?agent_id: String,
+            ?fleet_id: String,
             ?limit: Integer,
             ?metadata: ::Hash[Symbol, String],
             ?order: OpenAI::Models::Beta::Agents::SessionListParams::order,
@@ -82,6 +92,7 @@ module OpenAI
           def to_hash: -> {
             ?after: String,
             ?agent_id: String,
+            ?fleet_id: String,
             ?limit: Integer,
             ?metadata: ::Hash[Symbol, String],
             ?order: OpenAI::Models::Beta::Agents::SessionListParams::order,
