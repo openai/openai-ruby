@@ -29,6 +29,8 @@ module OpenAI
               returns(
                 T::Array[
                   T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage,
@@ -53,6 +55,8 @@ module OpenAI
 
                 events: T::Array[
                   T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome::OrHash,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult::OrHash,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult::OrHash,
                     OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage::OrHash,
@@ -86,6 +90,8 @@ module OpenAI
                   session_id: String,
                   events: T::Array[
                     T.any(
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
                       OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult,
                       OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult,
                       OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage,

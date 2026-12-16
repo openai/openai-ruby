@@ -8,6 +8,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
@@ -53,6 +54,10 @@ module OpenAI
           # The ID of a saved reusable agent. Omit `agent` to use its configuration
           # unchanged.
           def agent_id=: (String) -> String
+
+          # Initial events may contain a set_outcome command, a message, or both in that
+          # order. Supply a message in either input or events, never both.
+          attr_accessor events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?
 
           # Inactivity timeout. Send null to disable expiration. If session expiration is
           # unavailable, omit this field. Even null is rejected.
@@ -106,6 +111,9 @@ module OpenAI
           # @param agent_id
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          # @param events
+          #   Initial events may contain a set_outcome command, a message, or both in that
+          #   order. Supply a message in either input or events, never both.
           # @param expires_after
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
           #   unavailable, omit this field. Even null is rejected.
@@ -134,6 +142,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
@@ -150,6 +159,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,

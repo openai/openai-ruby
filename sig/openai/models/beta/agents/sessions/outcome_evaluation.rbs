@@ -1,0 +1,112 @@
+module OpenAI
+  module Models
+    module Beta
+      module Agents
+        module Sessions
+          type outcome_evaluation =
+            {
+              id: String,
+              error: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation::Error?,
+              feedback: String?,
+              iteration: Integer,
+              outcome_id: String,
+              session_id: String,
+              status: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::status,
+              turn_id: String,
+              usage: OpenAI::Beta::TokenUsage?,
+              verdict: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::verdict?
+            }
+
+          class OutcomeEvaluation < OpenAI::Internal::Type::BaseModel
+            attr_accessor id: String
+
+            attr_accessor error: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation::Error?
+
+            attr_accessor feedback: String?
+
+            attr_accessor iteration: Integer
+
+            attr_accessor outcome_id: String
+
+            attr_accessor session_id: String
+
+            attr_accessor status: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::status
+
+            attr_accessor turn_id: String
+
+            # Tokens used by this evaluation alone, or null when unavailable.
+            attr_accessor usage: OpenAI::Beta::TokenUsage?
+
+            attr_accessor verdict: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::verdict?
+
+            # @param usage
+            #   Tokens used by this evaluation alone, or null when unavailable.
+            def initialize: (
+              id: String,
+              error: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation::Error?,
+              feedback: String?,
+              iteration: Integer,
+              outcome_id: String,
+              session_id: String,
+              status: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::status,
+              turn_id: String,
+              usage: OpenAI::Beta::TokenUsage?,
+              verdict: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::verdict?
+            ) -> void
+
+            def to_hash: -> {
+              id: String,
+              error: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation::Error?,
+              feedback: String?,
+              iteration: Integer,
+              outcome_id: String,
+              session_id: String,
+              status: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::status,
+              turn_id: String,
+              usage: OpenAI::Beta::TokenUsage?,
+              verdict: OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::verdict?
+            }
+
+            type error = { code: String, message: String }
+
+            class Error < OpenAI::Internal::Type::BaseModel
+              attr_accessor code: String
+
+              attr_accessor message: String
+
+              def initialize: (code: String, message: String) -> void
+
+              def to_hash: -> { code: String, message: String }
+            end
+
+            type status =
+              :queued | :in_progress | :completed | :interrupted | :failed
+
+            module Status
+              extend OpenAI::Internal::Type::Enum
+
+              QUEUED: :queued
+              IN_PROGRESS: :in_progress
+              COMPLETED: :completed
+              INTERRUPTED: :interrupted
+              FAILED: :failed
+
+              def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::status]
+            end
+
+            type verdict = :pass | :needs_revision
+
+            module Verdict
+              extend OpenAI::Internal::Type::Enum
+
+              PASS: :pass
+              NEEDS_REVISION: :needs_revision
+
+              def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::Sessions::OutcomeEvaluation::verdict]
+            end
+          end
+        end
+      end
+    end
+  end
+end

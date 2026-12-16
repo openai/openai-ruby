@@ -11,12 +11,186 @@ module OpenAI
 
         Variants = T.type_alias do
           T.any(
+            OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+            OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
             OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult,
             OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult,
             OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage,
             OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel,
             OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult
           )
+        end
+
+        class AgentSessionInputSetOutcome < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # An outcome is evaluated after successful root turns until its iteration limit is
+          # reached.
+          sig { returns(OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome) }
+          attr_reader :outcome
+
+          sig {
+            params(outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::OrHash).void
+          }
+          attr_writer :outcome
+
+          # The type of the object. Always `agent.session.input.set_outcome`.
+          sig { returns(Symbol) }
+          attr_accessor :type
+
+          # Install an outcome for the current and subsequent turns, replacing any previous
+          # outcome.
+          sig do
+            params(
+
+              outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::OrHash,
+
+              type: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # An outcome is evaluated after successful root turns until its iteration limit is
+            # reached.
+            outcome:,
+
+            # The type of the object. Always `agent.session.input.set_outcome`.
+
+            type: :"agent.session.input.set_outcome"
+          )
+          end
+
+          sig do
+            override.returns(
+              {outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome, type: Symbol}
+            )
+          end
+          def to_hash
+          end
+
+          class Outcome < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # The evaluation criteria, optionally accompanied by reference images.
+            sig {
+              returns(OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input::Variants)
+            }
+            attr_accessor :input
+
+            # Maximum number of evaluations, from 1 to 10.
+            sig { returns(Integer) }
+            attr_accessor :max_iterations
+
+            sig { returns(String) }
+            attr_accessor :model
+
+            # An outcome is evaluated after successful root turns until its iteration limit is
+            # reached.
+            sig do
+              params(
+
+                input: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input::Variants,
+
+                max_iterations: Integer,
+
+                model: String
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The evaluation criteria, optionally accompanied by reference images.
+              input:,
+
+              # Maximum number of evaluations, from 1 to 10.
+              max_iterations:,
+
+              model:
+            )
+            end
+
+            sig do
+              override.returns(
+                {
+                  input: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input::Variants,
+                  max_iterations: Integer,
+                  model: String
+                }
+              )
+            end
+            def to_hash
+            end
+
+            # The evaluation criteria, optionally accompanied by reference images.
+            module Input
+              extend OpenAI::Internal::Type::Union
+
+              Variants = T.type_alias { T.any(String, T::Array[OpenAI::Beta::InputContentParam::Variants]) }
+
+              sig {
+                override.returns(
+                  T::Array[OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input::Variants]
+                )
+              }
+              def self.variants
+              end
+
+              InputContentParamArray = T.let(
+                OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::InputContentParam],
+                OpenAI::Internal::Type::Converter
+              )
+
+            end
+          end
+        end
+
+        class AgentSessionInputClearOutcome < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          # The type of the object. Always `agent.session.input.clear_outcome`.
+          sig { returns(Symbol) }
+          attr_accessor :type
+
+          # Stop pending evaluations and leave the writer running.
+          sig do
+            params(
+
+              type: Symbol
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            # The type of the object. Always `agent.session.input.clear_outcome`.
+
+            type: :"agent.session.input.clear_outcome"
+          )
+          end
+
+          sig do
+            override.returns(
+              {type: Symbol}
+            )
+          end
+          def to_hash
+          end
+
         end
 
         class AgentSessionInputMcpApprovalRequestResult < OpenAI::Internal::Type::BaseModel

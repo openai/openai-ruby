@@ -38,6 +38,17 @@ module OpenAI
           #   @return [String, nil]
           optional :agent_id, String
 
+          # @!attribute events
+          #   Initial events may contain a set_outcome command, a message, or both in that
+          #   order. Supply a message in either input or events, never both.
+          #
+          #   @return [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
+          optional(
+            :events,
+            -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::AgentSessionInputParam] },
+            nil?: true
+          )
+
           # @!attribute expires_after
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
           #   unavailable, omit this field. Even null is rejected.
@@ -103,7 +114,7 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #   @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #     An inline execution environment or a reference to an environment template.
           #
@@ -118,6 +129,10 @@ module OpenAI
           #   @param agent_id [String]
           #     The ID of a saved reusable agent. Omit `agent` to use its configuration
           #     unchanged.
+          #
+          #   @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
+          #     Initial events may contain a set_outcome command, a message, or both in that
+          #     order. Supply a message in either input or events, never both.
           #
           #   @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
           #     Inactivity timeout. Send null to disable expiration. If session expiration is

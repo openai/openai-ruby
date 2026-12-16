@@ -38,9 +38,363 @@ module OpenAI
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryPartDoneEvent
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDeltaEvent
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted
 
       module AgentSessionEvent
         extend OpenAI::Internal::Type::Union
+
+        type agent_session_outcome_set =
+          {
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?type: :"agent.session.outcome.set",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeSet < OpenAI::Internal::Type::BaseModel
+          attr_accessor event_id: String
+
+          attr_accessor outcome_id: String
+
+          attr_accessor session_id: String
+
+          # The type of the object. Always `agent.session.outcome.set`.
+          attr_accessor type: :"agent.session.outcome.set"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.set`.
+          def initialize: (
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.set"
+          ) -> void
+
+          def to_hash: -> {
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?type: :"agent.session.outcome.set",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_cleared =
+          {
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?type: :"agent.session.outcome.cleared",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeCleared < OpenAI::Internal::Type::BaseModel
+          attr_accessor event_id: String
+
+          attr_accessor outcome_id: String
+
+          attr_accessor session_id: String
+
+          # The type of the object. Always `agent.session.outcome.cleared`.
+          attr_accessor type: :"agent.session.outcome.cleared"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.cleared`.
+          def initialize: (
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.cleared"
+          ) -> void
+
+          def to_hash: -> {
+            event_id: String,
+            outcome_id: String,
+            session_id: String,
+            ?type: :"agent.session.outcome.cleared",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_evaluation_started =
+          {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.started",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeEvaluationStarted < OpenAI::Internal::Type::BaseModel
+          attr_accessor evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation
+
+          attr_accessor event_id: String
+
+          attr_accessor session_id: String
+
+          attr_accessor turn_id: String
+
+          # The type of the object. Always `agent.session.outcome.evaluation.started`.
+          attr_accessor type: :"agent.session.outcome.evaluation.started"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.evaluation.started`.
+          def initialize: (
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.evaluation.started"
+          ) -> void
+
+          def to_hash: -> {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.started",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_evaluation_heartbeat =
+          {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.heartbeat",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeEvaluationHeartbeat < OpenAI::Internal::Type::BaseModel
+          attr_accessor evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation
+
+          attr_accessor event_id: String
+
+          attr_accessor session_id: String
+
+          attr_accessor turn_id: String
+
+          # The type of the object. Always `agent.session.outcome.evaluation.heartbeat`.
+          attr_accessor type: :"agent.session.outcome.evaluation.heartbeat"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.evaluation.heartbeat`.
+          def initialize: (
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.evaluation.heartbeat"
+          ) -> void
+
+          def to_hash: -> {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.heartbeat",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_evaluation_completed =
+          {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.completed",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeEvaluationCompleted < OpenAI::Internal::Type::BaseModel
+          attr_accessor evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation
+
+          attr_accessor event_id: String
+
+          attr_accessor session_id: String
+
+          attr_accessor turn_id: String
+
+          # The type of the object. Always `agent.session.outcome.evaluation.completed`.
+          attr_accessor type: :"agent.session.outcome.evaluation.completed"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.evaluation.completed`.
+          def initialize: (
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.evaluation.completed"
+          ) -> void
+
+          def to_hash: -> {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.completed",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_evaluation_failed =
+          {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.failed",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeEvaluationFailed < OpenAI::Internal::Type::BaseModel
+          attr_accessor evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation
+
+          attr_accessor event_id: String
+
+          attr_accessor session_id: String
+
+          attr_accessor turn_id: String
+
+          # The type of the object. Always `agent.session.outcome.evaluation.failed`.
+          attr_accessor type: :"agent.session.outcome.evaluation.failed"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.evaluation.failed`.
+          def initialize: (
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.evaluation.failed"
+          ) -> void
+
+          def to_hash: -> {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.failed",
+            ?obfuscation: String
+          }
+        end
+
+        type agent_session_outcome_evaluation_interrupted =
+          {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.interrupted",
+            ?obfuscation: String
+          }
+
+        class AgentSessionOutcomeEvaluationInterrupted < OpenAI::Internal::Type::BaseModel
+          attr_accessor evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation
+
+          attr_accessor event_id: String
+
+          attr_accessor session_id: String
+
+          attr_accessor turn_id: String
+
+          # The type of the object. Always `agent.session.outcome.evaluation.interrupted`.
+          attr_accessor type: :"agent.session.outcome.evaluation.interrupted"
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          attr_reader obfuscation: String?
+
+          # Random alphanumeric padding. Present when stream obfuscation is enabled.
+          def obfuscation=: (String) -> String
+
+          # @param obfuscation
+          #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+          # @param type
+          #   The type of the object. Always `agent.session.outcome.evaluation.interrupted`.
+          def initialize: (
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?obfuscation: String,
+            ?type: :"agent.session.outcome.evaluation.interrupted"
+          ) -> void
+
+          def to_hash: -> {
+            evaluation: OpenAI::Beta::Agents::Sessions::OutcomeEvaluation,
+            event_id: String,
+            session_id: String,
+            turn_id: String,
+            ?type: :"agent.session.outcome.evaluation.interrupted",
+            ?obfuscation: String
+          }
+        end
 
         def self?.variants: -> ::Array[OpenAI::Models::Beta::agent_session_event]
       end
