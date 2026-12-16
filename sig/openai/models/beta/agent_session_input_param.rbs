@@ -2,7 +2,9 @@ module OpenAI
   module Models
     module Beta
       type agent_session_input_param =
-        OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult
+        OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome
+        | OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome
+        | OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult
         | OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult
         | OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage
         | OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel
@@ -10,6 +12,94 @@ module OpenAI
 
       module AgentSessionInputParam
         extend OpenAI::Internal::Type::Union
+
+        type agent_session_input_set_outcome =
+          {
+            outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome,
+            ?type: :"agent.session.input.set_outcome"
+          }
+
+        class AgentSessionInputSetOutcome < OpenAI::Internal::Type::BaseModel
+          # An outcome is evaluated after successful root turns until its iteration limit is
+          # reached.
+          attr_accessor outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome
+
+          # The type of the object. Always `agent.session.input.set_outcome`.
+          attr_accessor type: :"agent.session.input.set_outcome"
+
+          # @param outcome
+          #   An outcome is evaluated after successful root turns until its iteration limit is
+          #   reached.
+          # @param type
+          #   The type of the object. Always `agent.session.input.set_outcome`.
+          def initialize: (
+            outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome,
+            ?type: :"agent.session.input.set_outcome"
+          ) -> void
+
+          def to_hash: -> {
+            outcome: OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome,
+            ?type: :"agent.session.input.set_outcome"
+          }
+
+          type outcome =
+            {
+              input: OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::input,
+              max_iterations: Integer,
+              model: String
+            }
+
+          class Outcome < OpenAI::Internal::Type::BaseModel
+            # The evaluation criteria, optionally accompanied by reference images.
+            attr_accessor input: OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::input
+
+            # Maximum number of evaluations, from 1 to 10.
+            attr_accessor max_iterations: Integer
+
+            attr_accessor model: String
+
+            # @param input
+            #   The evaluation criteria, optionally accompanied by reference images.
+            # @param max_iterations
+            #   Maximum number of evaluations, from 1 to 10.
+            def initialize: (
+              input: OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::input,
+              max_iterations: Integer,
+              model: String
+            ) -> void
+
+            def to_hash: -> {
+              input: OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::input,
+              max_iterations: Integer,
+              model: String
+            }
+
+            type input =
+              String | ::Array[OpenAI::Models::Beta::input_content_param]
+
+            module Input
+              extend OpenAI::Internal::Type::Union
+
+              def self?.variants: -> ::Array[OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::input]
+
+              InputContentParamArray: OpenAI::Internal::Type::Converter
+            end
+          end
+        end
+
+        type agent_session_input_clear_outcome =
+          { ?type: :"agent.session.input.clear_outcome" }
+
+        class AgentSessionInputClearOutcome < OpenAI::Internal::Type::BaseModel
+          # The type of the object. Always `agent.session.input.clear_outcome`.
+          attr_accessor type: :"agent.session.input.clear_outcome"
+
+          # @param type
+          #   The type of the object. Always `agent.session.input.clear_outcome`.
+          def initialize: (?type: :"agent.session.input.clear_outcome") -> void
+
+          def to_hash: -> { ?type: :"agent.session.input.clear_outcome" }
+        end
 
         type agent_session_input_mcp_approval_request_result =
           {

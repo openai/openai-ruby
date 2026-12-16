@@ -9,6 +9,18 @@ module OpenAI
 
         discriminator :type
 
+        # Install an outcome for the current and subsequent turns, replacing any previous outcome.
+        variant(
+          :"agent.session.input.set_outcome",
+          -> { OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome }
+        )
+
+        # Stop pending evaluations and leave the writer running.
+        variant(
+          :"agent.session.input.clear_outcome",
+          -> { OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome }
+        )
+
         # Responds to a pending MCP tool-call approval request.
         variant(
           :"agent.session.input.mcp_approval_request_result",
@@ -38,6 +50,102 @@ module OpenAI
           :"agent.session.input.tool_result",
           -> { OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult }
         )
+
+        class AgentSessionInputSetOutcome < OpenAI::Internal::Type::BaseModel
+          # @!attribute outcome
+          #   An outcome is evaluated after successful root turns until its iteration limit is
+          #   reached.
+          #
+          #   @return [OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome]
+          required :outcome, -> { OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome }
+
+          # @!attribute type
+          #   The type of the object. Always `agent.session.input.set_outcome`.
+          #
+          #   @return [Symbol, :"agent.session.input.set_outcome"]
+          required :type, const: :"agent.session.input.set_outcome"
+
+          # @!method initialize(outcome:, type: :"agent.session.input.set_outcome")
+          #   Install an outcome for the current and subsequent turns, replacing any previous
+          #   outcome.
+          #
+          #   @param outcome [OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome]
+          #     An outcome is evaluated after successful root turns until its iteration limit is
+          #     reached.
+          #
+          #   @param type [Symbol, :"agent.session.input.set_outcome"]
+          #     The type of the object. Always `agent.session.input.set_outcome`.
+
+          # @see OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome#outcome
+          class Outcome < OpenAI::Internal::Type::BaseModel
+            # @!attribute input
+            #   The evaluation criteria, optionally accompanied by reference images.
+            #
+            #   @return [String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>]
+            required(
+              :input,
+              union: -> { OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input }
+            )
+
+            # @!attribute max_iterations
+            #   Maximum number of evaluations, from 1 to 10.
+            #
+            #   @return [Integer]
+            required :max_iterations, Integer
+
+            # @!attribute model
+            #
+            #   @return [String]
+            required :model, String
+
+            # @!method initialize(input:, max_iterations:, model:)
+            #   An outcome is evaluated after successful root turns until its iteration limit is
+            #   reached.
+            #
+            #   @param input [String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>]
+            #     The evaluation criteria, optionally accompanied by reference images.
+            #
+            #   @param max_iterations [Integer]
+            #     Maximum number of evaluations, from 1 to 10.
+            #
+            #   @param model [String]
+
+            # The evaluation criteria, optionally accompanied by reference images.
+            #
+            # @see OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome#input
+            module Input
+              extend OpenAI::Internal::Type::Union
+
+              variant String
+
+              variant(
+                -> {
+                  OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::Outcome::Input::InputContentParamArray
+                }
+              )
+
+              # @!method self.variants
+              #   @return [Array(String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>)]
+
+              # @type [OpenAI::Internal::Type::Converter]
+              InputContentParamArray = OpenAI::Internal::Type::ArrayOf[union: -> { OpenAI::Beta::InputContentParam }]
+            end
+          end
+        end
+
+        class AgentSessionInputClearOutcome < OpenAI::Internal::Type::BaseModel
+          # @!attribute type
+          #   The type of the object. Always `agent.session.input.clear_outcome`.
+          #
+          #   @return [Symbol, :"agent.session.input.clear_outcome"]
+          required :type, const: :"agent.session.input.clear_outcome"
+
+          # @!method initialize(type: :"agent.session.input.clear_outcome")
+          #   Stop pending evaluations and leave the writer running.
+          #
+          #   @param type [Symbol, :"agent.session.input.clear_outcome"]
+          #     The type of the object. Always `agent.session.input.clear_outcome`.
+        end
 
         class AgentSessionInputMcpApprovalRequestResult < OpenAI::Internal::Type::BaseModel
           # @!attribute request_id
@@ -273,7 +381,7 @@ module OpenAI
         end
 
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult)]
+        #   @return [Array(OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult)]
       end
     end
   end

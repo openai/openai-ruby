@@ -25,6 +25,9 @@ module OpenAI
           # @return [OpenAI::Resources::Beta::Agents::Sessions::Turns]
           attr_reader :turns
 
+          # @return [OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations]
+          attr_reader :outcome_evaluations
+
           # See {OpenAI::Resources::Beta::Agents::Sessions#create_streaming} for streaming
           # counterpart.
           #
@@ -32,7 +35,7 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @overload create(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #   An inline execution environment or a reference to an environment template.
@@ -48,6 +51,10 @@ module OpenAI
           # @param agent_id [String]
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          #
+          # @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
+          #   Initial events may contain a set_outcome command, a message, or both in that
+          #   order. Supply a message in either input or events, never both.
           #
           # @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -110,7 +117,7 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create_streaming(environment:, access_programs: nil, agent: nil, agent_id: nil, expires_after: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
+          # @overload create_streaming(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
           #   An inline execution environment or a reference to an environment template.
@@ -126,6 +133,10 @@ module OpenAI
           # @param agent_id [String]
           #   The ID of a saved reusable agent. Omit `agent` to use its configuration
           #   unchanged.
+          #
+          # @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
+          #   Initial events may contain a set_outcome command, a message, or both in that
+          #   order. Supply a message in either input or events, never both.
           #
           # @param expires_after [OpenAI::Models::Beta::AgentSessionExpirationParam, nil]
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -371,6 +382,7 @@ module OpenAI
             @events = OpenAI::Resources::Beta::Agents::Sessions::Events.new(client: client)
             @traces = OpenAI::Resources::Beta::Agents::Sessions::Traces.new(client: client)
             @turns = OpenAI::Resources::Beta::Agents::Sessions::Turns.new(client: client)
+            @outcome_evaluations = OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations.new(client: client)
           end
         end
       end

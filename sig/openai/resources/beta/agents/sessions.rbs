@@ -15,11 +15,14 @@ module OpenAI
 
           attr_reader turns: OpenAI::Resources::Beta::Agents::Sessions::Turns
 
+          attr_reader outcome_evaluations: OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations
+
           def create: (
             environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
             ?metadata: ::Hash[Symbol, String]?,
@@ -36,6 +39,7 @@ module OpenAI
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?tool_handlers: ::Hash[String, OpenAI::Helpers::Agents::tool_handler],
             ?output_type: singleton(OpenAI::Helpers::StructuredOutput::BaseModel)?,

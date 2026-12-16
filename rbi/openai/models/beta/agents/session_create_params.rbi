@@ -55,6 +55,27 @@ module OpenAI
           sig { params(agent_id: String).void }
           attr_writer :agent_id
 
+          # Initial events may contain a set_outcome command, a message, or both in that
+          # order. Supply a message in either input or events, never both.
+          sig {
+            returns(
+              T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult
+                  )
+                ]
+              )
+            )
+          }
+          attr_accessor :events
+
           # Inactivity timeout. Send null to disable expiration. If session expiration is
           # unavailable, omit this field. Even null is rejected.
           sig { returns(T.nilable(OpenAI::Beta::AgentSessionExpirationParam)) }
@@ -131,6 +152,20 @@ module OpenAI
 
               agent_id: String,
 
+              events: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult::OrHash
+                  )
+                ]
+              ),
+
               expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
 
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
@@ -167,6 +202,10 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+
+            # Initial events may contain a set_outcome command, a message, or both in that
+            # order. Supply a message in either input or events, never both.
+            events: nil,
 
             # Inactivity timeout. Send null to disable expiration. If session expiration is
             # unavailable, omit this field. Even null is rejected.
@@ -214,6 +253,19 @@ module OpenAI
                 access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
                 agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
                 agent_id: String,
+                events: T.nilable(
+                  T::Array[
+                    T.any(
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel,
+                      OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult
+                    )
+                  ]
+                ),
                 expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam),
                 input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
                 metadata: T.nilable(T::Hash[Symbol, String]),

@@ -27,6 +27,9 @@ module OpenAI
           sig { returns(OpenAI::Resources::Beta::Agents::Sessions::Turns) }
           attr_reader :turns
 
+          sig { returns(OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations) }
+          attr_reader :outcome_evaluations
+
           # See {OpenAI::Resources::Beta::Agents::Sessions#create_streaming} for streaming
           # counterpart.
           #
@@ -43,6 +46,19 @@ module OpenAI
               access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
+              events: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult::OrHash
+                  )
+                ]
+              ),
               expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
               input: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::Variants),
               metadata: T.nilable(T::Hash[Symbol, String]),
@@ -68,6 +84,9 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+            # Initial events may contain a set_outcome command, a message, or both in that
+            # order. Supply a message in either input or events, never both.
+            events: nil,
             # Inactivity timeout. Send null to disable expiration. If session expiration is
             # unavailable, omit this field. Even null is rejected.
             expires_after: nil,
@@ -114,6 +133,19 @@ module OpenAI
               access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
               agent_id: String,
+              events: T.nilable(
+                T::Array[
+                  T.any(
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputMessage::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputCancel::OrHash,
+                    OpenAI::Beta::AgentSessionInputParam::AgentSessionInputToolResult::OrHash
+                  )
+                ]
+              ),
               expires_after: T.nilable(OpenAI::Beta::AgentSessionExpirationParam::OrHash),
               tool_handlers: T::Hash[String, OpenAI::Helpers::Agents::ToolHandler],
               output_type: T.nilable(T.class_of(OpenAI::Helpers::StructuredOutput::BaseModel)),
@@ -141,6 +173,9 @@ module OpenAI
             # The ID of a saved reusable agent. Omit `agent` to use its configuration
             # unchanged.
             agent_id: nil,
+            # Initial events may contain a set_outcome command, a message, or both in that
+            # order. Supply a message in either input or events, never both.
+            events: nil,
             # Inactivity timeout. Send null to disable expiration. If session expiration is
             # unavailable, omit this field. Even null is rejected.
             expires_after: nil,
