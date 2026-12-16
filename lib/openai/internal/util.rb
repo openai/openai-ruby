@@ -10,6 +10,19 @@ module OpenAI
 
       private_constant :FusedEnumerator
 
+      # An array source already holds the fragments for the entire read.
+      module BufferedEnumerator
+        include FusedEnumerator
+      end
+
+      # NetHTTPClient drives the socket reader through external iteration.
+      # Preserve this marker through HTTPClient::Response's one-shot wrapper.
+      module ExternalEnumerator
+        include FusedEnumerator
+      end
+
+      private_constant :BufferedEnumerator, :ExternalEnumerator
+
       # @api private
       #
       # @return [Float]
@@ -783,7 +796,31 @@ module OpenAI
         def decode_content(headers, stream:, suppress_error: false, &body_observer)
           case (content_type = headers["content-type"])
           in OpenAI::Internal::Util::JSON_CONTENT
-            json = stream.to_a.join
+            # Join avoids buffer growth for arrays and fixed-length HTTP
+            # responses below 10 MB (at most seven decimal digits). Use the
+            # header only to choose a strategy, never to allocate or cap reads.
+            length = headers["content-length"]
+            small_http_body = stream.is_a?(ExternalEnumerator) &&
+              length.is_a?(String) &&
+              length.bytesize <= 7 &&
+              /\A[0-9]+\z/n.match?(length.b)
+            json = if small_http_body || stream.is_a?(BufferedEnumerator) || stream.instance_of?(Array)
+              stream.to_a.join
+            else
+              # Copy each fragment before the transport can reuse it. Starting
+              # with the first chunk preserves its encoding.
+              buffer = nil
+              stream.each do |chunk|
+                if buffer
+                  buffer << chunk
+                else
+                  buffer = String.new(chunk)
+                end
+              end
+
+              buffer || String.new(encoding: Encoding::US_ASCII)
+            end
+
             body_observer&.call(json)
             return nil if json.empty?
 
@@ -843,7 +880,13 @@ module OpenAI
             close = nil
           end
 
-          iter.extend(FusedEnumerator)
+          if external || enum.is_a?(ExternalEnumerator)
+            iter.extend(ExternalEnumerator)
+          elsif enum.instance_of?(Array)
+            iter.extend(BufferedEnumerator)
+          else
+            iter.extend(FusedEnumerator)
+          end
 
           iter.define_singleton_method(:rewind) do
             fused = true
