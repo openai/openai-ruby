@@ -66,6 +66,8 @@ module OpenAI
     attr_reader status: Integer?
     attr_reader request_id: String?
     attr_reader retries_sent: Integer
+
+    def pretty_print: (top printer) -> void
   end
 
   interface _HTTPClient

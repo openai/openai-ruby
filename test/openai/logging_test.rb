@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "pp"
+
 require_relative "test_helper"
 
 class LoggingTest < Minitest::Test
@@ -536,6 +538,11 @@ class LoggingTest < Minitest::Test
     )
     assert_nil(event.error)
     assert_predicate(event, :frozen?)
+    [event.inspect, PP.pp(event, +"")].each do |description|
+      assert_includes(description, "attempt=2")
+      refute_includes(description, event.request_id)
+      refute_includes(description, event.call_id)
+    end
   end
 
   def test_retry_callback_receives_connection_errors_and_cannot_break_requests
@@ -544,7 +551,7 @@ class LoggingTest < Minitest::Test
     http_client = StubHTTPClient.new do |request|
       attempts += 1
       if attempts == 1
-        raise OpenAI::Errors::APIConnectionError.new(url: request.url)
+        raise OpenAI::Errors::APIConnectionError.new(url: request.url, message: "synthetic private detail")
       end
 
       OpenAI::HTTPClient::Response.new(
@@ -570,10 +577,16 @@ class LoggingTest < Minitest::Test
 
     assert_equal(true, client.request(method: :get, path: "probe")[:ok])
     assert_equal(1, events.length)
-    assert_instance_of(OpenAI::Errors::APIConnectionError, events.fetch(0).error)
-    assert_nil(events.fetch(0).response)
-    assert_nil(events.fetch(0).status)
-    assert_nil(events.fetch(0).request_id)
+    event = events.fetch(0)
+    assert_instance_of(OpenAI::Errors::APIConnectionError, event.error)
+    assert_includes(event.error.message, "synthetic private detail")
+    assert_nil(event.response)
+    assert_nil(event.status)
+    assert_nil(event.request_id)
+    [event.inspect, PP.pp(event, +"")].each do |description|
+      refute_includes(description, "synthetic private detail")
+      refute_includes(description, event.call_id)
+    end
   end
 
   def test_terminal_errors_emit_one_safe_error_event

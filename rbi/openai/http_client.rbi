@@ -140,6 +140,11 @@ module OpenAI
 
     sig { returns(Integer) }
     attr_reader :retries_sent
+
+    # @api private
+    sig { params(printer: T.untyped).void }
+    def pretty_print(printer)
+    end
   end
 
   class HTTPClient

@@ -1240,7 +1240,9 @@ client = OpenAI::Client.new(
   `:authentication`. `server_delay` is the valid server hint before capping,
   or `nil`. `delay` is the planned wait in seconds and `delay_source` is
   `:retry_after_ms`, `:retry_after` or `:backoff`. The existing `response` and
-  `error` fields can contain sensitive details. Log selected fields only.
+  `error` fields can contain sensitive details. Inspecting the event shows
+  only the attempt number and maximum attempts. Treat `event.error` as
+  read-only. A custom transport can reuse it on a later attempt.
 * **At completion**, `OpenAI::CallFinishedEvent` reports `outcome`
   (`:success`, `:error` or `:cancelled`), `stop_reason`, `status`, `request_id`,
   `attempts_sent`, `retries_sent`, actual `total_wait` and `elapsed` in seconds.
@@ -1249,14 +1251,20 @@ client = OpenAI::Client.new(
   A returned stream completes the call at handoff. Reading it later emits
   no further completion event.
 
+When you store or export data, copy only the fields you need. For example,
+record `status`, `reason`, and `delay` for retries and `outcome` and
+`total_wait` at completion. Omit both IDs from metrics. The server can
+include private data in `request_id`. Avoid serializing either event.
+
 Both events share an opaque `call_id`. The send count includes authentication
 replays and excludes credential exchanges, redirect hops and retries inside
 the HTTP transport. An interrupted wait can end without another send.
 
 Callbacks run synchronously. Keep them short. The SDK ignores `StandardError`
-from either callback. Override callbacks independently via `with_options`
-or `request_options`, for example `client.models.list(request_options: {on_retry: nil})`
-silences waits for that call. Try [the offline example](examples/retries.rb)
+from either callback. Override callbacks independently with `with_options`
+or `request_options`. For example, `client.models.list(request_options: {on_retry: nil})`
+turns off retry notifications for that call. It does not stop retries or
+change how long the SDK waits. Try [the offline example](examples/retries.rb)
 with `bundle exec ruby examples/retries.rb`.
 
 ### Timeouts
