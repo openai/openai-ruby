@@ -92,6 +92,24 @@ class OpenAI::Test::JSONResponseBufferTest < Minitest::Test
     end
   end
 
+  def test_external_reader_consumes_the_actual_body_regardless_of_length_hint
+    chunks = ["{\"id\":".b, "\"resp_test\",".b, "\"output\":[]}".b]
+    [nil, "1", "9999999", "10000000", "9" * 100, "unknown"].each do |length|
+      closes = 0
+      source = OpenAI::Internal::Util.fused_enum(chunks.each, external: true) { closes += 1 }
+      headers = {"content-type" => "application/json", "content-length" => length}.compact
+      wire = OpenAI::HTTPClient::Response.new(status: 200, headers: headers, body: source)
+      transport = Object.new
+      transport.define_singleton_method(:execute) { |_request| wire }
+
+      result = create_with_transport(transport, raw: true)
+      assert_equal("resp_test", result.id)
+      assert_equal(chunks.join, result.last_response.body)
+      assert_empty(wire.body.to_a)
+      assert_equal(1, closes)
+    end
+  end
+
   def test_incomplete_reads_close_once_and_do_not_expose_partial_json
     body = Body.new do |emit|
       emit.call("{\"id\":\"private_test_marker")
