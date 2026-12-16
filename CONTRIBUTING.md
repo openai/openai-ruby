@@ -330,6 +330,20 @@ This can be installed along side Ruby LSP.
 
 2. For each generic type in `*.rbi` files, a spurious "Duplicate type member" error is present.
 
+## Building the gem
+
+Run `bundle exec rake build:gem` to produce the release artifact in `pkg/`.
+The task stages files in a temporary directory and groups adjacent generated
+model and resource signatures into files of up to 64 KiB. The checkout and
+direct `gem build openai.gemspec` builds keep the individual files.
+
+Each group keeps its first filename. When navigating an installed RBI or RBS,
+look for the preceding `# Source:` comment to find the original path in the
+checkout. Links to individual files in an older install may need updating.
+Packaging checks the Castiron inventory and leaves handwritten or locally
+modified signatures separate. Run `bundle exec ruby test/openai/gem_packaging_test.rb`
+to verify the packaged declarations and their discovery order.
+
 ## Documentation
 
 Documentation dependencies are intentionally isolated from the primary
