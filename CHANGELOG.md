@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.13.0](https://github.com/openai/openai-ruby/compare/v1.12.1...v1.13.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#1217](https://github.com/openai/openai-ruby/issues/1217)) ([f543352](https://github.com/openai/openai-ruby/commit/f5433520c44ffabe260d026a5beb2008b8d64f0a))
+* **api:** filter agent sessions by fleet ([#1226](https://github.com/openai/openai-ruby/issues/1226)) ([03635a8](https://github.com/openai/openai-ruby/commit/03635a81fe85b5efa668d3e44b8cb8a54a8d5ab9))
+* **api:** support agent session budget warnings ([#1229](https://github.com/openai/openai-ruby/issues/1229)) ([4d11fe4](https://github.com/openai/openai-ruby/commit/4d11fe4c48fe7878b63b04a59a91b96427d048d2))
+* **api:** support image results in web search ([#1216](https://github.com/openai/openai-ruby/issues/1216)) ([167c304](https://github.com/openai/openai-ruby/commit/167c304b6d3bdf4792223d86920233d087a39300))
+* **api:** support prompt cache breakpoints for video inputs ([#1224](https://github.com/openai/openai-ruby/issues/1224)) ([3a0f5fa](https://github.com/openai/openai-ruby/commit/3a0f5fa98046dd332c83ce9fab642968109679f1))
+
+
+### Chores
+
+* **api:** clarify model lifetimes and audio request options ([#1228](https://github.com/openai/openai-ruby/issues/1228)) ([f451d42](https://github.com/openai/openai-ruby/commit/f451d42dade858fdeb78379a91242f7ccd8f2acb))
+* **api:** clarify session review field ([#1225](https://github.com/openai/openai-ruby/issues/1225)) ([76d349d](https://github.com/openai/openai-ruby/commit/76d349dc2825d3499b1c8874f0a35da64948caf4))
+* **api:** clarify when the API stores chat completions ([#1222](https://github.com/openai/openai-ruby/issues/1222)) ([6e4af87](https://github.com/openai/openai-ruby/commit/6e4af8716ab511e3120727cef9c86a236ab7df52))
+* **deps-dev:** bump the development-dependencies group with 2 updates ([#1212](https://github.com/openai/openai-ruby/issues/1212)) ([eb6cb13](https://github.com/openai/openai-ruby/commit/eb6cb1329ff44ca4cb6994bad74341bdd1bb2932))
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.3 ([#1221](https://github.com/openai/openai-ruby/issues/1221)) ([6589f16](https://github.com/openai/openai-ruby/commit/6589f16868b5dc5b41be92049c1246b547546ccf))
+* **deps:** bump the codeql group with 2 updates ([#1220](https://github.com/openai/openai-ruby/issues/1220)) ([4a90c98](https://github.com/openai/openai-ruby/commit/4a90c98ca475fdf51d1036a000c2703101912e04))
+
 ## [1.12.1](https://github.com/openai/openai-ruby/compare/v1.12.0...v1.12.1) (2026-12-14)
 
 
