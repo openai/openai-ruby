@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.14.0](https://github.com/openai/openai-ruby/compare/v1.13.0...v1.14.0) (2026-12-16)
+
+
+### Features
+
+* **api:** manage organization webhook endpoints ([#1233](https://github.com/openai/openai-ruby/issues/1233)) ([0027a1f](https://github.com/openai/openai-ruby/commit/0027a1fab953a6a4e35d631ca4fcce08e25a7c29))
+
+
+### Chores
+
+* **api:** clarify when a transcription update disables turn detection ([#1232](https://github.com/openai/openai-ruby/issues/1232)) ([30738b9](https://github.com/openai/openai-ruby/commit/30738b98ce69c4dc9018587e65711fccc8dc5de7))
+* **api:** document the current Realtime transcription update event ([#1230](https://github.com/openai/openai-ruby/issues/1230)) ([81af49b](https://github.com/openai/openai-ruby/commit/81af49b94fb687733507384b929c683ca51cceb8))
+
 ## [1.13.0](https://github.com/openai/openai-ruby/compare/v1.12.1...v1.13.0) (2026-12-16)
 
 
