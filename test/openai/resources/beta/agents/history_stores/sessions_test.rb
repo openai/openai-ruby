@@ -34,6 +34,7 @@ class OpenAI::Test::Resources::Beta::Agents::HistoryStores::SessionsTest < OpenA
           usage: OpenAI::Beta::TokenUsage | nil,
           vault_ids: ^(OpenAI::Internal::Type::ArrayOf[String]),
           expires_after: OpenAI::Beta::AgentSessionExpiration | nil,
+          outcome: OpenAI::Beta::AgentSession::Outcome | nil,
           prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions | nil,
           review: OpenAI::Beta::AgentSession::Review | nil
         }

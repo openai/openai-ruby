@@ -93,6 +93,12 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::AgentSessionExpiration, nil]
         optional :expires_after, -> { OpenAI::Beta::AgentSessionExpiration }, nil?: true
 
+        # @!attribute outcome
+        #   The outcome configured by input events, if any.
+        #
+        #   @return [OpenAI::Models::Beta::AgentSession::Outcome, nil]
+        optional :outcome, -> { OpenAI::Beta::AgentSession::Outcome }, nil?: true
+
         # @!attribute prompt_cache_options
         #   Default prompt cache lifetime for turns in this session, when configured.
         #
@@ -105,7 +111,7 @@ module OpenAI
         #   @return [Symbol, OpenAI::Models::Beta::AgentSession::Review, nil]
         optional :review, enum: -> { OpenAI::Beta::AgentSession::Review }
 
-        # @!method initialize(id:, agent:, created_at:, environment:, error:, last_active_at:, metadata:, required_actions:, spend_control:, status:, usage:, vault_ids:, expires_after: nil, prompt_cache_options: nil, review: nil, object: :"agent.session")
+        # @!method initialize(id:, agent:, created_at:, environment:, error:, last_active_at:, metadata:, required_actions:, spend_control:, status:, usage:, vault_ids:, expires_after: nil, outcome: nil, prompt_cache_options: nil, review: nil, object: :"agent.session")
         #   A Managed Agents session.
         #
         #   @param id [String]
@@ -148,6 +154,9 @@ module OpenAI
         #
         #   @param expires_after [OpenAI::Models::Beta::AgentSessionExpiration, nil]
         #     Inactivity timeout, or null if the session does not expire.
+        #
+        #   @param outcome [OpenAI::Models::Beta::AgentSession::Outcome, nil]
+        #     The outcome configured by input events, if any.
         #
         #   @param prompt_cache_options [OpenAI::Models::Beta::AgentSession::PromptCacheOptions, nil]
         #     Default prompt cache lifetime for turns in this session, when configured.
@@ -788,6 +797,66 @@ module OpenAI
 
           # @!method self.values
           #   @return [Array<Symbol>]
+        end
+
+        # @see OpenAI::Models::Beta::AgentSession#outcome
+        class Outcome < OpenAI::Internal::Type::BaseModel
+          # @!attribute id
+          #
+          #   @return [String]
+          required :id, String
+
+          # @!attribute input
+          #   The evaluation criteria, optionally accompanied by reference images.
+          #
+          #   @return [String, Array<OpenAI::Models::Beta::InputContent::InputText, OpenAI::Models::Beta::InputContent::InputImage>]
+          required :input, union: -> { OpenAI::Beta::AgentSession::Outcome::Input }
+
+          # @!attribute max_iterations
+          #
+          #   @return [Integer]
+          required :max_iterations, Integer
+
+          # @!attribute model
+          #
+          #   @return [String]
+          required :model, String
+
+          # @!attribute remaining_iterations
+          #
+          #   @return [Integer]
+          required :remaining_iterations, Integer
+
+          # @!method initialize(id:, input:, max_iterations:, model:, remaining_iterations:)
+          #   The outcome configured by input events, if any.
+          #
+          #   @param id [String]
+          #
+          #   @param input [String, Array<OpenAI::Models::Beta::InputContent::InputText, OpenAI::Models::Beta::InputContent::InputImage>]
+          #     The evaluation criteria, optionally accompanied by reference images.
+          #
+          #   @param max_iterations [Integer]
+          #
+          #   @param model [String]
+          #
+          #   @param remaining_iterations [Integer]
+
+          # The evaluation criteria, optionally accompanied by reference images.
+          #
+          # @see OpenAI::Models::Beta::AgentSession::Outcome#input
+          module Input
+            extend OpenAI::Internal::Type::Union
+
+            variant String
+
+            variant -> { OpenAI::Models::Beta::AgentSession::Outcome::Input::InputContentArray }
+
+            # @!method self.variants
+            #   @return [Array(String, Array<OpenAI::Models::Beta::InputContent::InputText, OpenAI::Models::Beta::InputContent::InputImage>)]
+
+            # @type [OpenAI::Internal::Type::Converter]
+            InputContentArray = OpenAI::Internal::Type::ArrayOf[union: -> { OpenAI::Beta::InputContent }]
+          end
         end
 
         # @see OpenAI::Models::Beta::AgentSession#prompt_cache_options

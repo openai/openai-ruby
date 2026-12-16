@@ -84,6 +84,13 @@ module OpenAI
         sig { params(expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration::OrHash)).void }
         attr_writer :expires_after
 
+        # The outcome configured by input events, if any.
+        sig { returns(T.nilable(OpenAI::Beta::AgentSession::Outcome)) }
+        attr_reader :outcome
+
+        sig { params(outcome: T.nilable(OpenAI::Beta::AgentSession::Outcome::OrHash)).void }
+        attr_writer :outcome
+
         # Default prompt cache lifetime for turns in this session, when configured.
         sig { returns(T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions)) }
         attr_reader :prompt_cache_options
@@ -139,6 +146,8 @@ module OpenAI
 
             expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration::OrHash),
 
+            outcome: T.nilable(OpenAI::Beta::AgentSession::Outcome::OrHash),
+
             prompt_cache_options: T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions::OrHash),
 
             review: OpenAI::Beta::AgentSession::Review::OrSymbol,
@@ -190,6 +199,9 @@ module OpenAI
           # Inactivity timeout, or null if the session does not expire.
           expires_after: nil,
 
+          # The outcome configured by input events, if any.
+          outcome: nil,
+
           # Default prompt cache lifetime for turns in this session, when configured.
           prompt_cache_options: nil,
 
@@ -219,6 +231,7 @@ module OpenAI
               usage: T.nilable(OpenAI::Beta::TokenUsage),
               vault_ids: T::Array[String],
               expires_after: T.nilable(OpenAI::Beta::AgentSessionExpiration),
+              outcome: T.nilable(OpenAI::Beta::AgentSession::Outcome),
               prompt_cache_options: T.nilable(OpenAI::Beta::AgentSession::PromptCacheOptions),
               review: OpenAI::Beta::AgentSession::Review::TaggedSymbol
             }
@@ -1216,6 +1229,93 @@ module OpenAI
 
           sig { override.returns(T::Array[OpenAI::Beta::AgentSession::Status::TaggedSymbol]) }
           def self.values
+          end
+        end
+
+        class Outcome < OpenAI::Internal::Type::BaseModel
+          OrHash = T.type_alias do
+            T.any(
+              OpenAI::Beta::AgentSession::Outcome,
+              OpenAI::Internal::AnyHash
+            )
+          end
+
+          sig { returns(String) }
+          attr_accessor :id
+
+          # The evaluation criteria, optionally accompanied by reference images.
+          sig { returns(OpenAI::Beta::AgentSession::Outcome::Input::Variants) }
+          attr_accessor :input
+
+          sig { returns(Integer) }
+          attr_accessor :max_iterations
+
+          sig { returns(String) }
+          attr_accessor :model
+
+          sig { returns(Integer) }
+          attr_accessor :remaining_iterations
+
+          # The outcome configured by input events, if any.
+          sig do
+            params(
+
+              id: String,
+
+              input: OpenAI::Beta::AgentSession::Outcome::Input::Variants,
+
+              max_iterations: Integer,
+
+              model: String,
+
+              remaining_iterations: Integer
+            )
+              .returns(T.attached_class)
+          end
+          def self.new(
+
+            id:,
+
+            # The evaluation criteria, optionally accompanied by reference images.
+            input:,
+
+            max_iterations:,
+
+            model:,
+
+            remaining_iterations:
+          )
+          end
+
+          sig do
+            override.returns(
+              {
+                id: String,
+                input: OpenAI::Beta::AgentSession::Outcome::Input::Variants,
+                max_iterations: Integer,
+                model: String,
+                remaining_iterations: Integer
+              }
+            )
+          end
+          def to_hash
+          end
+
+          # The evaluation criteria, optionally accompanied by reference images.
+          module Input
+            extend OpenAI::Internal::Type::Union
+
+            Variants = T.type_alias { T.any(String, T::Array[OpenAI::Beta::InputContent::Variants]) }
+
+            sig { override.returns(T::Array[OpenAI::Beta::AgentSession::Outcome::Input::Variants]) }
+            def self.variants
+            end
+
+            InputContentArray = T.let(
+              OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::InputContent],
+              OpenAI::Internal::Type::Converter
+            )
+
           end
         end
 

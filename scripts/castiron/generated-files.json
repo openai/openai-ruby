@@ -1439,7 +1439,7 @@
     },
     "lib/openai/models/beta/agent_session.rb": {
       "mode": "100644",
-      "sha256": "9b669fc38bd6ced7a808276cf901cac440a6e74e3a4abf37103fadc117cdf2e4"
+      "sha256": "6233144906b2523905f6afaa49e503e8056123fe630234e42fabd46c8a51c3aa"
     },
     "lib/openai/models/beta/agent_session_access_programs.rb": {
       "mode": "100644",
@@ -8295,7 +8295,7 @@
     },
     "rbi/openai/models/beta/agent_session.rbi": {
       "mode": "100644",
-      "sha256": "825b5d9596c6101603f4148eea2f2770138ba30262b68c49e3642e55e82d3264"
+      "sha256": "4c9e1aecfa69af5ea185f1c9103fcd7a02c69db13a16c4fcf083890745b698b7"
     },
     "rbi/openai/models/beta/agent_session_access_programs.rbi": {
       "mode": "100644",
@@ -15151,7 +15151,7 @@
     },
     "sig/openai/models/beta/agent_session.rbs": {
       "mode": "100644",
-      "sha256": "a8e8b8da16dfe95b1b13c07cb083fdfcef9278e3ff12b2001956bae8c873f180"
+      "sha256": "38cbafc187dbbb6089a1a825853d62deb697ccb713dce29b8d14bacf71cdce9d"
     },
     "sig/openai/models/beta/agent_session_access_programs.rbs": {
       "mode": "100644",
@@ -20831,7 +20831,7 @@
     },
     "test/openai/resources/beta/agents/history_stores/sessions_test.rb": {
       "mode": "100644",
-      "sha256": "6b0b191076ca80a9f716ff3b911872d81e275338c1f5fde1108f5856340b9fcd"
+      "sha256": "5755d8109723efe94747a1795729e8a74f7c8190c00c1be40786fc9c28ed4d76"
     },
     "test/openai/resources/beta/agents/history_stores_test.rb": {
       "mode": "100644",
@@ -20887,7 +20887,7 @@
     },
     "test/openai/resources/beta/agents/sessions_test.rb": {
       "mode": "100644",
-      "sha256": "ae28eb3bb9ef8a5fe00fc5ffe8417b99fb9742b95fca673687589c80a9a8349f"
+      "sha256": "6e3f08e957b675c2573bf09ff2ee222ae182e1a8f68c80f04756e06885299458"
     },
     "test/openai/resources/beta/agents/vaults/credentials_test.rb": {
       "mode": "100644",

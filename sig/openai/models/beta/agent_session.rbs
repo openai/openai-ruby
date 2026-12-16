@@ -17,6 +17,7 @@ module OpenAI
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
           ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
+          ?outcome: OpenAI::Beta::AgentSession::Outcome?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review
         }
@@ -66,6 +67,9 @@ module OpenAI
         # Inactivity timeout, or null if the session does not expire.
         attr_accessor expires_after: OpenAI::Beta::AgentSessionExpiration?
 
+        # The outcome configured by input events, if any.
+        attr_accessor outcome: OpenAI::Beta::AgentSession::Outcome?
+
         # Default prompt cache lifetime for turns in this session, when configured.
         attr_accessor prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?
 
@@ -105,6 +109,8 @@ module OpenAI
         #   The IDs of vaults made available to the session.
         # @param expires_after
         #   Inactivity timeout, or null if the session does not expire.
+        # @param outcome
+        #   The outcome configured by input events, if any.
         # @param prompt_cache_options
         #   Default prompt cache lifetime for turns in this session, when configured.
         # @param review
@@ -125,6 +131,7 @@ module OpenAI
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
           ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
+          ?outcome: OpenAI::Beta::AgentSession::Outcome?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review,
           ?object: :"agent.session"
@@ -145,6 +152,7 @@ module OpenAI
           usage: OpenAI::Beta::TokenUsage?,
           vault_ids: ::Array[String],
           ?expires_after: OpenAI::Beta::AgentSessionExpiration?,
+          ?outcome: OpenAI::Beta::AgentSession::Outcome?,
           ?prompt_cache_options: OpenAI::Beta::AgentSession::PromptCacheOptions?,
           ?review: OpenAI::Models::Beta::AgentSession::review
         }
@@ -737,6 +745,56 @@ module OpenAI
           BUDGET_REACHED: :budget_reached
 
           def self?.values: -> ::Array[OpenAI::Models::Beta::AgentSession::status]
+        end
+
+        type outcome =
+          {
+            id: String,
+            input: OpenAI::Models::Beta::AgentSession::Outcome::input,
+            max_iterations: Integer,
+            model: String,
+            remaining_iterations: Integer
+          }
+
+        class Outcome < OpenAI::Internal::Type::BaseModel
+          attr_accessor id: String
+
+          # The evaluation criteria, optionally accompanied by reference images.
+          attr_accessor input: OpenAI::Models::Beta::AgentSession::Outcome::input
+
+          attr_accessor max_iterations: Integer
+
+          attr_accessor model: String
+
+          attr_accessor remaining_iterations: Integer
+
+          # @param input
+          #   The evaluation criteria, optionally accompanied by reference images.
+          def initialize: (
+            id: String,
+            input: OpenAI::Models::Beta::AgentSession::Outcome::input,
+            max_iterations: Integer,
+            model: String,
+            remaining_iterations: Integer
+          ) -> void
+
+          def to_hash: -> {
+            id: String,
+            input: OpenAI::Models::Beta::AgentSession::Outcome::input,
+            max_iterations: Integer,
+            model: String,
+            remaining_iterations: Integer
+          }
+
+          type input = String | ::Array[OpenAI::Models::Beta::input_content]
+
+          module Input
+            extend OpenAI::Internal::Type::Union
+
+            def self?.variants: -> ::Array[OpenAI::Models::Beta::AgentSession::Outcome::input]
+
+            InputContentArray: OpenAI::Internal::Type::Converter
+          end
         end
 
         type prompt_cache_options =
