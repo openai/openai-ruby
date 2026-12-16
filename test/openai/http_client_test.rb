@@ -695,6 +695,35 @@ class HTTPClientTest < Minitest::Test
     assert_equal(2, attempts)
   end
 
+  def test_retry_observer_cannot_change_the_pooled_host_through_the_error_url
+    hosts = []
+    retries = []
+    client = failing_connection_client(hosts, max_retries: 1) do |event|
+      retries << event.attempt
+      event.error.url.host.replace("redacted.test")
+      raise "observer failed"
+    end
+
+    assert_raises(OpenAI::Errors::APIConnectionError) { client.models.list }
+    assert_raises(OpenAI::Errors::APIConnectionError) do
+      client.models.list(request_options: {max_retries: 0})
+    end
+
+    assert_equal([2], retries)
+    assert_equal(["example.test"] * 3, hosts)
+  end
+
+  def test_redacting_a_returned_error_url_does_not_change_the_pooled_host
+    hosts = []
+    client = failing_connection_client(hosts, max_retries: 0)
+
+    error = assert_raises(OpenAI::Errors::APIConnectionError) { client.models.list }
+    error.url.host.replace("redacted.test")
+    assert_raises(OpenAI::Errors::APIConnectionError) { client.models.list }
+
+    assert_equal(["example.test"] * 2, hosts)
+  end
+
   def test_net_http_client_marks_connection_start_failures_as_not_sent
     connection = StubNetHTTP.new(use_ssl: true, start_error: SocketError.new("safe network probe"))
     client_class = Class.new(OpenAI::NetHTTPClient) do
@@ -1254,6 +1283,25 @@ class HTTPClientTest < Minitest::Test
     yield(http, connection, request, reads)
   ensure
     http&.close
+  end
+
+  private def failing_connection_client(hosts, max_retries:, &on_retry)
+    transport = OpenAI::NetHTTPClient.new(size: 1) do |http|
+      http.define_singleton_method(:start) do
+        hosts << address.dup
+        raise Errno::ECONNRESET
+      end
+    end
+
+    OpenAI::Client.new(
+      api_key: "test-key",
+      base_url: "https://example.test/v1",
+      http_client: transport,
+      max_retries: max_retries,
+      initial_retry_delay: 0,
+      max_retry_delay: 0,
+      on_retry: on_retry
+    )
   end
 
   private def checkout_connection(http_client, url)
