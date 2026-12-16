@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.15.0](https://github.com/openai/openai-ruby/compare/v1.14.0...v1.15.0) (2026-12-16)
+
+
+### Features
+
+* **api:** expose agent session outcomes ([#1227](https://github.com/openai/openai-ruby/issues/1227)) ([27f7512](https://github.com/openai/openai-ruby/commit/27f7512fb41b612aaa259114f361a08533aaec4e))
+* **api:** support agent session outcome commands and events ([#1241](https://github.com/openai/openai-ruby/issues/1241)) ([2d35cab](https://github.com/openai/openai-ruby/commit/2d35cabe06a0bdb0baefda5b6533679683431f8a))
+
+
+### Performance Improvements
+
+* avoid per-coordinate conversion overhead for float embeddings ([#1236](https://github.com/openai/openai-ruby/issues/1236)) ([0f9db28](https://github.com/openai/openai-ruby/commit/0f9db28caa69528cc7a33ef617560164c1c75988))
+* avoid wrapping Net::HTTP response bodies twice ([#1240](https://github.com/openai/openai-ruby/issues/1240)) ([f29aea1](https://github.com/openai/openai-ruby/commit/f29aea18999abcf7760223ee4dec88bac321b2fe))
+* buffer JSON responses incrementally ([#1238](https://github.com/openai/openai-ruby/issues/1238)) ([e4334e0](https://github.com/openai/openai-ruby/commit/e4334e0b1a7999a85036df577341abb2b4205cda))
+* reuse field metadata when parsing response models ([#1237](https://github.com/openai/openai-ruby/issues/1237)) ([0acb86f](https://github.com/openai/openai-ruby/commit/0acb86f7438d08b7c8080e9956b1c6913e2e2bba))
+
+
+### Build System
+
+* reduce gem install size by grouping generated type signatures ([#1239](https://github.com/openai/openai-ruby/issues/1239)) ([9c2cabb](https://github.com/openai/openai-ruby/commit/9c2cabbd59c342fd89c66e30e6710123e29578c4))
+
 ## [1.14.0](https://github.com/openai/openai-ruby/compare/v1.13.0...v1.14.0) (2026-12-16)
 
 
