@@ -12,6 +12,7 @@ module OpenAI
         Variants = T.type_alias do
           T.any(
             OpenAI::Beta::AgentSessionErrorEvent,
+            OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent,
             OpenAI::Beta::AgentSessionEnvironmentReadyEvent,
             OpenAI::Beta::AgentSessionEnvironmentSuspendedEvent,
             OpenAI::Beta::AgentSessionEnvironmentExpiredEvent,

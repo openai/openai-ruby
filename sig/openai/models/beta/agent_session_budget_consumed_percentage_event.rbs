@@ -1,0 +1,86 @@
+module OpenAI
+  module Models
+    module Beta
+      type agent_session_budget_consumed_percentage_event =
+        {
+          event_id: String,
+          session_id: String,
+          spend_control: OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent::SpendControl,
+          threshold_percentage: Integer,
+          ?type: :"agent.session.budget_consumed_percentage",
+          ?obfuscation: String
+        }
+
+      class AgentSessionBudgetConsumedPercentageEvent < OpenAI::Internal::Type::BaseModel
+        # The unique event ID. Retries of this crossing retain the same ID.
+        attr_accessor event_id: String
+
+        # The session whose spending crossed the threshold.
+        attr_accessor session_id: String
+
+        # The limit used for this crossing, unaffected by later budget edits.
+        attr_accessor spend_control: OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent::SpendControl
+
+        # The highest newly crossed integer percentage. Additional values may be enabled.
+        attr_accessor threshold_percentage: Integer
+
+        # The type of the object. Always `agent.session.budget_consumed_percentage`.
+        attr_accessor type: :"agent.session.budget_consumed_percentage"
+
+        # Random alphanumeric padding. Present when stream obfuscation is enabled.
+        attr_reader obfuscation: String?
+
+        # Random alphanumeric padding. Present when stream obfuscation is enabled.
+        def obfuscation=: (String) -> String
+
+        # @param event_id
+        #   The unique event ID. Retries of this crossing retain the same ID.
+        # @param session_id
+        #   The session whose spending crossed the threshold.
+        # @param spend_control
+        #   The limit used for this crossing, unaffected by later budget edits.
+        # @param threshold_percentage
+        #   The highest newly crossed integer percentage. Additional values may be enabled.
+        # @param obfuscation
+        #   Random alphanumeric padding. Present when stream obfuscation is enabled.
+        # @param type
+        #   The type of the object. Always `agent.session.budget_consumed_percentage`.
+        def initialize: (
+          event_id: String,
+          session_id: String,
+          spend_control: OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent::SpendControl,
+          threshold_percentage: Integer,
+          ?obfuscation: String,
+          ?type: :"agent.session.budget_consumed_percentage"
+        ) -> void
+
+        def to_hash: -> {
+          event_id: String,
+          session_id: String,
+          spend_control: OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent::SpendControl,
+          threshold_percentage: Integer,
+          ?type: :"agent.session.budget_consumed_percentage",
+          ?obfuscation: String
+        }
+
+        type spend_control = { ?currency: :usd, limit: Integer }
+
+        class SpendControl < OpenAI::Internal::Type::BaseModel
+          # The currency of the limit, always USD.
+          attr_accessor currency: :usd
+
+          # The positive limit in USD cents at the time of this event.
+          attr_accessor limit: Integer
+
+          # @param limit
+          #   The positive limit in USD cents at the time of this event.
+          # @param currency
+          #   The currency of the limit, always USD.
+          def initialize: (limit: Integer, ?currency: :usd) -> void
+
+          def to_hash: -> { ?currency: :usd, limit: Integer }
+        end
+      end
+    end
+  end
+end
