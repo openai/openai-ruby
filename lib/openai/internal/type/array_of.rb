@@ -98,11 +98,13 @@ module OpenAI
           exactness[:yes] += 1
           previous_error = state.fetch(:error)
           last_error = nil
+          float_target = Float.equal?(target)
           converted = value.map do |item|
-            case [nilable?, item]
-            in [true, nil]
+            # Embedding coordinates usually arrive as Floats. Count the same
+            # exact match without allocating a conversion result per coordinate.
+            if (float_target && Float === item) || (nil.equal?(item) && true.equal?(nilable?))
               exactness[:yes] += 1
-              nil
+              item
             else
               coerced, item_error = OpenAI::Internal::Type::Converter.coerce_with_error(target, item, state: state)
               last_error = item_error if item_error
