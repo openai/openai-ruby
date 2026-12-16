@@ -62,6 +62,9 @@ module OpenAI
         # @return [OpenAI::Resources::Admin::Organization::TextWatermarking]
         attr_reader :text_watermarking
 
+        # @return [OpenAI::Resources::Admin::Organization::Webhooks]
+        attr_reader :webhooks
+
         # Retrieve the organization bound to the Admin API key. Requires
         # organization.read.
         #
@@ -140,6 +143,7 @@ module OpenAI
           @service_tier_settings = OpenAI::Resources::Admin::Organization::ServiceTierSettings.new(client: client)
           @api_key_settings = OpenAI::Resources::Admin::Organization::APIKeySettings.new(client: client)
           @text_watermarking = OpenAI::Resources::Admin::Organization::TextWatermarking.new(client: client)
+          @webhooks = OpenAI::Resources::Admin::Organization::Webhooks.new(client: client)
         end
       end
     end

@@ -65,6 +65,9 @@ module OpenAI
         sig { returns(OpenAI::Resources::Admin::Organization::TextWatermarking) }
         attr_reader :text_watermarking
 
+        sig { returns(OpenAI::Resources::Admin::Organization::Webhooks) }
+        attr_reader :webhooks
+
         # Retrieve the organization bound to the Admin API key. Requires
         # organization.read.
         sig { params(request_options: OpenAI::RequestOptions::OrHash).returns(OpenAI::Admin::OrganizationProfile) }

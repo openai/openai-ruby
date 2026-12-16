@@ -1,0 +1,57 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class Webhooks
+          attr_reader event_types: OpenAI::Resources::Admin::Organization::Webhooks::EventTypes
+
+          def create: (
+            event_types: ::Array[String],
+            name: String,
+            url: String,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookEndpointWithSecret
+
+          def retrieve: (
+            String webhook_endpoint_id,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookEndpoint
+
+          def update: (
+            String webhook_endpoint_id,
+            ?event_types: ::Array[String],
+            ?name: String,
+            ?url: String,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookEndpoint
+
+          def list: (
+            ?after: String?,
+            ?limit: Integer,
+            ?order: OpenAI::Models::Admin::Organization::WebhookListParams::order,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Internal::CursorPage[OpenAI::Admin::Organization::OrganizationWebhookEndpoint]
+
+          def delete: (
+            String webhook_endpoint_id,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookDeletion
+
+          def rotate_secret: (
+            String webhook_endpoint_id,
+            ?keep_old_secret_active_for_24_hours: bool,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookEndpointWithSecret
+
+          def test_: (
+            String webhook_endpoint_id,
+            event_type: String,
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationWebhookTestResult
+
+          def initialize: (client: OpenAI::Client) -> void
+        end
+      end
+    end
+  end
+end

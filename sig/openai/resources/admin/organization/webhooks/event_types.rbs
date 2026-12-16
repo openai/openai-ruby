@@ -1,0 +1,17 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class Webhooks
+          class EventTypes
+            def list: (
+              ?request_options: OpenAI::request_opts
+            ) -> OpenAI::Admin::Organization::OrganizationWebhookEventTypeList
+
+            def initialize: (client: OpenAI::Client) -> void
+          end
+        end
+      end
+    end
+  end
+end
