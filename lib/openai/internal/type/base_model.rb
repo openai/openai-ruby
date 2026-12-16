@@ -363,9 +363,25 @@ module OpenAI
             data = instance.to_h
             viability = instance.instance_variable_get(:@coerced)
 
-            fields(state: state).each do |name, field|
-              mode, required, target = field.fetch_values(:mode, :required, :type)
-              api_name, nilable, const = field.fetch_values(:api_name, :nilable, :const)
+            # Resolve lazy types in declaration order before converting any child.
+            # Keep a shallow snapshot so nested conversions can define new fields
+            # without changing this parse. Custom field projections still apply.
+            if method(:fields).owner.equal?(OpenAI::Internal::Type::BaseModel.singleton_class)
+              definitions = known_fields.dup
+              targets = definitions.transform_values do |field|
+                OpenAI::Internal::Type::Converter.resolve_type(field.fetch(:type_fn), state: state)
+              end
+            else
+              definitions = fields(state: state)
+            end
+
+            definitions.each do |name, field|
+              mode = field.fetch(:mode)
+              required = field.fetch(:required)
+              target = targets ? targets.fetch(name) : field.fetch(:type)
+              api_name = field.fetch(:api_name)
+              nilable = field.fetch(:nilable)
+              const = field.fetch(:const)
               src_name = state.fetch(:translate_names) ? api_name : name
               if state[:request_only] && mode == :coerce
                 keys.delete(src_name)
