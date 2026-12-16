@@ -32,6 +32,11 @@ module OpenAI
         DIAGNOSTIC_SECRETS = {
           **VAULT_SECRETS,
           "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
+          # Receiver URLs can contain credentials in the path or query.
+          "OpenAI::Models::Admin::Organization::OrganizationWebhookEndpoint" => {url: true}.freeze,
+          "OpenAI::Models::Admin::Organization::OrganizationWebhookEndpointWithSecret" => {url: true}.freeze,
+          "OpenAI::Models::Admin::Organization::WebhookCreateParams" => {url: true}.freeze,
+          "OpenAI::Models::Admin::Organization::WebhookUpdateParams" => {url: true}.freeze,
           "OpenAI::Models::Admin::Organization::Projects::ServiceAccountCreateResponse" => {
             api_key: {value: true}.freeze
           }.freeze,

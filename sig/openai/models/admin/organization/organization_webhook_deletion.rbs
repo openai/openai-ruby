@@ -1,0 +1,41 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationWebhookDeletion = Organization::OrganizationWebhookDeletion
+
+      module Organization
+        type organization_webhook_deletion =
+          { id: String, deleted: bool, ?object: :"webhook_endpoint.deleted" }
+
+        class OrganizationWebhookDeletion < OpenAI::Internal::Type::BaseModel
+          # The ID of the deleted webhook endpoint.
+          attr_accessor id: String
+
+          # Always true after deletion.
+          attr_accessor deleted: bool
+
+          # The object type, which is always webhook_endpoint.deleted.
+          attr_accessor object: :"webhook_endpoint.deleted"
+
+          # @param id
+          #   The ID of the deleted webhook endpoint.
+          # @param deleted
+          #   Always true after deletion.
+          # @param object
+          #   The object type, which is always webhook_endpoint.deleted.
+          def initialize: (
+            id: String,
+            deleted: bool,
+            ?object: :"webhook_endpoint.deleted"
+          ) -> void
+
+          def to_hash: -> {
+            id: String,
+            deleted: bool,
+            ?object: :"webhook_endpoint.deleted"
+          }
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,28 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationWebhookEventTypeList = Organization::OrganizationWebhookEventTypeList
+
+      module Organization
+        type organization_webhook_event_type_list =
+          { data: ::Array[String], ?object: :list }
+
+        class OrganizationWebhookEventTypeList < OpenAI::Internal::Type::BaseModel
+          # The webhook event types available to the authenticated organization.
+          attr_accessor data: ::Array[String]
+
+          # The object type, which is always list.
+          attr_accessor object: :list
+
+          # @param data
+          #   The webhook event types available to the authenticated organization.
+          # @param object
+          #   The object type, which is always list.
+          def initialize: (data: ::Array[String], ?object: :list) -> void
+
+          def to_hash: -> { data: ::Array[String], ?object: :list }
+        end
+      end
+    end
+  end
+end

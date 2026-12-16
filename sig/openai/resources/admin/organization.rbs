@@ -40,6 +40,8 @@ module OpenAI
 
         attr_reader text_watermarking: OpenAI::Resources::Admin::Organization::TextWatermarking
 
+        attr_reader webhooks: OpenAI::Resources::Admin::Organization::Webhooks
+
         def retrieve: (
           ?request_options: OpenAI::request_opts
         ) -> OpenAI::Admin::OrganizationProfile

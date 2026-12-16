@@ -28,6 +28,9 @@ module OpenAI
           module Users
           end
 
+          module Webhooks
+          end
+
           module WorkloadIdentityProviders
           end
         end
@@ -191,6 +194,9 @@ module OpenAI
         end
 
         module Users
+        end
+
+        module Webhooks
         end
 
         module WorkloadIdentityProviders

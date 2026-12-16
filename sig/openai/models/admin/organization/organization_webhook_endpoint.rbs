@@ -1,0 +1,87 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationWebhookEndpoint = Organization::OrganizationWebhookEndpoint
+
+      module Organization
+        type organization_webhook_endpoint =
+          {
+            id: String,
+            created_at: Integer,
+            event_types: ::Array[String],
+            name: String,
+            ?object: :webhook_endpoint,
+            signing_secret_hint: String?,
+            updated_at: Integer?,
+            url: String
+          }
+
+        class OrganizationWebhookEndpoint < OpenAI::Internal::Type::BaseModel
+          # The unique ID of the webhook endpoint.
+          attr_accessor id: String
+
+          # The Unix timestamp when the endpoint was created.
+          attr_accessor created_at: Integer
+
+          # The event types that trigger deliveries to this endpoint.
+          attr_accessor event_types: ::Array[String]
+
+          # The human-readable name of the endpoint.
+          attr_accessor name: String
+
+          # The object type, which is always webhook_endpoint.
+          attr_accessor object: :webhook_endpoint
+
+          # A masked hint for the endpoint's signing secret.
+          attr_accessor signing_secret_hint: String?
+
+          # Last configuration or signing-secret change. Null for legacy endpoints without a
+          # timestamp.
+          attr_accessor updated_at: Integer?
+
+          # The HTTPS URL that receives webhook deliveries.
+          attr_accessor url: String
+
+          # @param id
+          #   The unique ID of the webhook endpoint.
+          # @param created_at
+          #   The Unix timestamp when the endpoint was created.
+          # @param event_types
+          #   The event types that trigger deliveries to this endpoint.
+          # @param name
+          #   The human-readable name of the endpoint.
+          # @param signing_secret_hint
+          #   A masked hint for the endpoint's signing secret.
+          # @param updated_at
+          #   Last configuration or signing-secret change. Null for legacy endpoints without a
+          #   timestamp.
+          # @param url
+          #   The HTTPS URL that receives webhook deliveries.
+          # @param object
+          #   The object type, which is always webhook_endpoint.
+          def initialize: (
+            id: String,
+            created_at: Integer,
+            event_types: ::Array[String],
+            name: String,
+            signing_secret_hint: String?,
+            updated_at: Integer?,
+            url: String,
+            ?object: :webhook_endpoint
+          ) -> void
+
+          def to_hash: -> {
+            id: String,
+            created_at: Integer,
+            event_types: ::Array[String],
+            name: String,
+            ?object: :webhook_endpoint,
+            signing_secret_hint: String?,
+            updated_at: Integer?,
+            url: String
+          }
+        end
+      end
+    end
+  end
+end
