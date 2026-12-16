@@ -4399,7 +4399,7 @@
     },
     "lib/openai/models/realtime/audio_transcription.rb": {
       "mode": "100644",
-      "sha256": "1e2c025c26aca9e6037dffdbccce7aab5e223c10906791aac78d4697d5421031"
+      "sha256": "c3ec276776aecc5d114851ce49347cff67c37796d40283004537e063aba94836"
     },
     "lib/openai/models/realtime/call_accept_params.rb": {
       "mode": "100644",
@@ -4579,7 +4579,7 @@
     },
     "lib/openai/models/realtime/realtime_client_event.rb": {
       "mode": "100644",
-      "sha256": "38cc258503256e9558b0d512b872bce2c87b4cb7b9b852f92b10a973ba79b838"
+      "sha256": "da38499693c82373618f689021b16583fb31b99d476b6b48e74215f5c218cc04"
     },
     "lib/openai/models/realtime/realtime_conversation_item_assistant_message.rb": {
       "mode": "100644",
@@ -4899,7 +4899,7 @@
     },
     "lib/openai/models/realtime/session_update_event.rb": {
       "mode": "100644",
-      "sha256": "5f1a61094bdc59fbea9c5c238d59d2adb7ec7ee061ba7abfd4f724d6a55b445d"
+      "sha256": "e63970d08b9d483a17622c65877e00246ffa228810500ded8297f9874d99b92f"
     },
     "lib/openai/models/realtime/session_updated_event.rb": {
       "mode": "100644",
@@ -4907,7 +4907,7 @@
     },
     "lib/openai/models/realtime/transcription_session_update.rb": {
       "mode": "100644",
-      "sha256": "4b2ba5b1e77520ef23bb3a97ae8616bf6e2aced59fd5c523acaa41ae4a200caf"
+      "sha256": "e92b8d179553ef622e06b7fa8f7a0448239b657170fd892e9524a618a36369cb"
     },
     "lib/openai/models/realtime/transcription_session_updated_event.rb": {
       "mode": "100644",
@@ -11195,7 +11195,7 @@
     },
     "rbi/openai/models/realtime/audio_transcription.rbi": {
       "mode": "100644",
-      "sha256": "f3753dc9f3886f1ff0b37b7cb3836ffeb848666ca46c0bacfdae204bde0bcdd8"
+      "sha256": "ce2f8ead109f488d9c52ffb29ceceef955e54372c72d104bf9de947a5173f1ce"
     },
     "rbi/openai/models/realtime/call_accept_params.rbi": {
       "mode": "100644",
@@ -11695,7 +11695,7 @@
     },
     "rbi/openai/models/realtime/session_update_event.rbi": {
       "mode": "100644",
-      "sha256": "fc04e42513b7bcba63621c5ffa30bf1e21cf5cadc0111a8eeb723207ad39ea7e"
+      "sha256": "b6f2ac19022abf0d696a332f7eb7bdcad8daee84c807f9524ed1b74e43eee1cf"
     },
     "rbi/openai/models/realtime/session_updated_event.rbi": {
       "mode": "100644",
@@ -11703,7 +11703,7 @@
     },
     "rbi/openai/models/realtime/transcription_session_update.rbi": {
       "mode": "100644",
-      "sha256": "98e39d67fe0919f7e520fe122999332eabacea082affdbcd07ae0a9adf279d74"
+      "sha256": "710605de77879402ef77ca44ed7f85256698fce946654d43541c1057f3435888"
     },
     "rbi/openai/models/realtime/transcription_session_updated_event.rbi": {
       "mode": "100644",
@@ -17991,7 +17991,7 @@
     },
     "sig/openai/models/realtime/audio_transcription.rbs": {
       "mode": "100644",
-      "sha256": "c5b5eff5137d9277aadc73a1383daa1fa3dc77827ce6d6312e56026350e5bb15"
+      "sha256": "5d7b4f7cbbcbca7a8930aa975134bf45c8de8557fa0c64b5befa4e0d32a6c9f5"
     },
     "sig/openai/models/realtime/call_accept_params.rbs": {
       "mode": "100644",

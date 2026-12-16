@@ -53,6 +53,24 @@ module OpenAI
         #   Omitting `audio.input.noise_reduction` from an update leaves its current setting
         #   unchanged.
         #
+        #   This event sets an English language hint for live transcription and disables
+        #   voice activity detection.
+        #
+        #   ```json
+        #   {
+        #     "type": "session.update",
+        #     "session": {
+        #       "type": "transcription",
+        #       "audio": {
+        #         "input": {
+        #           "transcription": { "model": "gpt-live-transcribe", "languages": ["en"] },
+        #           "turn_detection": null
+        #         }
+        #       }
+        #     }
+        #   }
+        #   ```
+        #
         #   @param session [OpenAI::Models::Realtime::RealtimeSessionCreateRequest, OpenAI::Models::Realtime::RealtimeTranscriptionSessionCreateRequest]
         #     Update the Realtime session. Choose either a realtime session or a transcription
         #     session.
