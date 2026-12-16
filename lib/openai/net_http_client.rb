@@ -364,7 +364,7 @@ module OpenAI
       end
 
       _, response = enum.next
-      body = OpenAI::Internal::Util.fused_enum(enum, external: true) do
+      on_close = lambda do
         finished = true
         loop { enum.next }
       end
@@ -372,7 +372,7 @@ module OpenAI
       OpenAI::HTTPClient::Response.new(
         status: Integer(response.code),
         headers: response.each_header.to_h,
-        body: body
+        body: ExternalBody.new(enum, on_close)
       )
     end
 

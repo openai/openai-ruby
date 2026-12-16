@@ -218,6 +218,60 @@ class HTTPClientTest < Minitest::Test
     refute_includes(requests.fetch(0).headers, "x-stainless-timeout")
   end
 
+  def test_net_http_response_reads_the_body_once_and_reuses_the_connection
+    with_net_http_body do |http, connection, request, reads|
+      response = http.execute(request)
+      assert_empty(reads)
+      assert_equal(["first".b, "second".b], response.body.to_a)
+      assert_empty(response.body.to_a)
+      assert_equal(2, reads.length)
+      refute_predicate(connection, :finished?)
+
+      second = http.execute(request)
+      assert_equal("firstsecond", second.body.to_a.join)
+      assert_equal(4, reads.length)
+      refute_predicate(connection, :finished?)
+    end
+  end
+
+  def test_net_http_response_releases_a_discarded_or_partly_read_body
+    [false, true].each do |partial|
+      with_net_http_body do |http, connection, request, reads|
+        body = http.execute(request).body
+        assert_equal("first", body.next) if partial
+        2.times { OpenAI::Internal::Util.close_fused!(body) }
+        assert_equal(partial ? ["first"] : [], reads)
+        assert_empty(body.to_a)
+        assert_predicate(connection, :finished?)
+        assert_equal("firstsecond", http.execute(request).body.to_a.join)
+      end
+    end
+  end
+
+  def test_net_http_response_releases_the_reader_when_the_consumer_breaks
+    with_net_http_body do |http, connection, request, reads|
+      body = http.execute(request).body
+      body.each { |chunk| break if chunk == "first" }
+      assert_equal(["first"], reads)
+      assert_empty(body.to_a)
+      assert_predicate(connection, :finished?)
+      assert_equal("firstsecond", http.execute(request).body.to_a.join)
+    end
+  end
+
+  def test_net_http_response_releases_a_failed_read_and_redacts_the_cause
+    with_net_http_body(fail_once: true) do |http, connection, request, reads|
+      body = http.execute(request).body
+      error = assert_raises(OpenAI::Errors::APIConnectionError) { body.to_a }
+      assert_instance_of(IOError, error.cause)
+      refute_includes(error.full_message, "private response fragment")
+      assert_equal(["first"], reads)
+      assert_empty(body.to_a)
+      assert_predicate(connection, :finished?)
+      assert_equal("firstsecond", http.execute(request).body.to_a.join)
+    end
+  end
+
   def test_net_http_client_configures_pooled_connections
     calls = []
     http_client = OpenAI::NetHTTPClient.new do |http|
@@ -1163,6 +1217,43 @@ class HTTPClientTest < Minitest::Test
     )
 
     assert_equal("https://api.openai.com/v1", client.base_url.to_s)
+  end
+
+  private def with_net_http_body(fail_once: false)
+    connection = StubNetHTTP.new(use_ssl: true)
+    reads = []
+    connection.define_singleton_method(:request) do |_request, &block|
+      response = Net::HTTPOK.new("1.1", "200", "OK")
+      response.define_singleton_method(:read_body) do |&emit|
+        %w[first second].each do |fragment|
+          reads << fragment
+          emit.call(fragment.dup)
+          if fail_once
+            fail_once = false
+            raise IOError, "private response fragment"
+          end
+        end
+      end
+
+      block.call(response)
+    end
+
+    client_class = Class.new(OpenAI::NetHTTPClient) do
+      define_method(:connect) { |**| connection }
+      private(:connect)
+    end
+
+    http = client_class.new(size: 1)
+    request = OpenAI::HTTPClient::Request.new(
+      method: :get,
+      url: URI("https://example.invalid/probe"),
+      headers: {},
+      body: nil,
+      timeout: 2
+    )
+    yield(http, connection, request, reads)
+  ensure
+    http&.close
   end
 
   private def checkout_connection(http_client, url)
