@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 # Run in a fresh process from each checkout with bundle exec ruby /path/to/benchmark/json_response.rb
-# Set RAW=1 to keep the exact response body. On Linux VmHWM includes the interpreter and SDK.
+# RAW=1 retains the exact body. BUFFERED=1 simulates a transport that already owns all chunks.
+# On Linux VmHWM includes the interpreter and SDK.
 require "openai"
 
 mib = Integer(ENV.fetch("MIB", "64"), 10)
 raw = ENV["RAW"] == "1"
+buffered = ENV["BUFFERED"] == "1"
 bytes = (mib * 1024 * 1024) + 1
 chunk_bytes = 16 * 1024
 item = {
@@ -24,17 +26,17 @@ json = JSON.generate(
   output: [item]
 )
 head, tail = json.b.split("PLACEHOLDER")
+stream = Enumerator.new do |chunks|
+  chunks << head
+  (bytes / chunk_bytes).times { chunks << ("x".b * chunk_bytes) }
+  chunks << ("x".b * (bytes % chunk_bytes))
+  chunks << tail
+end
+
+body = buffered ? stream.to_a : stream
 transport = Object.new
 transport.define_singleton_method(:execute) do |_request|
-  stream = Enumerator.new do |chunks|
-    chunks << head
-    # Allocate fresh fragments as a transport would, without prebuilding a second copy.
-    (bytes / chunk_bytes).times { chunks << ("x".b * chunk_bytes) }
-    chunks << ("x".b * (bytes % chunk_bytes))
-    chunks << tail
-  end
-
-  OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "application/json"}, body: stream)
+  OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "application/json"}, body: body)
 end
 
 client = OpenAI::Client.new(api_key: "synthetic", base_url: "https://example.invalid/v1", http_client: transport)
@@ -45,13 +47,13 @@ seconds = Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID) - start
 peak = File.foreach("/proc/self/status").grep(/^VmHWM:/).first if File.readable?("/proc/self/status")
 
 raise "unexpected output length" unless result.output.first.content.first.text.bytesize == bytes
-body = result.last_response.body
+raw_body = result.last_response.body
 if raw
-  raise "unexpected raw response" unless body.frozen? && body.bytesize == head.bytesize + bytes + tail.bytesize
+  raise "unexpected raw response" unless raw_body.frozen? && raw_body.bytesize == head.bytesize + bytes + tail.bytesize
 else
-  raise "unexpected raw response" unless body.nil?
+  raise "unexpected raw response" unless raw_body.nil?
 end
 
 puts(RUBY_DESCRIPTION)
-puts(format("%d text bytes, raw=%s, %.2f ms CPU", bytes, raw, seconds * 1000))
+puts(format("%d text bytes, raw=%s, buffered=%s, %.2f ms CPU", bytes, raw, buffered, seconds * 1000))
 puts(peak) if peak

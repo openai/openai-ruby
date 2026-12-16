@@ -10,6 +10,13 @@ module OpenAI
 
       private_constant :FusedEnumerator
 
+      # An array source already holds the fragments for the entire read.
+      module BufferedEnumerator
+        include FusedEnumerator
+      end
+
+      private_constant :BufferedEnumerator
+
       # @api private
       #
       # @return [Float]
@@ -783,19 +790,24 @@ module OpenAI
         def decode_content(headers, stream:, suppress_error: false, &body_observer)
           case (content_type = headers["content-type"])
           in OpenAI::Internal::Util::JSON_CONTENT
-            # Copy each fragment before the transport can reuse it. Starting
-            # with the first chunk preserves its encoding without retaining
-            # all the fragments alongside the assembled response.
-            json = nil
-            stream.each do |chunk|
-              if json
-                json << chunk
-              else
-                json = String.new(chunk)
+            json = if stream.is_a?(BufferedEnumerator) || stream.instance_of?(Array)
+              # Already buffered by the caller. Join can allocate the exact size.
+              stream.to_a.join
+            else
+              # Copy each fragment before the transport can reuse it. Starting
+              # with the first chunk preserves its encoding.
+              buffer = nil
+              stream.each do |chunk|
+                if buffer
+                  buffer << chunk
+                else
+                  buffer = String.new(chunk)
+                end
               end
+
+              buffer || String.new(encoding: Encoding::US_ASCII)
             end
 
-            json ||= String.new(encoding: Encoding::US_ASCII)
             body_observer&.call(json)
             return nil if json.empty?
 
@@ -855,7 +867,7 @@ module OpenAI
             close = nil
           end
 
-          iter.extend(FusedEnumerator)
+          iter.extend(!external && enum.instance_of?(Array) ? BufferedEnumerator : FusedEnumerator)
 
           iter.define_singleton_method(:rewind) do
             fused = true

@@ -62,6 +62,22 @@ class OpenAI::Test::JSONResponseBufferTest < Minitest::Test
     assert_nil(create(["{\"output\":[]}"]).last_response.body)
   end
 
+  def test_prebuffered_chunks_are_consumed_once_and_closed
+    chunks = ["{\"id\":".b, "\"resp_test\",".b, "\"output\":[]}".b]
+    closes = 0
+    chunks.define_singleton_method(:close) { closes += 1 }
+    wire = OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "application/json"}, body: chunks)
+    transport = Object.new
+    transport.define_singleton_method(:execute) { |_request| wire }
+    result = create_with_transport(transport, raw: true)
+
+    assert_equal("resp_test", result.id)
+    assert_equal(chunks.join, result.last_response.body)
+    assert_empty(wire.body.to_a)
+    assert_equal(1, closes)
+    refute(chunks.any?(&:frozen?))
+  end
+
   def test_empty_stream_still_notifies_the_observer
     [[], ["".b], [""]].each do |fragments|
       observed = nil
@@ -98,6 +114,10 @@ class OpenAI::Test::JSONResponseBufferTest < Minitest::Test
       OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "application/json"}, body: body)
     end
 
+    create_with_transport(transport, raw: raw)
+  end
+
+  private def create_with_transport(transport, raw:)
     client = OpenAI::Client.new(
       api_key: "synthetic",
       base_url: "https://example.invalid/v1",
