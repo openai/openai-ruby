@@ -23,14 +23,14 @@ module OpenAI
         optional :event_id, String
 
         # @!method initialize(session:, event_id: nil, type: :"transcription_session.update")
-        #   Use this legacy event to update a transcription session. Omitting
-        #   `turn_detection` keeps its current setting. The example assumes voice activity
-        #   detection (VAD) is already disabled.
+        #   The flat event below is shown for historical reference. The current Realtime
+        #   WebSocket API rejects `transcription_session.update`. Send `session.update` with
+        #   `session.type` set to `transcription`. Place `transcription` and
+        #   `turn_detection` under `session.audio.input`. For live transcription with
+        #   `gpt-live-transcribe`, set `turn_detection` to `null`.
         #
-        #   The legacy Ruby type cannot clear VAD with `nil`. To switch from VAD to
-        #   `gpt-live-transcribe`, start a new transcription session on the current Realtime
-        #   API. Send a `SessionUpdateEvent` with `turn_detection: nil` on
-        #   `RealtimeTranscriptionSessionAudioInput`.
+        #   In Ruby, use `SessionUpdateEvent` and pass `turn_detection: nil` to
+        #   `RealtimeTranscriptionSessionAudioInput`. The legacy Ruby type cannot clear VAD.
         #
         #   @param session [OpenAI::Models::Realtime::TranscriptionSessionUpdate::Session]
         #     Realtime transcription session object configuration.
