@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "bundler"
-require "pathname"
 require "tempfile"
 
 require "minitest/test_task"
@@ -14,12 +13,11 @@ require_relative "scripts/parallel_lint_checks"
 require_relative "scripts/test_sharding"
 
 examples = "examples"
-ignore_file = ".ignore"
 pkg = "pkg"
 
 FILES_ENV = "FORMAT_FILE"
 
-CLEAN.push(*%w[.idea/ .ruby-lsp/ .yardoc/ doc/], *FileList["*.gem"], pkg, ignore_file)
+CLEAN.push(*%w[.idea/ .ruby-lsp/ .yardoc/ doc/], *FileList["*.gem"], pkg)
 
 CLOBBER.push(*%w[sorbet/rbi/annotations/ sorbet/rbi/gems/])
 
@@ -215,22 +213,9 @@ end
 
 desc("Build ruby gem")
 multitask("build:gem": pkg) do
-  # optimizing for grepping through the gem bundle: many tools honour `.ignore` files, including VSCode
-  #
-  # both `rbi` and `sig` directories are navigable by their respective tool chains and therefore can be ignored by tools such as `rg`
-  Pathname(ignore_file).write(
-    <<~GLOB
-      rbi/*
-      sig/*
-    GLOB
-  )
-
-  # RubyGems' release-gem action waits for pkg/*.gem after running rake release,
-  # so build with RubyGems' normal versioned filename and move the artifact there.
-  rm_rf(FileList["*.gem", "#{pkg}/*.gem"])
-  sh(*%w[gem build openai.gemspec])
-  mv(*FileList["*.gem"], pkg)
-  rm_rf(ignore_file)
+  # The release action expects a single versioned gem in pkg/.
+  rm_rf(FileList["#{pkg}/*.gem"])
+  ruby("scripts/build_gem.rb")
 
   # Keep dependency-isolation validation in the CI package job, not local builds or releases.
   Bundler.with_original_env { ruby("scripts/validate-vertex-gem.rb") } if ENV["GITHUB_JOB"] == "package"
