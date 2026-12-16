@@ -783,7 +783,19 @@ module OpenAI
         def decode_content(headers, stream:, suppress_error: false, &body_observer)
           case (content_type = headers["content-type"])
           in OpenAI::Internal::Util::JSON_CONTENT
-            json = stream.to_a.join
+            # Copy each fragment before the transport can reuse it. Starting
+            # with the first chunk preserves its encoding without retaining
+            # all the fragments alongside the assembled response.
+            json = nil
+            stream.each do |chunk|
+              if json
+                json << chunk
+              else
+                json = String.new(chunk)
+              end
+            end
+
+            json ||= String.new(encoding: Encoding::US_ASCII)
             body_observer&.call(json)
             return nil if json.empty?
 
