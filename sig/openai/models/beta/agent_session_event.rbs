@@ -3,6 +3,7 @@ module OpenAI
     module Beta
       type agent_session_event =
         OpenAI::Beta::AgentSessionErrorEvent
+        | OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent
         | OpenAI::Beta::AgentSessionEnvironmentReadyEvent
         | OpenAI::Beta::AgentSessionEnvironmentSuspendedEvent
         | OpenAI::Beta::AgentSessionEnvironmentExpiredEvent

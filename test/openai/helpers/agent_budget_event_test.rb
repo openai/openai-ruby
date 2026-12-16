@@ -58,6 +58,16 @@ class OpenAI::Test::AgentBudgetEventTest < Minitest::Test
     }
   end
 
+  def budget_warning(threshold_percentage, event_id: "budget_warning_#{threshold_percentage}")
+    {
+      type: "agent.session.budget_consumed_percentage",
+      event_id: event_id,
+      session_id: "session_test",
+      threshold_percentage: threshold_percentage,
+      spend_control: {limit: 12345, currency: "usd"}
+    }
+  end
+
   def idle = {type: "agent.session.idle", session: {id: "session_test", status: "idle"}}
 
   def budget_error
@@ -89,6 +99,46 @@ class OpenAI::Test::AgentBudgetEventTest < Minitest::Test
       subject.close
       assert(@server.body.closed)
     end
+  end
+
+  def test_both_raw_endpoints_type_budget_percentage_warnings_and_preserve_replays
+    [false, true].each do |creation|
+      warning_75 = budget_warning(75)
+      configure([warning_75, warning_75, budget_warning(90), idle])
+      subject = if creation
+        stream(creation: true)
+      else
+        @sessions.events.stream_streaming("session_test")
+      end
+
+      warnings = subject.to_a.first(3)
+
+      assert(warnings.all?(OpenAI::Models::Beta::AgentSessionBudgetConsumedPercentageEvent))
+      assert_equal([75, 75, 90], warnings.map(&:threshold_percentage))
+      assert_equal(%w[budget_warning_75 budget_warning_75 budget_warning_90], warnings.map(&:event_id))
+      assert_equal(["session_test"], warnings.map(&:session_id).uniq)
+      assert(warnings.all? { _1.spend_control.limit == 12345 })
+      assert(warnings.all? { _1.spend_control.currency == :usd })
+      subject.close
+      assert(@server.body.closed)
+    end
+  end
+
+  def test_session_helper_deduplicates_replayed_budget_percentage_warnings_and_continues
+    warning_75 = budget_warning(75)
+    configure(
+      [turn("created"), warning_75, warning_75, answer, budget_warning(90), turn("completed"), idle]
+    )
+    subject = stream(creation: false).with_result_collection
+    received = subject.to_a
+    warnings = received.select { _1.type == :"agent.session.budget_consumed_percentage" }
+
+    assert_equal(%w[budget_warning_75 budget_warning_90], warnings.map(&:event_id))
+    assert(warnings.all?(OpenAI::Models::Beta::AgentSessionBudgetConsumedPercentageEvent))
+    assert_equal(:"agent.session.idle", received.last.type)
+    assert_equal("Answer", subject.get_final_result.output_text)
+    assert_equal(7, @server.body.reads)
+    assert(@server.body.closed)
   end
 
   def test_both_raw_endpoints_preserve_an_error_before_a_budget_frame
