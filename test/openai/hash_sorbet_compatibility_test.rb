@@ -14,6 +14,12 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
     assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
   end
 
+  def test_retrieved_file_search_filter_numbers
+    source = File.read(File.expand_path("../fixtures/rbs_compatibility/file_search_filters_valid.rb.txt", __dir__))
+    stdout, stderr, status = typecheck(source)
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
   def test_returned_message_readers_preserve_symbol_types
     stdout, stderr, status = typecheck(
       <<~RUBY

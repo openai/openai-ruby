@@ -2159,7 +2159,7 @@
     },
     "lib/openai/models/beta/beta_file_search_tool.rb": {
       "mode": "100644",
-      "sha256": "8ebff06cef5cb54a3d0cee64ce35f6e1f119d45dcb3c7fdd22d0bd6019628d6c"
+      "sha256": "5a4813de5f48555f06ef6038e3b08fa1eae2f0732ded34b8effb2c1a8fa131d4"
     },
     "lib/openai/models/beta/beta_function_shell_tool.rb": {
       "mode": "100644",
@@ -3459,7 +3459,7 @@
     },
     "lib/openai/models/comparison_filter.rb": {
       "mode": "100644",
-      "sha256": "676092eca4d91003cc9290cf81ff1fe8731dd551f86b836749f940babb3f1718"
+      "sha256": "1ec978ada85c54040d8cb5f1b6d3b81f25232e965bdf0c4a58ea0851b923a78a"
     },
     "lib/openai/models/completion.rb": {
       "mode": "100644",
@@ -9135,7 +9135,7 @@
     },
     "rbi/openai/models/beta/beta_file_search_tool.rbi": {
       "mode": "100644",
-      "sha256": "8ecbd79a42107506d1d397e0dfd4b1f6d6a99acba6cdccce0ff15b9e1657ab16"
+      "sha256": "589c4485e7258370a72828435fc2c86b466a41c56d97833c5c3954602a80c694"
     },
     "rbi/openai/models/beta/beta_function_shell_tool.rbi": {
       "mode": "100644",
@@ -10435,7 +10435,7 @@
     },
     "rbi/openai/models/comparison_filter.rbi": {
       "mode": "100644",
-      "sha256": "c1f86f19baad6c4cf1028cf2f2832543ed7dd7dabf40898ea208d6dae1d77575"
+      "sha256": "b0ad40f2cef71d647b39fbad7dccac81af24a00b96ec0966f5151ad02984c30c"
     },
     "rbi/openai/models/completion.rbi": {
       "mode": "100644",
@@ -16111,7 +16111,7 @@
     },
     "sig/openai/models/beta/beta_file_search_tool.rbs": {
       "mode": "100644",
-      "sha256": "0725e5f6cff4bf8ea7ea4c1cd4bfa58340afbc8400d2fe1d19eb0008dc24e142"
+      "sha256": "03a53e2df5b1f8cd92e3eb40f495690222a4545d03a93aa6bc174315c40d2412"
     },
     "sig/openai/models/beta/beta_function_shell_tool.rbs": {
       "mode": "100644",
@@ -17411,7 +17411,7 @@
     },
     "sig/openai/models/comparison_filter.rbs": {
       "mode": "100644",
-      "sha256": "29b085da6a2949a21b69ff2c1a7a4214504d52e9b5d806219e3186a24db17e5e"
+      "sha256": "3c71592e8413dd11c4a61ddf06c203e2ed633fa8acd2e1d151a2cd4c00df8ceb"
     },
     "sig/openai/models/completion.rbs": {
       "mode": "100644",

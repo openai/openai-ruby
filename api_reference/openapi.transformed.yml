@@ -41766,11 +41766,12 @@ components:
           description: The value to compare against the attribute key; supports string, number, or boolean types.
           anyOf:
           - type: string
-          - type: number
+          - type: integer
           - type: boolean
           - type: array
             items:
               $ref: '#/components/schemas/ComparisonFilterValueItems'
+          - type: number
       required:
       - type
       - key
@@ -102236,11 +102237,12 @@ components:
           description: The value to compare against the attribute key; supports string, number, or boolean types.
           anyOf:
           - type: string
-          - type: number
+          - type: integer
           - type: boolean
           - type: array
             items:
               $ref: '#/components/schemas/ComparisonFilterValueItems'
+          - type: number
       required:
       - type
       - key
@@ -119423,6 +119425,7 @@ components:
     ComparisonFilterValueItems:
       anyOf:
       - type: string
+      - type: integer
       - type: number
     ChunkingStrategyResponse:
       type: object

@@ -252,16 +252,17 @@ module OpenAI
               Variants = T.type_alias {
                 T.any(
                   String,
-                  Float,
+                  Integer,
                   T::Boolean,
-                  T::Array[OpenAI::Beta::BetaFileSearchTool::Filters::ComparisonFilter::Value::UnionMember3::Variants]
+                  T::Array[OpenAI::Beta::BetaFileSearchTool::Filters::ComparisonFilter::Value::UnionMember3::Variants],
+                  Float
                 )
               }
 
               module UnionMember3
                 extend OpenAI::Internal::Type::Union
 
-                Variants = T.type_alias { T.any(String, Float) }
+                Variants = T.type_alias { T.any(String, Integer, Float) }
 
                 sig {
                   override.returns(
@@ -527,18 +528,19 @@ module OpenAI
                   Variants = T.type_alias {
                     T.any(
                       String,
-                      Float,
+                      Integer,
                       T::Boolean,
                       T::Array[
                         OpenAI::Beta::BetaFileSearchTool::Filters::CompoundFilter::Filter::ComparisonFilter::Value::UnionMember3::Variants
-                      ]
+                      ],
+                      Float
                     )
                   }
 
                   module UnionMember3
                     extend OpenAI::Internal::Type::Union
 
-                    Variants = T.type_alias { T.any(String, Float) }
+                    Variants = T.type_alias { T.any(String, Integer, Float) }
 
                     sig {
                       override.returns(

@@ -148,14 +148,15 @@ module OpenAI
 
             type value =
               String
-              | Float
+              | Integer
               | bool
               | ::Array[OpenAI::Models::Beta::BetaFileSearchTool::Filters::ComparisonFilter::Value::union_member3]
+              | Float
 
             module Value
               extend OpenAI::Internal::Type::Union
 
-              type union_member3 = String | Float
+              type union_member3 = String | Integer | Float
 
               module UnionMember3
                 extend OpenAI::Internal::Type::Union
@@ -281,14 +282,15 @@ module OpenAI
 
                 type value =
                   String
-                  | Float
+                  | Integer
                   | bool
                   | ::Array[OpenAI::Models::Beta::BetaFileSearchTool::Filters::CompoundFilter::Filter::ComparisonFilter::Value::union_member3]
+                  | Float
 
                 module Value
                   extend OpenAI::Internal::Type::Union
 
-                  type union_member3 = String | Float
+                  type union_member3 = String | Integer | Float
 
                   module UnionMember3
                     extend OpenAI::Internal::Type::Union

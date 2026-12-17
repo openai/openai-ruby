@@ -48,18 +48,24 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     equality = {type: "eq", key: "account_id", value: id}
     membership = {type: "in", key: "account_id", value: [id, 3, 2.75, "007"]}
     filters = [equality, membership, {type: "and", filters: [equality, membership]}]
-    items = filters.map.with_index do |filter, index|
-      tool = {type: "file_search", vector_store_ids: ["vs_test"], filters: filter}
+    tools = filters.map { |filter| {type: "file_search", vector_store_ids: ["vs_test"], filters: filter} }
+    items = tools.map.with_index do |tool, index|
       {id: "cu_#{index}", type: "configuration_update", tools: {replace: [{definition: tool}]}}
     end
 
     [[client.responses, ""], [client.beta.responses, "?beta=true"]].each do |resource, suffix|
       base = "https://sdk-test.invalid/v1/responses"
+      retrieve = stub_request(:get, "#{base}/resp_test#{suffix}")
+        .to_return_json(body: {id: "resp_test", object: "response", output: [], tools: tools})
       list = stub_request(:get, "#{base}/resp_test/input_items#{suffix}")
         .to_return_json(body: {object: "list", data: items, has_more: false})
       compact = stub_request(:post, "#{base}/compact#{suffix}")
         .to_return_json(body: {id: "cmp_test", object: "response.compaction", output: items})
       stub_request(:post, "#{base}#{suffix}").to_return_json(body: {id: "resp_next", output: []})
+
+      retrieved = resource.retrieve("resp_test").tools
+      assert_operator(retrieved.first.filters.value, :eql?, id)
+      assert_operator(retrieved.fetch(1).filters.value, :eql?, membership.fetch(:value))
 
       stored = resource.input_items.list("resp_test").data
       compacted = resource.compact(model: "test", input: "hi")
@@ -70,6 +76,7 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
 
       resource.create(model: "test", input: compacted.deep_to_h.fetch(:output))
 
+      assert_requested(retrieve)
       assert_requested(list)
       assert_requested(compact)
       assert_requested(:post, "#{base}#{suffix}", times: 3) do |request|

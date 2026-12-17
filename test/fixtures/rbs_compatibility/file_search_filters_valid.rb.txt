@@ -1,0 +1,30 @@
+# typed: strict
+# frozen_string_literal: true
+
+client = OpenAI::Client.new(api_key: "synthetic-key")
+ga = client.responses.retrieve("resp_test").tools.fetch(0)
+beta = client.beta.responses.retrieve("resp_test").tools.fetch(0)
+ga_filter = ga.filters if ga.is_a?(OpenAI::Responses::FileSearchTool)
+beta_filter = beta.filters if beta.is_a?(OpenAI::Beta::BetaFileSearchTool)
+if beta_filter.is_a?(OpenAI::Beta::BetaFileSearchTool::Filters::CompoundFilter)
+  nested = beta_filter.filters.fetch(0)
+end
+
+[ga_filter, beta_filter, nested].each do |filter|
+  case filter
+  when OpenAI::ComparisonFilter,
+       OpenAI::Beta::BetaFileSearchTool::Filters::ComparisonFilter,
+       OpenAI::Beta::BetaFileSearchTool::Filters::CompoundFilter::Filter::ComparisonFilter
+    value = filter.value
+    value.digits if value.is_a?(Integer)
+    value.next_float if value.is_a?(Float)
+    if value.is_a?(Array)
+      value.each do |item|
+        item.digits if item.is_a?(Integer)
+        item.next_float if item.is_a?(Float)
+      end
+    end
+    filter.value = 3
+    filter.value = [3, 2.75, "007"]
+  end
+end
