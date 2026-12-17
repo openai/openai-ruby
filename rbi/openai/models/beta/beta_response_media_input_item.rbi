@@ -7,8 +7,8 @@ module OpenAI
 
     module Beta
 
-      # An input item for response creation or compaction, including user media and
-      # replay of client or hosted video reads.
+      # An input item for response creation or compaction, including user media, tool
+      # audio, and replay of client or hosted video reads.
       module BetaResponseMediaInputItem
         extend OpenAI::Internal::Type::Union
 

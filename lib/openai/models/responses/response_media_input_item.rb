@@ -3,8 +3,8 @@
 module OpenAI
   module Models
     module Responses
-      # An input item for response creation or compaction, including user media and
-      # replay of client or hosted video reads.
+      # An input item for response creation or compaction, including user media, tool
+      # audio, and replay of client or hosted video reads.
       module ResponseMediaInputItem
         extend OpenAI::Internal::Type::Union
 

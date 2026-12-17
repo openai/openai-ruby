@@ -5,6 +5,7 @@ module OpenAI
         OpenAI::Responses::ResponseInputTextContent
         | OpenAI::Responses::ResponseInputImageContent
         | OpenAI::Responses::ResponseInputFileContent
+        | OpenAI::Responses::ResponseToolAudio
 
       module ResponseFunctionCallOutputItem
         extend OpenAI::Internal::Type::Union

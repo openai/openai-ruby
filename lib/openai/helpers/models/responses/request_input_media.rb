@@ -16,16 +16,67 @@ module OpenAI
         fallback(union) { |value| items if value.is_a?(Array) }
       end
 
-      def self.items(input, list, message, video_read)
+      # A typed part can omit its constant discriminator from the stored data.
+      def self.typed_audio?(part)
+        part.is_a?(OpenAI::Internal::Type::BaseModel) && part.class.known_fields.dig(:type, :const) == :input_audio
+      end
+
+      # Indifferent hashes can answer true for both spellings of one key.
+      def self.format_key(data)
+        keys = data.keys & [:format_, "format_", :format, "format"]
+        raise ArgumentError, "Duplicate format in tool audio" if keys.length > 1
+
+        keys.first
+      end
+
+      # File and URL models bypass ResponseToolAudio.dump. Check the keys
+      # before dispatch, keeping the model's own serializer for nested fields.
+      def self.tool_output(union, items)
+        array(union, items)
+        items.item_type.define_singleton_method(:dump) do |value, state:|
+          RequestInputMedia.format_key(value.to_h) if RequestInputMedia.typed_audio?(value)
+          super(value, state: state)
+        end
+      end
+
+      def self.items(input, list, message, video_read, results)
         array(input, list)
         fallback(list.item_type) do |value|
           next unless value.is_a?(Hash)
 
           type = value[:type] || value["type"]
           next video_read if type.to_s == "video_read_call"
+          if results.key?(type.to_s)
+            output = value[:output] || value["output"]
+            next unless output.is_a?(Array)
+
+            has_audio = output.any? do |part|
+              typed_audio?(part) || (part.is_a?(Hash) && (part[:type] || part["type"]).to_s == "input_audio")
+            end
+
+            next results[type.to_s] if has_audio
+          end
+
           next unless type.nil? || type.to_s == "message"
 
           message if (value[:role] || value["role"]).to_s == "user"
+        end
+      end
+
+      # Dump at the model boundary so typed parts and hashes follow the same
+      # path, including typed parts nested in otherwise untyped tool outputs.
+      def self.tool_audio(model)
+        model.define_singleton_method(:dump) do |value, state:|
+          data = value.is_a?(OpenAI::Internal::Type::BaseModel) ? value.to_h : value
+          if data.is_a?(Hash) && (key = RequestInputMedia.format_key(data))
+            value = data.dup
+            format = value.delete(key)
+            # Typed PCM formats supply their implicit audio/pcm discriminator when dumped.
+            format = format.class.dump(format, state: state) if format.is_a?(OpenAI::Internal::Type::BaseModel)
+            value[:format_] = format
+          end
+
+          super(value, state: state)
         end
       end
 
@@ -50,14 +101,41 @@ module OpenAI
       event = ResponsesClientEvent::ResponseCreate::Input
       content = ResponseWebsocketUserMessage::Content
       read = ResponseVideoReadCallInput
-      Internal::RequestInputMedia.items(input, input::ResponseMediaInputItemArray, ResponseMediaUserMessage, read)
+      results = {
+        "function_call_output" => ResponseInputItem::FunctionCallOutput,
+        "custom_tool_call_output" => ResponseCustomToolCallOutput
+      }
+      Internal::RequestInputMedia.tool_output(
+        ResponseInputItem::FunctionCallOutput::Output,
+        ResponseFunctionCallOutputItemList
+      )
+      Internal::RequestInputMedia.tool_output(
+        ResponseFunctionToolCallOutputItem::Output,
+        ResponseFunctionToolCallOutputItem::Output::OutputContentListArray
+      )
+      Internal::RequestInputMedia.tool_output(
+        ResponseCustomToolCallOutput::Output,
+        ResponseCustomToolCallOutput::Output::OutputContentListArray
+      )
+      Internal::RequestInputMedia.tool_audio(ResponseToolAudio)
+      Internal::RequestInputMedia.items(
+        input,
+        input::ResponseMediaInputItemArray,
+        ResponseMediaUserMessage,
+        read,
+        results
+      )
       # Compact has a separate list wrapper but shares the item union with create.
       Internal::RequestInputMedia.array(compact, compact::ResponseMediaInputItemArray)
+      # Counts use a narrower list. Select it for hashes so tool aliases reach the wire.
+      count = InputTokenCountParams::Input
+      Internal::RequestInputMedia.array(count, count::ResponseInputItemArray)
       Internal::RequestInputMedia.items(
         event,
         event::ResponseWebsocketInputItemArray,
         ResponseWebsocketUserMessage,
-        read
+        read,
+        results
       )
       Internal::RequestInputMedia.array(content, content::ContentPartsArray)
       Internal::RequestInputMedia.parts(ResponseUserInputContent, ResponseInputAudioURL, ResponseInputAudioFile)
@@ -70,18 +148,52 @@ module OpenAI
       event = BetaResponsesClientEvent::ResponseCreate::Input
       content = BetaResponseWebsocketUserMessage::Content
       read = BetaResponseVideoReadCallInput
+      results = {
+        "function_call_output" => BetaResponseInputItem::FunctionCallOutput,
+        "custom_tool_call_output" => BetaResponseCustomToolCallOutput
+      }
+      Internal::RequestInputMedia.tool_output(
+        BetaResponseInputItem::FunctionCallOutput::Output,
+        BetaResponseFunctionCallOutputItemList
+      )
+      Internal::RequestInputMedia.tool_output(
+        BetaResponseFunctionToolCallOutputItem::Output,
+        BetaResponseFunctionToolCallOutputItem::Output::OutputContentListArray
+      )
+      Internal::RequestInputMedia.tool_output(
+        BetaResponseCustomToolCallOutput::Output,
+        BetaResponseCustomToolCallOutput::Output::OutputContentListArray
+      )
+      Internal::RequestInputMedia.tool_audio(BetaResponseToolAudio)
+
+      # The stored image model requires detail. Validate outgoing custom tool
+      # images against the same request model used for function tool images.
+      module BetaResponseCustomToolCallOutput::Output::OutputContentList
+        # @api private
+        def self.coerce(value, state:)
+          return super unless state[:request_only] && value.is_a?(Hash)
+          return super unless (value[:type] || value["type"]).to_s == "input_image"
+
+          Internal::Type::Converter.coerce(BetaResponseInputImageContent, value, state: state)
+        end
+      end
+
       Internal::RequestInputMedia.items(
         input,
         input::BetaResponseMediaInputItemArray,
         BetaResponseMediaUserMessage,
-        read
+        read,
+        results
       )
       Internal::RequestInputMedia.array(compact, compact::BetaResponseMediaInputItemArray)
+      count = Responses::InputTokenCountParams::Input
+      Internal::RequestInputMedia.array(count, count::BetaResponseInputItemArray)
       Internal::RequestInputMedia.items(
         event,
         event::BetaResponseWebsocketInputItemArray,
         BetaResponseWebsocketUserMessage,
-        read
+        read,
+        results
       )
       Internal::RequestInputMedia.array(content, content::ContentPartsArray)
       Internal::RequestInputMedia.parts(

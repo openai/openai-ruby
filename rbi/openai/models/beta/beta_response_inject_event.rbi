@@ -77,7 +77,8 @@ module OpenAI
 
         # Injects input items into an active response over a WebSocket connection. The
         # items are validated and committed atomically. Currently, the server accepts
-        # client-owned tool outputs that resume a waiting agent.
+        # client-owned tool outputs that resume a waiting agent. Function and custom tool
+        # outputs can include audio.
         sig do
           params(
 

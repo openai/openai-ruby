@@ -7,6 +7,7 @@ module OpenAI
         OpenAI::Beta::BetaResponseInputTextContent
         | OpenAI::Beta::BetaResponseInputImageContent
         | OpenAI::Beta::BetaResponseInputFileContent
+        | OpenAI::Beta::BetaResponseToolAudio
 
       module BetaResponseFunctionCallOutputItem
         extend OpenAI::Internal::Type::Union

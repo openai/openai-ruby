@@ -5,8 +5,8 @@ module OpenAI
 
     module Responses
 
-      # An input item for a response over WebSocket. Existing input items remain
-      # accepted; user messages may also reference temporary content buffers.
+      # An input item for a response over WebSocket, including tool audio. Only user
+      # messages may reference temporary content buffers.
       module ResponseWebsocketInputItem
         extend OpenAI::Internal::Type::Union
 
