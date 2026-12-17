@@ -12,6 +12,10 @@ class OpenAI::Test::FieldResolutionTest < Minitest::Test
     response_only { optional :server, String }
   end
 
+  class ScalarEntry < Entry
+    required :ratio, Float
+  end
+
   class CustomEntry < Entry
     def self.fields(state: nil)
       definitions = super
@@ -101,6 +105,38 @@ class OpenAI::Test::FieldResolutionTest < Minitest::Test
       assert_equal([1, 2], parsed.map { _1[:child][:value] })
       assert_equal([:child, :absent, :nested], calls)
     end
+  end
+
+  def test_scalar_readers_preserve_identity_and_convert_replacements
+    text = +"value"
+    entry = ScalarEntry.new(count: 7, notes: text, ratio: 0.5)
+    assert_same(text, entry.notes)
+    assert_equal(7, entry.count)
+    assert_equal(0.5, entry.ratio)
+
+    entry.count = "08"
+    entry.ratio = 2
+    entry.notes = :updated
+    assert_equal(8, entry.count)
+    assert_equal("08", entry[:count])
+    assert_instance_of(Float, entry.ratio)
+    assert_equal("updated", entry.notes)
+    entry.count = "invalid"
+    assert_raises(OpenAI::Errors::ConversionError) { entry.count }
+  end
+
+  def test_scalar_reader_resolves_the_target_again_on_each_read
+    target = String
+    model = Class.new(BaseModel) do
+      required(:value, -> { target })
+    end
+
+    entry = model.new(value: "08")
+    assert_equal("08", entry.value)
+    target = Integer
+    assert_equal(8, entry.value)
+    target = String
+    assert_equal("08", entry.value)
   end
 
   def test_redefined_accessors_use_the_child_options_on_existing_instances
