@@ -88,7 +88,8 @@ module OpenAI
             in Proc
               spec
             in Hash
-              type_info(spec.slice(:const, :enum, :union).first&.last)
+              # A literal false or nil still takes precedence over an enum or union.
+              type_info(spec.fetch(:const) { spec.fetch(:enum) { spec.fetch(:union, nil) } })
             in true | false
               -> { OpenAI::Internal::Type::Boolean }
             in OpenAI::Internal::Type::Converter | Class | Symbol
@@ -122,10 +123,14 @@ module OpenAI
           #
           # @return [Hash{Symbol=>Object}]
           def meta_info(type_info, spec)
-            [type_info, spec]
-              .grep(Hash)
-              .reduce({}, :merge)
-              .except(:const, :enum, :union, :nil?)
+            meta = {}
+            meta.merge!(type_info) if Hash === type_info
+            meta.merge!(spec) if Hash === spec
+            meta.delete(:const)
+            meta.delete(:enum)
+            meta.delete(:union)
+            meta.delete(:nil?)
+            meta
           end
 
           # @api private
