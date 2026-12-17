@@ -77,8 +77,8 @@ module OpenAI
         sig { returns(T.nilable(T::Array[OpenAI::Beta::BetaResponseIncludable::OrSymbol])) }
         attr_accessor :include
 
-        # Text, image, file, audio, or video inputs used to generate a response. Audio
-        # parts are accepted only in a user message's content array. For each
+        # Text, image, file, audio, or video inputs used to generate a response. You can
+        # include audio in user messages and in function and custom tool outputs. For each
         # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
         # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
         # video, set the same `execution` on `video_read` and each new
@@ -615,8 +615,8 @@ module OpenAI
           #   in the zero data retention program).
           include: nil,
 
-          # Text, image, file, audio, or video inputs used to generate a response. Audio
-          # parts are accepted only in a user message's content array. For each
+          # Text, image, file, audio, or video inputs used to generate a response. You can
+          # include audio in user messages and in function and custom tool outputs. For each
           # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
           # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
           # video, set the same `execution` on `video_read` and each new
@@ -1243,8 +1243,8 @@ module OpenAI
           end
         end
 
-        # Text, image, file, audio, or video inputs used to generate a response. Audio
-        # parts are accepted only in a user message's content array. For each
+        # Text, image, file, audio, or video inputs used to generate a response. You can
+        # include audio in user messages and in function and custom tool outputs. For each
         # `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
         # `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
         # video, set the same `execution` on `video_read` and each new

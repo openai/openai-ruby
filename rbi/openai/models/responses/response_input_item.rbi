@@ -403,7 +403,11 @@ module OpenAI
             )
           end
 
-          # Text, image, or file output of the function tool call.
+          # Tool output can mix text, images, files, and audio. Each audio part requires
+          # either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+          # never both. Submit tool audio when creating a response over HTTP or WebSocket
+          # (`response.create`), counting input tokens, or compacting. `response.steer` and
+          # direct Conversations writes do not support tool audio.
           sig { returns(OpenAI::Responses::ResponseInputItem::FunctionCallOutput::Output::Variants) }
           attr_accessor :output
 
@@ -475,7 +479,11 @@ module OpenAI
           end
           def self.new(
 
-            # Text, image, or file output of the function tool call.
+            # Tool output can mix text, images, files, and audio. Each audio part requires
+            # either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+            # never both. Submit tool audio when creating a response over HTTP or WebSocket
+            # (`response.create`), counting input tokens, or compacting. `response.steer` and
+            # direct Conversations writes do not support tool audio.
             output:,
 
             # The unique ID of the function tool call output. Populated when this item is
@@ -526,7 +534,11 @@ module OpenAI
           def to_hash
           end
 
-          # Text, image, or file output of the function tool call.
+          # Tool output can mix text, images, files, and audio. Each audio part requires
+          # either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+          # never both. Submit tool audio when creating a response over HTTP or WebSocket
+          # (`response.create`), counting input tokens, or compacting. `response.steer` and
+          # direct Conversations writes do not support tool audio.
           module Output
             extend OpenAI::Internal::Type::Union
 

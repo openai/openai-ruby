@@ -59,10 +59,10 @@ module OpenAI
         raise protocol_error, cause: nil
       end
 
-      private def coerce_client_event(payload) = coerce(@client_event, payload)
+      private def coerce_client_event(payload) = coerce(@client_event, payload, request_only: true)
 
-      private def coerce(type, value)
-        state = OpenAI::Internal::Type::Converter.new_coerce_state
+      private def coerce(type, value, request_only: false)
+        state = OpenAI::Internal::Type::Converter.new_coerce_state(request_only: request_only)
         result = OpenAI::Internal::Type::Converter.coerce(type, value, state: state)
         if state[:error] || !state.fetch(:exactness).fetch(:no).zero?
           raise ArgumentError, "Invalid WebSocket event."

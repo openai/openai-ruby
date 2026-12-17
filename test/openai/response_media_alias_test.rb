@@ -475,6 +475,234 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     end
   end
 
+  def test_tool_results_use_the_same_audio_model_for_file_and_inline_sources
+    [
+      [
+        OpenAI::Responses::ResponseToolAudio,
+        OpenAI::Responses::ResponseFunctionCallOutputItem,
+        OpenAI::Responses::ResponseCustomToolCallOutput::Output::OutputContentList
+      ],
+      [
+        OpenAI::Beta::BetaResponseToolAudio,
+        OpenAI::Beta::BetaResponseFunctionCallOutputItem,
+        OpenAI::Beta::BetaResponseCustomToolCallOutput::Output::OutputContentList
+      ]
+    ].each do |audio, function, custom|
+      [function, custom].each do |part|
+        assert_equal(audio, part.variant_for_dump({type: :input_audio, file_id: "file-audio"}))
+        assert_equal(
+          audio,
+          part.variant_for_dump({"type" => "input_audio", "audio_url" => "data:audio/wav;base64,AAAA"})
+        )
+      end
+    end
+  end
+
+  def test_tool_audio_uses_wire_format_without_rewriting_its_siblings
+    transport = Capture.new
+    api = client(http_client: transport)
+    format = {type: "audio/pcm", sample_rate: 24_000}
+    output = [
+      {type: :input_text, text: "before"},
+      {type: :input_audio, file_id: "file-audio", format_: format, prompt_cache_breakpoint: {mode: "explicit"}},
+      {"type" => "input_audio", "audio_url" => "data:audio/wav;base64,AAAA", "format_" => {"type" => "audio/wav"}},
+      {"type" => "input_audio", "file_id" => "file-other", "format" => {"type" => "audio/wav"}},
+      {type: :input_text, text: "after"}
+    ]
+    input = %i[function_call_output custom_tool_call_output].map do |type|
+      {type: type, call_id: "call_#{type}", output: output}
+    end
+
+    original = JSON.generate(input)
+    expected = JSON.parse(original)
+    expected.each do |item|
+      item.fetch("output").each { |part| part["format"] = part.delete("format_") if part.key?("format_") }
+    end
+
+    [api.responses, api.beta.responses].each do |responses|
+      responses.create(model: "test", input: input)
+      assert_equal(expected, transport.input)
+      responses.compact(model: "test", input: input)
+      assert_equal(expected, transport.input)
+      responses.input_tokens.count(model: "test", input: input)
+      assert_equal(expected, transport.input)
+    end
+
+    socket = FakeSocket.new
+    api.responses.connect(transport: FakeTransport.new(socket)) do |connection|
+      connection.response.create(model: "test", input: input)
+    end
+
+    assert_equal(expected, JSON.parse(socket.writes.fetch(0)).fetch("input"))
+
+    socket = FakeSocket.new
+    event = OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate.new(model: "test", input: input)
+    api.beta.responses.connect(query: {beta: true}, transport: FakeTransport.new(socket)) do |connection|
+      connection.send_event(event)
+    end
+
+    assert_equal(expected, JSON.parse(socket.writes.fetch(0)).fetch("input"))
+    assert_equal(original, JSON.generate(input))
+  end
+
+  class IndifferentHash < Hash
+    def key?(key) = super(key.to_s)
+    def [](key) = super(key.to_s)
+  end
+
+  def test_tool_audio_counts_only_stored_format_keys
+    transport = Capture.new
+    api = client(http_client: transport)
+    format = {"type" => "audio/wav"}
+    %w[format format_].each do |key|
+      audio = IndifferentHash["type" => "input_audio", "file_id" => "file-audio", key => format].freeze
+      input = %i[function_call_output custom_tool_call_output].map do |kind|
+        {type: kind, call_id: "call_#{kind}", output: [audio]}
+      end
+
+      expected = JSON.parse(JSON.generate(input))
+      expected.each { |item| item["output"][0]["format"] = item["output"][0].delete(key) }
+
+      [api.responses, api.beta.responses].each do |responses|
+        responses.create(model: "test", input: input)
+        assert_equal(expected, transport.input)
+        responses.compact(model: "test", input: input)
+        assert_equal(expected, transport.input)
+        responses.input_tokens.count(model: "test", input: input)
+        assert_equal(expected, transport.input)
+      end
+    end
+  end
+
+  def test_hash_tool_audio_preserves_typed_pcm_format
+    transport = Capture.new
+    api = client(http_client: transport)
+    tool_audio_models(api).each do |responses, _, _, _, pcm|
+      format = pcm.new(sample_rate: 24_000)
+      parts = [:format, :format_, "format", "format_"].map do |key|
+        {:type => :input_audio, :audio_url => "data:audio/pcm;base64,AAA=", key => format}.freeze
+      end
+
+      input = %i[function_call_output custom_tool_call_output].map do |kind|
+        {type: kind, call_id: "call_#{kind}", output: parts}
+      end
+
+      expected = {
+        "type" => "input_audio",
+        "audio_url" => "data:audio/pcm;base64,AAA=",
+        "format" => {"type" => "audio/pcm", "sample_rate" => 24_000}
+      }
+      outputs = input.map { Array.new(parts.length, expected) }
+
+      responses.create(model: "test", input: input)
+      assert_equal(outputs, transport.input.map { _1.fetch("output") })
+      responses.compact(model: "test", input: input)
+      assert_equal(outputs, transport.input.map { _1.fetch("output") })
+      responses.input_tokens.count(model: "test", input: input)
+      assert_equal(outputs, transport.input.map { _1.fetch("output") })
+    end
+  end
+
+  def test_duplicate_format_spelling_in_tool_audio_is_ambiguous
+    transport = Capture.new
+    api = client(http_client: transport)
+    audio = {
+      :type => :input_audio,
+      :file_id => "file-audio",
+      :format_ => {type: "audio/wav"},
+      "format" => {type: "audio/mp4"}
+    }
+    formats = {
+      format_: {type: "audio/pcm", sample_rate: 24_000},
+      format: {type: "audio/pcm", sample_rate: 16_000}
+    }
+    tool_audio_models(api).each do |responses, tool, file, url|
+      recordings = [
+        audio,
+        tool.new(file_id: "file-audio", **formats),
+        file.new(file_id: "file-audio", **formats),
+        url.new(audio_url: "data:audio/pcm;base64,AAA=", **formats)
+      ]
+      %i[function_call_output custom_tool_call_output].product(recordings).each do |kind, part|
+        input = [{type: kind, call_id: "call_1", output: [part]}]
+        assert_raises(ArgumentError) { responses.create(model: "test", input: input) }
+        assert_raises(ArgumentError) { responses.compact(model: "test", input: input) }
+        assert_raises(ArgumentError) { responses.input_tokens.count(model: "test", input: input) }
+        assert_nil(transport.input)
+      end
+    end
+  end
+
+  def test_typed_tool_audio_preserves_caller_alias_on_result_hashes
+    transport = Capture.new
+    api = client(http_client: transport)
+    caller = {type: :program, caller_id: "prog_1"}
+    tool_audio_models(api).each do |responses, tool, file, url, pcm|
+      recordings = [
+        tool.new(file_id: "file-a"),
+        file.new(file_id: "file-b", format: {type: "audio/pcm", sample_rate: 16_000}),
+        url.new(audio_url: "data:audio/pcm;base64,AAA=", format_: pcm.new(sample_rate: 24_000))
+      ]
+      kinds = %i[function_call_output custom_tool_call_output]
+      input = kinds.product(recordings).map.with_index do |(kind, audio), i|
+        {type: kind, call_id: "call_#{i}", caller_: caller, output: [audio]}
+      end
+
+      expected = JSON.parse(JSON.generate(input))
+      expected.each { |item| item["caller"] = item.delete("caller_") }
+      responses.create(model: "test", input: input)
+      assert_equal(expected, transport.input)
+      responses.compact(model: "test", input: input)
+      assert_equal(expected, transport.input)
+      responses.input_tokens.count(model: "test", input: input)
+      assert_equal(expected, transport.input)
+    end
+  end
+
+  def test_stored_function_result_serializes_hash_recording_format
+    transport = Capture.new
+    api = client(http_client: transport)
+    format = {type: "audio/pcm", sample_rate: 24_000}
+    audio = {type: :input_audio, audio_url: "data:audio/pcm;base64,AAA=", format_: format}
+    [
+      [api.responses, OpenAI::Responses::ResponseFunctionToolCallOutputItem],
+      [api.beta.responses, OpenAI::Beta::BetaResponseFunctionToolCallOutputItem]
+    ].each do |responses, model|
+      result = model.new(id: "out_1", call_id: "call_1", status: :completed, output: [audio])
+      expected = [
+        {"type" => "input_audio", "audio_url" => audio[:audio_url], "format" => format.transform_keys(&:to_s)}
+      ]
+      responses.create(model: "test", input: [result])
+      assert_equal(expected, transport.input.first.fetch("output"))
+      responses.compact(model: "test", input: [result])
+      assert_equal(expected, transport.input.first.fetch("output"))
+      responses.input_tokens.count(model: "test", input: [result])
+      assert_equal(expected, transport.input.first.fetch("output"))
+      assert_equal(format, audio.fetch(:format_))
+    end
+  end
+
+  def test_beta_websocket_preserves_omitted_and_null_image_detail_in_custom_tool_results
+    socket = FakeSocket.new
+    image = {type: :input_image, file_id: "file-image"}
+    audio = {type: :input_audio, file_id: "file-audio"}
+    outputs = [[image], [image, audio, image.merge(detail: nil), image.merge(detail: :high)]]
+    input = outputs.map.with_index do |output, index|
+      {type: :custom_tool_call_output, call_id: "call_#{index}", output: output}
+    end
+
+    expected = JSON.parse(JSON.generate(input))
+    event = OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate.new(model: "test", input: input)
+    client.beta.responses.connect(query: {beta: true}, transport: FakeTransport.new(socket)) do |connection|
+      connection.send_event(event)
+    end
+
+    assert_equal(expected, JSON.parse(socket.writes.fetch(0)).fetch("input"))
+    parts = OpenAI::Beta::BetaResponseCustomToolCallOutput::Output::OutputContentList
+    stored = OpenAI::Internal::Type::Converter.coerce(parts, image.merge(detail: :auto))
+    assert_instance_of(OpenAI::Beta::BetaResponseInputImage, stored)
+  end
+
   def test_create_and_compact_serialize_only_known_audio_fields_in_mixed_hashes
     transport = Capture.new
     api = client(http_client: transport)
@@ -631,6 +859,25 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     end
 
     assert_equal(wire_crop, JSON.parse(socket.writes.fetch(0)).dig("input", 0, "frames", "crop"))
+  end
+
+  private def tool_audio_models(api)
+    [
+      [
+        api.responses,
+        OpenAI::Responses::ResponseToolAudio,
+        OpenAI::Responses::ResponseInputAudioFile,
+        OpenAI::Responses::ResponseInputAudioURL,
+        OpenAI::Responses::ResponseInputAudioFormat::RawAudioFormatParam
+      ],
+      [
+        api.beta.responses,
+        OpenAI::Beta::BetaResponseToolAudio,
+        OpenAI::Beta::BetaResponseInputAudioFile,
+        OpenAI::Beta::BetaResponseInputAudioURL,
+        OpenAI::Beta::BetaResponseInputAudioFormat::BetaRawAudioFormatParam
+      ]
+    ]
   end
 
   private def video_read_call
