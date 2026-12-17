@@ -103,6 +103,21 @@ class OpenAI::Test::FieldResolutionTest < Minitest::Test
     end
   end
 
+  def test_redefined_accessors_use_the_child_options_on_existing_instances
+    child = Class.new(Entry)
+    entry = child.new(count: "08")
+    assert_equal(8, entry.count)
+
+    child.optional(:count, String, nil?: true)
+    child.required(:kind, const: :entry)
+    assert_equal("08", entry.count)
+    entry.count = nil
+    assert_nil(entry.count)
+    assert_equal(:entry, entry.kind)
+    assert_equal(8, Entry.new(count: "08").count)
+    refute_respond_to(child, :define_field_accessors)
+  end
+
   def test_late_field_redefinition_is_visible_to_the_next_parse
     model = Class.new(Entry)
     assert_equal({count: 2}, Converter.coerce(model, {n: 2}).to_h)

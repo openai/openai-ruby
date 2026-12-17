@@ -97,6 +97,21 @@ module OpenAI
           sig do
             params(
               name_sym: Symbol,
+              setter: Symbol,
+              type_fn: T.proc.returns(OpenAI::Internal::Type::Converter::Input),
+              nilable: T::Boolean,
+              required: T::Boolean,
+              const: T.anything
+            )
+              .void
+          end
+          private def define_field_accessors(name_sym, setter, type_fn, nilable, required, const)
+          end
+
+          # @api private
+          sig do
+            params(
+              name_sym: Symbol,
               type_info: T.any(
                 OpenAI::Internal::AnyHash,
                 T.proc.returns(OpenAI::Internal::Type::Converter::Input),
