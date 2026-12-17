@@ -193,14 +193,16 @@ module OpenAI
               else
                 Kernel.then do
                   value = @data.fetch(name_sym) { const == OpenAI::Internal::OMIT ? nil : const }
-                  state = OpenAI::Internal::Type::Converter.new_coerce_state(translate_names: false)
                   if (nilable || !required) && nil.equal?(value)
                     nil
+                  elsif (String.equal?(target) || Integer.equal?(target) || Float.equal?(target)) && value.is_a?(target)
+                    # Converter returns these unchanged. A getter discards the match counters.
+                    value
                   else
                     OpenAI::Internal::Type::Converter.coerce(
                       target,
                       value,
-                      state: state
+                      state: OpenAI::Internal::Type::Converter.new_coerce_state(translate_names: false)
                     )
                   end
 
