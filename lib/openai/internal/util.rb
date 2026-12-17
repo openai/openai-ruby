@@ -34,18 +34,21 @@ module OpenAI
       #
       # @return [Enumerable<Module, Class>]
       def self.walk_namespaces(ns)
-        ns
-          .constants(false)
-          .lazy
-          .flat_map do
-            case (c = ns.const_get(_1, false))
-            in Module | Class
-              walk_namespaces(c)
-            else
-              []
+        names = ns.constants(false)
+        # Share one enumerator across the tree. Resolve children only as the
+        # caller visits them, preserving child-before-parent registration.
+        Enumerator.new do |out|
+          visit = lambda do |parent, constants|
+            constants.each do |name|
+              child = parent.const_get(name, false)
+              visit.call(child, child.constants(false)) if Module === child
             end
+
+            out << parent
           end
-          .chain([ns])
+
+          visit.call(ns, names)
+        end
       end
 
       class << self
