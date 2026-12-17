@@ -79,7 +79,7 @@ Collect final output from an Agents creation stream:
 
 ```ruby
 stream = openai.beta.agents.sessions.create_streaming(
-  agent: {model: "gpt-5.2", instructions: "Explain the supplied policy clearly."},
+  agent: {model: "gpt-6.2-sol", instructions: "Explain the supplied policy clearly."},
   environment: {type: :none},
   input: "Explain this policy: ..."
 )
@@ -110,7 +110,7 @@ class Report < OpenAI::BaseModel
 end
 
 result = openai.beta.agents.sessions.create_streaming(
-  agent: {model: "gpt-5.2"}, environment: {type: :none},
+  agent: {model: "gpt-6.2-sol"}, environment: {type: :none},
   input: "Summarize these notes: ...", output_type: Report
 ).get_final_result
 puts(result.output_parsed.summary)
