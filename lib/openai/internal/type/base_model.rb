@@ -145,6 +145,14 @@ module OpenAI
               meta: meta
             }
 
+            define_field_accessors(name_sym, setter, type_fn, nilable, required, const)
+          end
+
+          # @api private
+          #
+          # Give the closures their own scope so they don't keep the original
+          # field options and other locals from add_field alive.
+          private def define_field_accessors(name_sym, setter, type_fn, nilable, required, const)
             define_method(setter) do |value|
               if nil.equal?(value) && nilable
                 @coerced.store(name_sym, true)
