@@ -459,7 +459,9 @@ module OpenAI
               in nil
                 acc.store(name, super(val, state: state))
               else
-                api_name, mode, type_fn = field.fetch_values(:api_name, :mode, :type_fn)
+                api_name = field.fetch(:api_name)
+                mode = field.fetch(:mode)
+                type_fn = field.fetch(:type_fn)
                 case mode
                 in :coerce
                   next
@@ -471,7 +473,9 @@ module OpenAI
             end
 
             known_fields.each_value do |field|
-              api_name, mode, const = field.fetch_values(:api_name, :mode, :const)
+              api_name = field.fetch(:api_name)
+              mode = field.fetch(:mode)
+              const = field.fetch(:const)
               next if mode == :coerce || acc.key?(api_name) || const == OpenAI::Internal::OMIT
               acc.store(api_name, const)
             end
