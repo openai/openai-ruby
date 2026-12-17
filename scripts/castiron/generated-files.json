@@ -3,7 +3,7 @@
   "files": {
     "lib/openai.rb": {
       "mode": "100644",
-      "sha256": "dd2127ec3eea23269f5bf0dce8d97b569e1fc155cf873ff1ed4c1eecced274de"
+      "sha256": "5c1b99cca19b25c138a1384231661a2fa5cd034b6ff861985cfe4d8ec8f1df10"
     },
     "lib/openai/.rubocop.generated.yml": {
       "mode": "100644",
@@ -2415,11 +2415,11 @@
     },
     "lib/openai/models/beta/beta_response_custom_tool_call_output.rb": {
       "mode": "100644",
-      "sha256": "b3ef660ccc97216db606dd7b6b2922bedd649e7dc1bbc8f96646837327bfd878"
+      "sha256": "d61349197ca48444a1b9206bdc4165a53181026d541b4452fae74f6ce0867c25"
     },
     "lib/openai/models/beta/beta_response_custom_tool_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "f4c4b8839c0cd03b541e8dfcb989141746da870c508732c18e9a887f157fcee6"
+      "sha256": "198a3ba1169a2e54a616942a7aa8a0be0de98697487c409da2b3983cf9fcb495"
     },
     "lib/openai/models/beta/beta_response_error.rb": {
       "mode": "100644",
@@ -2467,7 +2467,7 @@
     },
     "lib/openai/models/beta/beta_response_function_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "fe3ef06602f4e67d49a95de84483eb0ec0a20b80fbf2884d9b02c75901ad5be9"
+      "sha256": "c3a80848f811d4d3aefb15031e01c5f46472bff7a743d01b4b706577f3bbbfa7"
     },
     "lib/openai/models/beta/beta_response_function_call_output_item_list.rb": {
       "mode": "100644",
@@ -2495,7 +2495,7 @@
     },
     "lib/openai/models/beta/beta_response_function_tool_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "a3bcaba65718168bf4039aafebdef2bf54175bdf55912133978c7e6a6a5956af"
+      "sha256": "834b439e93cec68213f16b97727133999da9351b1f6e4f5afddb07536645345a"
     },
     "lib/openai/models/beta/beta_response_function_web_search.rb": {
       "mode": "100644",
@@ -2539,7 +2539,7 @@
     },
     "lib/openai/models/beta/beta_response_inject_event.rb": {
       "mode": "100644",
-      "sha256": "564b986f564898678c9e30413b947f347ba384be52989825a5920c23f9168f20"
+      "sha256": "9a159ca7044608a2926bc813f7f7c07ae6b18908bff97ea3c870b5f171bf3de0"
     },
     "lib/openai/models/beta/beta_response_inject_failed_event.rb": {
       "mode": "100644",
@@ -2555,11 +2555,11 @@
     },
     "lib/openai/models/beta/beta_response_input_audio_content.rb": {
       "mode": "100644",
-      "sha256": "768872fc04e730fca1c8a9cd0ff5a882b5ea6e49856060646cf54572d51533aa"
+      "sha256": "96d009ac32d6273f6baf204f98a9804280fc0e8d98e30db458bd85c532113e46"
     },
     "lib/openai/models/beta/beta_response_input_audio_file.rb": {
       "mode": "100644",
-      "sha256": "5c12354349d280c9c11ed236a44db45cad3497c41e5bcff29cb482b49366898b"
+      "sha256": "593e2132d365d963473ca9680f29e69e362f4bd140a96b9c7244aa99f455b6bf"
     },
     "lib/openai/models/beta/beta_response_input_audio_format.rb": {
       "mode": "100644",
@@ -2567,7 +2567,7 @@
     },
     "lib/openai/models/beta/beta_response_input_audio_url.rb": {
       "mode": "100644",
-      "sha256": "81bfda7f8bad086c9b197789f05b696d0beb91a814bce541679d38df88a1ef67"
+      "sha256": "9cececa54147be7b07972cc72d4002b49877022c8dd6036364036346238b890d"
     },
     "lib/openai/models/beta/beta_response_input_content.rb": {
       "mode": "100644",
@@ -2591,7 +2591,7 @@
     },
     "lib/openai/models/beta/beta_response_input_item.rb": {
       "mode": "100644",
-      "sha256": "90c708ce34b11c506b8e299afba206dc318e7b2ea62e45d9676927499c0dcd92"
+      "sha256": "e65fa64afab9f1836bcef33957fe18b2c79ba9bbc30b3dd16c4fdab6e0e485ca"
     },
     "lib/openai/models/beta/beta_response_input_message_content_list.rb": {
       "mode": "100644",
@@ -2655,7 +2655,7 @@
     },
     "lib/openai/models/beta/beta_response_media_input_item.rb": {
       "mode": "100644",
-      "sha256": "4d9c4cfdc8428b614f78c3d60c0a4a2e29a646e4b9e26a7b264bedacc70d8165"
+      "sha256": "5139097847a36f9a64e8def84903e4c4528e41f90e9f7725fc772e2e93e6c0c1"
     },
     "lib/openai/models/beta/beta_response_media_user_message.rb": {
       "mode": "100644",
@@ -2799,7 +2799,7 @@
     },
     "lib/openai/models/beta/beta_response_steer_input.rb": {
       "mode": "100644",
-      "sha256": "7a3a8244ce4da78b141bcba2657de89f083ea3131bbc7db3c3b216c620d1f88f"
+      "sha256": "2da458c91d1bafbc170a5c234b4b49f4bf4d485f1d7d58fefed380b1e262ed48"
     },
     "lib/openai/models/beta/beta_response_steer_input_content.rb": {
       "mode": "100644",
@@ -2833,6 +2833,10 @@
       "mode": "100644",
       "sha256": "3fe1de3cd6519e7c5b4dfba48c759b932e1589530454d166ae61361fd91ac8f1"
     },
+    "lib/openai/models/beta/beta_response_tool_audio.rb": {
+      "mode": "100644",
+      "sha256": "10154f30827075844c54e31f82409d3fe01b8e0af485f4e21995b8348d5c69ca"
+    },
     "lib/openai/models/beta/beta_response_tool_search_call.rb": {
       "mode": "100644",
       "sha256": "9fdda5ddd5bcf9d89c6629b92ccc0642e25f7b69cadac0e6f10f7b241c9fd4e2"
@@ -2851,7 +2855,7 @@
     },
     "lib/openai/models/beta/beta_response_user_input_content.rb": {
       "mode": "100644",
-      "sha256": "cfa75928d2c901e47f45cabfa4edce6fc149851bcb18acbe676399ec426f40dc"
+      "sha256": "437a7a07fb6f69ee0dfd47f90542cbf7e9ab296830c3d4e100ab60c6a033ef20"
     },
     "lib/openai/models/beta/beta_response_video_frame_options.rb": {
       "mode": "100644",
@@ -2923,15 +2927,15 @@
     },
     "lib/openai/models/beta/beta_response_websocket_input_item.rb": {
       "mode": "100644",
-      "sha256": "2d56f361cdc916e1a4674247c0f709a47a2df032769b102b706c0f8920a20bc1"
+      "sha256": "6ad4f91993d31e20c05680125bd4e39d4b4709956a94e00409e955e06cab20a2"
     },
     "lib/openai/models/beta/beta_response_websocket_user_message.rb": {
       "mode": "100644",
-      "sha256": "515ea58d0b660a1c0d190374df94e43b5f8da4c4b5f13d4bbe6a9067c9d3b180"
+      "sha256": "9225f4b3c87b38e9b625fb4ca78cec17dc79ab7048b3648b723546c382ce16a1"
     },
     "lib/openai/models/beta/beta_responses_client_event.rb": {
       "mode": "100644",
-      "sha256": "1214c2556f434b26c1d2cf6b5e28032b3e4a0de5c751ef6b0818d8d63391601a"
+      "sha256": "595d21310be75f1e83a1aed534baf00951e2887eb15419c421fad4567ed1d0f5"
     },
     "lib/openai/models/beta/beta_responses_server_event.rb": {
       "mode": "100644",
@@ -3219,7 +3223,7 @@
     },
     "lib/openai/models/beta/response_create_params.rb": {
       "mode": "100644",
-      "sha256": "df821f413e33e8f2a3505e2271194da1f9e6d9cd176c3e31538c4a93fefea5e9"
+      "sha256": "d522c4c98f77d276533717346267163ac4e34d49a4b99a5775285484268b4622"
     },
     "lib/openai/models/beta/response_delete_params.rb": {
       "mode": "100644",
@@ -3607,7 +3611,7 @@
     },
     "lib/openai/models/conversations/item_create_params.rb": {
       "mode": "100644",
-      "sha256": "315b07463c0e3de9dd0ba8d99f7c9b7e7a24b4aacf5952059d06bf2df066d8d9"
+      "sha256": "db89ed55eb0b854f11a35dce191e352775518206cc1d32639deffee6aa61c260"
     },
     "lib/openai/models/conversations/item_delete_params.rb": {
       "mode": "100644",
@@ -5371,7 +5375,7 @@
     },
     "lib/openai/models/responses/response_create_params.rb": {
       "mode": "100644",
-      "sha256": "9daba51cebb2b9e6194ec2993bc44ea2c020936dbe3e08aac8b1813e7558c200"
+      "sha256": "0610f45e24fa6839feed804d820c6343c7b90104c2fbe4f79d2e02377984172d"
     },
     "lib/openai/models/responses/response_created_event.rb": {
       "mode": "100644",
@@ -5403,11 +5407,11 @@
     },
     "lib/openai/models/responses/response_custom_tool_call_output.rb": {
       "mode": "100644",
-      "sha256": "aaf1a61ac90ae77ba9b6c64af73afcc925b5a1d0e1defc67764afa440d288329"
+      "sha256": "4786f8c81e88108b775e9d9c2422392bed03e38fea8e28c4c1f92e2c35538cba"
     },
     "lib/openai/models/responses/response_custom_tool_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "10d1afcdb43fa5482765f53289d41dd5f05a204bd7a060128104e396cee9b963"
+      "sha256": "7bf306331c6c1cc2a5acb24ec359aa144ab716bdc75f706bc504051336bfcc04"
     },
     "lib/openai/models/responses/response_delete_params.rb": {
       "mode": "100644",
@@ -5459,7 +5463,7 @@
     },
     "lib/openai/models/responses/response_function_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "b6907a79d2fa062f053d7e78f6cb12a973879b31731dbbc132db4522243d8ed9"
+      "sha256": "e6605a1f915dbe0186d485c0b246b5ac3bd0e2029ad5228d7f13486112a8fefa"
     },
     "lib/openai/models/responses/response_function_call_output_item_list.rb": {
       "mode": "100644",
@@ -5487,7 +5491,7 @@
     },
     "lib/openai/models/responses/response_function_tool_call_output_item.rb": {
       "mode": "100644",
-      "sha256": "4a6fedcfc9ce8d88fd91ad53952a75f91800e4c94b08d9eb5ecd9dc882da2c22"
+      "sha256": "45bdb67bc28683e989ca3524b03a3f2e0d9e30ca0ea94c44aa2b98f634b506cf"
     },
     "lib/openai/models/responses/response_function_web_search.rb": {
       "mode": "100644",
@@ -5535,11 +5539,11 @@
     },
     "lib/openai/models/responses/response_input_audio_content.rb": {
       "mode": "100644",
-      "sha256": "3ab9634b0ed41ae33b51bc7f23221ec36c082440c5ef91911503c03e33aaf21a"
+      "sha256": "39db321977f61f02df0316cdd7edae7f0e8778c1f2c724f4f3d822565ce0e93a"
     },
     "lib/openai/models/responses/response_input_audio_file.rb": {
       "mode": "100644",
-      "sha256": "1700a0ed9f74d59d7573870525422a20503ea12823bf874da260ba950f0ed42a"
+      "sha256": "f05e5a3648d5c972a7f7d54c3fcf9161ae33f83b8d4f3899beb39fabfe5e96cb"
     },
     "lib/openai/models/responses/response_input_audio_format.rb": {
       "mode": "100644",
@@ -5547,7 +5551,7 @@
     },
     "lib/openai/models/responses/response_input_audio_url.rb": {
       "mode": "100644",
-      "sha256": "585ab116b83978c4ea9b40810e777a6c24c4170185fb7bf017fd3d3a51cc26f3"
+      "sha256": "61c4d3b64a8e07f743077ae1348b693f9d4051b5064e4db9d7393fbd37600ddd"
     },
     "lib/openai/models/responses/response_input_content.rb": {
       "mode": "100644",
@@ -5571,7 +5575,7 @@
     },
     "lib/openai/models/responses/response_input_item.rb": {
       "mode": "100644",
-      "sha256": "39a2b3a4b4ab4c5a53f6184b833c5884dcc63cb9f63b9359c01aca7c8774c176"
+      "sha256": "1dc0e8219c6cbb78e71dd8deedc4b5a1be3d8fc1617c3054156222ff77a4b027"
     },
     "lib/openai/models/responses/response_input_message_content_list.rb": {
       "mode": "100644",
@@ -5639,7 +5643,7 @@
     },
     "lib/openai/models/responses/response_media_input_item.rb": {
       "mode": "100644",
-      "sha256": "dc99ebccfd1c37f49ab128e15d05a026f33fdc3e9c45775932be43291c9310f2"
+      "sha256": "2f6793be905c519e7d23d44e972663f9e96a6876620283ba66269a4904b5820a"
     },
     "lib/openai/models/responses/response_media_user_message.rb": {
       "mode": "100644",
@@ -5787,7 +5791,7 @@
     },
     "lib/openai/models/responses/response_steer_input.rb": {
       "mode": "100644",
-      "sha256": "1cf8fc66f98526a3116bb88c1b7588525f01de8a244682832e10b0b34a189bf9"
+      "sha256": "c119021f42666cc386571ba4047c5433ba3e97e8445f83a536042c869de8acba"
     },
     "lib/openai/models/responses/response_steer_input_content.rb": {
       "mode": "100644",
@@ -5821,6 +5825,10 @@
       "mode": "100644",
       "sha256": "1f988db47ffc4ba7799274c684f168bfad92ae7b8a800f2b37f96eb211c4fe69"
     },
+    "lib/openai/models/responses/response_tool_audio.rb": {
+      "mode": "100644",
+      "sha256": "d3390d19a54ce30a8c353736ccaa846392a18a0e78bf98995e1c8dc3243f1c3c"
+    },
     "lib/openai/models/responses/response_tool_search_call.rb": {
       "mode": "100644",
       "sha256": "82cc3ae9e703d0f381a76706e14030f285a4deeec0c004f2b85201223d9bbb1d"
@@ -5839,7 +5847,7 @@
     },
     "lib/openai/models/responses/response_user_input_content.rb": {
       "mode": "100644",
-      "sha256": "ab0ee3684e3911020fbba2619a596a702895efb62d92ea38826516eb269f6f18"
+      "sha256": "5518139bd80124a823005056931a134f3c6e39a8515f22033f785d31cf2a0da5"
     },
     "lib/openai/models/responses/response_video_frame_options.rb": {
       "mode": "100644",
@@ -5911,11 +5919,11 @@
     },
     "lib/openai/models/responses/response_websocket_input_item.rb": {
       "mode": "100644",
-      "sha256": "d8d2c3db981782a6ec8031b9ad5600f100bdb5fe9f79dae36501da15e8557ab4"
+      "sha256": "8bfbec8b0cfdebbc2f4441dc85bac0dd4997b9d7b042bd73bb666aaefab05fe0"
     },
     "lib/openai/models/responses/response_websocket_user_message.rb": {
       "mode": "100644",
-      "sha256": "ceab29014984ce1ed4db3fcb0eeb6fc72ef59c9f2c4410bc1ceb0b3e4df6ef6d"
+      "sha256": "7e53d3dd2a09a21498e69185df631703330c7ea0f34ff7cc42d0ae5261923b7e"
     },
     "lib/openai/models/responses/responses_client_event.rb": {
       "mode": "100644",
@@ -6751,7 +6759,7 @@
     },
     "lib/openai/resources/beta/responses.rb": {
       "mode": "100644",
-      "sha256": "6100cb4c6843ec82b9905f01c2e82009765a6d662c041b78ccb568a7fa04676c"
+      "sha256": "15ce2759ca1425d4a67a9126aefdfb79d210e14f1c0b7124992bc768b5058009"
     },
     "lib/openai/resources/beta/responses/input_items.rb": {
       "mode": "100644",
@@ -6799,7 +6807,7 @@
     },
     "lib/openai/resources/conversations/items.rb": {
       "mode": "100644",
-      "sha256": "3053257738ffefaf7b4a379d00618308b09a9675298621df4ec18baa5ec11709"
+      "sha256": "b9f0d6f8721c91428e6ad11f97cb1a73d02cfad846d4771a153ec0a50709a24c"
     },
     "lib/openai/resources/decisions.rb": {
       "mode": "100644",
@@ -6915,7 +6923,7 @@
     },
     "lib/openai/resources/responses.rb": {
       "mode": "100644",
-      "sha256": "461d565e5b9c1bd8936c79b2e1dfb6bbb57f4d15d61af02c195a7e35f98f1716"
+      "sha256": "a75752fb3f7429a1ddb707b10138a5fc396958e6f2a8bbf91346cc288c006473"
     },
     "lib/openai/resources/responses/input_items.rb": {
       "mode": "100644",
@@ -9391,11 +9399,11 @@
     },
     "rbi/openai/models/beta/beta_response_custom_tool_call_output.rbi": {
       "mode": "100644",
-      "sha256": "c50dbbe82c074b4a91b24ba7ddf0067bae9509caaff1ac191aabc7cff1cc1558"
+      "sha256": "97caf3058f9bb7fb3a16ebfb03ba53f71ea549ac3635e2fbe818368938696173"
     },
     "rbi/openai/models/beta/beta_response_custom_tool_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "9ed3d300861148c02dcb9c7cc5349828ee99e825c0b3a635d2552f9d25ad3773"
+      "sha256": "81b816a9650390f7ab77a36baf525187ad5a82c25158659b76666d9d34292d16"
     },
     "rbi/openai/models/beta/beta_response_error.rbi": {
       "mode": "100644",
@@ -9443,7 +9451,7 @@
     },
     "rbi/openai/models/beta/beta_response_function_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "7924c4b9280b174bf0707b717ed725ddfb3c2327425037ebde0f828a1cbd34da"
+      "sha256": "e5a9e59c03576c36af258ca68dd0beca16eaf90e8bbd80fd0d0516a075a0dd4e"
     },
     "rbi/openai/models/beta/beta_response_function_call_output_item_list.rbi": {
       "mode": "100644",
@@ -9471,7 +9479,7 @@
     },
     "rbi/openai/models/beta/beta_response_function_tool_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "56981cb164d6d6cefe1bb045b4736f661fc6f1dab143abf695a9dddf4e22e6f5"
+      "sha256": "246e33b5adb1ec3e8265ea7c2d79fb7023c1f1a01175015d22aeb4f79fed6db2"
     },
     "rbi/openai/models/beta/beta_response_function_web_search.rbi": {
       "mode": "100644",
@@ -9515,7 +9523,7 @@
     },
     "rbi/openai/models/beta/beta_response_inject_event.rbi": {
       "mode": "100644",
-      "sha256": "bb05d895aaeae3d9067415be0c6d30da1cd00611af98ab34f4d9c247fce59532"
+      "sha256": "d7401a54c2a470980d5c1cddf4ece4cedb54c09fc48b6755177cf9ed45671cd9"
     },
     "rbi/openai/models/beta/beta_response_inject_failed_event.rbi": {
       "mode": "100644",
@@ -9531,11 +9539,11 @@
     },
     "rbi/openai/models/beta/beta_response_input_audio_content.rbi": {
       "mode": "100644",
-      "sha256": "e7d8c1ce70c06f4538d7b50a8ce3fc33b24967546a6cff541825a0d5ab445cc3"
+      "sha256": "4d2cc512e3f0e84f9c9de65d5db8825c7934f80c142da951e161d9e1e85e9367"
     },
     "rbi/openai/models/beta/beta_response_input_audio_file.rbi": {
       "mode": "100644",
-      "sha256": "3cfa1eb8b964224d9517945a92ce10a45918f7ff4af93efcfbce36a8ff88734d"
+      "sha256": "e02f32497d90c42d33864ea3e29299c5f5d4f9c8452e0caa23351fb6c1057622"
     },
     "rbi/openai/models/beta/beta_response_input_audio_format.rbi": {
       "mode": "100644",
@@ -9543,7 +9551,7 @@
     },
     "rbi/openai/models/beta/beta_response_input_audio_url.rbi": {
       "mode": "100644",
-      "sha256": "46d731586cbc2461ecd4ee91878c14b4d75e0dd2448a8133c369dab8daa57728"
+      "sha256": "5410507d21ef67cee1e05459bc5034406027a32debe37ab1a017123e52054db3"
     },
     "rbi/openai/models/beta/beta_response_input_content.rbi": {
       "mode": "100644",
@@ -9567,7 +9575,7 @@
     },
     "rbi/openai/models/beta/beta_response_input_item.rbi": {
       "mode": "100644",
-      "sha256": "e1b9623dc9e94ee84678594f9858e0dc108d29826bad9201d4d63fd4c786d365"
+      "sha256": "da89a8cafb09aaf074532dccbf7ede48cdb1779c11fe9dc089b223bc310c8bd1"
     },
     "rbi/openai/models/beta/beta_response_input_message_content_list.rbi": {
       "mode": "100644",
@@ -9631,7 +9639,7 @@
     },
     "rbi/openai/models/beta/beta_response_media_input_item.rbi": {
       "mode": "100644",
-      "sha256": "fffeafc3121723af4e47be8b948c1792eef98acaeb3dbc1f5327a79010997ea1"
+      "sha256": "d81a080a75e95ae307ae40158ddebb6c03772cea81b4e3672db89f216a8f5dfc"
     },
     "rbi/openai/models/beta/beta_response_media_user_message.rbi": {
       "mode": "100644",
@@ -9775,7 +9783,7 @@
     },
     "rbi/openai/models/beta/beta_response_steer_input.rbi": {
       "mode": "100644",
-      "sha256": "0351e5be6b5532526770d05dd2f3842677f489dfe93b09b07fff75abf505a6bb"
+      "sha256": "e68b99b7818c424debe6b258afdd368cc3fb9e0714272768b9d6ab8b81a8c871"
     },
     "rbi/openai/models/beta/beta_response_steer_input_content.rbi": {
       "mode": "100644",
@@ -9808,6 +9816,10 @@
     "rbi/openai/models/beta/beta_response_text_done_event.rbi": {
       "mode": "100644",
       "sha256": "494956466b22ad57ef3dbb122a5e6bc04b9abb1848b31238cb16c7b85515cc5f"
+    },
+    "rbi/openai/models/beta/beta_response_tool_audio.rbi": {
+      "mode": "100644",
+      "sha256": "7cce1f3a40beb0b513296bb02d6633ed3d92167d7a23c004d650506c4f05b14b"
     },
     "rbi/openai/models/beta/beta_response_tool_search_call.rbi": {
       "mode": "100644",
@@ -9899,7 +9911,7 @@
     },
     "rbi/openai/models/beta/beta_response_websocket_input_item.rbi": {
       "mode": "100644",
-      "sha256": "cb974d52956d213533afe4b5ea659e378e90c218b069320f28b0630ddae16540"
+      "sha256": "754c6d931e1330a763f6d49dd64c9f45b1a6d3e434da133796c5e7fcbf02957c"
     },
     "rbi/openai/models/beta/beta_response_websocket_user_message.rbi": {
       "mode": "100644",
@@ -10195,7 +10207,7 @@
     },
     "rbi/openai/models/beta/response_create_params.rbi": {
       "mode": "100644",
-      "sha256": "e41fb5e645caee91080fc4fbbb68047fe6462ff3baaacd5a1096b1c05859027a"
+      "sha256": "3c28f2b1e6df5e007a237d6afad07dbe73a7b0b4bac5f5415088f3c5db780ea6"
     },
     "rbi/openai/models/beta/response_delete_params.rbi": {
       "mode": "100644",
@@ -10583,7 +10595,7 @@
     },
     "rbi/openai/models/conversations/item_create_params.rbi": {
       "mode": "100644",
-      "sha256": "b19ebea17bab2fe324bb35186e5b08e5dfe54acf2043d62d8947e86e5c112b04"
+      "sha256": "b440f4067e5d5d0418b184e3506b2963c5afd72f07689d12dbe1b5ddb26f9149"
     },
     "rbi/openai/models/conversations/item_delete_params.rbi": {
       "mode": "100644",
@@ -12347,7 +12359,7 @@
     },
     "rbi/openai/models/responses/response_create_params.rbi": {
       "mode": "100644",
-      "sha256": "ca35faf9e99a73e6a8931804629ac3f2b02f4a6b916df35611187e9640504c09"
+      "sha256": "be4193837ab1332c24b9932300d7103ab46618b5c7520cf54cbf38644cf74087"
     },
     "rbi/openai/models/responses/response_created_event.rbi": {
       "mode": "100644",
@@ -12379,11 +12391,11 @@
     },
     "rbi/openai/models/responses/response_custom_tool_call_output.rbi": {
       "mode": "100644",
-      "sha256": "e4189f07ccb2c73c32ccb18979f9cba45ea285d00b2417f46a4f4aee736c1956"
+      "sha256": "3cd0984f4c19f9f5d6c69204836bb7f681c22997101f5235cc5da52e9a258dce"
     },
     "rbi/openai/models/responses/response_custom_tool_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "9e737e1c4a354783a05690c8a89a481a2a6dad364048e6aaa4eb518120d01a85"
+      "sha256": "214537561deaf17258c5a73b8fc1623faa2beec7d2279b1705c62d4079d06118"
     },
     "rbi/openai/models/responses/response_delete_params.rbi": {
       "mode": "100644",
@@ -12435,7 +12447,7 @@
     },
     "rbi/openai/models/responses/response_function_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "e07cae252f9afbca1e033120fddf93e3ec9996db1248ae397bea3fea79cf9c32"
+      "sha256": "77daf0106a4acd1c623d48c20df52fe662354da0b5a3d997e528dcc25de61066"
     },
     "rbi/openai/models/responses/response_function_call_output_item_list.rbi": {
       "mode": "100644",
@@ -12463,7 +12475,7 @@
     },
     "rbi/openai/models/responses/response_function_tool_call_output_item.rbi": {
       "mode": "100644",
-      "sha256": "439937866672c31c9d660e0265cc7e0532ac344eda2a68951a0d7ad433605eb9"
+      "sha256": "a011e81cc30812d1520b330ee73be0927c7215e1ced6b825ecd9fbb60ec8d4fa"
     },
     "rbi/openai/models/responses/response_function_web_search.rbi": {
       "mode": "100644",
@@ -12511,11 +12523,11 @@
     },
     "rbi/openai/models/responses/response_input_audio_content.rbi": {
       "mode": "100644",
-      "sha256": "b36ceedb48089c283c42b6b40273727827c2603a9ad52194c0ddbb22ddb47613"
+      "sha256": "95ccb7524ad3a31abdc5a7046a7e6e3e23f32a1e76d85ea72458697916b99c38"
     },
     "rbi/openai/models/responses/response_input_audio_file.rbi": {
       "mode": "100644",
-      "sha256": "589442e866a277ca3ec903bd5f86441dd4d76979bd8ef9a644743d033d929bae"
+      "sha256": "a27e1554d093e468eb937c40a9f8ae813bf373357f6cccaaf2abdbeea3aeda3e"
     },
     "rbi/openai/models/responses/response_input_audio_format.rbi": {
       "mode": "100644",
@@ -12523,7 +12535,7 @@
     },
     "rbi/openai/models/responses/response_input_audio_url.rbi": {
       "mode": "100644",
-      "sha256": "df85618254091ef53707817f4dc59e83a5967dd6b4cc9bf1df85297c8639e139"
+      "sha256": "b4916e9f3e71942c75ef40bd98f7c1ad5a891df35de727dc35623697c36addab"
     },
     "rbi/openai/models/responses/response_input_content.rbi": {
       "mode": "100644",
@@ -12547,7 +12559,7 @@
     },
     "rbi/openai/models/responses/response_input_item.rbi": {
       "mode": "100644",
-      "sha256": "ce59a2347570920f16328ed3ddd3609e54878b42ab8e6a6cc94503dd38fa486c"
+      "sha256": "e29b0ab1b6cd7f5d1d430df7238fdd5e010b6fe6c7add0c4ac0a9f0bfde4fa3f"
     },
     "rbi/openai/models/responses/response_input_message_content_list.rbi": {
       "mode": "100644",
@@ -12615,7 +12627,7 @@
     },
     "rbi/openai/models/responses/response_media_input_item.rbi": {
       "mode": "100644",
-      "sha256": "be933d22a3a3cafbaa716759989a9f9064e51e82069e9d77a4d3ad343ff87c12"
+      "sha256": "948ccb2dedca1fdb071499e80f9a1badf62f1634f7f28696a110ca7f1370b458"
     },
     "rbi/openai/models/responses/response_media_user_message.rbi": {
       "mode": "100644",
@@ -12763,7 +12775,7 @@
     },
     "rbi/openai/models/responses/response_steer_input.rbi": {
       "mode": "100644",
-      "sha256": "22c643acb4ca9956f3a520186e98ccb0b95440aa25a08a8f74d6a6dc4b74c3b1"
+      "sha256": "153712b03be31c385be1a7377841eb5ad1aa49ef7012bfdcb928d605cca951e8"
     },
     "rbi/openai/models/responses/response_steer_input_content.rbi": {
       "mode": "100644",
@@ -12796,6 +12808,10 @@
     "rbi/openai/models/responses/response_text_done_event.rbi": {
       "mode": "100644",
       "sha256": "1110febd077465128ea73e2dc8a2a4b6b8f8aec653a52cd78dfcb17c86dfa08b"
+    },
+    "rbi/openai/models/responses/response_tool_audio.rbi": {
+      "mode": "100644",
+      "sha256": "636ab14108fd08a0547c67fb21aa7e2de6685f5ece32f7eb4248fef115ff00c1"
     },
     "rbi/openai/models/responses/response_tool_search_call.rbi": {
       "mode": "100644",
@@ -12887,7 +12903,7 @@
     },
     "rbi/openai/models/responses/response_websocket_input_item.rbi": {
       "mode": "100644",
-      "sha256": "a0703731060d3b64bc7e133e60ba843ea72ffd5a418dccc5895e395b9a1d2446"
+      "sha256": "f46b6e350a691c73f904598fb1159e5f2a1b9cbf0ba5e08d25d94719799664d6"
     },
     "rbi/openai/models/responses/response_websocket_user_message.rbi": {
       "mode": "100644",
@@ -13727,7 +13743,7 @@
     },
     "rbi/openai/resources/beta/responses.rbi": {
       "mode": "100644",
-      "sha256": "6a06f4ebbe3ee6cca86cc56c029952aa5343269fea9c9f504da8a515de9285f1"
+      "sha256": "f30475557d60d357c845b316ce22c286baf816ace30a618ecbac00e677eec919"
     },
     "rbi/openai/resources/beta/responses/input_items.rbi": {
       "mode": "100644",
@@ -13775,7 +13791,7 @@
     },
     "rbi/openai/resources/conversations/items.rbi": {
       "mode": "100644",
-      "sha256": "a135734f648d558130b66bf1aa536b7aeef9425f618aa714449e5b69ec766578"
+      "sha256": "441c6593d948992de0b75c7c5d4f308440e0704fb0df0f408cd7f7e68422b9d1"
     },
     "rbi/openai/resources/decisions.rbi": {
       "mode": "100644",
@@ -13891,7 +13907,7 @@
     },
     "rbi/openai/resources/responses.rbi": {
       "mode": "100644",
-      "sha256": "92ec9e16cc2b12e8d63249382dae9dd01b0e90980b8e2cbac220dc6cb72903dd"
+      "sha256": "20199872f5fa7d42445b35d9fa32efd2da8f9b8cd9154f76b56c2b5a69a75401"
     },
     "rbi/openai/resources/responses/input_items.rbi": {
       "mode": "100644",
@@ -16367,11 +16383,11 @@
     },
     "sig/openai/models/beta/beta_response_custom_tool_call_output.rbs": {
       "mode": "100644",
-      "sha256": "ec68b545324d677b0f297417a961e5f90f083eacd635db7de97811eadf6f3ade"
+      "sha256": "7bdbb603a445e6cdd1ef415767d8ba1d5353376a02a7e2214a37d4a774398f7b"
     },
     "sig/openai/models/beta/beta_response_custom_tool_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "34c9b23206a4c24d2b3533dbc86b85370e721986d72ac5aa3cca3893869be2c6"
+      "sha256": "66a52faabadff5af65aa5d4664149e3ba58adc270de9bcb3ea076f408e060312"
     },
     "sig/openai/models/beta/beta_response_error.rbs": {
       "mode": "100644",
@@ -16419,7 +16435,7 @@
     },
     "sig/openai/models/beta/beta_response_function_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "27920b0d172303d35d99c4b91142e5b1788cc2f67d867b67f87c4d8f4e054440"
+      "sha256": "e09b59660c651894179ee72b40b5d85234eef3397a1f038d1bd6ce9f03f4e147"
     },
     "sig/openai/models/beta/beta_response_function_call_output_item_list.rbs": {
       "mode": "100644",
@@ -16447,7 +16463,7 @@
     },
     "sig/openai/models/beta/beta_response_function_tool_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "506cdc7fc614a6dcda86fc2fb9488fced37b6e35e03b4eb860040cab7f3c80b3"
+      "sha256": "9e97fe8caa29b05ec77fe47ccc27e0f62443fd9831470ed37d453fce31b8d65f"
     },
     "sig/openai/models/beta/beta_response_function_web_search.rbs": {
       "mode": "100644",
@@ -16543,7 +16559,7 @@
     },
     "sig/openai/models/beta/beta_response_input_item.rbs": {
       "mode": "100644",
-      "sha256": "06abc0ba7bd08dedba099822517a7728ff9b06cea8d78ed5e9dafcddbe748914"
+      "sha256": "7917080e82198c3b861fb1608d895d14f548e5140073f8d59ecce355f8d93ac7"
     },
     "sig/openai/models/beta/beta_response_input_message_content_list.rbs": {
       "mode": "100644",
@@ -16751,7 +16767,7 @@
     },
     "sig/openai/models/beta/beta_response_steer_input.rbs": {
       "mode": "100644",
-      "sha256": "00fac07b3219c37a7b5647d15545e0c01f98b900d47ca591e2f13231490b0be6"
+      "sha256": "468908ffe3d3c40e159434cde7679f9a5b65ccdf7b7a8ce92ab44442e9831940"
     },
     "sig/openai/models/beta/beta_response_steer_input_content.rbs": {
       "mode": "100644",
@@ -16784,6 +16800,10 @@
     "sig/openai/models/beta/beta_response_text_done_event.rbs": {
       "mode": "100644",
       "sha256": "dedef93215a09c91b3be3e23eb7f18424929ea2888e22d1fbe0a67757f2f2870"
+    },
+    "sig/openai/models/beta/beta_response_tool_audio.rbs": {
+      "mode": "100644",
+      "sha256": "58473003771827cce34c8efde5b47377f8619ef11e88dd858ba62e9a5bea6d58"
     },
     "sig/openai/models/beta/beta_response_tool_search_call.rbs": {
       "mode": "100644",
@@ -17171,7 +17191,7 @@
     },
     "sig/openai/models/beta/response_create_params.rbs": {
       "mode": "100644",
-      "sha256": "25f717207ec67a4bd2b3cd3a703fdcd028e58bafd79a6de0319be8ef35bb9f55"
+      "sha256": "3f2e2fd89f6b20ee9b6f0f565b7bd9a8c2b3e3e12c77e1528511a3e2bc053a3a"
     },
     "sig/openai/models/beta/response_delete_params.rbs": {
       "mode": "100644",
@@ -17559,7 +17579,7 @@
     },
     "sig/openai/models/conversations/item_create_params.rbs": {
       "mode": "100644",
-      "sha256": "1f37e68f6dacc084024db9174ba1e5248ca83c32cd064c1d3876a51da26bf4c2"
+      "sha256": "3f238d33f96db0b45639156f7a22e582325a390737725081c0fee5b313c685b3"
     },
     "sig/openai/models/conversations/item_delete_params.rbs": {
       "mode": "100644",
@@ -19323,7 +19343,7 @@
     },
     "sig/openai/models/responses/response_create_params.rbs": {
       "mode": "100644",
-      "sha256": "1e59aa22e8c99c928ad07c31a9b0e34421c2cc114200f52d50b803eafdd03804"
+      "sha256": "dfe401d7636107867deab84cf903db069b4a83590f6d6041c6ccc4c02a20962c"
     },
     "sig/openai/models/responses/response_created_event.rbs": {
       "mode": "100644",
@@ -19355,11 +19375,11 @@
     },
     "sig/openai/models/responses/response_custom_tool_call_output.rbs": {
       "mode": "100644",
-      "sha256": "bbbba50d9556ad4860ce324a3c9d96e30dc230cf92176292df27a781773d3423"
+      "sha256": "4e554b56cf548b8a893417c7d264e6815266fc282128815c0db46520df3b2be2"
     },
     "sig/openai/models/responses/response_custom_tool_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "6f5a4da485c57af02b88a892069896c79ef0d4bc3edcc7a6eb5234ae98a48e80"
+      "sha256": "3e0035a475c6949018e48a9ead36fe19b25a335df57c481d3d0f9fb7188da73e"
     },
     "sig/openai/models/responses/response_delete_params.rbs": {
       "mode": "100644",
@@ -19411,7 +19431,7 @@
     },
     "sig/openai/models/responses/response_function_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "de2910042b20531139ef2102cedf65baf62bbcc485b6241596399c709fce5165"
+      "sha256": "92b04082006ea665edbe765a0cbe668606755a30c9e37b80dafda90ab774760a"
     },
     "sig/openai/models/responses/response_function_call_output_item_list.rbs": {
       "mode": "100644",
@@ -19439,7 +19459,7 @@
     },
     "sig/openai/models/responses/response_function_tool_call_output_item.rbs": {
       "mode": "100644",
-      "sha256": "e9b0be936386e40dc60e31af6b29c4f82175930056d556c56ef64f4858e19cd3"
+      "sha256": "98f5e61af36c6abcb062780125f95dabbd6b9bc2e0f5b76f89e772f1372ebf4f"
     },
     "sig/openai/models/responses/response_function_web_search.rbs": {
       "mode": "100644",
@@ -19523,7 +19543,7 @@
     },
     "sig/openai/models/responses/response_input_item.rbs": {
       "mode": "100644",
-      "sha256": "84c5b07c072c91431041aed7c8f21c09383b69b495b142d2093065b87e325d28"
+      "sha256": "b8ffc7c25e98a6f733526584942fb40965c6d190cbcc2370e3a7132c2073910d"
     },
     "sig/openai/models/responses/response_input_message_content_list.rbs": {
       "mode": "100644",
@@ -19739,7 +19759,7 @@
     },
     "sig/openai/models/responses/response_steer_input.rbs": {
       "mode": "100644",
-      "sha256": "e397b20368395fddfb91861a9dbf972ea3bd57ebed66b7e7c9a78a9c1593e268"
+      "sha256": "c53b254f990389fb756639b235127f6edd33b8c2a6584cbe5195c36cc0d51291"
     },
     "sig/openai/models/responses/response_steer_input_content.rbs": {
       "mode": "100644",
@@ -19772,6 +19792,10 @@
     "sig/openai/models/responses/response_text_done_event.rbs": {
       "mode": "100644",
       "sha256": "c501f0c1706c6242b2260820a28b821732667e4723125ebcffb29ccdef7368ce"
+    },
+    "sig/openai/models/responses/response_tool_audio.rbs": {
+      "mode": "100644",
+      "sha256": "9a6eb7d904f3f9dd2c349537e0850ac0c8fbd2930c0c759d483a944f4cbeb85c"
     },
     "sig/openai/models/responses/response_tool_search_call.rbs": {
       "mode": "100644",

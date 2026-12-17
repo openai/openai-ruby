@@ -6,6 +6,29 @@ require "tempfile"
 require "cgi"
 
 class OpenAI::Test::UtilDataHandlingTest < Minitest::Test
+  def test_namespace_walk_visits_children_before_parents_and_preserves_aliases
+    superclass = Class.new
+    superclass.const_set(:Inherited, Module.new)
+    root = Class.new(superclass)
+    child = root.const_set(:Child, Module.new)
+    leaf = child.const_set(:Leaf, Class.new)
+    root.const_set(:Alias, child)
+    root.const_set(:Value, 1)
+
+    traversal = OpenAI::Internal::Util.walk_namespaces(root)
+    expected = [leaf, child, leaf, child, root]
+    assert_equal(expected, traversal.to_a)
+    assert_equal(expected, traversal.to_a)
+  end
+
+  def test_namespace_walk_resolves_children_when_enumerated
+    root = Module.new
+    child = root.const_set(:Child, Module.new)
+    traversal = OpenAI::Internal::Util.walk_namespaces(root)
+    leaf = child.const_set(:Leaf, Module.new)
+    assert_equal(leaf, traversal.first)
+  end
+
   def test_left_map
     assert_pattern do
       OpenAI::Internal::Util.deep_merge({a: 1}, nil) => nil

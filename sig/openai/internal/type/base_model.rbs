@@ -32,6 +32,15 @@ module OpenAI
           spec: ::Hash[Symbol, top]
         ) -> void
 
+        private def self.define_field_accessors: (
+          Symbol name_sym,
+          Symbol setter,
+          ^-> OpenAI::Internal::Type::Converter::input type_fn,
+          bool nilable,
+          bool required,
+          top const
+        ) -> void
+
         def self.required: (
           Symbol name_sym,
           ::Hash[Symbol, top]

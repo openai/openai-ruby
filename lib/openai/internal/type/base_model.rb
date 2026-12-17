@@ -129,7 +129,7 @@ module OpenAI
           # @param child [Class<OpenAI::Internal::Type::BaseModel>]
           def inherited(child)
             super
-            child.known_fields.replace(known_fields.dup)
+            child.known_fields.replace(known_fields)
           end
 
           # @api private
@@ -168,11 +168,15 @@ module OpenAI
           #   @option spec [Boolean] :"nil?"
           private def add_field(name_sym, required:, type_info:, spec:)
             meta = OpenAI::Internal::Type::Converter.meta_info(type_info, spec)
-            type_fn, info = case type_info
+            case type_info
             in Proc | OpenAI::Internal::Type::Converter | Class
-              [OpenAI::Internal::Type::Converter.type_info({**spec, union: type_info}), spec]
+              info = spec
+              type_fn = OpenAI::Internal::Type::Converter.type_info(
+                spec.empty? ? type_info : {**spec, union: type_info}
+              )
             in Hash
-              [OpenAI::Internal::Type::Converter.type_info(type_info), type_info]
+              info = type_info
+              type_fn = OpenAI::Internal::Type::Converter.type_info(type_info)
             end
 
             setter = :"#{name_sym}="
@@ -192,6 +196,14 @@ module OpenAI
               meta: meta
             }
 
+            define_field_accessors(name_sym, setter, type_fn, nilable, required, const)
+          end
+
+          # @api private
+          #
+          # Give the closures their own scope so they don't keep the original
+          # field options and other locals from add_field alive.
+          private def define_field_accessors(name_sym, setter, type_fn, nilable, required, const)
             define_method(setter) do |value|
               if nil.equal?(value) && nilable
                 @coerced.store(name_sym, true)
@@ -232,14 +244,16 @@ module OpenAI
               else
                 Kernel.then do
                   value = @data.fetch(name_sym) { const == OpenAI::Internal::OMIT ? nil : const }
-                  state = OpenAI::Internal::Type::Converter.new_coerce_state(translate_names: false)
                   if (nilable || !required) && nil.equal?(value)
                     nil
+                  elsif (String.equal?(target) || Integer.equal?(target) || Float.equal?(target)) && value.is_a?(target)
+                    # Converter returns these unchanged. A getter discards the match counters.
+                    value
                   else
                     OpenAI::Internal::Type::Converter.coerce(
                       target,
                       value,
-                      state: state
+                      state: OpenAI::Internal::Type::Converter.new_coerce_state(translate_names: false)
                     )
                   end
 
@@ -496,7 +510,9 @@ module OpenAI
               in nil
                 acc.store(name, super(val, state: state))
               else
-                api_name, mode, type_fn = field.fetch_values(:api_name, :mode, :type_fn)
+                api_name = field.fetch(:api_name)
+                mode = field.fetch(:mode)
+                type_fn = field.fetch(:type_fn)
                 case mode
                 in :coerce
                   next
@@ -508,7 +524,9 @@ module OpenAI
             end
 
             known_fields.each_value do |field|
-              api_name, mode, const = field.fetch_values(:api_name, :mode, :const)
+              api_name = field.fetch(:api_name)
+              mode = field.fetch(:mode)
+              const = field.fetch(:const)
               next if mode == :coerce || acc.key?(api_name) || const == OpenAI::Internal::OMIT
               acc.store(api_name, const)
             end

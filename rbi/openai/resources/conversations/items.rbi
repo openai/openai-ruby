@@ -57,7 +57,8 @@ module OpenAI
           # Path param: The ID of the conversation to add the item to.
           conversation_id,
           # Body param: The items to add to the conversation. You may add up to 20 items at
-          # a time.
+          # a time. Function and custom tool outputs cannot include audio here. To save a
+          # tool result with audio, pass the conversation ID to `POST /v1/responses`.
           items:,
           # Query param: Additional fields to include in the response. See the `include`
           # parameter for

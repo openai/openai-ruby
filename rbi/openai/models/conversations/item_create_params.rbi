@@ -21,6 +21,8 @@ module OpenAI
         attr_accessor :conversation_id
 
         # The items to add to the conversation. You may add up to 20 items at a time.
+        # Function and custom tool outputs cannot include audio here. To save a tool
+        # result with audio, pass the conversation ID to `POST /v1/responses`.
         sig {
           returns(
             T::Array[
@@ -125,6 +127,8 @@ module OpenAI
           conversation_id:,
 
           # The items to add to the conversation. You may add up to 20 items at a time.
+          # Function and custom tool outputs cannot include audio here. To save a tool
+          # result with audio, pass the conversation ID to `POST /v1/responses`.
           items:,
 
           # Additional fields to include in the response. See the `include` parameter for

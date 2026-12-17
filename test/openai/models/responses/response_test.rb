@@ -13,6 +13,30 @@ class OpenAI::Models::Responses::ResponseTest < Minitest::Test
     assert_equal("Hello, world!", response.output_text)
   end
 
+  def test_single_text_is_independently_mutable_and_keeps_its_encoding
+    ["é" * 256, ("\xFF".b * 256).freeze, "".b, "frozen"].each do |source|
+      response = build_response(output: [message_output(text: source)])
+      text = response.output_text
+
+      assert_instance_of(String, text)
+      assert_equal([source].join.encoding, text.encoding)
+      assert_equal(source, text)
+      text.clear
+      assert_equal(source, response.output_text)
+      refute_same(source, text)
+    end
+  end
+
+  def test_single_text_read_survives_changes_to_its_source
+    source = "original" * 256
+    response = build_response(output: [message_output(text: source)])
+    text = response.output_text
+    source.replace("updated")
+
+    assert_equal("original" * 256, text)
+    assert_equal("updated", response.output_text)
+  end
+
   def test_output_text_with_multiple_messages
     response = build_response(
       output: [

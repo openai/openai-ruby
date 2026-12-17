@@ -3,7 +3,11 @@
 module OpenAI
   module Models
     module Responses
-      # A piece of message content, such as text, an image, or a file.
+      # Tool output can mix text, images, files, and audio. Each audio part requires
+      # either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+      # never both. Submit tool audio when creating a response over HTTP or WebSocket
+      # (`response.create`), counting input tokens, or compacting. `response.steer` and
+      # direct Conversations writes do not support tool audio.
       module ResponseFunctionCallOutputItem
         extend OpenAI::Internal::Type::Union
 
@@ -18,8 +22,11 @@ module OpenAI
         # A file input to the model.
         variant :input_file, -> { OpenAI::Responses::ResponseInputFileContent }
 
+        # Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
+        variant :input_audio, -> { OpenAI::Responses::ResponseToolAudio }
+
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent)]
+        #   @return [Array(OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent, OpenAI::Models::Responses::ResponseToolAudio)]
       end
     end
   end

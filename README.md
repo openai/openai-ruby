@@ -79,7 +79,7 @@ Collect final output from an Agents creation stream:
 
 ```ruby
 stream = openai.beta.agents.sessions.create_streaming(
-  agent: {model: "gpt-5.2", instructions: "Explain the supplied policy clearly."},
+  agent: {model: "gpt-6.2-sol", instructions: "Explain the supplied policy clearly."},
   environment: {type: :none},
   input: "Explain this policy: ..."
 )
@@ -110,7 +110,7 @@ class Report < OpenAI::BaseModel
 end
 
 result = openai.beta.agents.sessions.create_streaming(
-  agent: {model: "gpt-5.2"}, environment: {type: :none},
+  agent: {model: "gpt-6.2-sol"}, environment: {type: :none},
   input: "Summarize these notes: ...", output_type: Report
 ).get_final_result
 puts(result.output_parsed.summary)
@@ -236,29 +236,26 @@ multiplexing, stored continuation, stateless replay, and operation deadlines.
 
 ### Pagination
 
-List methods in the OpenAI API are paginated.
-
-This library provides auto-paginating iterators with each list response, so you do not have to request successive pages manually:
+Use `auto_paging_each` to iterate over all files in your project. The SDK
+fetches more pages as needed. The `limit` parameter sets the page size.
 
 ```ruby
-page = openai.fine_tuning.jobs.list(limit: 20)
-
-# Fetch single item from page.
-job = page.data[0]
-puts(job.id)
-
-# Automatically fetches more pages as needed.
-page.auto_paging_each do |job|
-  puts(job.id)
+page = openai.files.list(limit: 20)
+page.auto_paging_each do |file|
+  puts(file.id)
 end
 ```
 
-Alternatively, you can use the `#next_page?` and `#next_page` methods for more granular control working with pages.
+To fetch pages manually, iterate over `page.data` and check `next_page?`
+before calling `next_page`:
 
 ```ruby
-if page.next_page?
-  new_page = page.next_page
-  puts(new_page.data[0].id)
+page = openai.files.list(limit: 20)
+loop do
+  page.data.each { |file| puts(file.id) }
+  break unless page.next_page?
+
+  page = page.next_page
 end
 ```
 

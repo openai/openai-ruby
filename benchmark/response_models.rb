@@ -3,36 +3,11 @@
 # Run from either checkout with bundle exec ruby /path/to/benchmark/response_models.rb
 require "openai"
 
+require_relative "fixtures"
+
 puts(RUBY_DESCRIPTION)
 [1, 100].each do |size|
-  output = Array.new(size) do |i|
-    {
-      id: "msg_#{i}",
-      type: "message",
-      status: "completed",
-      role: "assistant",
-      content: [{type: "output_text", text: "sample", annotations: []}]
-    }
-  end
-
-  body = JSON
-    .generate(
-      id: "resp_test",
-      object: "response",
-      model: "gpt-4.1",
-      created_at: 1,
-      status: "completed",
-      output: output
-    )
-    .b
-    .freeze
-  transport = Object.new
-  transport.define_singleton_method(:execute) do |_request|
-    OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "application/json"}, body: body)
-  end
-
-  client = OpenAI::Client.new(api_key: "synthetic", base_url: "https://example.invalid/v1", http_client: transport)
-  request = -> { client.responses.create(model: "gpt-4.1", input: "synthetic") }
+  request = BenchmarkFixtures.responses(size)
   3.times do
     result = request.call
     raise "unexpected output" unless result.output.size == size && result.output.last.content.first.text == "sample"

@@ -341,9 +341,13 @@ module OpenAI
 
         class FunctionCallOutput < OpenAI::Internal::Type::BaseModel
           # @!attribute output
-          #   Text, image, or file output of the function tool call.
+          #   Tool output can mix text, images, files, and audio. Each audio part requires
+          #   either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+          #   never both. Submit tool audio when creating a response over HTTP or WebSocket
+          #   (`response.create`), counting input tokens, or compacting. `response.steer` and
+          #   direct Conversations writes do not support tool audio.
           #
-          #   @return [String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent>]
+          #   @return [String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent, OpenAI::Models::Responses::ResponseToolAudio>]
           required :output, union: -> { OpenAI::Responses::ResponseInputItem::FunctionCallOutput::Output }
 
           # @!attribute type
@@ -402,8 +406,12 @@ module OpenAI
           # @!method initialize(output:, id: nil, call_id: nil, caller_: nil, name: nil, namespace: nil, status: nil, type: :function_call_output)
           #   The output of a function tool call.
           #
-          #   @param output [String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent>]
-          #     Text, image, or file output of the function tool call.
+          #   @param output [String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent, OpenAI::Models::Responses::ResponseToolAudio>]
+          #     Tool output can mix text, images, files, and audio. Each audio part requires
+          #     either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+          #     never both. Submit tool audio when creating a response over HTTP or WebSocket
+          #     (`response.create`), counting input tokens, or compacting. `response.steer` and
+          #     direct Conversations writes do not support tool audio.
           #
           #   @param id [String, nil]
           #     The unique ID of the function tool call output. Populated when this item is
@@ -428,7 +436,11 @@ module OpenAI
           #   @param type [Symbol, :function_call_output]
           #     The type of the function tool call output. Always `function_call_output`.
 
-          # Text, image, or file output of the function tool call.
+          # Tool output can mix text, images, files, and audio. Each audio part requires
+          # either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+          # never both. Submit tool audio when creating a response over HTTP or WebSocket
+          # (`response.create`), counting input tokens, or compacting. `response.steer` and
+          # direct Conversations writes do not support tool audio.
           #
           # @see OpenAI::Models::Responses::ResponseInputItem::FunctionCallOutput#output
           module Output
@@ -437,11 +449,11 @@ module OpenAI
             # A JSON string of the output of the function tool call.
             variant String
 
-            # An array of content outputs (text, image, file) for the function tool call.
+            # Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
             variant -> { OpenAI::Responses::ResponseFunctionCallOutputItemList }
 
             # @!method self.variants
-            #   @return [Array(String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent>)]
+            #   @return [Array(String, Array<OpenAI::Models::Responses::ResponseInputTextContent, OpenAI::Models::Responses::ResponseInputImageContent, OpenAI::Models::Responses::ResponseInputFileContent, OpenAI::Models::Responses::ResponseToolAudio>)]
           end
 
           # The execution context that produced this tool call.
