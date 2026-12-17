@@ -44,6 +44,10 @@ module OpenAI
             end
           end
 
+          # Like join, return a fresh mutable string. CRuby can share the bytes
+          # of a single large text block until either string is written to.
+          return String.new(texts.first) if texts.length == 1 && texts.first.instance_of?(String)
+
           texts.join
         end
       end
