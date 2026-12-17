@@ -1239,8 +1239,9 @@ client = OpenAI::Client.new(
   attempt in the retry budget. `reason` is `:http`, `:timeout`, `:connection` or
   `:authentication`. `server_delay` is the valid server hint before capping,
   or `nil`. `delay` is the planned wait in seconds and `delay_source` is
-  `:retry_after_ms`, `:retry_after` or `:backoff`. The existing `response` and
-  `error` fields can contain sensitive details. Log selected fields only.
+  `:retry_after_ms`, `:retry_after` or `:backoff`. `inspect` shows only
+  `attempt` and `max_attempts`. Treat `event.error` as read-only. A custom
+  transport can reuse the same exception on a later attempt.
 * **At completion**, `OpenAI::CallFinishedEvent` reports `outcome`
   (`:success`, `:error` or `:cancelled`), `stop_reason`, `status`, `request_id`,
   `attempts_sent`, `retries_sent`, actual `total_wait` and `elapsed` in seconds.
@@ -1249,14 +1250,20 @@ client = OpenAI::Client.new(
   A returned stream completes the call at handoff. Reading it later emits
   no further completion event.
 
+Log selected fields, such as `status`, `reason`, and `delay` for retries
+and `outcome` and `total_wait` at completion. Omit `call_id` and `request_id` from
+metrics. Don't serialize events. `response`, `error`, and `request_id`
+can contain private data.
+
 Both events share an opaque `call_id`. The send count includes authentication
 replays and excludes credential exchanges, redirect hops and retries inside
 the HTTP transport. An interrupted wait can end without another send.
 
 Callbacks run synchronously. Keep them short. The SDK ignores `StandardError`
-from either callback. Override callbacks independently via `with_options`
-or `request_options`, for example `client.models.list(request_options: {on_retry: nil})`
-silences waits for that call. Try [the offline example](examples/retries.rb)
+from either callback. To turn off retry notifications for one call, use
+`client.models.list(request_options: {on_retry: nil})`. Retries and wait
+times stay the same. Use `with_options` to override either callback for
+several calls. Try [the offline example](examples/retries.rb)
 with `bundle exec ruby examples/retries.rb`.
 
 ### Timeouts

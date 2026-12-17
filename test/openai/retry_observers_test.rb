@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "pp"
+
 require_relative "test_helper"
 
 class RetryObserversTest < Minitest::Test
@@ -81,6 +83,11 @@ class RetryObserversTest < Minitest::Test
     refute_includes(event.inspect, "private-")
     refute_includes(event.inspect, "req_200")
     refute_includes(event.to_s, "req_200")
+    [PP.pp(event, +""), PP.pp({event: event}, +"")].each do |description|
+      assert_includes(description, "outcome=success")
+      refute_includes(description, "req_200")
+      refute_includes(description, event.call_id)
+    end
   end
 
   def test_preserves_connection_error_and_clears_prior_response_even_if_callbacks_raise

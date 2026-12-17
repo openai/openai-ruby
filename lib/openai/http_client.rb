@@ -169,6 +169,11 @@ module OpenAI
     #
     # @return [String, nil]
     def request_id = @response&.request_id
+
+    # Keep response headers, URLs, and exception messages out of diagnostics.
+    #
+    # @return [String]
+    def inspect = "#<#{self.class} attempt=#{@attempt} max_attempts=#{@max_attempts}>"
   end
 
   # One SDK call through response decoding or stream handoff. Durations are
@@ -187,6 +192,13 @@ module OpenAI
     def inspect = "#<#{self.class} outcome=#{outcome} status=#{status}>"
 
     alias to_s inspect
+
+    # Data's default pretty printer exposes every field, including request IDs.
+    #
+    # @api private
+    # @param printer [PP]
+    # @return [void]
+    def pretty_print(printer) = printer.text(inspect)
   end
 
   # The transport boundary used by {OpenAI::Client}.

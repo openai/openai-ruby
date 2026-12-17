@@ -30,7 +30,8 @@ client = OpenAI::Client.new(
   api_key: "synthetic",
   http_client: SyntheticTransport.new,
   on_retry: -> (event) {
-    waits << event
+    # Save only the fields you need. The event can contain headers and error details.
+    waits << {call_id: event.call_id, status: event.status}.freeze
     puts("#{event.call_id} HTTP #{event.status}, waiting #{event.delay}s before attempt #{event.attempt}")
   },
   on_call_finished: -> (event) {
@@ -42,7 +43,7 @@ client = OpenAI::Client.new(
 model = client.models.retrieve("demo")
 summary = summaries.fetch(0)
 raise "Unexpected result" unless model.id == "demo" && summary.status == 200
-raise "Missing retry" unless waits.map(&:status) == [429, 503] && summary.retries_sent == 2
-raise "Unexpected call ID" unless summaries.one? && waits.all? { |event| event.call_id == summary.call_id }
+raise "Missing retry" unless waits.map { |wait| wait.fetch(:status) } == [429, 503] && summary.retries_sent == 2
+raise "Unexpected call ID" unless summaries.one? && waits.all? { |wait| wait.fetch(:call_id) == summary.call_id }
 
 puts("Retrieved #{model.id}")
