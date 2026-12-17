@@ -11,4 +11,7 @@ doc/
 sorbet/tapioca/*
 tmp/
 
+/.bundle/config
+/vendor/bundle/
+
 /scripts/steady/.cache/
