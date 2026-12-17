@@ -66,7 +66,8 @@ module OpenAI
         Net::HTTP.https_default_port
       end
 
-      Net::HTTP.new(url.host, port).tap do
+      # A caller can edit the host in an error URL after this connection returns to the pool.
+      Net::HTTP.new(url.host.dup, port).tap do
         _1.use_ssl = %w[https wss].include?(url.scheme)
         _1.keep_alive_timeout = KEEP_ALIVE_TIMEOUT
         _1.max_retries = 0
