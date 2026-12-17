@@ -78,7 +78,7 @@ module OpenAI
           # @param child [Class<OpenAI::Internal::Type::BaseModel>]
           def inherited(child)
             super
-            child.known_fields.replace(known_fields.dup)
+            child.known_fields.replace(known_fields)
           end
 
           # @api private
@@ -117,11 +117,15 @@ module OpenAI
           #   @option spec [Boolean] :"nil?"
           private def add_field(name_sym, required:, type_info:, spec:)
             meta = OpenAI::Internal::Type::Converter.meta_info(type_info, spec)
-            type_fn, info = case type_info
+            case type_info
             in Proc | OpenAI::Internal::Type::Converter | Class
-              [OpenAI::Internal::Type::Converter.type_info({**spec, union: type_info}), spec]
+              info = spec
+              type_fn = OpenAI::Internal::Type::Converter.type_info(
+                spec.empty? ? type_info : {**spec, union: type_info}
+              )
             in Hash
-              [OpenAI::Internal::Type::Converter.type_info(type_info), type_info]
+              info = type_info
+              type_fn = OpenAI::Internal::Type::Converter.type_info(type_info)
             end
 
             setter = :"#{name_sym}="

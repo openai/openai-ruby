@@ -21,6 +21,30 @@ class OpenAI::Test::FieldResolutionTest < Minitest::Test
     end
   end
 
+  def test_type_options_use_key_precedence_even_for_false_and_nil
+    options = {union: -> { Integer }, enum: -> { String }}
+    assert_same(String, Converter.type_info(options).call)
+    assert_same(NilClass, Converter.type_info(options.merge(const: nil)).call)
+    assert_same(OpenAI::Internal::Type::Boolean, Converter.type_info(options.merge(const: false)).call)
+    assert_same(NilClass, Converter.type_info({}).call)
+  end
+
+  def test_metadata_is_independent_and_excludes_conversion_options
+    type = {union: -> { Integer }, nil?: true, description: "value", example: 1}.freeze
+    options = {enum: -> { String }, const: false, example: 2}.freeze
+    meta = Converter.meta_info(type, options)
+    assert_equal({description: "value", example: 2}, meta)
+    meta.clear
+    assert_equal({description: "value", example: 2}, Converter.meta_info(type, options))
+  end
+
+  def test_inherited_field_definitions_are_separate_and_respect_option_overrides
+    child = Class.new(Entry)
+    child.required(:count, Integer, const: false)
+    assert_same(OpenAI::Internal::Type::Boolean, child.fields.fetch(:count).fetch(:type))
+    assert_same(Integer, Entry.fields.fetch(:count).fetch(:type))
+  end
+
   def test_coercion_honors_inherited_field_overrides_without_changing_the_parent
     child = Class.new(CustomEntry)
     result = Converter.coerce(child, {total: "many", extra: "future"})
