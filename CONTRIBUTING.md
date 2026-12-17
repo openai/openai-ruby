@@ -135,6 +135,11 @@ Running `rake` by itself will show all runnable commands.
 $ bundle exec rake
 ```
 
+## Profiling and benchmarking
+
+Run the [offline benchmarks](benchmark/README.md) to compare gem size, startup,
+memory, request processing and model access across revisions.
+
 ## Running tests
 
 The mock server uses [the OpenAI Steady fork](https://github.com/openai-oss-forks/steady).
