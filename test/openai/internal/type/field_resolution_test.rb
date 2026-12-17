@@ -59,6 +59,26 @@ class OpenAI::Test::FieldResolutionTest < Minitest::Test
     refute(Entry.known_fields.fetch(:count).key?(:type))
   end
 
+  def test_request_dump_preserves_aliases_explicit_values_and_constant_order
+    params = Class.new(Entry) do
+      extend(OpenAI::Internal::Type::RequestParameters::Converter)
+      include(OpenAI::Internal::Type::RequestParameters)
+
+      request_only { required(:enabled, const: false, api_name: :active) }
+      required(:empty, const: nil)
+      response_only { required(:status, const: :ready) }
+    end
+
+    input = {"count" => 3, "server" => "ignored", "extra" => 4, :request_options => {max_retries: 1}}.freeze
+    body, options = params.dump_request(input)
+
+    assert_equal({n: 3, extra: 4, active: false, empty: nil}, body)
+    assert_equal([:n, :extra, :active, :empty], body.keys)
+    assert_equal({max_retries: 1}, options)
+    overridden, = params.dump_request(input.merge(enabled: true))
+    assert_equal(true, overridden.fetch(:active))
+  end
+
   def test_projection_preserves_aliases_omissions_and_unknown_keys
     state = Converter.new_coerce_state(request_only: true)
     result = Converter.coerce(Entry, {n: 2, server: "ignored", extra: 4}, state: state)
