@@ -6,7 +6,8 @@ module OpenAI
           id: String,
           ?type: :configuration_update,
           ?reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning,
-          ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text
+          ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Responses::tool_update
         }
 
       class ResponseConfigurationUpdateItem < OpenAI::Internal::Type::BaseModel
@@ -32,18 +33,29 @@ module OpenAI
           OpenAI::Responses::ResponseConfigurationUpdateItem::Text
         ) -> OpenAI::Responses::ResponseConfigurationUpdateItem::Text
 
+        # The tool changes made by this update.
+        attr_reader tools: OpenAI::Models::Responses::tool_update?
+
+        # The tool changes made by this update.
+        def tools=: (
+          OpenAI::Models::Responses::tool_update
+        ) -> OpenAI::Models::Responses::tool_update
+
         # @param id
         #   The unique ID of the configuration update item.
         # @param reasoning
         #   The reasoning configuration applied by this update.
         # @param text
         #   The text output configuration for subsequent responses.
+        # @param tools
+        #   The tool changes made by this update.
         # @param type
         #   The item type. Always `configuration_update`.
         def initialize: (
           id: String,
           ?reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning,
           ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Responses::tool_update,
           ?type: :configuration_update
         ) -> void
 
@@ -51,7 +63,8 @@ module OpenAI
           id: String,
           ?type: :configuration_update,
           ?reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning,
-          ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text
+          ?text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Responses::tool_update
         }
 
         type reasoning =

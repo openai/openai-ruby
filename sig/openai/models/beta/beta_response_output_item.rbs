@@ -43,6 +43,7 @@ module OpenAI
         | OpenAI::Beta::BetaResponseVideoMetadataCallOutput
         | OpenAI::Beta::BetaResponseVideoReadCall
         | OpenAI::Beta::BetaResponseVideoReadCallOutput
+        | OpenAI::Beta::BetaResponseConfigurationUpdateItem
 
       module BetaResponseOutputItem
         extend OpenAI::Internal::Type::Union

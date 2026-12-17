@@ -29,8 +29,59 @@ module OpenAI
           end
           .freeze
 
+        # Input and output items can still be raw hashes when diagnostics are rendered.
+        TOOL_UPDATE_SECRETS = begin
+          mcp = {authorization: true, headers: true, server_url: true}.freeze
+          mask = {image_url: true}.freeze
+          image = {input_image_mask: mask}.freeze
+          source = {data: true}.freeze
+          skill = {source: source}.freeze
+          container = {skills: skill}.freeze
+          shell = {environment: container}.freeze
+          entry = {definition: mcp.merge(image, shell).freeze}.freeze
+          changes = {add: entry, replace: entry}.freeze
+          update = {tools: changes}.freeze
+          request = {input: update}.freeze
+          response = {output: update}.freeze
+          list = {data: update}.freeze
+          event = {item: update}.freeze
+          fields = {
+            "OpenAI::Models::Responses::ResponseCreateParams" => request,
+            "OpenAI::Models::Responses::ResponseCompactParams" => request,
+            "OpenAI::Models::Responses::InputTokenCountParams" => request,
+            "OpenAI::Models::Responses::ResponseItemList" => list,
+            "OpenAI::Models::Beta::ResponseCreateParams" => request,
+            "OpenAI::Models::Beta::ResponseCompactParams" => request,
+            "OpenAI::Models::Beta::Responses::InputTokenCountParams" => request,
+            "OpenAI::Models::Beta::Responses::BetaResponseItemList" => list,
+            "OpenAI::Models::Beta::BetaResponseInjectEvent" => request
+          }
+          %w[OpenAI::Models::Responses:: OpenAI::Models::Beta::Beta].each do |prefix|
+            fields["#{prefix}ResponsesClientEvent::ResponseCreate"] = request
+            fields["#{prefix}Response"] = response
+            fields["#{prefix}CompactedResponse"] = response
+            fields["#{prefix}ResponseOutputItemAddedEvent"] = event
+            fields["#{prefix}ResponseOutputItemDoneEvent"] = event
+            fields["#{prefix}FunctionShellTool"] = shell
+            fields["#{prefix}ContainerAuto"] = container
+            fields["#{prefix}InlineSkill"] = skill
+            fields["#{prefix}InlineSkillSource"] = source
+            fields["#{prefix}ToolDefinition::Mcp"] = mcp
+            fields["#{prefix}ToolDefinition::ImageGeneration"] = image
+            fields["#{prefix}ToolDefinition::ImageGeneration::InputImageMask"] = mask
+            fields["#{prefix}ToolDefinitionEntry"] = entry
+            fields["#{prefix}IncrementalToolUpdate"] = changes
+            fields["#{prefix}ReplaceToolUpdate"] = changes
+            fields["#{prefix}ResponseConfigurationUpdateItem"] = update
+            fields["#{prefix}ResponseConfigurationUpdateItemParam"] = update
+          end
+
+          fields.freeze
+        end
+
         DIAGNOSTIC_SECRETS = {
           **VAULT_SECRETS,
+          **TOOL_UPDATE_SECRETS,
           "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
           # Receiver URLs can contain credentials in the path or query.
           "OpenAI::Models::Admin::Organization::OrganizationWebhookEndpoint" => {url: true}.freeze,
@@ -67,7 +118,7 @@ module OpenAI
           "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
 
-        private_constant :VAULT_SECRETS, :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
+        private_constant :VAULT_SECRETS, :TOOL_UPDATE_SECRETS, :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
 
         class << self
           # @api private
@@ -517,6 +568,14 @@ module OpenAI
                 end
 
               in Hash
+                # A raw update can be nested in any event, before model coercion.
+                if redact_signing_secrets && secrets.nil? && (x.key?(:tools) || x.key?("tools"))
+                  type = x.fetch(:type, nil) || x.fetch("type", nil)
+                  if type == :configuration_update || type == "configuration_update"
+                    secrets = TOOL_UPDATE_SECRETS.fetch("OpenAI::Models::Responses::ResponseConfigurationUpdateItem")
+                  end
+                end
+
                 if secrets || (redact_signing_secrets && (x.key?(:domain_secrets) || x.key?("domain_secrets")))
                   x.to_h do |key, val|
                     secret = diagnostic_secret(secrets, key)

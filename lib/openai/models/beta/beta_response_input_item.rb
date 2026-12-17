@@ -63,8 +63,9 @@ module OpenAI
 
         variant :additional_tools, -> { OpenAI::Beta::BetaResponseInputItem::AdditionalTools }
 
-        # An update to the conversation's response configuration. Supply reasoning,
-        # text, or both. Each setting stays in effect until a later update replaces it.
+        # An update to the conversation's response configuration. Supply one or more of
+        # `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+        # update changes it.
         variant :configuration_update, -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam }
 
         # A description of the chain of thought used by a reasoning model while generating

@@ -9,7 +9,8 @@ module OpenAI
           ?type: :configuration_update,
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning,
-          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text
+          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update
         }
 
       class BetaResponseConfigurationUpdateItem < OpenAI::Internal::Type::BaseModel
@@ -43,6 +44,14 @@ module OpenAI
           OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text
         ) -> OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text
 
+        # The tool changes made by this update.
+        attr_reader tools: OpenAI::Models::Beta::beta_tool_update?
+
+        # The tool changes made by this update.
+        def tools=: (
+          OpenAI::Models::Beta::beta_tool_update
+        ) -> OpenAI::Models::Beta::beta_tool_update
+
         # @param id
         #   The unique ID of the configuration update item.
         # @param agent
@@ -51,6 +60,8 @@ module OpenAI
         #   The reasoning configuration applied by this update.
         # @param text
         #   The text output configuration for subsequent responses.
+        # @param tools
+        #   The tool changes made by this update.
         # @param type
         #   The item type. Always `configuration_update`.
         def initialize: (
@@ -58,6 +69,7 @@ module OpenAI
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning,
           ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update,
           ?type: :configuration_update
         ) -> void
 
@@ -66,7 +78,8 @@ module OpenAI
           ?type: :configuration_update,
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning,
-          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text
+          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update
         }
 
         type agent = { agent_name: String }

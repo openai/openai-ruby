@@ -1,0 +1,26 @@
+module OpenAI
+  module Models
+    module Responses
+      type function_tool_reference =
+        { name: String, ?type: :function, ?namespace: String }
+
+      class FunctionToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor name: String
+
+        attr_accessor type: :function
+
+        attr_reader namespace: String?
+
+        def namespace=: (String) -> String
+
+        def initialize: (
+          name: String,
+          ?namespace: String,
+          ?type: :function
+        ) -> void
+
+        def to_hash: -> { name: String, ?type: :function, ?namespace: String }
+      end
+    end
+  end
+end

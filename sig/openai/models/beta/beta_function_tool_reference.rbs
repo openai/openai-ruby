@@ -1,0 +1,28 @@
+module OpenAI
+  module Models
+    class BetaFunctionToolReference = Beta::BetaFunctionToolReference
+
+    module Beta
+      type beta_function_tool_reference =
+        { name: String, ?type: :function, ?namespace: String }
+
+      class BetaFunctionToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor name: String
+
+        attr_accessor type: :function
+
+        attr_reader namespace: String?
+
+        def namespace=: (String) -> String
+
+        def initialize: (
+          name: String,
+          ?namespace: String,
+          ?type: :function
+        ) -> void
+
+        def to_hash: -> { name: String, ?type: :function, ?namespace: String }
+      end
+    end
+  end
+end

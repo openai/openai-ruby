@@ -34,9 +34,15 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Text, nil]
         optional :text, -> { OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text }
 
-        # @!method initialize(id:, agent: nil, reasoning: nil, text: nil, type: :configuration_update)
+        # @!attribute tools
+        #   The tool changes made by this update.
+        #
+        #   @return [OpenAI::Models::Beta::BetaReplaceToolUpdate, OpenAI::Models::Beta::BetaIncrementalToolUpdate, nil]
+        optional :tools, union: -> { OpenAI::Beta::BetaToolUpdate }
+
+        # @!method initialize(id:, agent: nil, reasoning: nil, text: nil, tools: nil, type: :configuration_update)
         #   A configuration update for subsequent responses. Each setting stays in effect
-        #   until a later update replaces that setting.
+        #   until a later update changes it.
         #
         #   @param id [String]
         #     The unique ID of the configuration update item.
@@ -49,6 +55,9 @@ module OpenAI
         #
         #   @param text [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItem::Text]
         #     The text output configuration for subsequent responses.
+        #
+        #   @param tools [OpenAI::Models::Beta::BetaReplaceToolUpdate, OpenAI::Models::Beta::BetaIncrementalToolUpdate]
+        #     The tool changes made by this update.
         #
         #   @param type [Symbol, :configuration_update]
         #     The item type. Always `configuration_update`.

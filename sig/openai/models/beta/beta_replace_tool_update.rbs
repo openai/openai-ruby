@@ -1,0 +1,25 @@
+module OpenAI
+  module Models
+    class BetaReplaceToolUpdate = Beta::BetaReplaceToolUpdate
+
+    module Beta
+      type beta_replace_tool_update =
+        { replace: ::Array[OpenAI::Models::Beta::beta_tool_update_entry] }
+
+      class BetaReplaceToolUpdate < OpenAI::Internal::Type::BaseModel
+        # Replace the active tools with these entries. An empty array clears all tools.
+        attr_accessor replace: ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+
+        # @param replace
+        #   Replace the active tools with these entries. An empty array clears all tools.
+        def initialize: (
+          replace: ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+        ) -> void
+
+        def to_hash: -> {
+          replace: ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+        }
+      end
+    end
+  end
+end

@@ -28,9 +28,15 @@ module OpenAI
         #   @return [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Text, nil]
         optional :text, -> { OpenAI::Responses::ResponseConfigurationUpdateItem::Text }
 
-        # @!method initialize(id:, reasoning: nil, text: nil, type: :configuration_update)
+        # @!attribute tools
+        #   The tool changes made by this update.
+        #
+        #   @return [OpenAI::Models::Responses::ReplaceToolUpdate, OpenAI::Models::Responses::IncrementalToolUpdate, nil]
+        optional :tools, union: -> { OpenAI::Responses::ToolUpdate }
+
+        # @!method initialize(id:, reasoning: nil, text: nil, tools: nil, type: :configuration_update)
         #   A configuration update for subsequent responses. Each setting stays in effect
-        #   until a later update replaces that setting.
+        #   until a later update changes it.
         #
         #   @param id [String]
         #     The unique ID of the configuration update item.
@@ -40,6 +46,9 @@ module OpenAI
         #
         #   @param text [OpenAI::Models::Responses::ResponseConfigurationUpdateItem::Text]
         #     The text output configuration for subsequent responses.
+        #
+        #   @param tools [OpenAI::Models::Responses::ReplaceToolUpdate, OpenAI::Models::Responses::IncrementalToolUpdate]
+        #     The tool changes made by this update.
         #
         #   @param type [Symbol, :configuration_update]
         #     The item type. Always `configuration_update`.

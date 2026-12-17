@@ -36,8 +36,22 @@ module OpenAI
         sig { params(text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text::OrHash).void }
         attr_writer :text
 
+        # The tool changes made by this update.
+        sig {
+          returns(T.nilable(T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)))
+        }
+        attr_reader :tools
+
+        sig {
+          params(
+            tools: T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash)
+          )
+            .void
+        }
+        attr_writer :tools
+
         # A configuration update for subsequent responses. Each setting stays in effect
-        # until a later update replaces that setting.
+        # until a later update changes it.
         sig do
           params(
 
@@ -46,6 +60,8 @@ module OpenAI
             reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning::OrHash,
 
             text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text::OrHash,
+
+            tools: T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash),
 
             type: Symbol
           )
@@ -62,6 +78,9 @@ module OpenAI
           # The text output configuration for subsequent responses.
           text: nil,
 
+          # The tool changes made by this update.
+          tools: nil,
+
           # The item type. Always `configuration_update`.
 
           type: :configuration_update
@@ -74,7 +93,8 @@ module OpenAI
               id: String,
               type: Symbol,
               reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning,
-              text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text
+              text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text,
+              tools: T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)
             }
           )
         end

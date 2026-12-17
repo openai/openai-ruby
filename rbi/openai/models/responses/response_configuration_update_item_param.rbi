@@ -36,8 +36,28 @@ module OpenAI
         sig { params(text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text::OrHash).void }
         attr_writer :text
 
-        # An update to the conversation's response configuration. Supply reasoning, text,
-        # or both. Each setting stays in effect until a later update replaces it.
+        # On supported models, change which tools are available from this point in the
+        # conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        # on its own. For an existing MCP server, use references to enable or disable
+        # methods. To change the server configuration, declare a new `server_label`. Keep
+        # the top-level `tools` and earlier input items unchanged so the API can reuse the
+        # cached prompt prefix.
+        sig {
+          returns(T.nilable(T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)))
+        }
+        attr_reader :tools
+
+        sig {
+          params(
+            tools: T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash)
+          )
+            .void
+        }
+        attr_writer :tools
+
+        # An update to the conversation's response configuration. Supply one or more of
+        # `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+        # update changes it.
         sig do
           params(
 
@@ -46,6 +66,8 @@ module OpenAI
             reasoning: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning::OrHash,
 
             text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text::OrHash,
+
+            tools: T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash),
 
             type: Symbol
           )
@@ -62,6 +84,14 @@ module OpenAI
           # The text output configuration for subsequent responses.
           text: nil,
 
+          # On supported models, change which tools are available from this point in the
+          # conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+          # on its own. For an existing MCP server, use references to enable or disable
+          # methods. To change the server configuration, declare a new `server_label`. Keep
+          # the top-level `tools` and earlier input items unchanged so the API can reuse the
+          # cached prompt prefix.
+          tools: nil,
+
           # The item type. Always `configuration_update`.
 
           type: :configuration_update
@@ -74,7 +104,8 @@ module OpenAI
               type: Symbol,
               id: T.nilable(String),
               reasoning: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning,
-              text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text
+              text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text,
+              tools: T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)
             }
           )
         end

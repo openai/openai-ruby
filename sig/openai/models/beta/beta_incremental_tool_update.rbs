@@ -1,0 +1,45 @@
+module OpenAI
+  module Models
+    class BetaIncrementalToolUpdate = Beta::BetaIncrementalToolUpdate
+
+    module Beta
+      type beta_incremental_tool_update =
+        {
+          ?add: ::Array[OpenAI::Models::Beta::beta_tool_update_entry],
+          ?remove: ::Array[OpenAI::Models::Beta::beta_tool_reference]
+        }
+
+      class BetaIncrementalToolUpdate < OpenAI::Internal::Type::BaseModel
+        # Add or update tool definitions, or restore tools by reference.
+        attr_reader add: ::Array[OpenAI::Models::Beta::beta_tool_update_entry]?
+
+        # Add or update tool definitions, or restore tools by reference.
+        def add=: (
+          ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+        ) -> ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+
+        # Disable the tools selected by these references.
+        attr_reader remove: ::Array[OpenAI::Models::Beta::beta_tool_reference]?
+
+        # Disable the tools selected by these references.
+        def remove=: (
+          ::Array[OpenAI::Models::Beta::beta_tool_reference]
+        ) -> ::Array[OpenAI::Models::Beta::beta_tool_reference]
+
+        # @param add
+        #   Add or update tool definitions, or restore tools by reference.
+        # @param remove
+        #   Disable the tools selected by these references.
+        def initialize: (
+          ?add: ::Array[OpenAI::Models::Beta::beta_tool_update_entry],
+          ?remove: ::Array[OpenAI::Models::Beta::beta_tool_reference]
+        ) -> void
+
+        def to_hash: -> {
+          ?add: ::Array[OpenAI::Models::Beta::beta_tool_update_entry],
+          ?remove: ::Array[OpenAI::Models::Beta::beta_tool_reference]
+        }
+      end
+    end
+  end
+end

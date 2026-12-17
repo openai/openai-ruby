@@ -1,0 +1,26 @@
+module OpenAI
+  module Models
+    module Responses
+      type custom_tool_reference =
+        { name: String, ?type: :custom, ?namespace: String }
+
+      class CustomToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor name: String
+
+        attr_accessor type: :custom
+
+        attr_reader namespace: String?
+
+        def namespace=: (String) -> String
+
+        def initialize: (
+          name: String,
+          ?namespace: String,
+          ?type: :custom
+        ) -> void
+
+        def to_hash: -> { name: String, ?type: :custom, ?namespace: String }
+      end
+    end
+  end
+end

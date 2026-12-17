@@ -1,0 +1,32 @@
+module OpenAI
+  module Models
+    class BetaMcpToolReference = Beta::BetaMcpToolReference
+
+    module Beta
+      type beta_mcp_tool_reference =
+        { server_label: String, ?type: :mcp, ?name: String }
+
+      class BetaMcpToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor server_label: String
+
+        attr_accessor type: :mcp
+
+        # The MCP method name. Omit it to select the entire server.
+        attr_reader name: String?
+
+        # The MCP method name. Omit it to select the entire server.
+        def name=: (String) -> String
+
+        # @param name
+        #   The MCP method name. Omit it to select the entire server.
+        def initialize: (
+          server_label: String,
+          ?name: String,
+          ?type: :mcp
+        ) -> void
+
+        def to_hash: -> { server_label: String, ?type: :mcp, ?name: String }
+      end
+    end
+  end
+end

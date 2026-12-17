@@ -37,6 +37,7 @@ module OpenAI
 
           raw[:output]&.each do |output|
             next unless output[:type] == "function_call"
+            next if output[:namespace]
             next if (model = tool_models[output.fetch(:name)]).nil?
             begin
               parsed = OpenAI::Internal::Util.parse_response_json(output.fetch(:arguments))
@@ -108,10 +109,8 @@ module OpenAI
                   parameters: tool.to_json_schema
                 }
               in {type: :function | "function", parameters: OpenAI::StructuredOutput::JsonSchemaConverter => params}
-                func = tool.fetch(:function, tool)
-                name = func[:name] ||= params.name.split("::").last
+                name = FunctionWithModel.prepare!(tool.fetch(:function, tool), params)
                 tool_models.store(name, params)
-                func.update(parameters: params.to_json_schema)
                 tool
               in {type: _, function: {parameters: OpenAI::StructuredOutput::JsonSchemaConverter => params, **}}
                 name = tool[:function][:name] || params.name.split("::").last
@@ -136,8 +135,56 @@ module OpenAI
           else
           end
 
+          apply_tool_updates!(parsed[:input] || parsed["input"], tool_models)
           model = parsed.text_model if parsed.is_a?(RequestWithFormatUpdate)
           [model, tool_models]
+        end
+
+        # A reference can restore a disabled function. A new definition supersedes
+        # its local converter, even if a later update references the same name.
+        def self.apply_tool_updates!(input, active)
+          return unless input.is_a?(Array)
+
+          known = nil
+          input.each do |item|
+            next unless tool_field(item, :type).to_s == "configuration_update"
+            changes = tool_field(item, :tools)
+            next unless changes.is_a?(Hash)
+
+            known ||= active.dup
+            replacement = tool_field(changes, :replace)
+            active.clear if replacement.is_a?(Array)
+            removed = tool_field(changes, :remove)
+            if removed.is_a?(Array)
+              removed.each { |ref| active.delete(tool_field(ref, :name)) if unqualified_function?(ref) }
+            end
+
+            entries = replacement || tool_field(changes, :add)
+            next unless entries.is_a?(Array)
+            entries.each do |entry|
+              definition = tool_field(entry, :definition)
+              tool = definition || tool_field(entry, :reference)
+              next unless unqualified_function?(tool)
+
+              name = tool_field(tool, :name)
+              if definition.is_a?(FunctionWithModel)
+                known[name] = active[name] = definition.parameters_model
+              elsif definition
+                known.delete(name)
+                active.delete(name)
+              elsif known.key?(name)
+                active[name] = known.fetch(name)
+              end
+            end
+          end
+        end
+
+        def self.unqualified_function?(tool)
+          tool_field(tool, :type).to_s == "function" && !tool_field(tool, :namespace)
+        end
+
+        def self.tool_field(value, key)
+          value[key] || value[key.to_s] if value.is_a?(Hash)
         end
 
         # Extracts retrieval-local structured-output hints without mutating caller-owned values.
@@ -200,7 +247,7 @@ module OpenAI
         end
 
         def self.unfinished_function_call?(output, tool_models, staged, response_status:)
-          return false if tool_models.empty?
+          return false if tool_models.empty? || output[:namespace]
           return false unless output.key?(:name)
           return false unless tool_models.key?(output[:name])
           return true if pending_status?(output[:status])
@@ -254,7 +301,10 @@ module OpenAI
         end
 
         private_class_method(
+          :apply_tool_updates!,
           :duplicate_retrieval_params,
+          :tool_field,
+          :unqualified_function?,
           :parsable_output,
           :pending_status?,
           :prepare_value,

@@ -34,9 +34,21 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Text, nil]
         optional :text, -> { OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text }
 
-        # @!method initialize(id: nil, agent: nil, reasoning: nil, text: nil, type: :configuration_update)
-        #   An update to the conversation's response configuration. Supply reasoning, text,
-        #   or both. Each setting stays in effect until a later update replaces it.
+        # @!attribute tools
+        #   On supported models, change which tools are available from this point in the
+        #   conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        #   on its own. For an existing MCP server, use references to enable or disable
+        #   methods. To change the server configuration, declare a new `server_label`. Keep
+        #   the top-level `tools` and earlier input items unchanged so the API can reuse the
+        #   cached prompt prefix.
+        #
+        #   @return [OpenAI::Models::Beta::BetaReplaceToolUpdate, OpenAI::Models::Beta::BetaIncrementalToolUpdate, nil]
+        optional :tools, union: -> { OpenAI::Beta::BetaToolUpdate }
+
+        # @!method initialize(id: nil, agent: nil, reasoning: nil, text: nil, tools: nil, type: :configuration_update)
+        #   An update to the conversation's response configuration. Supply one or more of
+        #   `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+        #   update changes it.
         #
         #   @param id [String, nil]
         #     The unique ID of the configuration update item.
@@ -49,6 +61,14 @@ module OpenAI
         #
         #   @param text [OpenAI::Models::Beta::BetaResponseConfigurationUpdateItemParam::Text]
         #     The text output configuration for subsequent responses.
+        #
+        #   @param tools [OpenAI::Models::Beta::BetaReplaceToolUpdate, OpenAI::Models::Beta::BetaIncrementalToolUpdate]
+        #     On supported models, change which tools are available from this point in the
+        #     conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        #     on its own. For an existing MCP server, use references to enable or disable
+        #     methods. To change the server configuration, declare a new `server_label`. Keep
+        #     the top-level `tools` and earlier input items unchanged so the API can reuse the
+        #     cached prompt prefix.
         #
         #   @param type [Symbol, :configuration_update]
         #     The item type. Always `configuration_update`.

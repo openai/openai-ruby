@@ -1,0 +1,15 @@
+module OpenAI
+  module Models
+    module Responses
+      type tool_update =
+        OpenAI::Responses::ReplaceToolUpdate
+        | OpenAI::Responses::IncrementalToolUpdate
+
+      module ToolUpdate
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::tool_update]
+      end
+    end
+  end
+end

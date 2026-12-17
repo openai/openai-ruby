@@ -14,6 +14,14 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     required :city, String
   end
 
+  class Lookup < OpenAI::BaseModel
+    required :item_id, Integer
+  end
+
+  class CustomerLookup < OpenAI::BaseModel
+    required :item_id, String
+  end
+
   class ResponsesProbe < OpenAI::Resources::Responses
     def convert_tools(tools)
       get_structured_output_models(tools: tools)
@@ -114,6 +122,126 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     end
   end
 
+  def test_inline_function_models_send_schemas_and_parse_arguments
+    function = {type: "function", name: "Lookup", strict: false, description: "Look up a city", parameters: ToolModel}.freeze
+    schema = function.merge(parameters: ToolModel.to_json_schema)
+    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(city: "Paris")}
+    add = {type: "configuration_update", tools: {add: [{definition: function}]}}
+    replacement = function.transform_keys(&:to_s).freeze
+    replace = {"type" => "configuration_update", "tools" => {"replace" => [{"definition" => replacement}]}}
+
+    [[add, :add], [replace, :replace]].each do |update, action|
+      expected = {type: "configuration_update", tools: {action => [{definition: schema}]}}
+      results = create_and_stream_with_update(
+        update,
+        [call],
+        expected_update: expected,
+        initial_tool: action == :replace
+      )
+      results.each do |result|
+        parsed = result.output.first.parsed
+        assert_instance_of(ToolModel, parsed)
+        assert_equal("Paris", parsed.city)
+      end
+    end
+
+    assert_same(ToolModel, function.fetch(:parameters))
+    assert_same(ToolModel, replacement.fetch("parameters"))
+  end
+
+  def test_raw_stream_token_count_and_beta_create_send_inline_function_schemas
+    function = {type: "function", name: "Lookup", parameters: ToolModel}.freeze
+    update = {type: "configuration_update", tools: {add: [{definition: function}]}}
+    params = {model: "test", input: [update]}
+    url = "http://localhost/responses"
+    stub_request(:post, url).to_return(
+      headers: {"Content-Type" => "text/event-stream"},
+      body: "data: [DONE]\n\n"
+    )
+    stub_request(:post, "#{url}/input_tokens").to_return_json(body: {object: "response.input_tokens", input_tokens: 1})
+    stub_request(:post, "#{url}?beta=true").to_return_json(body: {id: "resp_1", output: []})
+
+    @client.responses.stream_raw(params).to_a
+    @client.responses.input_tokens.count(params)
+    @client.beta.responses.create(params)
+
+    [url, "#{url}/input_tokens", "#{url}?beta=true"].each do |endpoint|
+      assert_requested(:post, endpoint) do |request|
+        actual = JSON.parse(request.body).dig("input", 0, "tools", "add", 0, "definition", "parameters")
+        assert_equal(JSON.parse(ToolModel.to_json_schema.to_json), actual)
+      end
+    end
+
+    assert_same(ToolModel, function.fetch(:parameters))
+  end
+
+  def test_create_and_stream_do_not_coerce_arguments_with_a_superseded_model
+    schema = {type: "object", properties: {item_id: {type: "string"}}}
+    definition = {type: "function", name: "Lookup", parameters: schema}
+    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: "007")}
+    add = {type: "configuration_update", tools: {add: [{definition: definition}]}}
+    replace = {type: "configuration_update", tools: {replace: [{definition: definition}]}}
+    [add, JSON.parse(replace.to_json)].each do |update|
+      create_and_stream_with_update(update, [call]).each do |result|
+        function = result.output.first
+        assert_equal("007", JSON.parse(function.arguments).fetch("item_id"))
+        assert_nil(function.parsed)
+      end
+    end
+  end
+
+  def test_namespaced_calls_do_not_use_the_top_level_function_model
+    function = {"type" => "function", "name" => "Lookup", "parameters" => CustomerLookup}.freeze
+    namespace = {type: "namespace", name: "crm", description: "Customers", tools: [function]}
+    update = {type: "configuration_update", tools: {add: [{definition: namespace}]}}
+    wire = namespace.merge(tools: [function.merge("parameters" => CustomerLookup.to_json_schema)])
+    expected = {type: "configuration_update", tools: {add: [{definition: wire}]}}
+    calls = [
+      {
+        type: "function_call",
+        name: "Lookup",
+        namespace: "crm",
+        call_id: "call_1",
+        arguments: JSON.generate(item_id: "007")
+      },
+      {type: "function_call", name: "Lookup", call_id: "call_2", arguments: JSON.generate(item_id: 42)}
+    ]
+    stub_request(:get, "http://localhost/responses/resp_1").to_return_json(body: {id: "resp_1", output: calls})
+    results = create_and_stream_with_update(update, calls, expected_update: expected)
+    results << @client.responses.retrieve("resp_1", tools: [Lookup])
+    assert_same(CustomerLookup, function.fetch("parameters"))
+
+    results.each do |response|
+      scoped, direct = response.output
+      assert_equal("007", JSON.parse(scoped.arguments).fetch("item_id"))
+      assert_nil(scoped.parsed)
+      assert_instance_of(Lookup, direct.parsed)
+      assert_equal(42, direct.parsed.item_id)
+    end
+  end
+
+  def test_references_only_restore_unchanged_function_models
+    ref = {type: :function, name: "Lookup"}
+    restore = {reference: ref}
+    raw = {definition: ref.merge(parameters: {type: "object"})}
+    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: 42)}
+    stub_request(:post, "http://localhost/responses").to_return_json(body: {id: "resp_1", output: [call]})
+
+    [
+      [[{remove: [ref]}], nil],
+      [[{replace: []}], nil],
+      [[{remove: [ref]}, {add: [restore]}], Lookup],
+      [[{replace: [restore]}], Lookup],
+      [[{add: [raw]}, {replace: [restore]}], nil],
+      [[{remove: [ref.merge(namespace: "other")]}], Lookup]
+    ].each do |changes, expected|
+      input = changes.map { |tools| OpenAI::Responses::ResponseConfigurationUpdateItemParam.new(tools: tools) }
+      result = @client.responses.create(model: "test", tools: [Lookup], input: input)
+      parsed = result.output.first.parsed
+      expected ? assert_instance_of(expected, parsed) : assert_nil(parsed)
+    end
+  end
+
   def test_compact_serializes_model_parameters_without_modifying_the_tool
     [
       [@client.responses, OpenAI::Responses::FunctionTool, "http://localhost/responses/compact"],
@@ -189,5 +317,36 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
         body.fetch("tools").fetch(0)
       )
     end
+  end
+
+  private def create_and_stream_with_update(update, calls, expected_update: update, initial_tool: true)
+    response = {id: "resp_1", status: "completed", output: calls}
+    expected_input = JSON.parse([expected_update].to_json)
+    stub_request(:post, "http://localhost/responses").to_return do |request|
+      body = JSON.parse(request.body)
+      if initial_tool
+        assert_equal(JSON.parse(Lookup.to_json_schema.to_json), body.dig("tools", 0, "parameters"))
+      else
+        refute(body.key?("tools"))
+      end
+
+      assert_equal(expected_input, body.fetch("input"))
+      if body["stream"]
+        events = [
+          {type: "response.created", sequence_number: 0, response: response.merge(status: "in_progress", output: [])},
+          {type: "response.completed", sequence_number: 1, response: response}
+        ]
+        {
+          headers: {"Content-Type" => "text/event-stream"},
+          body: events.map { |event| "data: #{event.to_json}\n\n" }.join
+        }
+      else
+        {headers: {"Content-Type" => "application/json"}, body: response.to_json}
+      end
+    end
+
+    params = {model: "test", input: [update]}
+    params[:tools] = [Lookup] if initial_tool
+    [@client.responses.create(params), @client.responses.stream(params).get_final_response]
   end
 end

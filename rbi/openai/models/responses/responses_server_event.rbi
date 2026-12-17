@@ -2025,7 +2025,8 @@ module OpenAI
                 OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
                 OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
                 OpenAI::Responses::ResponseVideoReadCall::OrHash,
-                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
+                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash,
+                OpenAI::Responses::ResponseConfigurationUpdateItem::OrHash
               ),
 
               output_index: Integer,
@@ -2134,7 +2135,8 @@ module OpenAI
                 OpenAI::Responses::ResponseVideoMetadataCall::OrHash,
                 OpenAI::Responses::ResponseVideoMetadataCallOutput::OrHash,
                 OpenAI::Responses::ResponseVideoReadCall::OrHash,
-                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash
+                OpenAI::Responses::ResponseVideoReadCallOutput::OrHash,
+                OpenAI::Responses::ResponseConfigurationUpdateItem::OrHash
               ),
 
               output_index: Integer,

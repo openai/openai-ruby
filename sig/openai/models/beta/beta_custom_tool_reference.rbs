@@ -1,0 +1,28 @@
+module OpenAI
+  module Models
+    class BetaCustomToolReference = Beta::BetaCustomToolReference
+
+    module Beta
+      type beta_custom_tool_reference =
+        { name: String, ?type: :custom, ?namespace: String }
+
+      class BetaCustomToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor name: String
+
+        attr_accessor type: :custom
+
+        attr_reader namespace: String?
+
+        def namespace=: (String) -> String
+
+        def initialize: (
+          name: String,
+          ?namespace: String,
+          ?type: :custom
+        ) -> void
+
+        def to_hash: -> { name: String, ?type: :custom, ?namespace: String }
+      end
+    end
+  end
+end

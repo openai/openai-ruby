@@ -46,7 +46,8 @@ module OpenAI
             OpenAI::Responses::ResponseVideoMetadataCall,
             OpenAI::Responses::ResponseVideoMetadataCallOutput,
             OpenAI::Responses::ResponseVideoReadCall,
-            OpenAI::Responses::ResponseVideoReadCallOutput
+            OpenAI::Responses::ResponseVideoReadCallOutput,
+            OpenAI::Responses::ResponseConfigurationUpdateItem
           )
         end
 
