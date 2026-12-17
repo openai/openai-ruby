@@ -65,11 +65,13 @@ check = OpenAI::Graders::StringCheckGrader.new(
 combined = OpenAI::Graders::MultiGrader.new(
   name: "combined", graders: {exact: check}, calculate_output: "exact"
 )
-validated = client.fine_tuning.alpha.graders.validate(grader: combined)
-grader = validated.grader
-raise "Expected a multi grader" unless grader.is_a?(OpenAI::Graders::MultiGrader)
-grader.graders.fetch(:exact)
+combined.graders.fetch(:exact)
 ```
+
+This example inspects the grader locally. The
+[standalone grader endpoints](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning)
+shut down on December 15, 2026. For evaluations, see the
+[Promptfoo migration guide](https://developers.openai.com/api/docs/guides/evals).
 
 ## Image sizes
 
