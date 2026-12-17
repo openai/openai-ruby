@@ -42,6 +42,43 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     assert_tool_update_replay(client.beta.responses, OpenAI::Beta::BetaToolDefinition::Function, "?beta=true")
   end
 
+  def test_file_search_filter_numbers_survive_storage_and_compaction
+    client = OpenAI::Client.new(api_key: "fake-test-key", base_url: "https://sdk-test.invalid/v1")
+    id = 9_007_199_254_740_993
+    equality = {type: "eq", key: "account_id", value: id}
+    membership = {type: "in", key: "account_id", value: [id, 3, 2.75, "007"]}
+    filters = [equality, membership, {type: "and", filters: [equality, membership]}]
+    items = filters.map.with_index do |filter, index|
+      tool = {type: "file_search", vector_store_ids: ["vs_test"], filters: filter}
+      {id: "cu_#{index}", type: "configuration_update", tools: {replace: [{definition: tool}]}}
+    end
+
+    [[client.responses, ""], [client.beta.responses, "?beta=true"]].each do |resource, suffix|
+      base = "https://sdk-test.invalid/v1/responses"
+      list = stub_request(:get, "#{base}/resp_test/input_items#{suffix}")
+        .to_return_json(body: {object: "list", data: items, has_more: false})
+      compact = stub_request(:post, "#{base}/compact#{suffix}")
+        .to_return_json(body: {id: "cmp_test", object: "response.compaction", output: items})
+      stub_request(:post, "#{base}#{suffix}").to_return_json(body: {id: "resp_next", output: []})
+
+      stored = resource.input_items.list("resp_test").data
+      compacted = resource.compact(model: "test", input: "hi")
+      [stored, compacted.output].each do |history|
+        assert_instance_of(Integer, history.first.tools.replace.first.definition.filters.value)
+        resource.create(model: "test", input: history)
+      end
+
+      resource.create(model: "test", input: compacted.deep_to_h.fetch(:output))
+
+      assert_requested(list)
+      assert_requested(compact)
+      assert_requested(:post, "#{base}#{suffix}", times: 3) do |request|
+        replayed = JSON.parse(request.body, symbolize_names: true).fetch(:input)
+        assert_operator(replayed, :eql?, items)
+      end
+    end
+  end
+
   def test_custom_tool_grammars_survive_compaction_hash_replay
     client = OpenAI::Client.new(api_key: "fake-test-key", base_url: "https://sdk-test.invalid/v1")
     grammar = {type: "grammar", syntax: "regex", definition: "[A-Z]{3}"}

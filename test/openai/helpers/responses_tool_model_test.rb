@@ -14,6 +14,12 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     required :city, String
   end
 
+  class CustomParameters
+    extend OpenAI::Helpers::StructuredOutput::JsonSchemaConverter
+
+    def self.to_json_schema_inner(state:) = ToolModel.to_json_schema_inner(state: state)
+  end
+
   class Lookup < OpenAI::BaseModel
     required :item_id, Integer
   end
@@ -147,6 +153,18 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
 
     assert_same(ToolModel, function.fetch(:parameters))
     assert_same(ToolModel, replacement.fetch("parameters"))
+  end
+
+  def test_inline_functions_accept_custom_schema_converters
+    function = {type: "function", name: "Lookup", parameters: CustomParameters}
+    schema = function.merge(parameters: ToolModel.to_json_schema)
+    %i[add replace].each do |action|
+      update = {type: "configuration_update", tools: {action => [{definition: function}]}}
+      expected = {type: "configuration_update", tools: {action => [{definition: schema}]}}
+      create_and_stream_with_update(update, [], expected_update: expected, initial_tool: false)
+    end
+
+    assert_same(CustomParameters, function.fetch(:parameters))
   end
 
   def test_raw_stream_token_count_and_beta_create_send_inline_function_schemas

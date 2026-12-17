@@ -27,7 +27,12 @@ module OpenAI
           name_key = function.key?("name") ? "name" : :name
           params_key = function.key?("parameters") ? "parameters" : :parameters
           name = function[name_key] ||= model.name.split("::").last
-          function[params_key] = model.to_json_schema
+          function[params_key] = if model.respond_to?(:to_json_schema)
+            model.to_json_schema
+          else
+            JsonSchemaConverter.to_json_schema(model)
+          end
+
           name
         end
       end
@@ -116,6 +121,10 @@ module OpenAI
         when "function"
           model = tool[:parameters] || tool["parameters"]
           return unless model.is_a?(JsonSchemaConverter)
+
+          if defined?(SorbetAdapter) && model.is_a?(SorbetAdapter)
+            raise ArgumentError, "Sorbet structured-output function tools are not supported"
+          end
 
           tool.extend(FunctionWithModel).parameters_model = model
           FunctionWithModel.prepare!(tool, model)

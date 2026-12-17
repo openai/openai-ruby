@@ -697,6 +697,34 @@ if ENV.fetch("OPENAI_SORBET_STRUCTURED_OUTPUT_CHILD", "0") == "1"
       end
     end
 
+    def test_responses_preserve_existing_function_serializers
+      converter = ExistingInstanceFormat.new
+      function = {type: :function, name: "event", parameters: converter}
+      stub_request(:post, "http://localhost/responses").to_return_json(body: {id: "resp_1", output: []})
+
+      @client.responses.create(model: "test", input: "hi", tools: [function])
+      assert_requested(:post, "http://localhost/responses") do |request|
+        assert_equal(
+          JSON.parse(converter.to_json_schema.to_json),
+          JSON.parse(request.body).dig("tools", 0, "parameters")
+        )
+      end
+    end
+
+    def test_responses_reject_inline_sorbet_functions_before_dispatch
+      function = {type: :function, name: "event", parameters: @adapter}
+      namespace = {type: :namespace, name: "calendar", description: "Calendar", tools: [function]}
+      [[:add, function], [:replace, namespace]].each do |action, definition|
+        update = {type: :configuration_update, tools: {action => [{definition: definition}]}}
+        params = {model: "test", input: [update]}
+        assert_raises(ArgumentError) { @client.responses.create(params) }
+        assert_raises(ArgumentError) { @client.responses.stream(params) }
+        assert_raises(ArgumentError) { @client.responses.stream_raw(params) }
+      end
+
+      assert_not_requested(:post, "http://localhost/responses")
+    end
+
     def test_responses_reject_unsupported_sorbet_function_tools_before_sending_a_request
       tools = [
         @adapter,

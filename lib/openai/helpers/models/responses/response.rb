@@ -2,6 +2,7 @@
 
 require_relative "../../../models/responses/response"
 require_relative "../../structured_output/response_parser"
+require_relative "file_search_filters"
 require_relative "request_input_media"
 require_relative "returned_input_audio"
 require_relative "timing"
