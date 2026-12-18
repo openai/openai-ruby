@@ -93,6 +93,111 @@ class DiagnosticRedactionTest < Minitest::Test
     end
   end
 
+  def test_raw_tool_updates_hide_credentials_and_file_data_in_diagnostics
+    mcp = {
+      type: "mcp",
+      server_label: "desk",
+      authorization: "fake-inline-token",
+      headers: {"X-Fixture" => "fake-inline-header"},
+      server_url: "https://example.invalid/mcp?key=fake-inline-url"
+    }
+    image = {type: "image_generation", input_image_mask: {image_url: "data:image/png;base64,ZmFrZS1pbWFnZS1tYXNr"}}
+    shell = {type: "shell", environment: {type: "container_auto", skills: [inline_skill]}}
+    entries = [{definition: mcp}, {definition: image}, {definition: shell}]
+    input = [
+      {type: "configuration_update", tools: {add: entries}},
+      {type: "configuration_update", tools: {replace: entries}}
+    ]
+    [
+      OpenAI::Responses::ResponseCreateParams,
+      OpenAI::Responses::ResponseCompactParams,
+      OpenAI::Responses::InputTokenCountParams,
+      OpenAI::Beta::ResponseCreateParams,
+      OpenAI::Beta::ResponseCompactParams,
+      OpenAI::Beta::Responses::InputTokenCountParams
+    ].each do |wrapper|
+      assert_tool_diagnostics(wrapper, {input: input}, "desk")
+    end
+
+    [OpenAI::Responses::Response, OpenAI::Beta::BetaResponse].each do |response|
+      assert_tool_diagnostics(response, {object: "response", output: input}, "desk")
+    end
+
+    [OpenAI::Responses::CompactedResponse, OpenAI::Beta::BetaCompactedResponse].each do |response|
+      assert_tool_diagnostics(response, {object: "response.compaction", output: input}, "desk")
+    end
+
+    assert_tool_diagnostics(
+      OpenAI::Live::ResponseItemCreateEvent,
+      {type: "response.item.create", item: input.first},
+      "desk"
+    )
+    completed = {type: "response.completed", sequence_number: 1, response: {object: "response", output: input}}
+    [OpenAI::Responses::ResponseCompletedEvent, OpenAI::Beta::BetaResponseCompletedEvent].each do |event|
+      assert_tool_diagnostics(event, completed, "desk")
+    end
+
+    [OpenAI::Responses::ResponseItemList, OpenAI::Beta::Responses::BetaResponseItemList].each do |list|
+      assert_tool_diagnostics(list, {object: "list", data: input}, "desk")
+    end
+
+    [OpenAI::Responses::ResponseOutputItemAddedEvent, OpenAI::Beta::BetaResponseOutputItemAddedEvent].each do |event|
+      assert_tool_diagnostics(event, {type: "response.output_item.added", item: input.first}, "desk")
+    end
+
+    [OpenAI::Responses::ResponseOutputItemDoneEvent, OpenAI::Beta::BetaResponseOutputItemDoneEvent].each do |event|
+      assert_tool_diagnostics(event, {type: "response.output_item.done", item: input.last}, "desk")
+    end
+
+    [
+      OpenAI::Responses::ResponsesClientEvent::ResponseCreate,
+      OpenAI::Beta::BetaResponsesClientEvent::ResponseCreate
+    ].each do |event|
+      assert_tool_diagnostics(event, {type: "response.create", input: input}, "desk")
+    end
+
+    assert_tool_diagnostics(
+      OpenAI::Beta::BetaResponseInjectEvent,
+      {type: "response.inject", response_id: "resp_test", input: input},
+      "desk"
+    )
+  end
+
+  def test_inline_skill_data_is_redacted_on_its_own_and_in_shell_definitions
+    skill = inline_skill
+    environment = {type: "container_auto", skills: [skill]}
+    [
+      [
+        OpenAI::Responses::InlineSkillSource,
+        OpenAI::Responses::InlineSkill,
+        OpenAI::Responses::ContainerAuto,
+        OpenAI::Responses::FunctionShellTool
+      ],
+      [
+        OpenAI::Beta::BetaInlineSkillSource,
+        OpenAI::Beta::BetaInlineSkill,
+        OpenAI::Beta::BetaContainerAuto,
+        OpenAI::Beta::BetaFunctionShellTool
+      ]
+    ].each do |source, inline, container, shell|
+      assert_tool_diagnostics(source, skill.fetch(:source), "application/zip")
+      assert_tool_diagnostics(inline, skill, "fixture")
+      assert_tool_diagnostics(container, environment, "fixture")
+      assert_tool_diagnostics(shell, {type: "shell", environment: environment}, "fixture")
+    end
+  end
+
+  def test_inline_image_mask_is_redacted_on_its_own_and_inside_a_definition
+    mask = {file_id: "file-mask", image_url: "data:image/png;base64,ZmFrZS1pbWFnZS1tYXNr"}
+    [
+      OpenAI::Responses::Tool::ImageGeneration,
+      OpenAI::Beta::BetaTool::ImageGeneration
+    ].each do |image|
+      assert_tool_diagnostics(image::InputImageMask, mask, "file-mask")
+      assert_tool_diagnostics(image, {type: "image_generation", input_image_mask: mask}, "file-mask")
+    end
+  end
+
   def test_url_diagnostics_redact_query_credentials_and_live_session_ids
     url = URI("https://example.com/v1/l%69ve/x/../sessions/fake-session-id/fork?safe=1;access_token=fake-token")
     logging = OpenAI::Internal::Logging
@@ -129,6 +234,31 @@ class DiagnosticRedactionTest < Minitest::Test
 
     refute_includes(error.full_message, "fake-private-content")
     assert_nil(error.cause)
+  end
+
+  private def inline_skill
+    {
+      type: "inline",
+      name: "fixture",
+      description: "Example",
+      source: {type: "base64", media_type: "application/zip", data: "ZmFrZS1pbmxpbmUtc2tpbGw="}
+    }
+  end
+
+  private def assert_tool_diagnostics(model, data, visible)
+    expected = JSON.parse(data.to_json)
+    [data, JSON.parse(data.to_json)].each do |fields|
+      value = model.new(fields)
+      [value.to_s, value.inspect].each do |diagnostic|
+        assert_includes(diagnostic, visible)
+        assert_includes(diagnostic, "[REDACTED]")
+        refute_includes(diagnostic, "fake-inline-")
+        refute_includes(diagnostic, "ZmFrZS1pbWFnZS1tYXNr")
+        refute_includes(diagnostic, "ZmFrZS1pbmxpbmUtc2tpbGw=")
+      end
+
+      assert_equal(expected, JSON.parse(value.to_json))
+    end
   end
 
   private def assert_redacted(response)

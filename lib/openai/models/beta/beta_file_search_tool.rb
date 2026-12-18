@@ -95,7 +95,7 @@ module OpenAI
             #   The value to compare against the attribute key; supports string, number, or
             #   boolean types.
             #
-            #   @return [String, Float, Boolean, Array<String, Float>]
+            #   @return [String, Integer, Boolean, Array<String, Integer, Float>, Float]
             required :value, union: -> { OpenAI::Beta::BetaFileSearchTool::Filters::ComparisonFilter::Value }
 
             # @!method initialize(key:, type:, value:)
@@ -118,7 +118,7 @@ module OpenAI
             #     - `in`: in
             #     - `nin`: not in
             #
-            #   @param value [String, Float, Boolean, Array<String, Float>]
+            #   @param value [String, Integer, Boolean, Array<String, Integer, Float>, Float]
             #     The value to compare against the attribute key; supports string, number, or
             #     boolean types.
 
@@ -160,7 +160,7 @@ module OpenAI
 
               variant String
 
-              variant Float
+              variant Integer
 
               variant OpenAI::Internal::Type::Boolean
 
@@ -168,19 +168,23 @@ module OpenAI
                 -> { OpenAI::Models::Beta::BetaFileSearchTool::Filters::ComparisonFilter::Value::UnionMember3Array }
               )
 
+              variant Float
+
               module UnionMember3
                 extend OpenAI::Internal::Type::Union
 
                 variant String
 
+                variant Integer
+
                 variant Float
 
                 # @!method self.variants
-                #   @return [Array(String, Float)]
+                #   @return [Array(String, Integer, Float)]
               end
 
               # @!method self.variants
-              #   @return [Array(String, Float, Boolean, Array<String, Float>)]
+              #   @return [Array(String, Integer, Boolean, Array<String, Integer, Float>, Float)]
 
               # @type [OpenAI::Internal::Type::Converter]
               UnionMember3Array = OpenAI::Internal::Type::ArrayOf[
@@ -264,7 +268,7 @@ module OpenAI
                 #   The value to compare against the attribute key; supports string, number, or
                 #   boolean types.
                 #
-                #   @return [String, Float, Boolean, Array<String, Float>]
+                #   @return [String, Integer, Boolean, Array<String, Integer, Float>, Float]
                 required(
                   :value,
                   union: -> {
@@ -292,7 +296,7 @@ module OpenAI
                 #     - `in`: in
                 #     - `nin`: not in
                 #
-                #   @param value [String, Float, Boolean, Array<String, Float>]
+                #   @param value [String, Integer, Boolean, Array<String, Integer, Float>, Float]
                 #     The value to compare against the attribute key; supports string, number, or
                 #     boolean types.
 
@@ -334,7 +338,7 @@ module OpenAI
 
                   variant String
 
-                  variant Float
+                  variant Integer
 
                   variant OpenAI::Internal::Type::Boolean
 
@@ -344,19 +348,23 @@ module OpenAI
                     }
                   )
 
+                  variant Float
+
                   module UnionMember3
                     extend OpenAI::Internal::Type::Union
 
                     variant String
 
+                    variant Integer
+
                     variant Float
 
                     # @!method self.variants
-                    #   @return [Array(String, Float)]
+                    #   @return [Array(String, Integer, Float)]
                   end
 
                   # @!method self.variants
-                  #   @return [Array(String, Float, Boolean, Array<String, Float>)]
+                  #   @return [Array(String, Integer, Boolean, Array<String, Integer, Float>, Float)]
 
                   # @type [OpenAI::Internal::Type::Converter]
                   UnionMember3Array = OpenAI::Internal::Type::ArrayOf[

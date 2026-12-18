@@ -51,7 +51,8 @@ module OpenAI
             OpenAI::Beta::BetaResponseVideoMetadataCall,
             OpenAI::Beta::BetaResponseVideoMetadataCallOutput,
             OpenAI::Beta::BetaResponseVideoReadCall,
-            OpenAI::Beta::BetaResponseVideoReadCallOutput
+            OpenAI::Beta::BetaResponseVideoReadCallOutput,
+            OpenAI::Beta::BetaResponseConfigurationUpdateItem
           )
         end
 

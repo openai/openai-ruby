@@ -1,0 +1,18 @@
+module OpenAI
+  module Models
+    module Responses
+      type tool_reference_entry =
+        { reference: OpenAI::Models::Responses::tool_reference }
+
+      class ToolReferenceEntry < OpenAI::Internal::Type::BaseModel
+        attr_accessor reference: OpenAI::Models::Responses::tool_reference
+
+        def initialize: (
+          reference: OpenAI::Models::Responses::tool_reference
+        ) -> void
+
+        def to_hash: -> { reference: OpenAI::Models::Responses::tool_reference }
+      end
+    end
+  end
+end

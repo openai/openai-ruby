@@ -1,0 +1,17 @@
+module OpenAI
+  module Models
+    module Responses
+      type namespace_tool_reference = { name: String, ?type: :namespace }
+
+      class NamespaceToolReference < OpenAI::Internal::Type::BaseModel
+        attr_accessor name: String
+
+        attr_accessor type: :namespace
+
+        def initialize: (name: String, ?type: :namespace) -> void
+
+        def to_hash: -> { name: String, ?type: :namespace }
+      end
+    end
+  end
+end

@@ -51,7 +51,8 @@ module OpenAI
             OpenAI::Responses::ResponseInputItem::CompactionTrigger,
             OpenAI::Responses::ResponseInputItem::ItemReference,
             OpenAI::Responses::ResponseInputItem::Program,
-            OpenAI::Responses::ResponseInputItem::ProgramOutput
+            OpenAI::Responses::ResponseInputItem::ProgramOutput,
+            OpenAI::Responses::ResponseConfigurationUpdateItem
           )
         end
 

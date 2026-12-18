@@ -1,0 +1,23 @@
+module OpenAI
+  module Models
+    module Responses
+      type tool_definition_entry =
+        { definition: OpenAI::Models::Responses::tool_definition }
+
+      class ToolDefinitionEntry < OpenAI::Internal::Type::BaseModel
+        # A tool that can be used to generate a response.
+        attr_accessor definition: OpenAI::Models::Responses::tool_definition
+
+        # @param definition
+        #   A tool that can be used to generate a response.
+        def initialize: (
+          definition: OpenAI::Models::Responses::tool_definition
+        ) -> void
+
+        def to_hash: -> {
+          definition: OpenAI::Models::Responses::tool_definition
+        }
+      end
+    end
+  end
+end

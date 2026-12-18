@@ -1,0 +1,20 @@
+module OpenAI
+  module Models
+    module BetaToolReference = Beta::BetaToolReference
+
+    module Beta
+      type beta_tool_reference =
+        OpenAI::Beta::BetaFunctionToolReference
+        | OpenAI::Beta::BetaCustomToolReference
+        | OpenAI::Beta::BetaNamespaceToolReference
+        | OpenAI::Beta::BetaMcpToolReference
+        | OpenAI::Beta::BetaHostedToolReference
+
+      module BetaToolReference
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_tool_reference]
+      end
+    end
+  end
+end

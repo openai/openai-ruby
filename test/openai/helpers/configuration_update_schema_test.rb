@@ -20,12 +20,16 @@ class OpenAI::Test::ConfigurationUpdateSchemaTest < Minitest::Test
     typed = {"type" => "json_schema", "name" => "evidence", "schema" => Evidence}.freeze
     raw = {type: :json_schema, name: "raw", schema: {type: "object"}}
     reset = {type: :text}
+    message = {role: "user", content: "continue"}
+    reset_input = [{type: :configuration_update, text: {format: reset}}, message]
     [
       [[], "{\"answer\":\"short\"}", Answer],
       [[typed, reset], "plain text", nil],
+      [[reset], "plain text", nil, reset_input],
+      [[reset], "{\"answer\":\"short\"}", Answer, [message]],
       [[typed, raw], "{\"source\":\"notes\"}", nil],
       [[reset, typed], "{\"source\":\"notes\"}", Evidence]
-    ].each do |formats, output, expected_model|
+    ].each do |formats, output, expected_model, override|
       input = formats.map { |format| {type: :configuration_update, text: {format: format}} }
       input << {type: :configuration_update, reasoning: {effort: :low}}
       content = {type: "output_text", text: output, annotations: []}
@@ -38,6 +42,11 @@ class OpenAI::Test::ConfigurationUpdateSchemaTest < Minitest::Test
       stub_request(:post, "https://example.com/v1/responses").to_return do |request|
         body = JSON.parse(request.body)
         assert_equal(wire_schema, body.dig("text", "format", "schema"))
+        if override
+          assert_equal(JSON.parse(override.to_json), body.fetch("input"))
+          assert_equal(false, body.fetch("store"))
+        end
+
         if body["stream"]
           events = [
             {type: "response.created", sequence_number: 0, response: response.merge(status: "in_progress", output: [])},
@@ -50,6 +59,7 @@ class OpenAI::Test::ConfigurationUpdateSchemaTest < Minitest::Test
       end
 
       params = {model: "test-model", text: Answer, input: input}
+      params[:request_options] = {extra_body: {input: override, store: false}.freeze} if override
       [client.responses.create(params), client.responses.stream(params).get_final_response].each do |result|
         text = result.output.first.content.first
         assert_equal(output, text.text)

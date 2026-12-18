@@ -1,0 +1,17 @@
+module OpenAI
+  module Models
+    module BetaToolUpdateEntry = Beta::BetaToolUpdateEntry
+
+    module Beta
+      type beta_tool_update_entry =
+        OpenAI::Beta::BetaToolDefinitionEntry
+        | OpenAI::Beta::BetaToolReferenceEntry
+
+      module BetaToolUpdateEntry
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Beta::beta_tool_update_entry]
+      end
+    end
+  end
+end

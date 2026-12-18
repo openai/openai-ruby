@@ -45,8 +45,26 @@ module OpenAI
         sig { params(text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text::OrHash).void }
         attr_writer :text
 
+        # The tool changes made by this update.
+        sig {
+          returns(
+            T.nilable(
+              T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
+            )
+          )
+        }
+        attr_reader :tools
+
+        sig {
+          params(
+            tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
+          )
+            .void
+        }
+        attr_writer :tools
+
         # A configuration update for subsequent responses. Each setting stays in effect
-        # until a later update replaces that setting.
+        # until a later update changes it.
         sig do
           params(
 
@@ -57,6 +75,8 @@ module OpenAI
             reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning::OrHash,
 
             text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text::OrHash,
+
+            tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash),
 
             type: Symbol
           )
@@ -76,6 +96,9 @@ module OpenAI
           # The text output configuration for subsequent responses.
           text: nil,
 
+          # The tool changes made by this update.
+          tools: nil,
+
           # The item type. Always `configuration_update`.
 
           type: :configuration_update
@@ -89,7 +112,8 @@ module OpenAI
               type: Symbol,
               agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent,
               reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning,
-              text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text
+              text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text,
+              tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
             }
           )
         end

@@ -18,7 +18,26 @@ module OpenAI
         attr_accessor :text_model
       end
 
-      private_constant :RequestWithFormatUpdate
+      # Keep the local converter on the copied function, outside the wire JSON.
+      # @api private
+      module FunctionWithModel
+        attr_accessor :parameters_model
+
+        def self.prepare!(function, model)
+          name_key = function.key?("name") ? "name" : :name
+          params_key = function.key?("parameters") ? "parameters" : :parameters
+          name = function[name_key] ||= model.name.split("::").last
+          function[params_key] = if model.respond_to?(:to_json_schema)
+            model.to_json_schema
+          else
+            JsonSchemaConverter.to_json_schema(model)
+          end
+
+          name
+        end
+      end
+
+      private_constant :RequestWithFormatUpdate, :FunctionWithModel
 
       # Convert schemas in input items after the SDK has copied the request or event.
       #
@@ -45,6 +64,7 @@ module OpenAI
         type = item[:type] || item["type"]
         return unless type == :configuration_update || type == "configuration_update"
 
+        prepare_tool_update!(item[:tools] || item["tools"])
         text = item[:text] || item["text"]
         return unless text.is_a?(Hash)
         unless text.key?(:format) || text.key?("format")
@@ -68,7 +88,50 @@ module OpenAI
         yield model if block_given?
       end
 
-      private_class_method :prepare_configuration_update!
+      def self.prepare_tool_update!(changes)
+        return unless changes.is_a?(Hash)
+        entries = changes[:add] || changes["add"] || changes[:replace] || changes["replace"]
+        return unless entries.is_a?(Array)
+
+        entries.each do |entry|
+          next unless entry.is_a?(Hash)
+          definition = entry[:definition] || entry["definition"]
+          next unless definition.is_a?(Hash)
+          if (definition[:type] || definition["type"]).to_s == "namespace"
+            members = definition[:tools] || definition["tools"]
+            members.each { |member| prepare_inline_tool!(member) } if members.is_a?(Array)
+          else
+            prepare_inline_tool!(definition)
+          end
+        end
+      end
+
+      def self.prepare_inline_tool!(tool)
+        return unless tool.is_a?(Hash)
+
+        case (tool[:type] || tool["type"]).to_s
+        when "custom"
+          # deep_to_h uses Ruby's format_ accessor for the wire field format.
+          [:format_, "format_"].each do |key|
+            next unless tool.key?(key)
+            format = tool.delete(key)
+            tool[:format] = format unless tool.key?(:format) || tool.key?("format")
+          end
+
+        when "function"
+          model = tool[:parameters] || tool["parameters"]
+          return unless model.is_a?(JsonSchemaConverter)
+
+          if defined?(SorbetAdapter) && model.is_a?(SorbetAdapter)
+            raise ArgumentError, "Sorbet structured-output function tools are not supported"
+          end
+
+          tool.extend(FunctionWithModel).parameters_model = model
+          FunctionWithModel.prepare!(tool, model)
+        end
+      end
+
+      private_class_method :prepare_configuration_update!, :prepare_tool_update!, :prepare_inline_tool!
     end
   end
 end

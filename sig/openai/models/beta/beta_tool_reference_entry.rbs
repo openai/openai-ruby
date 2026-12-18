@@ -1,0 +1,20 @@
+module OpenAI
+  module Models
+    class BetaToolReferenceEntry = Beta::BetaToolReferenceEntry
+
+    module Beta
+      type beta_tool_reference_entry =
+        { reference: OpenAI::Models::Beta::beta_tool_reference }
+
+      class BetaToolReferenceEntry < OpenAI::Internal::Type::BaseModel
+        attr_accessor reference: OpenAI::Models::Beta::beta_tool_reference
+
+        def initialize: (
+          reference: OpenAI::Models::Beta::beta_tool_reference
+        ) -> void
+
+        def to_hash: -> { reference: OpenAI::Models::Beta::beta_tool_reference }
+      end
+    end
+  end
+end

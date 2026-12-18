@@ -14,6 +14,82 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
     assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
   end
 
+  def test_retrieved_file_search_filter_numbers
+    source = File.read(File.expand_path("../fixtures/rbs_compatibility/file_search_filters_valid.rb.txt", __dir__))
+    stdout, stderr, status = typecheck(source)
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
+  def test_replay_compacted_tool_updates
+    source = File.read(File.expand_path("../fixtures/rbs_compatibility/compacted_tool_updates_valid.rb.txt", __dir__))
+    stdout, stderr, status = typecheck(source)
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
+  def test_tool_update_hash_readers
+    %w[OpenAI::Responses:: OpenAI::Beta::Beta].each do |prefix|
+      stdout, stderr, status = typecheck(
+        <<~RUBY
+          # typed: strict
+          params = #{prefix}ResponseConfigurationUpdateItemParam.new(
+            tools: {add: [{definition: {type: :function, name: "lookup"}}]}
+          )
+          tools = params.tools
+          tools.fetch(:add) if tools.is_a?(Hash)
+          params.tools = {replace: []}
+          replacement = params.tools
+          replacement.fetch(:replace) if replacement.is_a?(Hash)
+          #{prefix}ResponseConfigurationUpdateItemParam.new(**params.to_hash)
+
+          item = #{prefix}ResponseConfigurationUpdateItem.new(id: "cu_replaced", tools: {add: []})
+          initial = item.tools
+          initial.fetch(:add) if initial.is_a?(Hash)
+          #{prefix}ResponseConfigurationUpdateItem.new(**item.to_hash)
+          item.tools = {replace: []}
+          assigned = item.tools
+          assigned.fetch(:replace) if assigned.is_a?(Hash)
+
+          reference_entry = #{prefix}ToolReferenceEntry.new(reference: {type: :function, name: "lookup"})
+          reference = reference_entry.reference
+          puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+          #{prefix}ToolReferenceEntry.new(**reference_entry.to_hash)
+
+          definition_entry = #{prefix}ToolDefinitionEntry.new(definition: {type: :function, name: "lookup"})
+          definition = definition_entry.definition
+          puts(definition.is_a?(Hash) ? definition.fetch(:type) : definition.type)
+          #{prefix}ToolDefinitionEntry.new(**definition_entry.to_hash)
+        RUBY
+      )
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    end
+  end
+
+  def test_optional_tool_update_fields_and_keyword_splats
+    %w[OpenAI::Responses:: OpenAI::Beta::Beta].each do |prefix|
+      source = <<~RUBY
+        # typed: strict
+        item = #{prefix}ResponseConfigurationUpdateItem.new(id: "cu_text", text: {format_: {type: :text}})
+        #{prefix}ResponseConfigurationUpdateItem.new(**item.to_hash)
+        update = #{prefix}IncrementalToolUpdate.new(add: [{definition: {type: :function, name: "lookup"}}])
+        #{prefix}IncrementalToolUpdate.new(**update)
+        #{prefix}IncrementalToolUpdate.new(**update.to_hash)
+        update.add&.each { |entry| entry.fetch(:definition) if entry.is_a?(Hash) }
+        update.remove = [{type: :function, name: "lookup"}, #{prefix}CustomToolReference.new(name: "translate")]
+        update.remove&.each do |reference|
+          puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+        end
+        replacement = #{prefix}ReplaceToolUpdate.new(replace: [{definition: {type: :function, name: "search"}}])
+        replacement.replace.each { |entry| entry.fetch(:definition) if entry.is_a?(Hash) }
+      RUBY
+      stdout, stderr, status = typecheck(source)
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+
+      stdout, stderr, status = typecheck(source.sub("remove&.each", "remove.each"))
+      refute_predicate(status, :success?, "#{stdout}\n#{stderr}")
+      assert_includes("#{stdout}\n#{stderr}", "NilClass")
+    end
+  end
+
   def test_returned_message_readers_preserve_symbol_types
     stdout, stderr, status = typecheck(
       <<~RUBY

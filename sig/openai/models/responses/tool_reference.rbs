@@ -1,0 +1,18 @@
+module OpenAI
+  module Models
+    module Responses
+      type tool_reference =
+        OpenAI::Responses::FunctionToolReference
+        | OpenAI::Responses::CustomToolReference
+        | OpenAI::Responses::NamespaceToolReference
+        | OpenAI::Responses::McpToolReference
+        | OpenAI::Responses::HostedToolReference
+
+      module ToolReference
+        extend OpenAI::Internal::Type::Union
+
+        def self?.variants: -> ::Array[OpenAI::Models::Responses::tool_reference]
+      end
+    end
+  end
+end

@@ -18,6 +18,22 @@ module OpenAI
       end
 
       # @api private
+      module FunctionWithModel
+        sig { returns(OpenAI::Helpers::StructuredOutput::JsonSchemaConverter::Input) }
+        attr_accessor :parameters_model
+
+        sig do
+          params(
+            function: OpenAI::Internal::AnyHash,
+            model: OpenAI::Helpers::StructuredOutput::JsonSchemaConverter::Input
+          )
+            .returns(String)
+        end
+        def self.prepare!(function, model)
+        end
+      end
+
+      # @api private
       sig { params(request: OpenAI::Internal::AnyHash).returns(OpenAI::Internal::AnyHash) }
       def self.prepare_configuration_updates!(request)
       end

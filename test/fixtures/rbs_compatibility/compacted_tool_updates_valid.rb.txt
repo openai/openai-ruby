@@ -1,0 +1,18 @@
+# typed: strict
+# frozen_string_literal: true
+
+client = OpenAI::Client.new(api_key: "synthetic-key")
+
+client.responses.compact(model: "test", input: "Hello").output.each do |item|
+  next unless item.is_a?(OpenAI::Responses::ResponseConfigurationUpdateItem)
+
+  client.responses.create(model: "test", input: [item])
+  client.responses.compact(model: "test", input: [item])
+end
+
+client.beta.responses.compact(model: "test", input: "Hello").output.each do |item|
+  next unless item.is_a?(OpenAI::Beta::BetaResponseConfigurationUpdateItem)
+
+  client.beta.responses.create(model: "test", input: [item])
+  client.beta.responses.compact(model: "test", input: [item])
+end

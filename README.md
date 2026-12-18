@@ -1482,6 +1482,23 @@ params = OpenAI::Responses::ResponseCreateParams.new(
 openai.responses.create(**params.to_hash)
 ```
 
+`to_hash` omits unset optional fields. Sorbet checks the forwarded keywords
+but treats lookups like `update.to_hash[:remove]` as untyped. The typed reader
+`update.remove` returns `nil` when you omit the list. Each reference keeps
+its original form, so read `:type` from a hash or call `.type` on an SDK model.
+
+```ruby
+update = OpenAI::Responses::IncrementalToolUpdate.new(
+  remove: [
+    {type: :function, name: "lookup"},
+    OpenAI::Responses::CustomToolReference.new(name: "translate")
+  ]
+)
+update.remove&.each do |reference|
+  puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+end
+```
+
 ### Constructing nested request values
 
 When you pass a message hash to a model constructor or setter, the model keeps

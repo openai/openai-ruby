@@ -9,7 +9,8 @@ module OpenAI
           ?id: String?,
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent?,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning,
-          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text
+          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update
         }
 
       class BetaResponseConfigurationUpdateItemParam < OpenAI::Internal::Type::BaseModel
@@ -38,6 +39,24 @@ module OpenAI
           OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text
         ) -> OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text
 
+        # On supported models, change which tools are available from this point in the
+        # conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        # on its own. For an existing MCP server, use references to enable or disable
+        # methods. To change the server configuration, declare a new `server_label`. Keep
+        # the top-level `tools` and earlier input items unchanged so the API can reuse the
+        # cached prompt prefix.
+        attr_reader tools: OpenAI::Models::Beta::beta_tool_update?
+
+        # On supported models, change which tools are available from this point in the
+        # conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        # on its own. For an existing MCP server, use references to enable or disable
+        # methods. To change the server configuration, declare a new `server_label`. Keep
+        # the top-level `tools` and earlier input items unchanged so the API can reuse the
+        # cached prompt prefix.
+        def tools=: (
+          OpenAI::Models::Beta::beta_tool_update
+        ) -> OpenAI::Models::Beta::beta_tool_update
+
         # @param id
         #   The unique ID of the configuration update item.
         # @param agent
@@ -46,6 +65,13 @@ module OpenAI
         #   Update the reasoning settings.
         # @param text
         #   The text output configuration for subsequent responses.
+        # @param tools
+        #   On supported models, change which tools are available from this point in the
+        #   conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+        #   on its own. For an existing MCP server, use references to enable or disable
+        #   methods. To change the server configuration, declare a new `server_label`. Keep
+        #   the top-level `tools` and earlier input items unchanged so the API can reuse the
+        #   cached prompt prefix.
         # @param type
         #   The item type. Always `configuration_update`.
         def initialize: (
@@ -53,6 +79,7 @@ module OpenAI
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent?,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning,
           ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update,
           ?type: :configuration_update
         ) -> void
 
@@ -61,7 +88,8 @@ module OpenAI
           ?id: String?,
           ?agent: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent?,
           ?reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning,
-          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text
+          ?text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text,
+          ?tools: OpenAI::Models::Beta::beta_tool_update
         }
 
         type agent = { agent_name: String }

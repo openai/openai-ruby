@@ -122,13 +122,13 @@ module OpenAI
         extend OpenAI::Internal::Type::Union
 
         Variants = T.type_alias {
-          T.any(String, Float, T::Boolean, T::Array[OpenAI::ComparisonFilter::Value::UnionMember3::Variants])
+          T.any(String, Integer, T::Boolean, T::Array[OpenAI::ComparisonFilter::Value::UnionMember3::Variants], Float)
         }
 
         module UnionMember3
           extend OpenAI::Internal::Type::Union
 
-          Variants = T.type_alias { T.any(String, Float) }
+          Variants = T.type_alias { T.any(String, Integer, Float) }
 
           sig { override.returns(T::Array[OpenAI::ComparisonFilter::Value::UnionMember3::Variants]) }
           def self.variants

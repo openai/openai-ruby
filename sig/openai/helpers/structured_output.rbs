@@ -6,6 +6,15 @@ module OpenAI
       end
 
       # @api private
+      module FunctionWithModel
+        attr_accessor parameters_model: top
+        def self.prepare!: (
+          ::Hash[untyped, untyped] function,
+          top model
+        ) -> String
+      end
+
+      # @api private
       def self.prepare_configuration_updates!: [K, V] (
         ::Hash[K, V] request
       ) -> ::Hash[K, V]

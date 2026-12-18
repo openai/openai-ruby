@@ -38,6 +38,7 @@ module OpenAI
         | OpenAI::Responses::ResponseVideoMetadataCallOutput
         | OpenAI::Responses::ResponseVideoReadCall
         | OpenAI::Responses::ResponseVideoReadCallOutput
+        | OpenAI::Responses::ResponseConfigurationUpdateItem
 
       module ResponseOutputItem
         extend OpenAI::Internal::Type::Union

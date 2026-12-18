@@ -2212,7 +2212,8 @@ module OpenAI
                 OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
                 OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
-                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseConfigurationUpdateItem::OrHash
               ),
 
               output_index: Integer,
@@ -2330,7 +2331,8 @@ module OpenAI
                 OpenAI::Beta::BetaResponseVideoMetadataCall::OrHash,
                 OpenAI::Beta::BetaResponseVideoMetadataCallOutput::OrHash,
                 OpenAI::Beta::BetaResponseVideoReadCall::OrHash,
-                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash
+                OpenAI::Beta::BetaResponseVideoReadCallOutput::OrHash,
+                OpenAI::Beta::BetaResponseConfigurationUpdateItem::OrHash
               ),
 
               output_index: Integer,

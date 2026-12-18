@@ -142,7 +142,8 @@ class OpenAI::Test::Resources::Beta::Responses::InputItemsTest < OpenAI::Test::R
             id: String,
             agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent | nil,
             reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning | nil,
-            text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text | nil
+            text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text | nil,
+            tools: OpenAI::Beta::BetaToolUpdate | nil
           } | {
             type: :reasoning,
             id: String,
