@@ -42,6 +42,25 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     assert_tool_update_replay(client.beta.responses, OpenAI::Beta::BetaToolDefinition::Function, "?beta=true")
   end
 
+  def test_tool_update_readers_preserve_caller_hashes
+    [
+      OpenAI::Responses::ResponseConfigurationUpdateItemParam,
+      OpenAI::Responses::ResponseConfigurationUpdateItem,
+      OpenAI::Beta::BetaResponseConfigurationUpdateItemParam,
+      OpenAI::Beta::BetaResponseConfigurationUpdateItem
+    ].each do |model|
+      addition = {add: [{definition: {type: :function, name: "lookup"}}]}
+      item = model.new(id: "cu_test", tools: addition)
+      assert_same(addition, item.tools)
+      assert_same(addition, item.to_hash.fetch(:tools))
+
+      replacement = {replace: []}
+      item.tools = replacement
+      assert_same(replacement, item.tools)
+      assert_same(replacement, item.to_hash.fetch(:tools))
+    end
+  end
+
   def test_file_search_filter_numbers_survive_storage_and_compaction
     client = OpenAI::Client.new(api_key: "fake-test-key", base_url: "https://sdk-test.invalid/v1")
     id = 9_007_199_254_740_993
@@ -163,7 +182,8 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     items = [
       {id: "cu_1", type: "configuration_update", tools: {add: additions}},
       {id: "cu_2", type: "configuration_update", tools: {replace: [{definition: replacement}]}},
-      {id: "cu_3", type: "configuration_update", tools: {replace: []}}
+      {id: "cu_3", type: "configuration_update", tools: {replace: []}},
+      {id: "cu_4", type: "configuration_update", text: {format: {type: "text"}}}
     ]
     base = "https://sdk-test.invalid/v1/responses"
     list_request = stub_request(:get, "#{base}/resp_test/input_items#{suffix}")
@@ -177,6 +197,9 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
       .to_return_json(body: {id: "resp_next", output: []})
 
     assert_history = lambda do |history|
+      assert_nil(history[0].tools.remove)
+      assert_nil(history[0].tools.to_hash[:remove])
+      refute(history[0].tools.to_hash.key?(:remove))
       added = history[0].tools.add.first.definition
       assert_instance_of(function_class, added)
       refute(added.to_hash.key?(:strict))
@@ -189,6 +212,9 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
       assert_nil(replaced.to_hash.fetch(:strict))
       assert_nil(replaced.to_hash.fetch(:parameters))
       assert_equal([], history[2].tools.replace)
+      assert_nil(history[3].tools)
+      assert_nil(history[3].to_hash[:tools])
+      refute(history[3].to_hash.key?(:tools))
     end
 
     stored = resource.input_items.list("resp_test").data

@@ -20,6 +20,26 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
     assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
   end
 
+  def test_optional_tool_update_fields_and_keyword_splats
+    %w[OpenAI::Responses:: OpenAI::Beta::Beta].each do |prefix|
+      source = <<~RUBY
+        # typed: strict
+        item = #{prefix}ResponseConfigurationUpdateItem.new(id: "cu_text", text: {format_: {type: :text}})
+        #{prefix}ResponseConfigurationUpdateItem.new(**item.to_hash)
+        update = #{prefix}IncrementalToolUpdate.new(add: [{definition: {type: :function, name: "lookup"}}])
+        update.remove&.each { |reference| puts reference.type }
+        #{prefix}IncrementalToolUpdate.new(**update)
+        #{prefix}IncrementalToolUpdate.new(**update.to_hash)
+      RUBY
+      stdout, stderr, status = typecheck(source)
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+
+      stdout, stderr, status = typecheck(source.sub("remove&.each", "remove.each"))
+      refute_predicate(status, :success?, "#{stdout}\n#{stderr}")
+      assert_includes("#{stdout}\n#{stderr}", "NilClass")
+    end
+  end
+
   def test_returned_message_readers_preserve_symbol_types
     stdout, stderr, status = typecheck(
       <<~RUBY

@@ -1482,6 +1482,17 @@ params = OpenAI::Responses::ResponseCreateParams.new(
 openai.responses.create(**params.to_hash)
 ```
 
+`to_hash` omits unset optional fields. Sorbet checks the forwarded keywords
+but treats lookups like `update.to_hash[:remove]` as untyped. Use the typed
+reader `update.remove` to handle updates that only add tools.
+
+```ruby
+update = OpenAI::Responses::IncrementalToolUpdate.new(
+  add: [{definition: {type: :function, name: "lookup"}}]
+)
+update.remove&.each { |reference| puts reference.type }
+```
+
 ### Constructing nested request values
 
 When you pass a message hash to a model constructor or setter, the model keeps
