@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.0](https://github.com/openai/openai-ruby/compare/v1.17.0...v1.18.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support tool changes in Responses configuration updates ([#1244](https://github.com/openai/openai-ruby/issues/1244)) ([553396a](https://github.com/openai/openai-ruby/commit/553396a0fefda6bee2935b81b2b70804c784e9f1))
+
 ## [1.17.0](https://github.com/openai/openai-ruby/compare/v1.16.0...v1.17.0) (2026-12-18)
 
 
