@@ -44,6 +44,7 @@ module OpenAI
         | OpenAI::Beta::BetaResponseInputItem::ItemReference
         | OpenAI::Beta::BetaResponseInputItem::Program
         | OpenAI::Beta::BetaResponseInputItem::ProgramOutput
+        | OpenAI::Beta::BetaResponseConfigurationUpdateItem
 
       module BetaResponseInputItem
         extend OpenAI::Internal::Type::Union

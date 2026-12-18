@@ -56,7 +56,8 @@ module OpenAI
             OpenAI::Beta::BetaResponseInputItem::CompactionTrigger,
             OpenAI::Beta::BetaResponseInputItem::ItemReference,
             OpenAI::Beta::BetaResponseInputItem::Program,
-            OpenAI::Beta::BetaResponseInputItem::ProgramOutput
+            OpenAI::Beta::BetaResponseInputItem::ProgramOutput,
+            OpenAI::Beta::BetaResponseConfigurationUpdateItem
           )
         end
 

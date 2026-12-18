@@ -39,6 +39,7 @@ module OpenAI
         | OpenAI::Responses::ResponseInputItem::ItemReference
         | OpenAI::Responses::ResponseInputItem::Program
         | OpenAI::Responses::ResponseInputItem::ProgramOutput
+        | OpenAI::Responses::ResponseConfigurationUpdateItem
 
       module ResponseInputItem
         extend OpenAI::Internal::Type::Union

@@ -17,7 +17,11 @@ module OpenAI
         end
 
         # Replace the active tools with these entries. An empty array clears all tools.
-        sig { returns(T::Array[T.any(OpenAI::Beta::BetaToolDefinitionEntry, OpenAI::Beta::BetaToolReferenceEntry)]) }
+        sig {
+          returns(
+            T::Array[T.any(OpenAI::Beta::BetaToolDefinitionEntry::OrHash, OpenAI::Beta::BetaToolReferenceEntry::OrHash)]
+          )
+        }
         attr_accessor :replace
 
         sig do
@@ -39,7 +43,11 @@ module OpenAI
 
         sig do
           override.returns(
-            {replace: T::Array[T.any(OpenAI::Beta::BetaToolDefinitionEntry, OpenAI::Beta::BetaToolReferenceEntry)]}
+            {
+              replace: T::Array[
+                T.any(OpenAI::Beta::BetaToolDefinitionEntry::OrHash, OpenAI::Beta::BetaToolReferenceEntry::OrHash)
+              ]
+            }
           )
         end
         def to_hash

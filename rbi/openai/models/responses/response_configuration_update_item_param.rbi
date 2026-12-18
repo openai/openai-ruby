@@ -43,7 +43,11 @@ module OpenAI
         # the top-level `tools` and earlier input items unchanged so the API can reuse the
         # cached prompt prefix.
         sig {
-          returns(T.nilable(T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)))
+          returns(
+            T.nilable(
+              T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash)
+            )
+          )
         }
         attr_reader :tools
 
@@ -105,7 +109,10 @@ module OpenAI
               id: T.nilable(String),
               reasoning: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Reasoning,
               text: OpenAI::Responses::ResponseConfigurationUpdateItemParam::Text,
-              tools: T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)
+              tools: T.any(
+                OpenAI::Responses::ReplaceToolUpdate::OrHash,
+                OpenAI::Responses::IncrementalToolUpdate::OrHash
+              )
             }
           )
         end

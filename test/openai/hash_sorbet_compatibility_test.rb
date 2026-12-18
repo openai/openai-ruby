@@ -20,6 +20,40 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
     assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
   end
 
+  def test_replay_compacted_tool_updates
+    source = File.read(File.expand_path("../fixtures/rbs_compatibility/compacted_tool_updates_valid.rb.txt", __dir__))
+    stdout, stderr, status = typecheck(source)
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+  end
+
+  def test_tool_update_hash_readers
+    %w[OpenAI::Responses:: OpenAI::Beta::Beta].each do |prefix|
+      stdout, stderr, status = typecheck(
+        <<~RUBY
+          # typed: strict
+          params = #{prefix}ResponseConfigurationUpdateItemParam.new(
+            tools: {add: [{definition: {type: :function, name: "lookup"}}]}
+          )
+          tools = params.tools
+          tools.fetch(:add) if tools.is_a?(Hash)
+          params.tools = {replace: []}
+          replacement = params.tools
+          replacement.fetch(:replace) if replacement.is_a?(Hash)
+          #{prefix}ResponseConfigurationUpdateItemParam.new(**params.to_hash)
+
+          item = #{prefix}ResponseConfigurationUpdateItem.new(id: "cu_replaced", tools: {add: []})
+          initial = item.tools
+          initial.fetch(:add) if initial.is_a?(Hash)
+          #{prefix}ResponseConfigurationUpdateItem.new(**item.to_hash)
+          item.tools = {replace: []}
+          assigned = item.tools
+          assigned.fetch(:replace) if assigned.is_a?(Hash)
+        RUBY
+      )
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    end
+  end
+
   def test_optional_tool_update_fields_and_keyword_splats
     %w[OpenAI::Responses:: OpenAI::Beta::Beta].each do |prefix|
       source = <<~RUBY
@@ -27,9 +61,15 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
         item = #{prefix}ResponseConfigurationUpdateItem.new(id: "cu_text", text: {format_: {type: :text}})
         #{prefix}ResponseConfigurationUpdateItem.new(**item.to_hash)
         update = #{prefix}IncrementalToolUpdate.new(add: [{definition: {type: :function, name: "lookup"}}])
-        update.remove&.each { |reference| puts reference.type }
         #{prefix}IncrementalToolUpdate.new(**update)
         #{prefix}IncrementalToolUpdate.new(**update.to_hash)
+        update.add&.each { |entry| entry.fetch(:definition) if entry.is_a?(Hash) }
+        update.remove = [{type: :function, name: "lookup"}, #{prefix}CustomToolReference.new(name: "translate")]
+        update.remove&.each do |reference|
+          puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+        end
+        replacement = #{prefix}ReplaceToolUpdate.new(replace: [{definition: {type: :function, name: "search"}}])
+        replacement.replace.each { |entry| entry.fetch(:definition) if entry.is_a?(Hash) }
       RUBY
       stdout, stderr, status = typecheck(source)
       assert_predicate(status, :success?, "#{stdout}\n#{stderr}")

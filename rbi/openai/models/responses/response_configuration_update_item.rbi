@@ -38,7 +38,11 @@ module OpenAI
 
         # The tool changes made by this update.
         sig {
-          returns(T.nilable(T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)))
+          returns(
+            T.nilable(
+              T.any(OpenAI::Responses::ReplaceToolUpdate::OrHash, OpenAI::Responses::IncrementalToolUpdate::OrHash)
+            )
+          )
         }
         attr_reader :tools
 
@@ -94,7 +98,10 @@ module OpenAI
               type: Symbol,
               reasoning: OpenAI::Responses::ResponseConfigurationUpdateItem::Reasoning,
               text: OpenAI::Responses::ResponseConfigurationUpdateItem::Text,
-              tools: T.any(OpenAI::Responses::ReplaceToolUpdate, OpenAI::Responses::IncrementalToolUpdate)
+              tools: T.any(
+                OpenAI::Responses::ReplaceToolUpdate::OrHash,
+                OpenAI::Responses::IncrementalToolUpdate::OrHash
+              )
             }
           )
         end

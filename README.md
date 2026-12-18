@@ -1483,14 +1483,20 @@ openai.responses.create(**params.to_hash)
 ```
 
 `to_hash` omits unset optional fields. Sorbet checks the forwarded keywords
-but treats lookups like `update.to_hash[:remove]` as untyped. Use the typed
-reader `update.remove` to handle updates that only add tools.
+but treats lookups like `update.to_hash[:remove]` as untyped. The typed reader
+`update.remove` returns `nil` when you omit the list. Each reference keeps
+its original form, so read `:type` from a hash or call `.type` on an SDK model.
 
 ```ruby
 update = OpenAI::Responses::IncrementalToolUpdate.new(
-  add: [{definition: {type: :function, name: "lookup"}}]
+  remove: [
+    {type: :function, name: "lookup"},
+    OpenAI::Responses::CustomToolReference.new(name: "translate")
+  ]
 )
-update.remove&.each { |reference| puts reference.type }
+update.remove&.each do |reference|
+  puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+end
 ```
 
 ### Constructing nested request values

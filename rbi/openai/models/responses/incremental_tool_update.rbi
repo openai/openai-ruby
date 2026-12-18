@@ -17,7 +17,11 @@ module OpenAI
         # Add or update tool definitions, or restore tools by reference.
         sig {
           returns(
-            T.nilable(T::Array[T.any(OpenAI::Responses::ToolDefinitionEntry, OpenAI::Responses::ToolReferenceEntry)])
+            T.nilable(
+              T::Array[
+                T.any(OpenAI::Responses::ToolDefinitionEntry::OrHash, OpenAI::Responses::ToolReferenceEntry::OrHash)
+              ]
+            )
           )
         }
         attr_reader :add
@@ -38,11 +42,11 @@ module OpenAI
             T.nilable(
               T::Array[
                 T.any(
-                  OpenAI::Responses::FunctionToolReference,
-                  OpenAI::Responses::CustomToolReference,
-                  OpenAI::Responses::NamespaceToolReference,
-                  OpenAI::Responses::McpToolReference,
-                  OpenAI::Responses::HostedToolReference
+                  OpenAI::Responses::FunctionToolReference::OrHash,
+                  OpenAI::Responses::CustomToolReference::OrHash,
+                  OpenAI::Responses::NamespaceToolReference::OrHash,
+                  OpenAI::Responses::McpToolReference::OrHash,
+                  OpenAI::Responses::HostedToolReference::OrHash
                 )
               ]
             )
@@ -99,14 +103,16 @@ module OpenAI
         sig do
           override.returns(
             {
-              add: T::Array[T.any(OpenAI::Responses::ToolDefinitionEntry, OpenAI::Responses::ToolReferenceEntry)],
+              add: T::Array[
+                T.any(OpenAI::Responses::ToolDefinitionEntry::OrHash, OpenAI::Responses::ToolReferenceEntry::OrHash)
+              ],
               remove: T::Array[
                 T.any(
-                  OpenAI::Responses::FunctionToolReference,
-                  OpenAI::Responses::CustomToolReference,
-                  OpenAI::Responses::NamespaceToolReference,
-                  OpenAI::Responses::McpToolReference,
-                  OpenAI::Responses::HostedToolReference
+                  OpenAI::Responses::FunctionToolReference::OrHash,
+                  OpenAI::Responses::CustomToolReference::OrHash,
+                  OpenAI::Responses::NamespaceToolReference::OrHash,
+                  OpenAI::Responses::McpToolReference::OrHash,
+                  OpenAI::Responses::HostedToolReference::OrHash
                 )
               ]
             }

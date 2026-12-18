@@ -61,6 +61,26 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     end
   end
 
+  def test_tool_update_lists_keep_hashes_alongside_models
+    [
+      [OpenAI::Responses::IncrementalToolUpdate, OpenAI::Responses::ReplaceToolUpdate,
+       OpenAI::Responses::CustomToolReference],
+      [OpenAI::Beta::BetaIncrementalToolUpdate, OpenAI::Beta::BetaReplaceToolUpdate,
+       OpenAI::Beta::BetaCustomToolReference]
+    ].each do |incremental, replacement, custom|
+      reference = {type: :function, name: "lookup"}
+      update = incremental.new(remove: [reference, custom.new(name: "translate")])
+      types = update.remove.map { |ref| ref.is_a?(Hash) ? ref.fetch(:type) : ref.type }
+      assert_equal(%i[function custom], types)
+      assert_same(reference, update.remove.first)
+
+      entry = {definition: {type: :function, name: "search"}}
+      update.add = [entry]
+      assert_same(entry, update.add.first)
+      assert_same(entry, replacement.new(replace: [entry]).replace.first)
+    end
+  end
+
   def test_file_search_filter_numbers_survive_storage_and_compaction
     client = OpenAI::Client.new(api_key: "fake-test-key", base_url: "https://sdk-test.invalid/v1")
     id = 9_007_199_254_740_993

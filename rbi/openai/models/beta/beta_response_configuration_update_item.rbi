@@ -46,7 +46,13 @@ module OpenAI
         attr_writer :text
 
         # The tool changes made by this update.
-        sig { returns(T.nilable(T.any(OpenAI::Beta::BetaReplaceToolUpdate, OpenAI::Beta::BetaIncrementalToolUpdate))) }
+        sig {
+          returns(
+            T.nilable(
+              T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
+            )
+          )
+        }
         attr_reader :tools
 
         sig {
@@ -107,7 +113,7 @@ module OpenAI
               agent: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Agent,
               reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Reasoning,
               text: OpenAI::Beta::BetaResponseConfigurationUpdateItem::Text,
-              tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate, OpenAI::Beta::BetaIncrementalToolUpdate)
+              tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
             }
           )
         end

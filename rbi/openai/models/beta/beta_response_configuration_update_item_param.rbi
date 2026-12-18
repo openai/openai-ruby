@@ -51,7 +51,13 @@ module OpenAI
         # methods. To change the server configuration, declare a new `server_label`. Keep
         # the top-level `tools` and earlier input items unchanged so the API can reuse the
         # cached prompt prefix.
-        sig { returns(T.nilable(T.any(OpenAI::Beta::BetaReplaceToolUpdate, OpenAI::Beta::BetaIncrementalToolUpdate))) }
+        sig {
+          returns(
+            T.nilable(
+              T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
+            )
+          )
+        }
         attr_reader :tools
 
         sig {
@@ -118,7 +124,7 @@ module OpenAI
               agent: T.nilable(OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Agent),
               reasoning: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Reasoning,
               text: OpenAI::Beta::BetaResponseConfigurationUpdateItemParam::Text,
-              tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate, OpenAI::Beta::BetaIncrementalToolUpdate)
+              tools: T.any(OpenAI::Beta::BetaReplaceToolUpdate::OrHash, OpenAI::Beta::BetaIncrementalToolUpdate::OrHash)
             }
           )
         end

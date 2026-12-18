@@ -19,7 +19,11 @@ module OpenAI
         # Add or update tool definitions, or restore tools by reference.
         sig {
           returns(
-            T.nilable(T::Array[T.any(OpenAI::Beta::BetaToolDefinitionEntry, OpenAI::Beta::BetaToolReferenceEntry)])
+            T.nilable(
+              T::Array[
+                T.any(OpenAI::Beta::BetaToolDefinitionEntry::OrHash, OpenAI::Beta::BetaToolReferenceEntry::OrHash)
+              ]
+            )
           )
         }
         attr_reader :add
@@ -40,11 +44,11 @@ module OpenAI
             T.nilable(
               T::Array[
                 T.any(
-                  OpenAI::Beta::BetaFunctionToolReference,
-                  OpenAI::Beta::BetaCustomToolReference,
-                  OpenAI::Beta::BetaNamespaceToolReference,
-                  OpenAI::Beta::BetaMcpToolReference,
-                  OpenAI::Beta::BetaHostedToolReference
+                  OpenAI::Beta::BetaFunctionToolReference::OrHash,
+                  OpenAI::Beta::BetaCustomToolReference::OrHash,
+                  OpenAI::Beta::BetaNamespaceToolReference::OrHash,
+                  OpenAI::Beta::BetaMcpToolReference::OrHash,
+                  OpenAI::Beta::BetaHostedToolReference::OrHash
                 )
               ]
             )
@@ -101,14 +105,16 @@ module OpenAI
         sig do
           override.returns(
             {
-              add: T::Array[T.any(OpenAI::Beta::BetaToolDefinitionEntry, OpenAI::Beta::BetaToolReferenceEntry)],
+              add: T::Array[
+                T.any(OpenAI::Beta::BetaToolDefinitionEntry::OrHash, OpenAI::Beta::BetaToolReferenceEntry::OrHash)
+              ],
               remove: T::Array[
                 T.any(
-                  OpenAI::Beta::BetaFunctionToolReference,
-                  OpenAI::Beta::BetaCustomToolReference,
-                  OpenAI::Beta::BetaNamespaceToolReference,
-                  OpenAI::Beta::BetaMcpToolReference,
-                  OpenAI::Beta::BetaHostedToolReference
+                  OpenAI::Beta::BetaFunctionToolReference::OrHash,
+                  OpenAI::Beta::BetaCustomToolReference::OrHash,
+                  OpenAI::Beta::BetaNamespaceToolReference::OrHash,
+                  OpenAI::Beta::BetaMcpToolReference::OrHash,
+                  OpenAI::Beta::BetaHostedToolReference::OrHash
                 )
               ]
             }
