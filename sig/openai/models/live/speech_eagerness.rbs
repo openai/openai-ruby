@@ -1,0 +1,17 @@
+module OpenAI
+  module Models
+    module Live
+      type speech_eagerness = :low | :medium | :high
+
+      module SpeechEagerness
+        extend OpenAI::Internal::Type::Enum
+
+        LOW: :low
+        MEDIUM: :medium
+        HIGH: :high
+
+        def self?.values: -> ::Array[OpenAI::Models::Live::speech_eagerness]
+      end
+    end
+  end
+end

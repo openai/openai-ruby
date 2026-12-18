@@ -18,6 +18,15 @@ module OpenAI
         sig { returns(String) }
         attr_accessor :model
 
+        # Whether to include audio from the most recent user turn alongside the transcript
+        # in each delegated request. Requires a Responses model that supports audio input.
+        # Set only at session creation. Defaults to false.
+        sig { returns(T.nilable(T::Boolean)) }
+        attr_reader :include_input_audio
+
+        sig { params(include_input_audio: T::Boolean).void }
+        attr_writer :include_input_audio
+
         # Instructions for the delegated Responses model, separate from Live instructions.
         # See
         # [backend prompting](https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt).
@@ -158,6 +167,8 @@ module OpenAI
 
             model: String,
 
+            include_input_audio: T::Boolean,
+
             instructions: T.nilable(String),
 
             max_output_tokens: T.nilable(Integer),
@@ -212,6 +223,11 @@ module OpenAI
           # The model used for server-owned Responses delegations.
           model:,
 
+          # Whether to include audio from the most recent user turn alongside the transcript
+          # in each delegated request. Requires a Responses model that supports audio input.
+          # Set only at session creation. Defaults to false.
+          include_input_audio: nil,
+
           # Instructions for the delegated Responses model, separate from Live instructions.
           # See
           # [backend prompting](https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt).
@@ -248,6 +264,7 @@ module OpenAI
           override.returns(
             {
               model: String,
+              include_input_audio: T::Boolean,
               instructions: T.nilable(String),
               max_output_tokens: T.nilable(Integer),
               parallel_tool_calls: T.nilable(T::Boolean),

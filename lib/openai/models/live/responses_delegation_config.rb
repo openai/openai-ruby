@@ -10,6 +10,14 @@ module OpenAI
         #   @return [String]
         required :model, String
 
+        # @!attribute include_input_audio
+        #   Whether to include audio from the most recent user turn alongside the transcript
+        #   in each delegated request. Requires a Responses model that supports audio input.
+        #   Set only at session creation. Defaults to false.
+        #
+        #   @return [Boolean, nil]
+        optional :include_input_audio, OpenAI::Internal::Type::Boolean
+
         # @!attribute instructions
         #   Instructions for the delegated Responses model, separate from Live instructions.
         #   See
@@ -66,12 +74,17 @@ module OpenAI
           -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Live::ResponsesDelegationConfig::Tool] }
         )
 
-        # @!method initialize(model:, instructions: nil, max_output_tokens: nil, parallel_tool_calls: nil, reasoning: nil, service_tier: nil, text: nil, tool_choice: nil, tools: nil)
+        # @!method initialize(model:, include_input_audio: nil, instructions: nil, max_output_tokens: nil, parallel_tool_calls: nil, reasoning: nil, service_tier: nil, text: nil, tool_choice: nil, tools: nil)
         #   Model, prompt, and tool settings for tasks delegated by the Live session to a
         #   Responses backend.
         #
         #   @param model [String]
         #     The model used for server-owned Responses delegations.
+        #
+        #   @param include_input_audio [Boolean]
+        #     Whether to include audio from the most recent user turn alongside the transcript
+        #     in each delegated request. Requires a Responses model that supports audio input.
+        #     Set only at session creation. Defaults to false.
         #
         #   @param instructions [String, nil]
         #     Instructions for the delegated Responses model, separate from Live instructions.

@@ -4,6 +4,7 @@ module OpenAI
       type responses_delegation_config =
         {
           model: String,
+          ?include_input_audio: bool,
           ?instructions: String?,
           ?max_output_tokens: Integer?,
           ?parallel_tool_calls: bool?,
@@ -17,6 +18,16 @@ module OpenAI
       class ResponsesDelegationConfig < OpenAI::Internal::Type::BaseModel
         # The model used for server-owned Responses delegations.
         attr_accessor model: String
+
+        # Whether to include audio from the most recent user turn alongside the transcript
+        # in each delegated request. Requires a Responses model that supports audio input.
+        # Set only at session creation. Defaults to false.
+        attr_reader include_input_audio: bool?
+
+        # Whether to include audio from the most recent user turn alongside the transcript
+        # in each delegated request. Requires a Responses model that supports audio input.
+        # Set only at session creation. Defaults to false.
+        def include_input_audio=: (bool) -> bool
 
         # Instructions for the delegated Responses model, separate from Live instructions.
         # See
@@ -61,6 +72,10 @@ module OpenAI
 
         # @param model
         #   The model used for server-owned Responses delegations.
+        # @param include_input_audio
+        #   Whether to include audio from the most recent user turn alongside the transcript
+        #   in each delegated request. Requires a Responses model that supports audio input.
+        #   Set only at session creation. Defaults to false.
         # @param instructions
         #   Instructions for the delegated Responses model, separate from Live instructions.
         #   See
@@ -84,6 +99,7 @@ module OpenAI
         #   Live model.
         def initialize: (
           model: String,
+          ?include_input_audio: bool,
           ?instructions: String?,
           ?max_output_tokens: Integer?,
           ?parallel_tool_calls: bool?,
@@ -96,6 +112,7 @@ module OpenAI
 
         def to_hash: -> {
           model: String,
+          ?include_input_audio: bool,
           ?instructions: String?,
           ?max_output_tokens: Integer?,
           ?parallel_tool_calls: bool?,
