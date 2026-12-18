@@ -34,7 +34,7 @@ module OpenAI
         sig { returns(String) }
         attr_accessor :version
 
-        # A skill installed from the Skills API.
+        # A skill installed by reference.
         sig do
           params(
 

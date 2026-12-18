@@ -90,14 +90,20 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::Agent::Compaction, nil]
         optional :compaction, -> { OpenAI::Beta::Agent::Compaction }
 
+        # @!attribute default_environment
+        #   The agent's default environment, or null if no default is saved.
+        #
+        #   @return [OpenAI::Models::Beta::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted, nil]
+        optional :default_environment, union: -> { OpenAI::Beta::Agent::DefaultEnvironment }, nil?: true
+
         # @!attribute experimental
         #   The effective experimental settings for the agent.
         #
         #   @return [OpenAI::Models::Beta::Agent::Experimental, nil]
         optional :experimental, -> { OpenAI::Beta::Agent::Experimental }
 
-        # @!method initialize(id:, created_at:, instructions:, metadata:, model:, multi_agent:, name:, reasoning:, service_tier:, text:, tools:, updated_at:, compaction: nil, experimental: nil, object: :agent)
-        #   A reusable agent scoped to the caller's project.
+        # @!method initialize(id:, created_at:, instructions:, metadata:, model:, multi_agent:, name:, reasoning:, service_tier:, text:, tools:, updated_at:, compaction: nil, default_environment: nil, experimental: nil, object: :agent)
+        #   A reusable agent saved in your project or published by OpenAI.
         #
         #   @param id [String]
         #     The ID of the reusable agent.
@@ -139,6 +145,9 @@ module OpenAI
         #   @param compaction [OpenAI::Models::Beta::Agent::Compaction]
         #     The effective context compaction settings.
         #
+        #   @param default_environment [OpenAI::Models::Beta::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted, nil]
+        #     The agent's default environment, or null if no default is saved.
+        #
         #   @param experimental [OpenAI::Models::Beta::Agent::Experimental]
         #     The effective experimental settings for the agent.
         #
@@ -175,6 +184,296 @@ module OpenAI
           #
           #   @param async [Boolean]
           #     Always false. Context compaction is blocking.
+        end
+
+        # The agent's default environment, or null if no default is saved.
+        #
+        # @see OpenAI::Models::Beta::Agent#default_environment
+        module DefaultEnvironment
+          extend OpenAI::Internal::Type::Union
+
+          discriminator :type
+
+          # Sessions run without a sandbox.
+          variant :none, -> { OpenAI::Beta::Agent::DefaultEnvironment::None }
+
+          # Sessions start in a fresh OpenAI-hosted sandbox.
+          variant :openai_hosted, -> { OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted }
+
+          class None < OpenAI::Internal::Type::BaseModel
+            # @!attribute type
+            #   The type of the object. Always `none`.
+            #
+            #   @return [Symbol, :none]
+            required :type, const: :none
+
+            # @!method initialize(type: :none)
+            #   Sessions run without a sandbox.
+            #
+            #   @param type [Symbol, :none]
+            #     The type of the object. Always `none`.
+          end
+
+          class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+            # @!attribute container_size
+            #   The CPU and memory tier, or null to use the project default.
+            #
+            #   @return [Symbol, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+            required(
+              :container_size,
+              enum: -> { OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize },
+              nil?: true
+            )
+
+            # @!attribute desktop
+            #   Desktop provisioning, when configured.
+            #
+            #   @return [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+            required(
+              :desktop,
+              -> {
+                OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop
+              },
+              nil?: true
+            )
+
+            # @!attribute network
+            #   Network access after setup, or null to use the session default.
+            #
+            #   @return [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network, nil]
+            required(
+              :network,
+              -> {
+                OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network
+              },
+              nil?: true
+            )
+
+            # @!attribute packages
+            #   Packages installed before setup commands run.
+            #
+            #   @return [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages]
+            required :packages, -> { OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages }
+
+            # @!attribute setup_commands
+            #   All setup commands for an agent published by OpenAI, or null for a project
+            #   agent.
+            #
+            #   @return [Array<OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand>, nil]
+            required(
+              :setup_commands,
+              -> {
+                OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand]
+              },
+              nil?: true
+            )
+
+            # @!attribute type
+            #   The type of the object. Always `openai_hosted`.
+            #
+            #   @return [Symbol, :openai_hosted]
+            required :type, const: :openai_hosted
+
+            # @!attribute skills
+            #   Skill references in order, or null if any skill uses a private inline archive.
+            #
+            #   @return [Array<OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill>, nil]
+            optional(
+              :skills,
+              -> {
+                OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill]
+              },
+              nil?: true
+            )
+
+            # @!method initialize(container_size:, desktop:, network:, packages:, setup_commands:, skills: nil, type: :openai_hosted)
+            #   Sessions start in a fresh OpenAI-hosted sandbox.
+            #
+            #   @param container_size [Symbol, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+            #     The CPU and memory tier, or null to use the project default.
+            #
+            #   @param desktop [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+            #     Desktop provisioning, when configured.
+            #
+            #   @param network [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network, nil]
+            #     Network access after setup, or null to use the session default.
+            #
+            #   @param packages [OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages]
+            #     Packages installed before setup commands run.
+            #
+            #   @param setup_commands [Array<OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand>, nil]
+            #     All setup commands for an agent published by OpenAI, or null for a project
+            #     agent.
+            #
+            #   @param skills [Array<OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill>, nil]
+            #     Skill references in order, or null if any skill uses a private inline archive.
+            #
+            #   @param type [Symbol, :openai_hosted]
+            #     The type of the object. Always `openai_hosted`.
+
+            # The CPU and memory tier, or null to use the project default.
+            #
+            # @see OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted#container_size
+            module ContainerSize
+              extend OpenAI::Internal::Type::Enum
+
+              SMALL = :small
+              MEDIUM = :medium
+              LARGE = :large
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+
+            # @see OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted#desktop
+            class Desktop < OpenAI::Internal::Type::BaseModel
+              # @!attribute enabled
+              #   Whether the environment provisions a desktop and browser proxy.
+              #
+              #   @return [Boolean]
+              required :enabled, OpenAI::Internal::Type::Boolean
+
+              # @!method initialize(enabled:)
+              #   Desktop provisioning, when configured.
+              #
+              #   @param enabled [Boolean]
+              #     Whether the environment provisions a desktop and browser proxy.
+            end
+
+            # @see OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted#network
+            class Network < OpenAI::Internal::Type::BaseModel
+              # @!attribute access
+              #   The environment's network access mode.
+              #
+              #   @return [Symbol, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access]
+              required :access, enum: -> { OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access }
+
+              # @!attribute allowed_domains
+              #   Domains the environment may access when network access is restricted.
+              #
+              #   @return [Array<String>]
+              required :allowed_domains, OpenAI::Internal::Type::ArrayOf[String]
+
+              # @!method initialize(access:, allowed_domains:)
+              #   Network access after setup, or null to use the session default.
+              #
+              #   @param access [Symbol, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access]
+              #     The environment's network access mode.
+              #
+              #   @param allowed_domains [Array<String>]
+              #     Domains the environment may access when network access is restricted.
+
+              # The environment's network access mode.
+              #
+              # @see OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network#access
+              module Access
+                extend OpenAI::Internal::Type::Enum
+
+                # Allows unrestricted network access.
+                ENABLED = :enabled
+
+                # Disables network access.
+                DISABLED = :disabled
+
+                # Applies the configured domain restrictions.
+                RESTRICTED = :restricted
+
+                # @!method self.values
+                #   @return [Array<Symbol>]
+              end
+            end
+
+            # @see OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted#packages
+            class Packages < OpenAI::Internal::Type::BaseModel
+              # @!attribute npm
+              #   npm packages installed globally in the environment.
+              #
+              #   @return [Array<String>]
+              required :npm, OpenAI::Internal::Type::ArrayOf[String]
+
+              # @!attribute python
+              #   Python packages installed in the environment.
+              #
+              #   @return [Array<String>]
+              required :python, OpenAI::Internal::Type::ArrayOf[String]
+
+              # @!attribute system_
+              #   System packages installed in the environment.
+              #
+              #   @return [Array<String>]
+              required :system_, OpenAI::Internal::Type::ArrayOf[String], api_name: :system
+
+              # @!method initialize(npm:, python:, system_:)
+              #   Packages installed before setup commands run.
+              #
+              #   @param npm [Array<String>]
+              #     npm packages installed globally in the environment.
+              #
+              #   @param python [Array<String>]
+              #     Python packages installed in the environment.
+              #
+              #   @param system_ [Array<String>]
+              #     System packages installed in the environment.
+            end
+
+            class SetupCommand < OpenAI::Internal::Type::BaseModel
+              # @!attribute command
+              #   The shell command to execute.
+              #
+              #   @return [String]
+              required :command, String
+
+              # @!attribute cwd
+              #   The working directory, or null to use the default of `/workspace`.
+              #
+              #   @return [String, nil]
+              required :cwd, String, nil?: true
+
+              # @!method initialize(command:, cwd:)
+              #   A setup command published by OpenAI.
+              #
+              #   @param command [String]
+              #     The shell command to execute.
+              #
+              #   @param cwd [String, nil]
+              #     The working directory, or null to use the default of `/workspace`.
+            end
+
+            class Skill < OpenAI::Internal::Type::BaseModel
+              # @!attribute skill_id
+              #   The referenced skill ID.
+              #
+              #   @return [String]
+              required :skill_id, String
+
+              # @!attribute type
+              #   The type of the object. Always `skill_reference`.
+              #
+              #   @return [Symbol, :skill_reference]
+              required :type, const: :skill_reference
+
+              # @!attribute version
+              #   A version number, `latest`, or null to use the default version.
+              #
+              #   @return [String, nil]
+              required :version, String, nil?: true
+
+              # @!method initialize(skill_id:, version:, type: :skill_reference)
+              #   A project skill or a skill published by OpenAI.
+              #
+              #   @param skill_id [String]
+              #     The referenced skill ID.
+              #
+              #   @param version [String, nil]
+              #     A version number, `latest`, or null to use the default version.
+              #
+              #   @param type [Symbol, :skill_reference]
+              #     The type of the object. Always `skill_reference`.
+            end
+          end
+
+          # @!method self.variants
+          #   @return [Array(OpenAI::Models::Beta::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agent::DefaultEnvironment::OpenAIHosted)]
         end
 
         # @see OpenAI::Models::Beta::Agent#experimental

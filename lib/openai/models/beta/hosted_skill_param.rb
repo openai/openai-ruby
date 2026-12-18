@@ -9,7 +9,7 @@ module OpenAI
 
         discriminator :type
 
-        # References a skill uploaded through the Skills API.
+        # References a skill by ID.
         variant :skill_reference, -> { OpenAI::Beta::HostedSkillParam::SkillReference }
 
         # Supplies a skill ZIP directly in the session request.
@@ -17,7 +17,8 @@ module OpenAI
 
         class SkillReference < OpenAI::Internal::Type::BaseModel
           # @!attribute skill_id
-          #   The ID of the skill created through `/v1/skills`.
+          #   A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+          #   skills by ID, such as `openai/diagnose-ci-jobs`.
           #
           #   @return [String]
           required :skill_id, String
@@ -35,10 +36,11 @@ module OpenAI
           optional :version, String, nil?: true
 
           # @!method initialize(skill_id:, version: nil, type: :skill_reference)
-          #   References a skill uploaded through the Skills API.
+          #   References a skill by ID.
           #
           #   @param skill_id [String]
-          #     The ID of the skill created through `/v1/skills`.
+          #     A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+          #     skills by ID, such as `openai/diagnose-ci-jobs`.
           #
           #   @param version [String, nil]
           #     The skill version, a positive integer or `latest`; omission selects the default.

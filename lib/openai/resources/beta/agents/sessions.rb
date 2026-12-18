@@ -35,22 +35,26 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
-          #
-          # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
-          #   An inline execution environment or a reference to an environment template.
+          # @overload create(access_programs: nil, agent: nil, agent_id: nil, environment: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param access_programs [OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms]
           #   Cyber access program for all turns in this session. Omit to use the model
           #   default.
           #
           # @param agent [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent]
-          #   Agent configuration. With `agent_id`, supplied fields override the saved agent
-          #   for this session. Without `agent_id`, `model` is required.
+          #   Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          #   agent returned by GET. Changes apply only to this session.
           #
           # @param agent_id [String]
-          #   The ID of a saved reusable agent. Omit `agent` to use its configuration
-          #   unchanged.
+          #   The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          #   use its settings unchanged.
+          #
+          # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
+          #   An execution environment or template for this session. Omit to use the agent's
+          #   default environment. When overriding that default inline with the same type,
+          #   omitted or null fields keep their saved values. Each supplied value replaces the
+          #   whole field. Supply at most one of `environment` and
+          #   `agent.default_environment`.
           #
           # @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
           #   Initial events may contain a set_outcome command, a message, or both in that
@@ -92,7 +96,7 @@ module OpenAI
           # @return [OpenAI::Models::Beta::AgentSession]
           #
           # @see OpenAI::Models::Beta::Agents::SessionCreateParams
-          def create(params)
+          def create(params = {})
             parsed, options = OpenAI::Beta::Agents::SessionCreateParams.dump_request(params)
             if parsed[:stream]
               message = "Please use `#create_streaming` for the streaming use case."
@@ -117,22 +121,26 @@ module OpenAI
           # the session or streams its events when stream is true. See
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           #
-          # @overload create_streaming(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
-          #
-          # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
-          #   An inline execution environment or a reference to an environment template.
+          # @overload create_streaming(access_programs: nil, agent: nil, agent_id: nil, environment: nil, events: nil, expires_after: nil, input: nil, output_type: nil, tool_handlers: {}, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #
           # @param access_programs [OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms]
           #   Cyber access program for all turns in this session. Omit to use the model
           #   default.
           #
           # @param agent [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent]
-          #   Agent configuration. With `agent_id`, supplied fields override the saved agent
-          #   for this session. Without `agent_id`, `model` is required.
+          #   Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          #   agent returned by GET. Changes apply only to this session.
           #
           # @param agent_id [String]
-          #   The ID of a saved reusable agent. Omit `agent` to use its configuration
-          #   unchanged.
+          #   The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          #   use its settings unchanged.
+          #
+          # @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
+          #   An execution environment or template for this session. Omit to use the agent's
+          #   default environment. When overriding that default inline with the same type,
+          #   omitted or null fields keep their saved values. Each supplied value replaces the
+          #   whole field. Supply at most one of `environment` and
+          #   `agent.default_environment`.
           #
           # @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
           #   Initial events may contain a set_outcome command, a message, or both in that
@@ -177,7 +185,7 @@ module OpenAI
           # @return [OpenAI::Helpers::Beta::Agents::CreationStream]
           #
           # @see OpenAI::Models::Beta::Agents::SessionCreateParams
-          def create_streaming(params)
+          def create_streaming(params = {})
             params = params.to_h.transform_keys { _1.is_a?(String) ? _1.to_sym : _1 }
             output_type = params.delete(:output_type)
             tool_handlers = params.delete(:tool_handlers)

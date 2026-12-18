@@ -1,0 +1,31 @@
+# typed: strict
+# frozen_string_literal: true
+
+agents = OpenAI::Client.new(api_key: "offline-typecheck-only").beta.agents
+agents.create(
+  model: "synthetic-model",
+  default_environment: {type: :openai_hosted, files: nil, skills: nil}
+)
+agents.update("agent_test", default_environment: {type: :openai_hosted, files: nil, skills: nil})
+
+# @type var hosted: {type: :openai_hosted, files: nil, skills: nil}
+hosted = {type: :openai_hosted, files: nil, skills: nil}
+
+create = OpenAI::Beta::AgentCreateParams.new(model: "synthetic-model", default_environment: hosted)
+update = OpenAI::Beta::AgentUpdateParams.new(agent_id: "agent_test", default_environment: hosted)
+agent = OpenAI::Beta::Agents::SessionCreateParams::Agent.new(default_environment: hosted)
+
+create.default_environment = hosted
+update.default_environment = hosted
+agent.default_environment = hosted
+
+[create, update, agent].each do |params|
+  value = params.default_environment
+  value.is_a?(Hash) ? value[:type] : value&.type
+end
+
+saved = agents.retrieve("agent_test").default_environment
+saved&.type
+if saved.is_a?(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted)
+  saved.skills&.first&.version
+end

@@ -3,8 +3,8 @@
 require_relative "../../../test_helper"
 
 class OpenAI::Test::Resources::Beta::Agents::SessionsTest < OpenAI::Test::ResourceTest
-  def test_create_required_params
-    response = @openai.beta.agents.sessions.create(environment: {type: :none})
+  def test_create
+    response = @openai.beta.agents.sessions.create
 
     assert_pattern do
       response => OpenAI::Beta::AgentSession

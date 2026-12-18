@@ -83,6 +83,10 @@ module OpenAI
         sig { params(compaction: OpenAI::Beta::Agent::Compaction::OrHash).void }
         attr_writer :compaction
 
+        # The agent's default environment, or null if no default is saved.
+        sig { returns(T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::Variants)) }
+        attr_accessor :default_environment
+
         # The effective experimental settings for the agent.
         sig { returns(T.nilable(OpenAI::Beta::Agent::Experimental)) }
         attr_reader :experimental
@@ -90,7 +94,7 @@ module OpenAI
         sig { params(experimental: OpenAI::Beta::Agent::Experimental::OrHash).void }
         attr_writer :experimental
 
-        # A reusable agent scoped to the caller's project.
+        # A reusable agent saved in your project or published by OpenAI.
         sig do
           params(
 
@@ -131,6 +135,13 @@ module OpenAI
             updated_at: Integer,
 
             compaction: OpenAI::Beta::Agent::Compaction::OrHash,
+
+            default_environment: T.nilable(
+              T.any(
+                OpenAI::Beta::Agent::DefaultEnvironment::None::OrHash,
+                OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::OrHash
+              )
+            ),
 
             experimental: OpenAI::Beta::Agent::Experimental::OrHash,
 
@@ -180,6 +191,9 @@ module OpenAI
           # The effective context compaction settings.
           compaction: nil,
 
+          # The agent's default environment, or null if no default is saved.
+          default_environment: nil,
+
           # The effective experimental settings for the agent.
           experimental: nil,
 
@@ -206,6 +220,7 @@ module OpenAI
               tools: T::Array[OpenAI::Beta::PersistedAgentTool::Variants],
               updated_at: Integer,
               compaction: OpenAI::Beta::Agent::Compaction,
+              default_environment: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::Variants),
               experimental: OpenAI::Beta::Agent::Experimental
             }
           )
@@ -266,6 +281,489 @@ module OpenAI
             )
           end
           def to_hash
+          end
+
+        end
+
+        # The agent's default environment, or null if no default is saved.
+        module DefaultEnvironment
+          extend OpenAI::Internal::Type::Union
+
+          Variants = T.type_alias {
+            T.any(OpenAI::Beta::Agent::DefaultEnvironment::None, OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted)
+          }
+
+          class None < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::Agent::DefaultEnvironment::None,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # The type of the object. Always `none`.
+            sig { returns(Symbol) }
+            attr_accessor :type
+
+            # Sessions run without a sandbox.
+            sig do
+              params(
+
+                type: Symbol
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The type of the object. Always `none`.
+
+              type: :none
+            )
+            end
+
+            sig do
+              override.returns(
+                {type: Symbol}
+              )
+            end
+            def to_hash
+            end
+
+          end
+
+          class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # The CPU and memory tier, or null to use the project default.
+            sig {
+              returns(T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol))
+            }
+            attr_accessor :container_size
+
+            # Desktop provisioning, when configured.
+            sig { returns(T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop)) }
+            attr_reader :desktop
+
+            sig {
+              params(desktop: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop::OrHash)).void
+            }
+            attr_writer :desktop
+
+            # Network access after setup, or null to use the session default.
+            sig { returns(T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network)) }
+            attr_reader :network
+
+            sig {
+              params(network: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::OrHash)).void
+            }
+            attr_writer :network
+
+            # Packages installed before setup commands run.
+            sig { returns(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages) }
+            attr_reader :packages
+
+            sig { params(packages: OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages::OrHash).void }
+            attr_writer :packages
+
+            # All setup commands for an agent published by OpenAI, or null for a project
+            # agent.
+            sig { returns(T.nilable(T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand])) }
+            attr_accessor :setup_commands
+
+            # The type of the object. Always `openai_hosted`.
+            sig { returns(Symbol) }
+            attr_accessor :type
+
+            # Skill references in order, or null if any skill uses a private inline archive.
+            sig { returns(T.nilable(T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill])) }
+            attr_accessor :skills
+
+            # Sessions start in a fresh OpenAI-hosted sandbox.
+            sig do
+              params(
+
+                container_size: T.nilable(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::OrSymbol
+                ),
+
+                desktop: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop::OrHash),
+
+                network: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::OrHash),
+
+                packages: OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages::OrHash,
+
+                setup_commands: T.nilable(
+                  T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand::OrHash]
+                ),
+
+                skills: T.nilable(T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill::OrHash]),
+
+                type: Symbol
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The CPU and memory tier, or null to use the project default.
+              container_size:,
+
+              # Desktop provisioning, when configured.
+              desktop:,
+
+              # Network access after setup, or null to use the session default.
+              network:,
+
+              # Packages installed before setup commands run.
+              packages:,
+
+              # All setup commands for an agent published by OpenAI, or null for a project
+              # agent.
+              setup_commands:,
+
+              # Skill references in order, or null if any skill uses a private inline archive.
+              skills: nil,
+
+              # The type of the object. Always `openai_hosted`.
+
+              type: :openai_hosted
+            )
+            end
+
+            sig do
+              override.returns(
+                {
+                  container_size: T.nilable(
+                    OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+                  ),
+                  desktop: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop),
+                  network: T.nilable(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network),
+                  packages: OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages,
+                  setup_commands: T.nilable(
+                    T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand]
+                  ),
+                  type: Symbol,
+                  skills: T.nilable(T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill])
+                }
+              )
+            end
+            def to_hash
+            end
+
+            # The CPU and memory tier, or null to use the project default.
+            module ContainerSize
+              extend OpenAI::Internal::Type::Enum
+
+              TaggedSymbol = T.type_alias {
+                T.all(Symbol, OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize)
+              }
+              OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+              SMALL = T.let(:small, OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol)
+              MEDIUM = T.let(
+                :medium,
+                OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+              )
+              LARGE = T.let(:large, OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol)
+
+              sig {
+                override.returns(
+                  T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol]
+                )
+              }
+              def self.values
+              end
+            end
+
+            class Desktop < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Desktop,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # Whether the environment provisions a desktop and browser proxy.
+              sig { returns(T::Boolean) }
+              attr_accessor :enabled
+
+              # Desktop provisioning, when configured.
+              sig do
+                params(
+
+                  enabled: T::Boolean
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # Whether the environment provisions a desktop and browser proxy.
+
+                enabled:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {enabled: T::Boolean}
+                )
+              end
+              def to_hash
+              end
+
+            end
+
+            class Network < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The environment's network access mode.
+              sig { returns(OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol) }
+              attr_accessor :access
+
+              # Domains the environment may access when network access is restricted.
+              sig { returns(T::Array[String]) }
+              attr_accessor :allowed_domains
+
+              # Network access after setup, or null to use the session default.
+              sig do
+                params(
+
+                  access: OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::OrSymbol,
+
+                  allowed_domains: T::Array[String]
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The environment's network access mode.
+                access:,
+
+                # Domains the environment may access when network access is restricted.
+
+                allowed_domains:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {
+                    access: OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol,
+                    allowed_domains: T::Array[String]
+                  }
+                )
+              end
+              def to_hash
+              end
+
+              # The environment's network access mode.
+              module Access
+                extend OpenAI::Internal::Type::Enum
+
+                TaggedSymbol = T.type_alias {
+                  T.all(Symbol, OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access)
+                }
+                OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                # Allows unrestricted network access.
+                ENABLED = T.let(
+                  :enabled,
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                )
+
+                # Disables network access.
+                DISABLED = T.let(
+                  :disabled,
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                )
+
+                # Applies the configured domain restrictions.
+                RESTRICTED = T.let(
+                  :restricted,
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                )
+
+                sig {
+                  override.returns(
+                    T::Array[OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol]
+                  )
+                }
+                def self.values
+                end
+              end
+            end
+
+            class Packages < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Packages,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # npm packages installed globally in the environment.
+              sig { returns(T::Array[String]) }
+              attr_accessor :npm
+
+              # Python packages installed in the environment.
+              sig { returns(T::Array[String]) }
+              attr_accessor :python
+
+              # System packages installed in the environment.
+              sig { returns(T::Array[String]) }
+              attr_accessor :system_
+
+              # Packages installed before setup commands run.
+              sig do
+                params(
+
+                  npm: T::Array[String],
+
+                  python: T::Array[String],
+
+                  system_: T::Array[String]
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # npm packages installed globally in the environment.
+                npm:,
+
+                # Python packages installed in the environment.
+                python:,
+
+                # System packages installed in the environment.
+
+                system_:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {npm: T::Array[String], python: T::Array[String], system_: T::Array[String]}
+                )
+              end
+              def to_hash
+              end
+
+            end
+
+            class SetupCommand < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::SetupCommand,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The shell command to execute.
+              sig { returns(String) }
+              attr_accessor :command
+
+              # The working directory, or null to use the default of `/workspace`.
+              sig { returns(T.nilable(String)) }
+              attr_accessor :cwd
+
+              # A setup command published by OpenAI.
+              sig do
+                params(
+
+                  command: String,
+
+                  cwd: T.nilable(String)
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The shell command to execute.
+                command:,
+
+                # The working directory, or null to use the default of `/workspace`.
+
+                cwd:
+              )
+              end
+
+              sig do
+                override.returns(
+                  {command: String, cwd: T.nilable(String)}
+                )
+              end
+              def to_hash
+              end
+
+            end
+
+            class Skill < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Beta::Agent::DefaultEnvironment::OpenAIHosted::Skill,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              # The referenced skill ID.
+              sig { returns(String) }
+              attr_accessor :skill_id
+
+              # The type of the object. Always `skill_reference`.
+              sig { returns(Symbol) }
+              attr_accessor :type
+
+              # A version number, `latest`, or null to use the default version.
+              sig { returns(T.nilable(String)) }
+              attr_accessor :version
+
+              # A project skill or a skill published by OpenAI.
+              sig do
+                params(
+
+                  skill_id: String,
+
+                  version: T.nilable(String),
+
+                  type: Symbol
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                # The referenced skill ID.
+                skill_id:,
+
+                # A version number, `latest`, or null to use the default version.
+                version:,
+
+                # The type of the object. Always `skill_reference`.
+
+                type: :skill_reference
+              )
+              end
+
+              sig do
+                override.returns(
+                  {skill_id: String, type: Symbol, version: T.nilable(String)}
+                )
+              end
+              def to_hash
+              end
+
+            end
+          end
+
+          sig { override.returns(T::Array[OpenAI::Beta::Agent::DefaultEnvironment::Variants]) }
+          def self.variants
           end
 
         end
