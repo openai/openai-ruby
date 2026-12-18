@@ -196,16 +196,44 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
   def test_create_and_stream_do_not_coerce_arguments_with_a_superseded_model
     schema = {type: "object", properties: {item_id: {type: "string"}}}
     definition = {type: "function", name: "Lookup", parameters: schema}
-    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: "007")}
     add = {type: "configuration_update", tools: {add: [{definition: definition}]}}
     replace = {type: "configuration_update", tools: {replace: [{definition: definition}]}}
-    [add, JSON.parse(replace.to_json)].each do |update|
-      create_and_stream_with_update(update, [call]).each do |result|
-        function = result.output.first
-        assert_equal("007", JSON.parse(function.arguments).fetch("item_id"))
-        assert_nil(function.parsed)
+    assert_untyped_lookup(add)
+    assert_untyped_lookup(JSON.parse(replace.to_json))
+
+    typed = {type: "configuration_update", tools: {add: [{definition: definition.merge(parameters: Lookup)}]}}
+    assert_untyped_lookup(
+      typed,
+      expected_update: replace,
+      initial_tool: false,
+      request_options: {extra_body: {input: [replace]}}
+    )
+    assert_untyped_lookup(
+      typed,
+      expected_update: replace,
+      request_options: {extra_body: {"input" => [replace]}}
+    )
+  end
+
+  def test_stored_conversation_does_not_reuse_a_superseded_model_on_a_later_turn
+    definition = {type: "function", name: "Lookup", parameters: CustomerLookup.to_json_schema}
+    replace = {type: "configuration_update", tools: {replace: [{definition: definition}]}}
+    conversation = "conv_lookup"
+    create_and_stream_with_update(replace, [], conversation: conversation, response_tools: [definition])
+
+    message = {role: "user", content: "Look up 007"}
+    assert_untyped_lookup(message, conversation: conversation, response_tools: [definition])
+    assert_untyped_lookup(message, conversation: conversation, response_tools: [])
+    assert_untyped_lookup(message, previous_response_id: "resp_1", response_tools: [definition])
+
+    unchanged = definition.merge(parameters: Lookup.to_json_schema)
+    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: 42)}
+    create_and_stream_with_update(message, [call], conversation: conversation, response_tools: [unchanged])
+      .each do |result|
+        parsed = result.output.first.parsed
+        assert_instance_of(Lookup, parsed)
+        assert_equal(42, parsed.item_id)
       end
-    end
   end
 
   def test_namespaced_calls_do_not_use_the_top_level_function_model
@@ -337,8 +365,25 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     end
   end
 
-  private def create_and_stream_with_update(update, calls, expected_update: update, initial_tool: true)
+  private def assert_untyped_lookup(item, **options)
+    call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: "007")}
+    create_and_stream_with_update(item, [call], **options).each do |result|
+      function = result.output.first
+      assert_equal("007", JSON.parse(function.arguments).fetch("item_id"))
+      assert_nil(function.parsed)
+    end
+  end
+
+  private def create_and_stream_with_update(
+    update,
+    calls,
+    expected_update: update,
+    initial_tool: true,
+    response_tools: nil,
+    **options
+  )
     response = {id: "resp_1", status: "completed", output: calls}
+    response[:tools] = response_tools if response_tools
     expected_input = JSON.parse([expected_update].to_json)
     stub_request(:post, "http://localhost/responses").to_return do |request|
       body = JSON.parse(request.body)
@@ -349,6 +394,7 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
       end
 
       assert_equal(expected_input, body.fetch("input"))
+      options.slice(:conversation, :previous_response_id).each { |key, id| assert_equal(id, body.fetch(key.to_s)) }
       if body["stream"]
         events = [
           {type: "response.created", sequence_number: 0, response: response.merge(status: "in_progress", output: [])},
@@ -363,7 +409,7 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
       end
     end
 
-    params = {model: "test", input: [update]}
+    params = {model: "test", input: [update], **options}
     params[:tools] = [Lookup] if initial_tool
     [@client.responses.create(params), @client.responses.stream(params).get_final_response]
   end

@@ -25,6 +25,21 @@ module OpenAI
     Responses::ResponseCompactParams.extend(Internal::CompactRequest)
 
     module Responses
+      class ResponseCreateParams
+        # The transport replaces the entire input array. Use that same input
+        # when create and stream choose their local argument parsers.
+        # @api private
+        def self.dump_request(params)
+          body, options = super
+          extra = options&.[](:extra_body)
+          if extra.is_a?(Hash) && (extra.key?(:input) || extra.key?("input"))
+            body = OpenAI::Internal::Transport::RequestBodyMerge.merge(body, extra.slice(:input, "input"))
+          end
+
+          [body, options]
+        end
+      end
+
       class Response
         # Convenience property that aggregates all `output_text` items from the `output` list.
         #

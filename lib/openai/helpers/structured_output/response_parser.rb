@@ -7,6 +7,13 @@ module OpenAI
       #
       # @api private
       module ResponseParser
+        # Responses may omit the conversation ID. Keep the request's history
+        # flag with the local converters, outside the wire body.
+        class StoredToolModels < Hash
+        end
+
+        private_constant :StoredToolModels
+
         # Post-processes raw API responses to parse and coerce structured outputs into typed Ruby objects.
         #
         # @api private
@@ -38,7 +45,12 @@ module OpenAI
           raw[:output]&.each do |output|
             next unless output[:type] == "function_call"
             next if output[:namespace]
-            next if (model = tool_models[output.fetch(:name)]).nil?
+            name = output.fetch(:name)
+            next if (model = tool_models[name]).nil?
+            if tool_models.is_a?(StoredToolModels)
+              next unless matching_function_schema?(raw[:tools], name, model)
+            end
+
             begin
               parsed = OpenAI::Internal::Util.parse_response_json(output.fetch(:arguments))
             rescue JSON::ParserError => e
@@ -60,7 +72,8 @@ module OpenAI
         # @return [Array<(JsonSchemaConverter|nil, Hash)>] Text model and named tool models
         def self.get_models(parsed)
           model = nil
-          tool_models = {}
+          stored = tool_field(parsed, :conversation) || tool_field(parsed, :previous_response_id)
+          tool_models = stored ? StoredToolModels.new : {}
 
           case parsed
           in {text: OpenAI::StructuredOutput::JsonSchemaConverter => model}
@@ -177,6 +190,17 @@ module OpenAI
               end
             end
           end
+        end
+
+        # Stored input can redefine a function before the visible request.
+        # Only use a local model if it matches the active schema after replay.
+        def self.matching_function_schema?(tools, name, model)
+          return false unless tools.is_a?(Array)
+          tool = tools.find { |candidate| unqualified_function?(candidate) && tool_field(candidate, :name) == name }
+          return false unless tool
+
+          schema = model.respond_to?(:to_json_schema) ? model.to_json_schema : JsonSchemaConverter.to_json_schema(model)
+          tool_field(tool, :parameters) == OpenAI::Internal::Util.parse_response_json(JSON.generate(schema))
         end
 
         def self.unqualified_function?(tool)
@@ -303,6 +327,7 @@ module OpenAI
         private_class_method(
           :apply_tool_updates!,
           :duplicate_retrieval_params,
+          :matching_function_schema?,
           :tool_field,
           :unqualified_function?,
           :parsable_output,
