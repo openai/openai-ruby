@@ -17,6 +17,21 @@ module OpenAI
         def create: (
           model: String,
           ?compaction: OpenAI::Beta::AgentCreateParams::Compaction?,
+          ?default_environment: (OpenAI::Models::Beta::AgentCreateParams::default_environment
+          | { type: :none }
+          | {
+            type: :openai_hosted,
+            ?capability_directories: ::Array[String]?,
+            ?container_size: OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::container_size?,
+            ?desktop: OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Desktop?,
+            ?env: ::Hash[Symbol, String]?,
+            ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+            ?network: OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network?,
+            ?packages: OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Packages?,
+            ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+            ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+            ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+          })?,
           ?experimental: OpenAI::Beta::AgentCreateParams::Experimental,
           ?instructions: String?,
           ?metadata: ::Hash[Symbol, String]?,
@@ -37,6 +52,21 @@ module OpenAI
         def update: (
           String agent_id,
           ?compaction: OpenAI::Beta::AgentUpdateParams::Compaction?,
+          ?default_environment: (OpenAI::Models::Beta::AgentUpdateParams::default_environment
+          | { type: :none }
+          | {
+            type: :openai_hosted,
+            ?capability_directories: ::Array[String]?,
+            ?container_size: OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted::container_size?,
+            ?desktop: OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted::Desktop?,
+            ?env: ::Hash[Symbol, String]?,
+            ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+            ?network: OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted::Network?,
+            ?packages: OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted::Packages?,
+            ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+            ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+            ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+          })?,
           ?experimental: OpenAI::Beta::AgentUpdateParams::Experimental,
           ?instructions: String?,
           ?metadata: ::Hash[Symbol, String]?,

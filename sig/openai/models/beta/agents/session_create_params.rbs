@@ -4,10 +4,10 @@ module OpenAI
       module Agents
         type session_create_params =
           {
-            environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?environment: OpenAI::Models::Beta::environment_param,
             ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -24,9 +24,6 @@ module OpenAI
           extend OpenAI::Internal::Type::RequestParameters::Converter
           include OpenAI::Internal::Type::RequestParameters
 
-          # An inline execution environment or a reference to an environment template.
-          attr_accessor environment: OpenAI::Models::Beta::environment_param
-
           # Cyber access program for all turns in this session. Omit to use the model
           # default.
           attr_reader access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms?
@@ -37,23 +34,39 @@ module OpenAI
             OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms
           ) -> OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms
 
-          # Agent configuration. With `agent_id`, supplied fields override the saved agent
-          # for this session. Without `agent_id`, `model` is required.
+          # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          # agent returned by GET. Changes apply only to this session.
           attr_reader agent: OpenAI::Beta::Agents::SessionCreateParams::Agent?
 
-          # Agent configuration. With `agent_id`, supplied fields override the saved agent
-          # for this session. Without `agent_id`, `model` is required.
+          # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          # agent returned by GET. Changes apply only to this session.
           def agent=: (
             OpenAI::Beta::Agents::SessionCreateParams::Agent
           ) -> OpenAI::Beta::Agents::SessionCreateParams::Agent
 
-          # The ID of a saved reusable agent. Omit `agent` to use its configuration
-          # unchanged.
+          # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          # use its settings unchanged.
           attr_reader agent_id: String?
 
-          # The ID of a saved reusable agent. Omit `agent` to use its configuration
-          # unchanged.
+          # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          # use its settings unchanged.
           def agent_id=: (String) -> String
+
+          # An execution environment or template for this session. Omit to use the agent's
+          # default environment. When overriding that default inline with the same type,
+          # omitted or null fields keep their saved values. Each supplied value replaces the
+          # whole field. Supply at most one of `environment` and
+          # `agent.default_environment`.
+          attr_reader environment: OpenAI::Models::Beta::environment_param?
+
+          # An execution environment or template for this session. Omit to use the agent's
+          # default environment. When overriding that default inline with the same type,
+          # omitted or null fields keep their saved values. Each supplied value replaces the
+          # whole field. Supply at most one of `environment` and
+          # `agent.default_environment`.
+          def environment=: (
+            OpenAI::Models::Beta::environment_param
+          ) -> OpenAI::Models::Beta::environment_param
 
           # Initial events may contain a set_outcome command, a message, or both in that
           # order. Supply a message in either input or events, never both.
@@ -100,17 +113,21 @@ module OpenAI
           # The IDs of vaults made available to the session.
           attr_accessor vault_ids: ::Array[String]?
 
-          # @param environment
-          #   An inline execution environment or a reference to an environment template.
           # @param access_programs
           #   Cyber access program for all turns in this session. Omit to use the model
           #   default.
           # @param agent
-          #   Agent configuration. With `agent_id`, supplied fields override the saved agent
-          #   for this session. Without `agent_id`, `model` is required.
+          #   Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          #   agent returned by GET. Changes apply only to this session.
           # @param agent_id
-          #   The ID of a saved reusable agent. Omit `agent` to use its configuration
-          #   unchanged.
+          #   The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          #   use its settings unchanged.
+          # @param environment
+          #   An execution environment or template for this session. Omit to use the agent's
+          #   default environment. When overriding that default inline with the same type,
+          #   omitted or null fields keep their saved values. Each supplied value replaces the
+          #   whole field. Supply at most one of `environment` and
+          #   `agent.default_environment`.
           # @param events
           #   Initial events may contain a set_outcome command, a message, or both in that
           #   order. Supply a message in either input or events, never both.
@@ -138,10 +155,10 @@ module OpenAI
           # @param vault_ids
           #   The IDs of vaults made available to the session.
           def initialize: (
-            environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?environment: OpenAI::Models::Beta::environment_param,
             ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -155,10 +172,10 @@ module OpenAI
           ) -> void
 
           def to_hash: -> {
-            environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?environment: OpenAI::Models::Beta::environment_param,
             ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -213,20 +230,75 @@ module OpenAI
 
           type agent =
             {
+              ?id: String,
               ?compaction: OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction?,
+              ?created_at: Integer,
+              ?default_environment: (OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::default_environment
+              | { type: :none }
+              | {
+                type: :openai_hosted,
+                ?capability_directories: ::Array[String]?,
+                ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                ?desktop: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                ?env: ::Hash[Symbol, String]?,
+                ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                ?network: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                ?packages: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+              })?,
               ?experimental: OpenAI::Beta::Agents::SessionCreateParams::Agent::Experimental,
               ?instructions: String?,
+              ?metadata: ::Hash[Symbol, String],
               ?model: String,
-              ?multi_agent: OpenAI::Beta::MultiAgentConfigParam?,
+              ?multi_agent: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::multi_agent?,
+              ?name: String?,
+              ?object: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object,
               ?reasoning: OpenAI::Beta::AgentReasoningParam?,
               ?service_tier: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::service_tier?,
               ?text: OpenAI::Beta::AgentTextParam?,
-              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?
+              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?,
+              ?updated_at: Integer
             }
 
           class Agent < OpenAI::Internal::Type::BaseModel
+            # The ID returned by GET. Include `object` and omit `agent_id` when using this
+            # form.
+            attr_reader id: String?
+
+            # The ID returned by GET. Include `object` and omit `agent_id` when using this
+            # form.
+            def id=: (String) -> String
+
             # Context compaction settings.
             attr_accessor compaction: OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction?
+
+            # Ignored when passing an agent returned by GET.
+            attr_reader created_at: Integer?
+
+            # Ignored when passing an agent returned by GET.
+            def created_at=: (Integer) -> Integer
+
+            # Settings for this session. Omit or pass null to use the agent's defaults. With
+            # the same environment type, omitted or null fields keep their saved values. Each
+            # supplied value replaces the whole field, including all packages or all
+            # environment variables. Changing the type replaces the whole environment.
+            attr_accessor default_environment: (OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::default_environment
+            | { type: :none }
+            | {
+              type: :openai_hosted,
+              ?capability_directories: ::Array[String]?,
+              ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+              ?desktop: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+              ?env: ::Hash[Symbol, String]?,
+              ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+              ?network: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+              ?packages: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+              ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+              ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+              ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+            })?
 
             # Experimental settings to merge by key. Omitted settings keep their current
             # values.
@@ -242,6 +314,12 @@ module OpenAI
             # to leave unchanged.
             attr_accessor instructions: String?
 
+            # Agent metadata is ignored. Pass session metadata at the top level.
+            attr_reader metadata: ::Hash[Symbol, String]?
+
+            # Agent metadata is ignored. Pass session metadata at the top level.
+            def metadata=: (::Hash[Symbol, String]) -> ::Hash[Symbol, String]
+
             # The model to use for the agent. The requested model name is preserved.
             attr_reader model: String?
 
@@ -249,7 +327,18 @@ module OpenAI
             def model=: (String) -> String
 
             # Configuration for creating and coordinating subagents.
-            attr_accessor multi_agent: OpenAI::Beta::MultiAgentConfigParam?
+            attr_accessor multi_agent: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::multi_agent?
+
+            # Ignored when passing an agent returned by GET.
+            attr_accessor name: String?
+
+            # Always `agent` when passing an agent returned by GET.
+            attr_reader object: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object?
+
+            # Always `agent` when passing an agent returned by GET.
+            def object=: (
+              OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object
+            ) -> OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object
 
             # Configuration for model reasoning. Omit to keep the current settings; pass
             # `null` to reset to the model's default effort.
@@ -266,18 +355,40 @@ module OpenAI
             # JSON.
             attr_accessor tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?
 
+            # Ignored when passing an agent returned by GET.
+            attr_reader updated_at: Integer?
+
+            # Ignored when passing an agent returned by GET.
+            def updated_at=: (Integer) -> Integer
+
+            # @param id
+            #   The ID returned by GET. Include `object` and omit `agent_id` when using this
+            #   form.
             # @param compaction
             #   Context compaction settings.
+            # @param created_at
+            #   Ignored when passing an agent returned by GET.
+            # @param default_environment
+            #   Settings for this session. Omit or pass null to use the agent's defaults. With
+            #   the same environment type, omitted or null fields keep their saved values. Each
+            #   supplied value replaces the whole field, including all packages or all
+            #   environment variables. Changing the type replaces the whole environment.
             # @param experimental
             #   Experimental settings to merge by key. Omitted settings keep their current
             #   values.
             # @param instructions
             #   Additional instructions appended to the agent's default base instructions. Omit
             #   to leave unchanged.
+            # @param metadata
+            #   Agent metadata is ignored. Pass session metadata at the top level.
             # @param model
             #   The model to use for the agent. The requested model name is preserved.
             # @param multi_agent
             #   Configuration for creating and coordinating subagents.
+            # @param name
+            #   Ignored when passing an agent returned by GET.
+            # @param object
+            #   Always `agent` when passing an agent returned by GET.
             # @param reasoning
             #   Configuration for model reasoning. Omit to keep the current settings; pass
             #   `null` to reset to the model's default effort.
@@ -289,28 +400,72 @@ module OpenAI
             #   Tools available to the agent. Omit to inherit, or pass null to clear them. The
             #   resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8
             #   JSON.
+            # @param updated_at
+            #   Ignored when passing an agent returned by GET.
             def initialize: (
+              ?id: String,
               ?compaction: OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction?,
+              ?created_at: Integer,
+              ?default_environment: (OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::default_environment
+              | { type: :none }
+              | {
+                type: :openai_hosted,
+                ?capability_directories: ::Array[String]?,
+                ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                ?desktop: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                ?env: ::Hash[Symbol, String]?,
+                ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                ?network: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                ?packages: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+              })?,
               ?experimental: OpenAI::Beta::Agents::SessionCreateParams::Agent::Experimental,
               ?instructions: String?,
+              ?metadata: ::Hash[Symbol, String],
               ?model: String,
-              ?multi_agent: OpenAI::Beta::MultiAgentConfigParam?,
+              ?multi_agent: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::multi_agent?,
+              ?name: String?,
+              ?object: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object,
               ?reasoning: OpenAI::Beta::AgentReasoningParam?,
               ?service_tier: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::service_tier?,
               ?text: OpenAI::Beta::AgentTextParam?,
-              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?
+              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?,
+              ?updated_at: Integer
             ) -> void
 
             def to_hash: -> {
+              ?id: String,
               ?compaction: OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction?,
+              ?created_at: Integer,
+              ?default_environment: (OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::default_environment
+              | { type: :none }
+              | {
+                type: :openai_hosted,
+                ?capability_directories: ::Array[String]?,
+                ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                ?desktop: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                ?env: ::Hash[Symbol, String]?,
+                ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                ?network: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                ?packages: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+              })?,
               ?experimental: OpenAI::Beta::Agents::SessionCreateParams::Agent::Experimental,
               ?instructions: String?,
+              ?metadata: ::Hash[Symbol, String],
               ?model: String,
-              ?multi_agent: OpenAI::Beta::MultiAgentConfigParam?,
+              ?multi_agent: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::multi_agent?,
+              ?name: String?,
+              ?object: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object,
               ?reasoning: OpenAI::Beta::AgentReasoningParam?,
               ?service_tier: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::service_tier?,
               ?text: OpenAI::Beta::AgentTextParam?,
-              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?
+              ?tools: ::Array[OpenAI::Models::Beta::agent_tool_param]?,
+              ?updated_at: Integer
             }
 
             type compaction = { ?async: bool? }
@@ -324,6 +479,257 @@ module OpenAI
               def initialize: (?async: bool?) -> void
 
               def to_hash: -> { ?async: bool? }
+            end
+
+            type default_environment =
+              OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None
+              | OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted
+
+            module DefaultEnvironment
+              extend OpenAI::Internal::Type::Union
+
+              type none = { ?type: :none }
+
+              class None < OpenAI::Internal::Type::BaseModel
+                # The type of the object. Always `none`.
+                attr_accessor type: :none
+
+                # @param type
+                #   The type of the object. Always `none`.
+                def initialize: (?type: :none) -> void
+
+                def to_hash: -> { ?type: :none }
+              end
+
+              type openai_hosted =
+                {
+                  ?type: :openai_hosted,
+                  ?capability_directories: ::Array[String]?,
+                  ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                  ?desktop: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                  ?env: ::Hash[Symbol, String]?,
+                  ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                  ?network: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                  ?packages: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                  ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                  ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                  ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+                }
+
+              class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+                # The type of the object. Always `openai_hosted`.
+                attr_accessor type: :openai_hosted
+
+                # Directories that contain capabilities exposed to the agent. Defaults to an empty
+                # list.
+                attr_accessor capability_directories: ::Array[String]?
+
+                # The container size. Omit or pass null to inherit the saved size or use the
+                # project default.
+                attr_accessor container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?
+
+                # Desktop provisioning. Omission or null inherits the template setting, or
+                # defaults to disabled.
+                attr_accessor desktop: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?
+
+                # Environment variables made available to the agent.
+                attr_accessor env: ::Hash[Symbol, String]?
+
+                # Files available before the agent starts. Defaults to an empty list.
+                attr_accessor files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?
+
+                # Network access policy for the environment. If omitted, the API version
+                # determines whether network access is enabled or disabled.
+                attr_accessor network: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?
+
+                # Packages to install in the environment. Defaults to empty package lists.
+                attr_accessor packages: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?
+
+                # Plugins provided as inline ZIP archives. Defaults to an empty list.
+                attr_accessor plugins: ::Array[OpenAI::Beta::HostedPluginParam]?
+
+                # Ordered, confidential setup commands. Command bodies are never returned.
+                attr_accessor setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?
+
+                # Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                # list.
+                attr_accessor skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+
+                # @param capability_directories
+                #   Directories that contain capabilities exposed to the agent. Defaults to an empty
+                #   list.
+                # @param container_size
+                #   The container size. Omit or pass null to inherit the saved size or use the
+                #   project default.
+                # @param desktop
+                #   Desktop provisioning. Omission or null inherits the template setting, or
+                #   defaults to disabled.
+                # @param env
+                #   Environment variables made available to the agent.
+                # @param files
+                #   Files available before the agent starts. Defaults to an empty list.
+                # @param network
+                #   Network access policy for the environment. If omitted, the API version
+                #   determines whether network access is enabled or disabled.
+                # @param packages
+                #   Packages to install in the environment. Defaults to empty package lists.
+                # @param plugins
+                #   Plugins provided as inline ZIP archives. Defaults to an empty list.
+                # @param setup_commands
+                #   Ordered, confidential setup commands. Command bodies are never returned.
+                # @param skills
+                #   Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                #   list.
+                # @param type
+                #   The type of the object. Always `openai_hosted`.
+                def initialize: (
+                  ?capability_directories: ::Array[String]?,
+                  ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                  ?desktop: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                  ?env: ::Hash[Symbol, String]?,
+                  ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                  ?network: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                  ?packages: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                  ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                  ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                  ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?,
+                  ?type: :openai_hosted
+                ) -> void
+
+                def to_hash: -> {
+                  ?type: :openai_hosted,
+                  ?capability_directories: ::Array[String]?,
+                  ?container_size: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size?,
+                  ?desktop: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop?,
+                  ?env: ::Hash[Symbol, String]?,
+                  ?files: ::Array[OpenAI::Models::Beta::hosted_environment_file_param]?,
+                  ?network: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network?,
+                  ?packages: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages?,
+                  ?plugins: ::Array[OpenAI::Beta::HostedPluginParam]?,
+                  ?setup_commands: ::Array[OpenAI::Beta::SetupCommandParam]?,
+                  ?skills: ::Array[OpenAI::Models::Beta::hosted_skill_param]?
+                }
+
+                type container_size = :small | :medium | :large
+
+                module ContainerSize
+                  extend OpenAI::Internal::Type::Enum
+
+                  SMALL: :small
+                  MEDIUM: :medium
+                  LARGE: :large
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::container_size]
+                end
+
+                type desktop = { enabled: bool }
+
+                class Desktop < OpenAI::Internal::Type::BaseModel
+                  # Whether to provision the desktop and its browser proxy.
+                  attr_accessor enabled: bool
+
+                  # @param enabled
+                  #   Whether to provision the desktop and its browser proxy.
+                  def initialize: (enabled: bool) -> void
+
+                  def to_hash: -> { enabled: bool }
+                end
+
+                type network =
+                  {
+                    access: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::access,
+                    ?allowed_domains: ::Array[String]?,
+                    ?blocked_domains: ::Array[String]?
+                  }
+
+                class Network < OpenAI::Internal::Type::BaseModel
+                  # The environment's network access mode.
+                  attr_accessor access: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::access
+
+                  # Domains the environment may access when network access is restricted.
+                  attr_accessor allowed_domains: ::Array[String]?
+
+                  # Domains blocked for both executor and browser when access is restricted. A
+                  # nonempty list requires `access: restricted` and cannot be combined with nonempty
+                  # `allowed_domains`. Wildcard domains are not supported.
+                  attr_accessor blocked_domains: ::Array[String]?
+
+                  # @param access
+                  #   The environment's network access mode.
+                  # @param allowed_domains
+                  #   Domains the environment may access when network access is restricted.
+                  # @param blocked_domains
+                  #   Domains blocked for both executor and browser when access is restricted. A
+                  #   nonempty list requires `access: restricted` and cannot be combined with nonempty
+                  #   `allowed_domains`. Wildcard domains are not supported.
+                  def initialize: (
+                    access: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::access,
+                    ?allowed_domains: ::Array[String]?,
+                    ?blocked_domains: ::Array[String]?
+                  ) -> void
+
+                  def to_hash: -> {
+                    access: OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::access,
+                    ?allowed_domains: ::Array[String]?,
+                    ?blocked_domains: ::Array[String]?
+                  }
+
+                  type access = :enabled | :disabled | :restricted
+
+                  module Access
+                    extend OpenAI::Internal::Type::Enum
+
+                    # Allows unrestricted network access.
+                    ENABLED: :enabled
+
+                    # Disables network access.
+                    DISABLED: :disabled
+
+                    # Applies the configured domain restrictions.
+                    RESTRICTED: :restricted
+
+                    def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::access]
+                  end
+                end
+
+                type packages =
+                  {
+                    ?npm: ::Array[String]?,
+                    ?python: ::Array[String]?,
+                    ?system_: ::Array[String]?
+                  }
+
+                class Packages < OpenAI::Internal::Type::BaseModel
+                  # npm packages to install globally. Defaults to an empty list.
+                  attr_accessor npm: ::Array[String]?
+
+                  # Python packages to install. Defaults to an empty list.
+                  attr_accessor python: ::Array[String]?
+
+                  # System packages to install. Defaults to an empty list.
+                  attr_accessor system_: ::Array[String]?
+
+                  # @param npm
+                  #   npm packages to install globally. Defaults to an empty list.
+                  # @param python
+                  #   Python packages to install. Defaults to an empty list.
+                  # @param system_
+                  #   System packages to install. Defaults to an empty list.
+                  def initialize: (
+                    ?npm: ::Array[String]?,
+                    ?python: ::Array[String]?,
+                    ?system_: ::Array[String]?
+                  ) -> void
+
+                  def to_hash: -> {
+                    ?npm: ::Array[String]?,
+                    ?python: ::Array[String]?,
+                    ?system_: ::Array[String]?
+                  }
+                end
+              end
+
+              def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::default_environment]
             end
 
             type experimental = { ?time_awareness: bool }
@@ -343,6 +749,26 @@ module OpenAI
               def initialize: (?time_awareness: bool) -> void
 
               def to_hash: -> { ?time_awareness: bool }
+            end
+
+            type multi_agent =
+              OpenAI::Beta::MultiAgentConfigParam
+              | OpenAI::Beta::MultiAgentConfig
+
+            module MultiAgent
+              extend OpenAI::Internal::Type::Union
+
+              def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::multi_agent]
+            end
+
+            type object = :agent
+
+            module Object
+              extend OpenAI::Internal::Type::Enum
+
+              AGENT: :agent
+
+              def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::object]
             end
 
             type service_tier =

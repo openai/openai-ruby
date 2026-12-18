@@ -25,13 +25,17 @@ module OpenAI
         # Creates a reusable agent without storing credentials. See
         # [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
         #
-        # @overload create(model:, compaction: nil, experimental: nil, instructions: nil, metadata: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
+        # @overload create(model:, compaction: nil, default_environment: nil, experimental: nil, instructions: nil, metadata: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
         #
         # @param model [String]
         #   The model to use for the agent. The requested model name is preserved.
         #
         # @param compaction [OpenAI::Models::Beta::AgentCreateParams::Compaction, nil]
         #   Context compaction settings.
+        #
+        # @param default_environment [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::None, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted, nil]
+        #   The default environment for new sessions. Omit it to choose an environment at
+        #   session creation.
         #
         # @param experimental [OpenAI::Models::Beta::AgentCreateParams::Experimental]
         #   Experimental agent settings. All experimental features default to disabled.
@@ -110,13 +114,20 @@ module OpenAI
         # Updates a reusable agent. See
         # [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
         #
-        # @overload update(agent_id, compaction: nil, experimental: nil, instructions: nil, metadata: nil, model: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
+        # @overload update(agent_id, compaction: nil, default_environment: nil, experimental: nil, instructions: nil, metadata: nil, model: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
         #
         # @param agent_id [String]
         #   The ID of the reusable agent.
         #
         # @param compaction [OpenAI::Models::Beta::AgentUpdateParams::Compaction, nil]
         #   Context compaction settings.
+        #
+        # @param default_environment [OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::None, OpenAI::Models::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted, nil]
+        #   Change the default environment for future sessions. Omit to keep it or pass null
+        #   to remove it. With the same environment type, omitted or null fields keep their
+        #   saved values. Each supplied value replaces the whole field. Supplying `env`
+        #   replaces even the variables hidden by GET. Changing the type replaces the whole
+        #   environment.
         #
         # @param experimental [OpenAI::Models::Beta::AgentUpdateParams::Experimental]
         #   Experimental settings to merge by key. Omitted settings keep their current

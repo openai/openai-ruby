@@ -20,6 +20,17 @@ module OpenAI
         #   @return [OpenAI::Models::Beta::AgentCreateParams::Compaction, nil]
         optional :compaction, -> { OpenAI::Beta::AgentCreateParams::Compaction }, nil?: true
 
+        # @!attribute default_environment
+        #   The default environment for new sessions. Omit it to choose an environment at
+        #   session creation.
+        #
+        #   @return [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::None, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted, nil]
+        optional(
+          :default_environment,
+          union: -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment },
+          nil?: true
+        )
+
         # @!attribute experimental
         #   Experimental agent settings. All experimental features default to disabled.
         #
@@ -83,12 +94,16 @@ module OpenAI
           nil?: true
         )
 
-        # @!method initialize(model:, compaction: nil, experimental: nil, instructions: nil, metadata: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
+        # @!method initialize(model:, compaction: nil, default_environment: nil, experimental: nil, instructions: nil, metadata: nil, multi_agent: nil, name: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, request_options: {})
         #   @param model [String]
         #     The model to use for the agent. The requested model name is preserved.
         #
         #   @param compaction [OpenAI::Models::Beta::AgentCreateParams::Compaction, nil]
         #     Context compaction settings.
+        #
+        #   @param default_environment [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::None, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted, nil]
+        #     The default environment for new sessions. Omit it to choose an environment at
+        #     session creation.
         #
         #   @param experimental [OpenAI::Models::Beta::AgentCreateParams::Experimental]
         #     Experimental agent settings. All experimental features default to disabled.
@@ -136,6 +151,311 @@ module OpenAI
           #
           #   @param async [Boolean, nil]
           #     Accepted for compatibility and ignored. Context compaction is always blocking.
+        end
+
+        # The default environment for new sessions. Omit it to choose an environment at
+        # session creation.
+        module DefaultEnvironment
+          extend OpenAI::Internal::Type::Union
+
+          discriminator :type
+
+          # Run without a sandbox.
+          variant :none, -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::None }
+
+          # Provision a new OpenAI-hosted sandbox for each session.
+          variant :openai_hosted, -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted }
+
+          class None < OpenAI::Internal::Type::BaseModel
+            # @!attribute type
+            #   The type of the object. Always `none`.
+            #
+            #   @return [Symbol, :none]
+            required :type, const: :none
+
+            # @!method initialize(type: :none)
+            #   Run without a sandbox.
+            #
+            #   @param type [Symbol, :none]
+            #     The type of the object. Always `none`.
+          end
+
+          class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+            # @!attribute type
+            #   The type of the object. Always `openai_hosted`.
+            #
+            #   @return [Symbol, :openai_hosted]
+            required :type, const: :openai_hosted
+
+            # @!attribute capability_directories
+            #   Directories that contain capabilities exposed to the agent. Defaults to an empty
+            #   list.
+            #
+            #   @return [Array<String>, nil]
+            optional :capability_directories, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+            # @!attribute container_size
+            #   The container size. Omit or pass null to inherit the saved size or use the
+            #   project default.
+            #
+            #   @return [Symbol, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+            optional(
+              :container_size,
+              enum: -> {
+                OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::ContainerSize
+              },
+              nil?: true
+            )
+
+            # @!attribute desktop
+            #   Desktop provisioning. Omission or null inherits the template setting, or
+            #   defaults to disabled.
+            #
+            #   @return [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+            optional(
+              :desktop,
+              -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Desktop },
+              nil?: true
+            )
+
+            # @!attribute env
+            #   Environment variables made available to the agent.
+            #
+            #   @return [Hash{Symbol=>String}, nil]
+            optional :env, OpenAI::Internal::Type::HashOf[String], nil?: true
+
+            # @!attribute files
+            #   Files available before the agent starts. Defaults to an empty list.
+            #
+            #   @return [Array<OpenAI::Models::Beta::HostedEnvironmentFileParam::FileID, OpenAI::Models::Beta::HostedEnvironmentFileParam::Inline>, nil]
+            optional(
+              :files,
+              -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::HostedEnvironmentFileParam] },
+              nil?: true
+            )
+
+            # @!attribute network
+            #   Network access policy for the environment. If omitted, the API version
+            #   determines whether network access is enabled or disabled.
+            #
+            #   @return [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network, nil]
+            optional(
+              :network,
+              -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network },
+              nil?: true
+            )
+
+            # @!attribute packages
+            #   Packages to install in the environment. Defaults to empty package lists.
+            #
+            #   @return [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Packages, nil]
+            optional(
+              :packages,
+              -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Packages },
+              nil?: true
+            )
+
+            # @!attribute plugins
+            #   Plugins provided as inline ZIP archives. Defaults to an empty list.
+            #
+            #   @return [Array<OpenAI::Models::Beta::HostedPluginParam>, nil]
+            optional(
+              :plugins,
+              -> {
+                OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::HostedPluginParam]
+              },
+              nil?: true
+            )
+
+            # @!attribute setup_commands
+            #   Ordered, confidential setup commands. Command bodies are never returned.
+            #
+            #   @return [Array<OpenAI::Models::Beta::SetupCommandParam>, nil]
+            optional(
+              :setup_commands,
+              -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::SetupCommandParam] },
+              nil?: true
+            )
+
+            # @!attribute skills
+            #   Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+            #   list.
+            #
+            #   @return [Array<OpenAI::Models::Beta::HostedSkillParam::SkillReference, OpenAI::Models::Beta::HostedSkillParam::Inline>, nil]
+            optional(
+              :skills,
+              -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::HostedSkillParam] },
+              nil?: true
+            )
+
+            # @!method initialize(capability_directories: nil, container_size: nil, desktop: nil, env: nil, files: nil, network: nil, packages: nil, plugins: nil, setup_commands: nil, skills: nil, type: :openai_hosted)
+            #   Provision a new OpenAI-hosted sandbox for each session.
+            #
+            #   @param capability_directories [Array<String>, nil]
+            #     Directories that contain capabilities exposed to the agent. Defaults to an empty
+            #     list.
+            #
+            #   @param container_size [Symbol, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+            #     The container size. Omit or pass null to inherit the saved size or use the
+            #     project default.
+            #
+            #   @param desktop [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+            #     Desktop provisioning. Omission or null inherits the template setting, or
+            #     defaults to disabled.
+            #
+            #   @param env [Hash{Symbol=>String}, nil]
+            #     Environment variables made available to the agent.
+            #
+            #   @param files [Array<OpenAI::Models::Beta::HostedEnvironmentFileParam::FileID, OpenAI::Models::Beta::HostedEnvironmentFileParam::Inline>, nil]
+            #     Files available before the agent starts. Defaults to an empty list.
+            #
+            #   @param network [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network, nil]
+            #     Network access policy for the environment. If omitted, the API version
+            #     determines whether network access is enabled or disabled.
+            #
+            #   @param packages [OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Packages, nil]
+            #     Packages to install in the environment. Defaults to empty package lists.
+            #
+            #   @param plugins [Array<OpenAI::Models::Beta::HostedPluginParam>, nil]
+            #     Plugins provided as inline ZIP archives. Defaults to an empty list.
+            #
+            #   @param setup_commands [Array<OpenAI::Models::Beta::SetupCommandParam>, nil]
+            #     Ordered, confidential setup commands. Command bodies are never returned.
+            #
+            #   @param skills [Array<OpenAI::Models::Beta::HostedSkillParam::SkillReference, OpenAI::Models::Beta::HostedSkillParam::Inline>, nil]
+            #     Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+            #     list.
+            #
+            #   @param type [Symbol, :openai_hosted]
+            #     The type of the object. Always `openai_hosted`.
+
+            # The container size. Omit or pass null to inherit the saved size or use the
+            # project default.
+            #
+            # @see OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted#container_size
+            module ContainerSize
+              extend OpenAI::Internal::Type::Enum
+
+              SMALL = :small
+              MEDIUM = :medium
+              LARGE = :large
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+
+            # @see OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted#desktop
+            class Desktop < OpenAI::Internal::Type::BaseModel
+              # @!attribute enabled
+              #   Whether to provision the desktop and its browser proxy.
+              #
+              #   @return [Boolean]
+              required :enabled, OpenAI::Internal::Type::Boolean
+
+              # @!method initialize(enabled:)
+              #   Desktop provisioning. Omission or null inherits the template setting, or
+              #   defaults to disabled.
+              #
+              #   @param enabled [Boolean]
+              #     Whether to provision the desktop and its browser proxy.
+            end
+
+            # @see OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted#network
+            class Network < OpenAI::Internal::Type::BaseModel
+              # @!attribute access
+              #   The environment's network access mode.
+              #
+              #   @return [Symbol, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network::Access]
+              required(
+                :access,
+                enum: -> { OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network::Access }
+              )
+
+              # @!attribute allowed_domains
+              #   Domains the environment may access when network access is restricted.
+              #
+              #   @return [Array<String>, nil]
+              optional :allowed_domains, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+              # @!attribute blocked_domains
+              #   Domains blocked for both executor and browser when access is restricted. A
+              #   nonempty list requires `access: restricted` and cannot be combined with nonempty
+              #   `allowed_domains`. Wildcard domains are not supported.
+              #
+              #   @return [Array<String>, nil]
+              optional :blocked_domains, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+              # @!method initialize(access:, allowed_domains: nil, blocked_domains: nil)
+              #   Network access policy for the environment. If omitted, the API version
+              #   determines whether network access is enabled or disabled.
+              #
+              #   @param access [Symbol, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network::Access]
+              #     The environment's network access mode.
+              #
+              #   @param allowed_domains [Array<String>, nil]
+              #     Domains the environment may access when network access is restricted.
+              #
+              #   @param blocked_domains [Array<String>, nil]
+              #     Domains blocked for both executor and browser when access is restricted. A
+              #     nonempty list requires `access: restricted` and cannot be combined with nonempty
+              #     `allowed_domains`. Wildcard domains are not supported.
+
+              # The environment's network access mode.
+              #
+              # @see OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::Network#access
+              module Access
+                extend OpenAI::Internal::Type::Enum
+
+                # Allows unrestricted network access.
+                ENABLED = :enabled
+
+                # Disables network access.
+                DISABLED = :disabled
+
+                # Applies the configured domain restrictions.
+                RESTRICTED = :restricted
+
+                # @!method self.values
+                #   @return [Array<Symbol>]
+              end
+            end
+
+            # @see OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted#packages
+            class Packages < OpenAI::Internal::Type::BaseModel
+              # @!attribute npm
+              #   npm packages to install globally. Defaults to an empty list.
+              #
+              #   @return [Array<String>, nil]
+              optional :npm, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+              # @!attribute python
+              #   Python packages to install. Defaults to an empty list.
+              #
+              #   @return [Array<String>, nil]
+              optional :python, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+              # @!attribute system_
+              #   System packages to install. Defaults to an empty list.
+              #
+              #   @return [Array<String>, nil]
+              optional :system_, OpenAI::Internal::Type::ArrayOf[String], api_name: :system, nil?: true
+
+              # @!method initialize(npm: nil, python: nil, system_: nil)
+              #   Packages to install in the environment. Defaults to empty package lists.
+              #
+              #   @param npm [Array<String>, nil]
+              #     npm packages to install globally. Defaults to an empty list.
+              #
+              #   @param python [Array<String>, nil]
+              #     Python packages to install. Defaults to an empty list.
+              #
+              #   @param system_ [Array<String>, nil]
+              #     System packages to install. Defaults to an empty list.
+            end
+          end
+
+          # @!method self.variants
+          #   @return [Array(OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::None, OpenAI::Models::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted)]
         end
 
         class Experimental < OpenAI::Internal::Type::BaseModel

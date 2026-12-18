@@ -35,7 +35,7 @@ module OpenAI
         required :version, String
 
         # @!method initialize(description:, name:, skill_id:, version:, type: :skill_reference)
-        #   A skill installed from the Skills API.
+        #   A skill installed by reference.
         #
         #   @param description [String]
         #     The installed skill description.

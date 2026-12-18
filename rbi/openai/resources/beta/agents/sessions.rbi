@@ -38,14 +38,14 @@ module OpenAI
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           sig {
             params(
+              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
+              agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
+              agent_id: String,
               environment: T.any(
                 OpenAI::Beta::EnvironmentParam::None::OrHash,
                 OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
                 OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
               ),
-              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
-              agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
-              agent_id: String,
               events: T.nilable(
                 T::Array[
                   T.any(
@@ -73,17 +73,21 @@ module OpenAI
               .returns(OpenAI::Beta::AgentSession)
           }
           def create(
-            # An inline execution environment or a reference to an environment template.
-            environment:,
             # Cyber access program for all turns in this session. Omit to use the model
             # default.
             access_programs: nil,
-            # Agent configuration. With `agent_id`, supplied fields override the saved agent
-            # for this session. Without `agent_id`, `model` is required.
+            # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+            # agent returned by GET. Changes apply only to this session.
             agent: nil,
-            # The ID of a saved reusable agent. Omit `agent` to use its configuration
-            # unchanged.
+            # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+            # use its settings unchanged.
             agent_id: nil,
+            # An execution environment or template for this session. Omit to use the agent's
+            # default environment. When overriding that default inline with the same type,
+            # omitted or null fields keep their saved values. Each supplied value replaces the
+            # whole field. Supply at most one of `environment` and
+            # `agent.default_environment`.
+            environment: nil,
             # Initial events may contain a set_outcome command, a message, or both in that
             # order. Supply a message in either input or events, never both.
             events: nil,
@@ -125,14 +129,14 @@ module OpenAI
           # [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
           sig {
             params(
+              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
+              agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
+              agent_id: String,
               environment: T.any(
                 OpenAI::Beta::EnvironmentParam::None::OrHash,
                 OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
                 OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
               ),
-              access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
-              agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
-              agent_id: String,
               events: T.nilable(
                 T::Array[
                   T.any(
@@ -162,17 +166,21 @@ module OpenAI
               .returns(OpenAI::Helpers::Beta::Agents::CreationStream)
           }
           def create_streaming(
-            # An inline execution environment or a reference to an environment template.
-            environment:,
             # Cyber access program for all turns in this session. Omit to use the model
             # default.
             access_programs: nil,
-            # Agent configuration. With `agent_id`, supplied fields override the saved agent
-            # for this session. Without `agent_id`, `model` is required.
+            # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+            # agent returned by GET. Changes apply only to this session.
             agent: nil,
-            # The ID of a saved reusable agent. Omit `agent` to use its configuration
-            # unchanged.
+            # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+            # use its settings unchanged.
             agent_id: nil,
+            # An execution environment or template for this session. Omit to use the agent's
+            # default environment. When overriding that default inline with the same type,
+            # omitted or null fields keep their saved values. Each supplied value replaces the
+            # whole field. Supply at most one of `environment` and
+            # `agent.default_environment`.
+            environment: nil,
             # Initial events may contain a set_outcome command, a message, or both in that
             # order. Supply a message in either input or events, never both.
             events: nil,

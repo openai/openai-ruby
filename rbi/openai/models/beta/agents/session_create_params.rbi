@@ -19,18 +19,6 @@ module OpenAI
             )
           end
 
-          # An inline execution environment or a reference to an environment template.
-          sig {
-            returns(
-              T.any(
-                OpenAI::Beta::EnvironmentParam::None,
-                OpenAI::Beta::EnvironmentParam::OpenAIHosted,
-                OpenAI::Beta::EnvironmentParam::SelfHosted
-              )
-            )
-          }
-          attr_accessor :environment
-
           # Cyber access program for all turns in this session. Omit to use the model
           # default.
           sig { returns(T.nilable(OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms)) }
@@ -39,21 +27,51 @@ module OpenAI
           sig { params(access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash).void }
           attr_writer :access_programs
 
-          # Agent configuration. With `agent_id`, supplied fields override the saved agent
-          # for this session. Without `agent_id`, `model` is required.
+          # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          # agent returned by GET. Changes apply only to this session.
           sig { returns(T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent)) }
           attr_reader :agent
 
           sig { params(agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash).void }
           attr_writer :agent
 
-          # The ID of a saved reusable agent. Omit `agent` to use its configuration
-          # unchanged.
+          # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          # use its settings unchanged.
           sig { returns(T.nilable(String)) }
           attr_reader :agent_id
 
           sig { params(agent_id: String).void }
           attr_writer :agent_id
+
+          # An execution environment or template for this session. Omit to use the agent's
+          # default environment. When overriding that default inline with the same type,
+          # omitted or null fields keep their saved values. Each supplied value replaces the
+          # whole field. Supply at most one of `environment` and
+          # `agent.default_environment`.
+          sig {
+            returns(
+              T.nilable(
+                T.any(
+                  OpenAI::Beta::EnvironmentParam::None,
+                  OpenAI::Beta::EnvironmentParam::OpenAIHosted,
+                  OpenAI::Beta::EnvironmentParam::SelfHosted
+                )
+              )
+            )
+          }
+          attr_reader :environment
+
+          sig {
+            params(
+              environment: T.any(
+                OpenAI::Beta::EnvironmentParam::None::OrHash,
+                OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
+                OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
+              )
+            )
+              .void
+          }
+          attr_writer :environment
 
           # Initial events may contain a set_outcome command, a message, or both in that
           # order. Supply a message in either input or events, never both.
@@ -140,17 +158,17 @@ module OpenAI
           sig do
             params(
 
-              environment: T.any(
-                OpenAI::Beta::EnvironmentParam::None::OrHash,
-                OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
-                OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
-              ),
-
               access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms::OrHash,
 
               agent: OpenAI::Beta::Agents::SessionCreateParams::Agent::OrHash,
 
               agent_id: String,
+
+              environment: T.any(
+                OpenAI::Beta::EnvironmentParam::None::OrHash,
+                OpenAI::Beta::EnvironmentParam::OpenAIHosted::OrHash,
+                OpenAI::Beta::EnvironmentParam::SelfHosted::OrHash
+              ),
 
               events: T.nilable(
                 T::Array[
@@ -188,20 +206,24 @@ module OpenAI
           end
           def self.new(
 
-            # An inline execution environment or a reference to an environment template.
-            environment:,
-
             # Cyber access program for all turns in this session. Omit to use the model
             # default.
             access_programs: nil,
 
-            # Agent configuration. With `agent_id`, supplied fields override the saved agent
-            # for this session. Without `agent_id`, `model` is required.
+            # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+            # agent returned by GET. Changes apply only to this session.
             agent: nil,
 
-            # The ID of a saved reusable agent. Omit `agent` to use its configuration
-            # unchanged.
+            # The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+            # use its settings unchanged.
             agent_id: nil,
+
+            # An execution environment or template for this session. Omit to use the agent's
+            # default environment. When overriding that default inline with the same type,
+            # omitted or null fields keep their saved values. Each supplied value replaces the
+            # whole field. Supply at most one of `environment` and
+            # `agent.default_environment`.
+            environment: nil,
 
             # Initial events may contain a set_outcome command, a message, or both in that
             # order. Supply a message in either input or events, never both.
@@ -245,14 +267,14 @@ module OpenAI
           sig do
             override.returns(
               {
+                access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
+                agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
+                agent_id: String,
                 environment: T.any(
                   OpenAI::Beta::EnvironmentParam::None,
                   OpenAI::Beta::EnvironmentParam::OpenAIHosted,
                   OpenAI::Beta::EnvironmentParam::SelfHosted
                 ),
-                access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
-                agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
-                agent_id: String,
                 events: T.nilable(
                   T::Array[
                     T.any(
@@ -364,6 +386,14 @@ module OpenAI
               )
             end
 
+            # The ID returned by GET. Include `object` and omit `agent_id` when using this
+            # form.
+            sig { returns(T.nilable(String)) }
+            attr_reader :id
+
+            sig { params(id: String).void }
+            attr_writer :id
+
             # Context compaction settings.
             sig { returns(T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction)) }
             attr_reader :compaction
@@ -372,6 +402,29 @@ module OpenAI
               params(compaction: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction::OrHash)).void
             }
             attr_writer :compaction
+
+            # Ignored when passing an agent returned by GET.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :created_at
+
+            sig { params(created_at: Integer).void }
+            attr_writer :created_at
+
+            # Settings for this session. Omit or pass null to use the agent's defaults. With
+            # the same environment type, omitted or null fields keep their saved values. Each
+            # supplied value replaces the whole field, including all packages or all
+            # environment variables. Changing the type replaces the whole environment.
+            sig {
+              returns(
+                T.nilable(
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None::OrHash,
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::OrHash
+                  )
+                )
+              )
+            }
+            attr_accessor :default_environment
 
             # Experimental settings to merge by key. Omitted settings keep their current
             # values.
@@ -386,6 +439,13 @@ module OpenAI
             sig { returns(T.nilable(String)) }
             attr_accessor :instructions
 
+            # Agent metadata is ignored. Pass session metadata at the top level.
+            sig { returns(T.nilable(T::Hash[Symbol, String])) }
+            attr_reader :metadata
+
+            sig { params(metadata: T::Hash[Symbol, String]).void }
+            attr_writer :metadata
+
             # The model to use for the agent. The requested model name is preserved.
             sig { returns(T.nilable(String)) }
             attr_reader :model
@@ -394,11 +454,19 @@ module OpenAI
             attr_writer :model
 
             # Configuration for creating and coordinating subagents.
-            sig { returns(T.nilable(OpenAI::Beta::MultiAgentConfigParam)) }
-            attr_reader :multi_agent
+            sig { returns(T.nilable(T.any(OpenAI::Beta::MultiAgentConfigParam, OpenAI::Beta::MultiAgentConfig))) }
+            attr_accessor :multi_agent
 
-            sig { params(multi_agent: T.nilable(OpenAI::Beta::MultiAgentConfigParam::OrHash)).void }
-            attr_writer :multi_agent
+            # Ignored when passing an agent returned by GET.
+            sig { returns(T.nilable(String)) }
+            attr_accessor :name
+
+            # Always `agent` when passing an agent returned by GET.
+            sig { returns(T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::OrSymbol)) }
+            attr_reader :object
+
+            sig { params(object: OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::OrSymbol).void }
+            attr_writer :object
 
             # Configuration for model reasoning. Omit to keep the current settings; pass
             # `null` to reset to the model's default effort.
@@ -443,20 +511,46 @@ module OpenAI
             }
             attr_accessor :tools
 
-            # Agent configuration. With `agent_id`, supplied fields override the saved agent
-            # for this session. Without `agent_id`, `model` is required.
+            # Ignored when passing an agent returned by GET.
+            sig { returns(T.nilable(Integer)) }
+            attr_reader :updated_at
+
+            sig { params(updated_at: Integer).void }
+            attr_writer :updated_at
+
+            # Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+            # agent returned by GET. Changes apply only to this session.
             sig do
               params(
 
+                id: String,
+
                 compaction: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction::OrHash),
+
+                created_at: Integer,
+
+                default_environment: T.nilable(
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None::OrHash,
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::OrHash
+                  )
+                ),
 
                 experimental: OpenAI::Beta::Agents::SessionCreateParams::Agent::Experimental::OrHash,
 
                 instructions: T.nilable(String),
 
+                metadata: T::Hash[Symbol, String],
+
                 model: String,
 
-                multi_agent: T.nilable(OpenAI::Beta::MultiAgentConfigParam::OrHash),
+                multi_agent: T.nilable(
+                  T.any(OpenAI::Beta::MultiAgentConfigParam::OrHash, OpenAI::Beta::MultiAgentConfig::OrHash)
+                ),
+
+                name: T.nilable(String),
+
+                object: OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::OrSymbol,
 
                 reasoning: T.nilable(OpenAI::Beta::AgentReasoningParam::OrHash),
 
@@ -478,14 +572,29 @@ module OpenAI
                       OpenAI::Beta::AgentToolParam::History::OrHash
                     )
                   ]
-                )
+                ),
+
+                updated_at: Integer
               )
                 .returns(T.attached_class)
             end
             def self.new(
 
+              # The ID returned by GET. Include `object` and omit `agent_id` when using this
+              # form.
+              id: nil,
+
               # Context compaction settings.
               compaction: nil,
+
+              # Ignored when passing an agent returned by GET.
+              created_at: nil,
+
+              # Settings for this session. Omit or pass null to use the agent's defaults. With
+              # the same environment type, omitted or null fields keep their saved values. Each
+              # supplied value replaces the whole field, including all packages or all
+              # environment variables. Changing the type replaces the whole environment.
+              default_environment: nil,
 
               # Experimental settings to merge by key. Omitted settings keep their current
               # values.
@@ -495,11 +604,20 @@ module OpenAI
               # to leave unchanged.
               instructions: nil,
 
+              # Agent metadata is ignored. Pass session metadata at the top level.
+              metadata: nil,
+
               # The model to use for the agent. The requested model name is preserved.
               model: nil,
 
               # Configuration for creating and coordinating subagents.
               multi_agent: nil,
+
+              # Ignored when passing an agent returned by GET.
+              name: nil,
+
+              # Always `agent` when passing an agent returned by GET.
+              object: nil,
 
               # Configuration for model reasoning. Omit to keep the current settings; pass
               # `null` to reset to the model's default effort.
@@ -514,19 +632,33 @@ module OpenAI
               # Tools available to the agent. Omit to inherit, or pass null to clear them. The
               # resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8
               # JSON.
+              tools: nil,
 
-              tools: nil
+              # Ignored when passing an agent returned by GET.
+
+              updated_at: nil
             )
             end
 
             sig do
               override.returns(
                 {
+                  id: String,
                   compaction: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction),
+                  created_at: Integer,
+                  default_environment: T.nilable(
+                    T.any(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None::OrHash,
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::OrHash
+                    )
+                  ),
                   experimental: OpenAI::Beta::Agents::SessionCreateParams::Agent::Experimental,
                   instructions: T.nilable(String),
+                  metadata: T::Hash[Symbol, String],
                   model: String,
-                  multi_agent: T.nilable(OpenAI::Beta::MultiAgentConfigParam),
+                  multi_agent: T.nilable(T.any(OpenAI::Beta::MultiAgentConfigParam, OpenAI::Beta::MultiAgentConfig)),
+                  name: T.nilable(String),
+                  object: OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::OrSymbol,
                   reasoning: T.nilable(OpenAI::Beta::AgentReasoningParam),
                   service_tier: T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Agent::ServiceTier::OrSymbol),
                   text: T.nilable(OpenAI::Beta::AgentTextParam),
@@ -544,7 +676,8 @@ module OpenAI
                         OpenAI::Beta::AgentToolParam::History
                       )
                     ]
-                  )
+                  ),
+                  updated_at: Integer
                 }
               )
             end
@@ -585,6 +718,582 @@ module OpenAI
                 )
               end
               def to_hash
+              end
+
+            end
+
+            # Settings for this session. Omit or pass null to use the agent's defaults. With
+            # the same environment type, omitted or null fields keep their saved values. Each
+            # supplied value replaces the whole field, including all packages or all
+            # environment variables. Changing the type replaces the whole environment.
+            module DefaultEnvironment
+              extend OpenAI::Internal::Type::Union
+
+              Variants = T.type_alias {
+                T.any(
+                  OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None,
+                  OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted
+                )
+              }
+
+              class None < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                # The type of the object. Always `none`.
+                sig { returns(Symbol) }
+                attr_accessor :type
+
+                # Run without a sandbox.
+                sig do
+                  params(
+
+                    type: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  # The type of the object. Always `none`.
+
+                  type: :none
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {type: Symbol}
+                  )
+                end
+                def to_hash
+                end
+
+              end
+
+              class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                # The type of the object. Always `openai_hosted`.
+                sig { returns(Symbol) }
+                attr_accessor :type
+
+                # Directories that contain capabilities exposed to the agent. Defaults to an empty
+                # list.
+                sig { returns(T.nilable(T::Array[String])) }
+                attr_accessor :capability_directories
+
+                # The container size. Omit or pass null to inherit the saved size or use the
+                # project default.
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::OrSymbol
+                    )
+                  )
+                }
+                attr_accessor :container_size
+
+                # Desktop provisioning. Omission or null inherits the template setting, or
+                # defaults to disabled.
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop
+                    )
+                  )
+                }
+                attr_reader :desktop
+
+                sig {
+                  params(
+                    desktop: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop::OrHash
+                    )
+                  )
+                    .void
+                }
+                attr_writer :desktop
+
+                # Environment variables made available to the agent.
+                sig { returns(T.nilable(T::Hash[Symbol, String])) }
+                attr_accessor :env
+
+                # Files available before the agent starts. Defaults to an empty list.
+                sig {
+                  returns(
+                    T.nilable(
+                      T::Array[
+                        T.any(
+                          OpenAI::Beta::HostedEnvironmentFileParam::FileID::OrHash,
+                          OpenAI::Beta::HostedEnvironmentFileParam::Inline::OrHash
+                        )
+                      ]
+                    )
+                  )
+                }
+                attr_accessor :files
+
+                # Network access policy for the environment. If omitted, the API version
+                # determines whether network access is enabled or disabled.
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network
+                    )
+                  )
+                }
+                attr_reader :network
+
+                sig {
+                  params(
+                    network: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::OrHash
+                    )
+                  )
+                    .void
+                }
+                attr_writer :network
+
+                # Packages to install in the environment. Defaults to empty package lists.
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages
+                    )
+                  )
+                }
+                attr_reader :packages
+
+                sig {
+                  params(
+                    packages: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages::OrHash
+                    )
+                  )
+                    .void
+                }
+                attr_writer :packages
+
+                # Plugins provided as inline ZIP archives. Defaults to an empty list.
+                sig { returns(T.nilable(T::Array[OpenAI::Beta::HostedPluginParam])) }
+                attr_accessor :plugins
+
+                # Ordered, confidential setup commands. Command bodies are never returned.
+                sig { returns(T.nilable(T::Array[OpenAI::Beta::SetupCommandParam])) }
+                attr_accessor :setup_commands
+
+                # Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                # list.
+                sig {
+                  returns(
+                    T.nilable(
+                      T::Array[
+                        T.any(
+                          OpenAI::Beta::HostedSkillParam::SkillReference::OrHash,
+                          OpenAI::Beta::HostedSkillParam::Inline::OrHash
+                        )
+                      ]
+                    )
+                  )
+                }
+                attr_accessor :skills
+
+                # Provision a new OpenAI-hosted sandbox for each session.
+                sig do
+                  params(
+
+                    capability_directories: T.nilable(T::Array[String]),
+
+                    container_size: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::OrSymbol
+                    ),
+
+                    desktop: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop::OrHash
+                    ),
+
+                    env: T.nilable(T::Hash[Symbol, String]),
+
+                    files: T.nilable(
+                      T::Array[
+                        T.any(
+                          OpenAI::Beta::HostedEnvironmentFileParam::FileID::OrHash,
+                          OpenAI::Beta::HostedEnvironmentFileParam::Inline::OrHash
+                        )
+                      ]
+                    ),
+
+                    network: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::OrHash
+                    ),
+
+                    packages: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages::OrHash
+                    ),
+
+                    plugins: T.nilable(T::Array[OpenAI::Beta::HostedPluginParam::OrHash]),
+
+                    setup_commands: T.nilable(T::Array[OpenAI::Beta::SetupCommandParam::OrHash]),
+
+                    skills: T.nilable(
+                      T::Array[
+                        T.any(
+                          OpenAI::Beta::HostedSkillParam::SkillReference::OrHash,
+                          OpenAI::Beta::HostedSkillParam::Inline::OrHash
+                        )
+                      ]
+                    ),
+
+                    type: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  # Directories that contain capabilities exposed to the agent. Defaults to an empty
+                  # list.
+                  capability_directories: nil,
+
+                  # The container size. Omit or pass null to inherit the saved size or use the
+                  # project default.
+                  container_size: nil,
+
+                  # Desktop provisioning. Omission or null inherits the template setting, or
+                  # defaults to disabled.
+                  desktop: nil,
+
+                  # Environment variables made available to the agent.
+                  env: nil,
+
+                  # Files available before the agent starts. Defaults to an empty list.
+                  files: nil,
+
+                  # Network access policy for the environment. If omitted, the API version
+                  # determines whether network access is enabled or disabled.
+                  network: nil,
+
+                  # Packages to install in the environment. Defaults to empty package lists.
+                  packages: nil,
+
+                  # Plugins provided as inline ZIP archives. Defaults to an empty list.
+                  plugins: nil,
+
+                  # Ordered, confidential setup commands. Command bodies are never returned.
+                  setup_commands: nil,
+
+                  # Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                  # list.
+                  skills: nil,
+
+                  # The type of the object. Always `openai_hosted`.
+
+                  type: :openai_hosted
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {
+                      type: Symbol,
+                      capability_directories: T.nilable(T::Array[String]),
+                      container_size: T.nilable(
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::OrSymbol
+                      ),
+                      desktop: T.nilable(
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop
+                      ),
+                      env: T.nilable(T::Hash[Symbol, String]),
+                      files: T.nilable(
+                        T::Array[
+                          T.any(
+                            OpenAI::Beta::HostedEnvironmentFileParam::FileID::OrHash,
+                            OpenAI::Beta::HostedEnvironmentFileParam::Inline::OrHash
+                          )
+                        ]
+                      ),
+                      network: T.nilable(
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network
+                      ),
+                      packages: T.nilable(
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages
+                      ),
+                      plugins: T.nilable(T::Array[OpenAI::Beta::HostedPluginParam]),
+                      setup_commands: T.nilable(T::Array[OpenAI::Beta::SetupCommandParam]),
+                      skills: T.nilable(
+                        T::Array[
+                          T.any(
+                            OpenAI::Beta::HostedSkillParam::SkillReference::OrHash,
+                            OpenAI::Beta::HostedSkillParam::Inline::OrHash
+                          )
+                        ]
+                      )
+                    }
+                  )
+                end
+                def to_hash
+                end
+
+                # The container size. Omit or pass null to inherit the saved size or use the
+                # project default.
+                module ContainerSize
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(
+                      Symbol,
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize
+                    )
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  SMALL = T.let(
+                    :small,
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+                  )
+                  MEDIUM = T.let(
+                    :medium,
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+                  )
+                  LARGE = T.let(
+                    :large,
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize::TaggedSymbol
+                      ]
+                    )
+                  }
+                  def self.values
+                  end
+                end
+
+                class Desktop < OpenAI::Internal::Type::BaseModel
+                  OrHash = T.type_alias do
+                    T.any(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop,
+                      OpenAI::Internal::AnyHash
+                    )
+                  end
+
+                  # Whether to provision the desktop and its browser proxy.
+                  sig { returns(T::Boolean) }
+                  attr_accessor :enabled
+
+                  # Desktop provisioning. Omission or null inherits the template setting, or
+                  # defaults to disabled.
+                  sig do
+                    params(
+
+                      enabled: T::Boolean
+                    )
+                      .returns(T.attached_class)
+                  end
+                  def self.new(
+
+                    # Whether to provision the desktop and its browser proxy.
+
+                    enabled:
+                  )
+                  end
+
+                  sig do
+                    override.returns(
+                      {enabled: T::Boolean}
+                    )
+                  end
+                  def to_hash
+                  end
+
+                end
+
+                class Network < OpenAI::Internal::Type::BaseModel
+                  OrHash = T.type_alias do
+                    T.any(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network,
+                      OpenAI::Internal::AnyHash
+                    )
+                  end
+
+                  # The environment's network access mode.
+                  sig {
+                    returns(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::OrSymbol
+                    )
+                  }
+                  attr_accessor :access
+
+                  # Domains the environment may access when network access is restricted.
+                  sig { returns(T.nilable(T::Array[String])) }
+                  attr_accessor :allowed_domains
+
+                  # Domains blocked for both executor and browser when access is restricted. A
+                  # nonempty list requires `access: restricted` and cannot be combined with nonempty
+                  # `allowed_domains`. Wildcard domains are not supported.
+                  sig { returns(T.nilable(T::Array[String])) }
+                  attr_accessor :blocked_domains
+
+                  # Network access policy for the environment. If omitted, the API version
+                  # determines whether network access is enabled or disabled.
+                  sig do
+                    params(
+
+                      access: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::OrSymbol,
+
+                      allowed_domains: T.nilable(T::Array[String]),
+
+                      blocked_domains: T.nilable(T::Array[String])
+                    )
+                      .returns(T.attached_class)
+                  end
+                  def self.new(
+
+                    # The environment's network access mode.
+                    access:,
+
+                    # Domains the environment may access when network access is restricted.
+                    allowed_domains: nil,
+
+                    # Domains blocked for both executor and browser when access is restricted. A
+                    # nonempty list requires `access: restricted` and cannot be combined with nonempty
+                    # `allowed_domains`. Wildcard domains are not supported.
+
+                    blocked_domains: nil
+                  )
+                  end
+
+                  sig do
+                    override.returns(
+                      {
+                        access: OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::OrSymbol,
+                        allowed_domains: T.nilable(T::Array[String]),
+                        blocked_domains: T.nilable(T::Array[String])
+                      }
+                    )
+                  end
+                  def to_hash
+                  end
+
+                  # The environment's network access mode.
+                  module Access
+                    extend OpenAI::Internal::Type::Enum
+
+                    TaggedSymbol = T.type_alias {
+                      T.all(
+                        Symbol,
+                        OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access
+                      )
+                    }
+                    OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                    # Allows unrestricted network access.
+                    ENABLED = T.let(
+                      :enabled,
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                    )
+
+                    # Disables network access.
+                    DISABLED = T.let(
+                      :disabled,
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                    )
+
+                    # Applies the configured domain restrictions.
+                    RESTRICTED = T.let(
+                      :restricted,
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                    )
+
+                    sig {
+                      override.returns(
+                        T::Array[
+                          OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access::TaggedSymbol
+                        ]
+                      )
+                    }
+                    def self.values
+                    end
+                  end
+                end
+
+                class Packages < OpenAI::Internal::Type::BaseModel
+                  OrHash = T.type_alias do
+                    T.any(
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages,
+                      OpenAI::Internal::AnyHash
+                    )
+                  end
+
+                  # npm packages to install globally. Defaults to an empty list.
+                  sig { returns(T.nilable(T::Array[String])) }
+                  attr_accessor :npm
+
+                  # Python packages to install. Defaults to an empty list.
+                  sig { returns(T.nilable(T::Array[String])) }
+                  attr_accessor :python
+
+                  # System packages to install. Defaults to an empty list.
+                  sig { returns(T.nilable(T::Array[String])) }
+                  attr_accessor :system_
+
+                  # Packages to install in the environment. Defaults to empty package lists.
+                  sig do
+                    params(
+
+                      npm: T.nilable(T::Array[String]),
+
+                      python: T.nilable(T::Array[String]),
+
+                      system_: T.nilable(T::Array[String])
+                    )
+                      .returns(T.attached_class)
+                  end
+                  def self.new(
+
+                    # npm packages to install globally. Defaults to an empty list.
+                    npm: nil,
+
+                    # Python packages to install. Defaults to an empty list.
+                    python: nil,
+
+                    # System packages to install. Defaults to an empty list.
+
+                    system_: nil
+                  )
+                  end
+
+                  sig do
+                    override.returns(
+                      {
+                        npm: T.nilable(T::Array[String]),
+                        python: T.nilable(T::Array[String]),
+                        system_: T.nilable(T::Array[String])
+                      }
+                    )
+                  end
+                  def to_hash
+                  end
+
+                end
+              end
+
+              sig {
+                override.returns(
+                  T::Array[OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::Variants]
+                )
+              }
+              def self.variants
               end
 
             end
@@ -631,6 +1340,36 @@ module OpenAI
               def to_hash
               end
 
+            end
+
+            # Configuration for creating and coordinating subagents.
+            module MultiAgent
+              extend OpenAI::Internal::Type::Union
+
+              Variants = T.type_alias { T.any(OpenAI::Beta::MultiAgentConfigParam, OpenAI::Beta::MultiAgentConfig) }
+
+              sig {
+                override.returns(T::Array[OpenAI::Beta::Agents::SessionCreateParams::Agent::MultiAgent::Variants])
+              }
+              def self.variants
+              end
+
+            end
+
+            # Always `agent` when passing an agent returned by GET.
+            module Object
+              extend OpenAI::Internal::Type::Enum
+
+              TaggedSymbol = T.type_alias { T.all(Symbol, OpenAI::Beta::Agents::SessionCreateParams::Agent::Object) }
+              OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+              AGENT = T.let(:agent, OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::TaggedSymbol)
+
+              sig {
+                override.returns(T::Array[OpenAI::Beta::Agents::SessionCreateParams::Agent::Object::TaggedSymbol])
+              }
+              def self.values
+              end
             end
 
             # The service tier used for model requests.

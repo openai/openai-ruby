@@ -31,6 +31,12 @@ module OpenAI
           params(
             model: String,
             compaction: T.nilable(OpenAI::Beta::AgentCreateParams::Compaction::OrHash),
+            default_environment: T.nilable(
+              T.any(
+                OpenAI::Beta::AgentCreateParams::DefaultEnvironment::None::OrHash,
+                OpenAI::Beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted::OrHash
+              )
+            ),
             experimental: OpenAI::Beta::AgentCreateParams::Experimental::OrHash,
             instructions: T.nilable(String),
             metadata: T.nilable(T::Hash[Symbol, String]),
@@ -63,6 +69,9 @@ module OpenAI
           model:,
           # Context compaction settings.
           compaction: nil,
+          # The default environment for new sessions. Omit it to choose an environment at
+          # session creation.
+          default_environment: nil,
           # Experimental agent settings. All experimental features default to disabled.
           experimental: nil,
           # Additional instructions appended to the agent's default base instructions. Omit
@@ -106,6 +115,12 @@ module OpenAI
           params(
             agent_id: String,
             compaction: T.nilable(OpenAI::Beta::AgentUpdateParams::Compaction::OrHash),
+            default_environment: T.nilable(
+              T.any(
+                OpenAI::Beta::AgentUpdateParams::DefaultEnvironment::None::OrHash,
+                OpenAI::Beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted::OrHash
+              )
+            ),
             experimental: OpenAI::Beta::AgentUpdateParams::Experimental::OrHash,
             instructions: T.nilable(String),
             metadata: T.nilable(T::Hash[Symbol, String]),
@@ -139,6 +154,12 @@ module OpenAI
           agent_id,
           # Context compaction settings.
           compaction: nil,
+          # Change the default environment for future sessions. Omit to keep it or pass null
+          # to remove it. With the same environment type, omitted or null fields keep their
+          # saved values. Each supplied value replaces the whole field. Supplying `env`
+          # replaces even the variables hidden by GET. Changing the type replaces the whole
+          # environment.
+          default_environment: nil,
           # Experimental settings to merge by key. Omitted settings keep their current
           # values.
           experimental: nil,
