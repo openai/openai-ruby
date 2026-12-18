@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/openai/openai-ruby/compare/v1.16.0...v1.17.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1258](https://github.com/openai/openai-ruby/issues/1258)) ([7ae79ac](https://github.com/openai/openai-ruby/commit/7ae79ac822faaf9e7231a2ee2d523914ee8cab36))
+
 ## [1.16.0](https://github.com/openai/openai-ruby/compare/v1.15.0...v1.16.0) (2026-12-18)
 
 
