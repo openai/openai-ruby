@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.16.0](https://github.com/openai/openai-ruby/compare/v1.15.0...v1.16.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support audio in Responses tool results ([#1252](https://github.com/openai/openai-ruby/issues/1252)) ([bdc1926](https://github.com/openai/openai-ruby/commit/bdc19264bbb74a4b202710fccdaa7cd4b0a3ec52))
+* **api:** support saved agent environments in sessions ([#1257](https://github.com/openai/openai-ruby/issues/1257)) ([d706486](https://github.com/openai/openai-ruby/commit/d7064868f3485ad0d72d0d40362378cd60f1c883))
+
+
+### Bug Fixes
+
+* keep the pooled connection host independent of error URLs ([#1242](https://github.com/openai/openai-ruby/issues/1242)) ([0728fc6](https://github.com/openai/openai-ruby/commit/0728fc675880cb2e159dd2d827026751e3ee53cf))
+* limit the fields Ruby prints for retry and completion events ([#1243](https://github.com/openai/openai-ruby/issues/1243)) ([fa33819](https://github.com/openai/openai-ruby/commit/fa338195de5efcc423412ac096e1258a728b529f))
+
+
+### Performance Improvements
+
+* avoid copying a single response text block on read ([#1249](https://github.com/openai/openai-ruby/issues/1249)) ([02fe27c](https://github.com/openai/openai-ruby/commit/02fe27ca988f7f0d298c9b4121f18d756e61675f))
+* avoid temporary arrays when serializing model fields ([#1255](https://github.com/openai/openai-ruby/issues/1255)) ([a697d20](https://github.com/openai/openai-ruby/commit/a697d207a5dfe297b5a85fde9d2cd9c13f88d11c))
+* narrow the state retained by model accessors ([#1253](https://github.com/openai/openai-ruby/issues/1253)) ([af52bd7](https://github.com/openai/openai-ruby/commit/af52bd7229e54e2b5d07011d78332a84453acb73))
+* reduce temporary objects when building field metadata ([#1251](https://github.com/openai/openai-ruby/issues/1251)) ([5b6740b](https://github.com/openai/openai-ruby/commit/5b6740b71770f0a394747c76e5ef20a805c3c84e))
+* skip coercion state for exact scalar reads ([#1254](https://github.com/openai/openai-ruby/issues/1254)) ([ced10e7](https://github.com/openai/openai-ruby/commit/ced10e77aef40023f7328bbeb9932c6d500f5727))
+* traverse model namespaces with a single enumerator ([#1250](https://github.com/openai/openai-ruby/issues/1250)) ([bccb521](https://github.com/openai/openai-ruby/commit/bccb521f7547a7301eb3dfdface19abd2f8d73ef))
+
+
+### Chores
+
+* track Ruby SDK performance and package size across revisions ([#1248](https://github.com/openai/openai-ruby/issues/1248)) ([d2d6d33](https://github.com/openai/openai-ruby/commit/d2d6d334da63cb64955d08f7ecc9c9a2ef56fe4f))
+
+
+### Documentation
+
+* replace retired fine-tuning and grader calls ([#1246](https://github.com/openai/openai-ruby/issues/1246)) ([79d167d](https://github.com/openai/openai-ruby/commit/79d167d2a9269fe8ceb7fde2a87317e208d99d6e))
+* use GPT-6.2 Sol in hosted Agents session examples ([#1247](https://github.com/openai/openai-ruby/issues/1247)) ([ac81531](https://github.com/openai/openai-ruby/commit/ac81531329c0a2dfd9992ed451538270708df696))
+
 ## [1.15.0](https://github.com/openai/openai-ruby/compare/v1.14.0...v1.15.0) (2026-12-16)
 
 
