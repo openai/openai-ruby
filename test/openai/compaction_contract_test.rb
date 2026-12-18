@@ -63,10 +63,16 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
 
   def test_tool_update_lists_keep_hashes_alongside_models
     [
-      [OpenAI::Responses::IncrementalToolUpdate, OpenAI::Responses::ReplaceToolUpdate,
-       OpenAI::Responses::CustomToolReference],
-      [OpenAI::Beta::BetaIncrementalToolUpdate, OpenAI::Beta::BetaReplaceToolUpdate,
-       OpenAI::Beta::BetaCustomToolReference]
+      [
+        OpenAI::Responses::IncrementalToolUpdate,
+        OpenAI::Responses::ReplaceToolUpdate,
+        OpenAI::Responses::CustomToolReference
+      ],
+      [
+        OpenAI::Beta::BetaIncrementalToolUpdate,
+        OpenAI::Beta::BetaReplaceToolUpdate,
+        OpenAI::Beta::BetaCustomToolReference
+      ]
     ].each do |incremental, replacement, custom|
       reference = {type: :function, name: "lookup"}
       update = incremental.new(remove: [reference, custom.new(name: "translate")])
