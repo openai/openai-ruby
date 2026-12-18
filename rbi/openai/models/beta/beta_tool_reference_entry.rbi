@@ -19,11 +19,11 @@ module OpenAI
         sig {
           returns(
             T.any(
-              OpenAI::Beta::BetaFunctionToolReference,
-              OpenAI::Beta::BetaCustomToolReference,
-              OpenAI::Beta::BetaNamespaceToolReference,
-              OpenAI::Beta::BetaMcpToolReference,
-              OpenAI::Beta::BetaHostedToolReference
+              OpenAI::Beta::BetaFunctionToolReference::OrHash,
+              OpenAI::Beta::BetaCustomToolReference::OrHash,
+              OpenAI::Beta::BetaNamespaceToolReference::OrHash,
+              OpenAI::Beta::BetaMcpToolReference::OrHash,
+              OpenAI::Beta::BetaHostedToolReference::OrHash
             )
           )
         }
@@ -52,11 +52,11 @@ module OpenAI
           override.returns(
             {
               reference: T.any(
-                OpenAI::Beta::BetaFunctionToolReference,
-                OpenAI::Beta::BetaCustomToolReference,
-                OpenAI::Beta::BetaNamespaceToolReference,
-                OpenAI::Beta::BetaMcpToolReference,
-                OpenAI::Beta::BetaHostedToolReference
+                OpenAI::Beta::BetaFunctionToolReference::OrHash,
+                OpenAI::Beta::BetaCustomToolReference::OrHash,
+                OpenAI::Beta::BetaNamespaceToolReference::OrHash,
+                OpenAI::Beta::BetaMcpToolReference::OrHash,
+                OpenAI::Beta::BetaHostedToolReference::OrHash
               )
             }
           )

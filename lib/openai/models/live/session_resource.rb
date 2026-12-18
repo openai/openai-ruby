@@ -82,6 +82,13 @@ module OpenAI
         #   @return [String, nil]
         optional :safety_identifier, String, nil?: true
 
+        # @!attribute speech_eagerness
+        #   The speech eagerness resolved at session startup. Older snapshots may omit this
+        #   field.
+        #
+        #   @return [Symbol, OpenAI::Models::Live::SpeechEagerness, nil]
+        optional :speech_eagerness, enum: -> { OpenAI::Live::SpeechEagerness }
+
         # @!attribute store
         #   Whether to store the session for later forking and recording download. Defaults
         #   to false for new sessions.
@@ -98,7 +105,7 @@ module OpenAI
         #   @return [Array<OpenAI::Models::Live::DecisionTrigger>, nil]
         optional :triggers, -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Live::DecisionTrigger] }
 
-        # @!method initialize(id:, expires_at:, model:, audio: nil, client: nil, delegation: nil, input: nil, instructions: nil, safety_identifier: nil, store: nil, triggers: nil, status: :active)
+        # @!method initialize(id:, expires_at:, model:, audio: nil, client: nil, delegation: nil, input: nil, instructions: nil, safety_identifier: nil, speech_eagerness: nil, store: nil, triggers: nil, status: :active)
         #   The resolved Live session configuration and server-assigned session metadata.
         #
         #   @param id [String]
@@ -144,6 +151,10 @@ module OpenAI
         #     A stable identifier for your end user, used for safety monitoring and abuse
         #     detection.
         #
+        #   @param speech_eagerness [Symbol, OpenAI::Models::Live::SpeechEagerness]
+        #     The speech eagerness resolved at session startup. Older snapshots may omit this
+        #     field.
+        #
         #   @param store [Boolean]
         #     Whether to store the session for later forking and recording download. Defaults
         #     to false for new sessions.
@@ -172,6 +183,8 @@ module OpenAI
 
           variant const: -> { OpenAI::Models::Live::SessionResource::Model::GPT_LIVE_1_1 }
 
+          variant const: -> { OpenAI::Models::Live::SessionResource::Model::GPT_LIVE_1_2 }
+
           # @!method self.variants
           #   @return [Array(String, Symbol)]
 
@@ -186,6 +199,7 @@ module OpenAI
           # replacements.
           GPT_LIVE_1 = :"gpt-live-1"
           GPT_LIVE_1_1 = :"gpt-live-1.1"
+          GPT_LIVE_1_2 = :"gpt-live-1.2"
 
           # @!endgroup
         end

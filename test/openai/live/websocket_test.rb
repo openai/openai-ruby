@@ -54,6 +54,7 @@ class OpenAI::Test::LiveWebSocketTest < Minitest::Test
       started = connection.receive
       assert_instance_of(OpenAI::Live::SessionStartedEvent, started)
       assert_equal("sess_1", started.session.id)
+      assert_nil(started.session.speech_eagerness)
       connection.send_event(type: "session.close")
       observed = connection.each.to_a
       assert_equal([OpenAI::Live::ErrorEvent, OpenAI::Live::SessionClosedEvent], observed.map(&:class))
@@ -61,6 +62,39 @@ class OpenAI::Test::LiveWebSocketTest < Minitest::Test
     end
 
     assert_equal(2, socket.writes.size)
+  end
+
+  def test_typed_startup_settings_on_session_snapshots
+    settings = {
+      model: "gpt-live-1.2",
+      speech_eagerness: :low,
+      delegation: {type: :responses, responses: {model: "model_fixture", include_input_audio: false}}
+    }
+    session = settings.merge(id: "sess_1", expires_at: 2_000_000_000, status: "active")
+    socket = FakeSocket.new(
+      JSON.generate(type: "session.started", event_id: "evt_1", session: session),
+      JSON.generate(type: "session.updated", event_id: "evt_2", session: session),
+      JSON.generate(
+        type: "session.closed",
+        event_id: "evt_3",
+        session: session,
+        reason: "close_requested",
+        usage: {seconds: 0}
+      )
+    )
+
+    client.live.connect(transport: FakeTransport.new(socket)) do |connection|
+      connection.send_event(OpenAI::Live::SessionStartEvent.new(session: settings))
+      sent = JSON.parse(socket.writes.fetch(0)).fetch("session")
+      assert_equal("low", sent.fetch("speech_eagerness"))
+      assert_equal(false, sent.dig("delegation", "responses", "include_input_audio"))
+
+      3.times do
+        snapshot = connection.receive.session
+        assert_equal(:low, snapshot.speech_eagerness)
+        assert_equal(false, snapshot.delegation.responses.include_input_audio)
+      end
+    end
   end
 
   def test_example_consumes_finalization_after_a_nonterminal_error

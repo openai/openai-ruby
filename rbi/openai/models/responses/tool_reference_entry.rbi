@@ -17,11 +17,11 @@ module OpenAI
         sig {
           returns(
             T.any(
-              OpenAI::Responses::FunctionToolReference,
-              OpenAI::Responses::CustomToolReference,
-              OpenAI::Responses::NamespaceToolReference,
-              OpenAI::Responses::McpToolReference,
-              OpenAI::Responses::HostedToolReference
+              OpenAI::Responses::FunctionToolReference::OrHash,
+              OpenAI::Responses::CustomToolReference::OrHash,
+              OpenAI::Responses::NamespaceToolReference::OrHash,
+              OpenAI::Responses::McpToolReference::OrHash,
+              OpenAI::Responses::HostedToolReference::OrHash
             )
           )
         }
@@ -50,11 +50,11 @@ module OpenAI
           override.returns(
             {
               reference: T.any(
-                OpenAI::Responses::FunctionToolReference,
-                OpenAI::Responses::CustomToolReference,
-                OpenAI::Responses::NamespaceToolReference,
-                OpenAI::Responses::McpToolReference,
-                OpenAI::Responses::HostedToolReference
+                OpenAI::Responses::FunctionToolReference::OrHash,
+                OpenAI::Responses::CustomToolReference::OrHash,
+                OpenAI::Responses::NamespaceToolReference::OrHash,
+                OpenAI::Responses::McpToolReference::OrHash,
+                OpenAI::Responses::HostedToolReference::OrHash
               )
             }
           )

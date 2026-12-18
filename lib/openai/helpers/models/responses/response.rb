@@ -26,17 +26,22 @@ module OpenAI
 
     module Responses
       class ResponseCreateParams
-        # The transport replaces the entire input array. Use that same input
-        # when create and stream choose their local argument parsers.
+        # Apply input and history overrides before selecting text and tool parsers.
+        # Leave unrelated extra fields for the transport.
         # @api private
         def self.dump_request(params)
-          body, options = super
-          extra = options&.[](:extra_body)
-          if extra.is_a?(Hash) && (extra.key?(:input) || extra.key?("input"))
-            body = OpenAI::Internal::Transport::RequestBodyMerge.merge(body, extra.slice(:input, "input"))
-          end
+          body = params.to_h
+          options = (body[:request_options] || body["request_options"]).to_h
+          extra = options[:extra_body] || options["extra_body"]
+          return super unless extra.is_a?(Hash)
 
-          [body, options]
+          overrides = extra.select { |key, _| %w[input conversation previous_response_id].include?(key.to_s) }
+          return super if overrides.empty?
+
+          effective = OpenAI::Internal::Transport::RequestBodyMerge.merge(body, overrides)
+          effective.delete("request_options")
+          effective[:request_options] = options.except("extra_body").merge(extra_body: extra.except(*overrides.keys))
+          super(effective)
         end
       end
 

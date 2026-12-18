@@ -190,8 +190,8 @@ class DiagnosticRedactionTest < Minitest::Test
   def test_inline_image_mask_is_redacted_on_its_own_and_inside_a_definition
     mask = {file_id: "file-mask", image_url: "data:image/png;base64,ZmFrZS1pbWFnZS1tYXNr"}
     [
-      OpenAI::Responses::ToolDefinition::ImageGeneration,
-      OpenAI::Beta::BetaToolDefinition::ImageGeneration
+      OpenAI::Responses::Tool::ImageGeneration,
+      OpenAI::Beta::BetaTool::ImageGeneration
     ].each do |image|
       assert_tool_diagnostics(image::InputImageMask, mask, "file-mask")
       assert_tool_diagnostics(image, {type: "image_generation", input_image_mask: mask}, "file-mask")

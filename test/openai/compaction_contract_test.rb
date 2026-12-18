@@ -61,6 +61,22 @@ class OpenAI::Test::CompactionContractTest < Minitest::Test
     end
   end
 
+  def test_tool_update_entries_preserve_caller_hashes
+    [
+      [OpenAI::Responses::ToolReferenceEntry, OpenAI::Responses::ToolDefinitionEntry],
+      [OpenAI::Beta::BetaToolReferenceEntry, OpenAI::Beta::BetaToolDefinitionEntry]
+    ].each do |reference_class, definition_class|
+      tool = {type: :function, name: "lookup"}
+      reference_entry = reference_class.new(reference: tool)
+      definition_entry = definition_class.new(definition: tool)
+
+      assert_same(tool, reference_entry.reference)
+      assert_same(tool, reference_entry.to_hash.fetch(:reference))
+      assert_same(tool, definition_entry.definition)
+      assert_same(tool, definition_entry.to_hash.fetch(:definition))
+    end
+  end
+
   def test_tool_update_lists_keep_hashes_alongside_models
     [
       [

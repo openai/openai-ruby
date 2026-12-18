@@ -69,6 +69,15 @@ module OpenAI
         #   @return [String, nil]
         optional :safety_identifier, String, nil?: true
 
+        # @!attribute speech_eagerness
+        #   How readily the model starts speaking during a pause. Defaults to `medium`. With
+        #   `low`, the model gives the caller more time to continue speaking. With `high`,
+        #   the model may reply sooner or interrupt a caller who pauses to think. Immutable
+        #   after startup.
+        #
+        #   @return [Symbol, OpenAI::Models::Live::SpeechEagerness, nil]
+        optional :speech_eagerness, enum: -> { OpenAI::Live::SpeechEagerness }
+
         # @!attribute store
         #   Whether to store the session for later forking and recording download. Defaults
         #   to false for new sessions.
@@ -91,7 +100,7 @@ module OpenAI
         #   @return [OpenAI::Models::Live::MediaSessionConfig::WakePolicy, nil]
         optional :wake_policy, -> { OpenAI::Live::MediaSessionConfig::WakePolicy }
 
-        # @!method initialize(model:, audio: nil, client: nil, delegation: nil, idle_timeout_s: nil, input: nil, instructions: nil, safety_identifier: nil, store: nil, triggers: nil, wake_policy: nil)
+        # @!method initialize(model:, audio: nil, client: nil, delegation: nil, idle_timeout_s: nil, input: nil, instructions: nil, safety_identifier: nil, speech_eagerness: nil, store: nil, triggers: nil, wake_policy: nil)
         #   Startup configuration for a Live media session. Follow the
         #   [Live prompting guide](https://developers.openai.com/api/docs/guides/live-prompting)
         #   when writing frontend instructions and the backend prompt under
@@ -138,6 +147,12 @@ module OpenAI
         #     A stable identifier for your end user, used for safety monitoring and abuse
         #     detection.
         #
+        #   @param speech_eagerness [Symbol, OpenAI::Models::Live::SpeechEagerness]
+        #     How readily the model starts speaking during a pause. Defaults to `medium`. With
+        #     `low`, the model gives the caller more time to continue speaking. With `high`,
+        #     the model may reply sooner or interrupt a caller who pauses to think. Immutable
+        #     after startup.
+        #
         #   @param store [Boolean]
         #     Whether to store the session for later forking and recording download. Defaults
         #     to false for new sessions.
@@ -164,6 +179,8 @@ module OpenAI
 
           variant const: -> { OpenAI::Models::Live::MediaSessionConfig::Model::GPT_LIVE_1_1 }
 
+          variant const: -> { OpenAI::Models::Live::MediaSessionConfig::Model::GPT_LIVE_1_2 }
+
           # @!method self.variants
           #   @return [Array(String, Symbol)]
 
@@ -178,6 +195,7 @@ module OpenAI
           # replacements.
           GPT_LIVE_1 = :"gpt-live-1"
           GPT_LIVE_1_1 = :"gpt-live-1.1"
+          GPT_LIVE_1_2 = :"gpt-live-1.2"
 
           # @!endgroup
         end

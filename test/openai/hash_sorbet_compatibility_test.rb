@@ -48,6 +48,16 @@ class OpenAI::Test::HashSorbetCompatibilityTest < Minitest::Test
           item.tools = {replace: []}
           assigned = item.tools
           assigned.fetch(:replace) if assigned.is_a?(Hash)
+
+          reference_entry = #{prefix}ToolReferenceEntry.new(reference: {type: :function, name: "lookup"})
+          reference = reference_entry.reference
+          puts(reference.is_a?(Hash) ? reference.fetch(:type) : reference.type)
+          #{prefix}ToolReferenceEntry.new(**reference_entry.to_hash)
+
+          definition_entry = #{prefix}ToolDefinitionEntry.new(definition: {type: :function, name: "lookup"})
+          definition = definition_entry.definition
+          puts(definition.is_a?(Hash) ? definition.fetch(:type) : definition.type)
+          #{prefix}ToolDefinitionEntry.new(**definition_entry.to_hash)
         RUBY
       )
       assert_predicate(status, :success?, "#{stdout}\n#{stderr}")

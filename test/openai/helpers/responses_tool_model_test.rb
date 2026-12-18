@@ -225,6 +225,9 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
     assert_untyped_lookup(message, conversation: conversation, response_tools: [definition])
     assert_untyped_lookup(message, conversation: conversation, response_tools: [])
     assert_untyped_lookup(message, previous_response_id: "resp_1", response_tools: [definition])
+    [{conversation: conversation}, {"previous_response_id" => "resp_1"}].each do |history|
+      assert_untyped_lookup(message, request_options: {extra_body: history}, response_tools: [definition])
+    end
 
     unchanged = definition.merge(parameters: Lookup.to_json_schema)
     call = {type: "function_call", call_id: "call_1", name: "Lookup", arguments: JSON.generate(item_id: 42)}
@@ -394,7 +397,11 @@ class OpenAI::Test::ResponsesToolModelTest < Minitest::Test
       end
 
       assert_equal(expected_input, body.fetch("input"))
-      options.slice(:conversation, :previous_response_id).each { |key, id| assert_equal(id, body.fetch(key.to_s)) }
+      history = options.dig(:request_options, :extra_body) || options
+      history.transform_keys(&:to_s).slice("conversation", "previous_response_id").each do |key, id|
+        assert_equal(id, body.fetch(key))
+      end
+
       if body["stream"]
         events = [
           {type: "response.created", sequence_number: 0, response: response.merge(status: "in_progress", output: [])},

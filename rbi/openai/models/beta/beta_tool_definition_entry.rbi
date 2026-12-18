@@ -20,23 +20,23 @@ module OpenAI
         sig {
           returns(
             T.any(
-              OpenAI::Beta::BetaToolDefinition::Function,
-              OpenAI::Beta::BetaFileSearchTool,
-              OpenAI::Beta::BetaComputerTool,
-              OpenAI::Beta::BetaComputerUsePreviewTool,
-              OpenAI::Beta::BetaToolDefinition::Mcp,
-              OpenAI::Beta::BetaToolDefinition::CodeInterpreter,
-              OpenAI::Beta::BetaClockTool,
-              OpenAI::Beta::BetaToolDefinition::ProgrammaticToolCalling,
-              OpenAI::Beta::BetaToolDefinition::ImageGeneration,
-              OpenAI::Beta::BetaFunctionShellTool,
-              OpenAI::Beta::BetaCustomTool,
-              OpenAI::Beta::BetaNamespaceTool,
-              OpenAI::Beta::BetaToolSearchTool,
-              OpenAI::Beta::BetaApplyPatchTool,
-              OpenAI::Beta::BetaResponseVideoReadTool,
-              OpenAI::Beta::BetaWebSearchTool,
-              OpenAI::Beta::BetaWebSearchPreviewTool
+              OpenAI::Beta::BetaToolDefinition::Function::OrHash,
+              OpenAI::Beta::BetaFileSearchTool::OrHash,
+              OpenAI::Beta::BetaComputerTool::OrHash,
+              OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
+              OpenAI::Beta::BetaTool::Mcp::OrHash,
+              OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+              OpenAI::Beta::BetaClockTool::OrHash,
+              OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
+              OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
+              OpenAI::Beta::BetaFunctionShellTool::OrHash,
+              OpenAI::Beta::BetaCustomTool::OrHash,
+              OpenAI::Beta::BetaNamespaceTool::OrHash,
+              OpenAI::Beta::BetaToolSearchTool::OrHash,
+              OpenAI::Beta::BetaApplyPatchTool::OrHash,
+              OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
+              OpenAI::Beta::BetaWebSearchTool::OrHash,
+              OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
             )
           )
         }
@@ -50,11 +50,11 @@ module OpenAI
               OpenAI::Beta::BetaFileSearchTool::OrHash,
               OpenAI::Beta::BetaComputerTool::OrHash,
               OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
-              OpenAI::Beta::BetaToolDefinition::Mcp::OrHash,
-              OpenAI::Beta::BetaToolDefinition::CodeInterpreter::OrHash,
+              OpenAI::Beta::BetaTool::Mcp::OrHash,
+              OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
               OpenAI::Beta::BetaClockTool::OrHash,
-              OpenAI::Beta::BetaToolDefinition::ProgrammaticToolCalling::OrHash,
-              OpenAI::Beta::BetaToolDefinition::ImageGeneration::OrHash,
+              OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
+              OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
               OpenAI::Beta::BetaFunctionShellTool::OrHash,
               OpenAI::Beta::BetaCustomTool::OrHash,
               OpenAI::Beta::BetaNamespaceTool::OrHash,
@@ -79,23 +79,23 @@ module OpenAI
           override.returns(
             {
               definition: T.any(
-                OpenAI::Beta::BetaToolDefinition::Function,
-                OpenAI::Beta::BetaFileSearchTool,
-                OpenAI::Beta::BetaComputerTool,
-                OpenAI::Beta::BetaComputerUsePreviewTool,
-                OpenAI::Beta::BetaToolDefinition::Mcp,
-                OpenAI::Beta::BetaToolDefinition::CodeInterpreter,
-                OpenAI::Beta::BetaClockTool,
-                OpenAI::Beta::BetaToolDefinition::ProgrammaticToolCalling,
-                OpenAI::Beta::BetaToolDefinition::ImageGeneration,
-                OpenAI::Beta::BetaFunctionShellTool,
-                OpenAI::Beta::BetaCustomTool,
-                OpenAI::Beta::BetaNamespaceTool,
-                OpenAI::Beta::BetaToolSearchTool,
-                OpenAI::Beta::BetaApplyPatchTool,
-                OpenAI::Beta::BetaResponseVideoReadTool,
-                OpenAI::Beta::BetaWebSearchTool,
-                OpenAI::Beta::BetaWebSearchPreviewTool
+                OpenAI::Beta::BetaToolDefinition::Function::OrHash,
+                OpenAI::Beta::BetaFileSearchTool::OrHash,
+                OpenAI::Beta::BetaComputerTool::OrHash,
+                OpenAI::Beta::BetaComputerUsePreviewTool::OrHash,
+                OpenAI::Beta::BetaTool::Mcp::OrHash,
+                OpenAI::Beta::BetaTool::CodeInterpreter::OrHash,
+                OpenAI::Beta::BetaClockTool::OrHash,
+                OpenAI::Beta::BetaTool::ProgrammaticToolCalling::OrHash,
+                OpenAI::Beta::BetaTool::ImageGeneration::OrHash,
+                OpenAI::Beta::BetaFunctionShellTool::OrHash,
+                OpenAI::Beta::BetaCustomTool::OrHash,
+                OpenAI::Beta::BetaNamespaceTool::OrHash,
+                OpenAI::Beta::BetaToolSearchTool::OrHash,
+                OpenAI::Beta::BetaApplyPatchTool::OrHash,
+                OpenAI::Beta::BetaResponseVideoReadTool::OrHash,
+                OpenAI::Beta::BetaWebSearchTool::OrHash,
+                OpenAI::Beta::BetaWebSearchPreviewTool::OrHash
               )
             }
           )

@@ -18,23 +18,23 @@ module OpenAI
         sig {
           returns(
             T.any(
-              OpenAI::Responses::ToolDefinition::Function,
-              OpenAI::Responses::FileSearchTool,
-              OpenAI::Responses::ComputerTool,
-              OpenAI::Responses::ComputerUsePreviewTool,
-              OpenAI::Responses::ToolDefinition::Mcp,
-              OpenAI::Responses::ToolDefinition::CodeInterpreter,
-              OpenAI::Responses::ClockTool,
-              OpenAI::Responses::ToolDefinition::ProgrammaticToolCalling,
-              OpenAI::Responses::ToolDefinition::ImageGeneration,
-              OpenAI::Responses::FunctionShellTool,
-              OpenAI::Responses::CustomTool,
-              OpenAI::Responses::NamespaceTool,
-              OpenAI::Responses::ToolSearchTool,
-              OpenAI::Responses::ApplyPatchTool,
-              OpenAI::Responses::ResponseVideoReadTool,
-              OpenAI::Responses::WebSearchTool,
-              OpenAI::Responses::WebSearchPreviewTool
+              OpenAI::Responses::ToolDefinition::Function::OrHash,
+              OpenAI::Responses::FileSearchTool::OrHash,
+              OpenAI::Responses::ComputerTool::OrHash,
+              OpenAI::Responses::ComputerUsePreviewTool::OrHash,
+              OpenAI::Responses::Tool::Mcp::OrHash,
+              OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+              OpenAI::Responses::ClockTool::OrHash,
+              OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
+              OpenAI::Responses::Tool::ImageGeneration::OrHash,
+              OpenAI::Responses::FunctionShellTool::OrHash,
+              OpenAI::Responses::CustomTool::OrHash,
+              OpenAI::Responses::NamespaceTool::OrHash,
+              OpenAI::Responses::ToolSearchTool::OrHash,
+              OpenAI::Responses::ApplyPatchTool::OrHash,
+              OpenAI::Responses::ResponseVideoReadTool::OrHash,
+              OpenAI::Responses::WebSearchTool::OrHash,
+              OpenAI::Responses::WebSearchPreviewTool::OrHash
             )
           )
         }
@@ -48,11 +48,11 @@ module OpenAI
               OpenAI::Responses::FileSearchTool::OrHash,
               OpenAI::Responses::ComputerTool::OrHash,
               OpenAI::Responses::ComputerUsePreviewTool::OrHash,
-              OpenAI::Responses::ToolDefinition::Mcp::OrHash,
-              OpenAI::Responses::ToolDefinition::CodeInterpreter::OrHash,
+              OpenAI::Responses::Tool::Mcp::OrHash,
+              OpenAI::Responses::Tool::CodeInterpreter::OrHash,
               OpenAI::Responses::ClockTool::OrHash,
-              OpenAI::Responses::ToolDefinition::ProgrammaticToolCalling::OrHash,
-              OpenAI::Responses::ToolDefinition::ImageGeneration::OrHash,
+              OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
+              OpenAI::Responses::Tool::ImageGeneration::OrHash,
               OpenAI::Responses::FunctionShellTool::OrHash,
               OpenAI::Responses::CustomTool::OrHash,
               OpenAI::Responses::NamespaceTool::OrHash,
@@ -77,23 +77,23 @@ module OpenAI
           override.returns(
             {
               definition: T.any(
-                OpenAI::Responses::ToolDefinition::Function,
-                OpenAI::Responses::FileSearchTool,
-                OpenAI::Responses::ComputerTool,
-                OpenAI::Responses::ComputerUsePreviewTool,
-                OpenAI::Responses::ToolDefinition::Mcp,
-                OpenAI::Responses::ToolDefinition::CodeInterpreter,
-                OpenAI::Responses::ClockTool,
-                OpenAI::Responses::ToolDefinition::ProgrammaticToolCalling,
-                OpenAI::Responses::ToolDefinition::ImageGeneration,
-                OpenAI::Responses::FunctionShellTool,
-                OpenAI::Responses::CustomTool,
-                OpenAI::Responses::NamespaceTool,
-                OpenAI::Responses::ToolSearchTool,
-                OpenAI::Responses::ApplyPatchTool,
-                OpenAI::Responses::ResponseVideoReadTool,
-                OpenAI::Responses::WebSearchTool,
-                OpenAI::Responses::WebSearchPreviewTool
+                OpenAI::Responses::ToolDefinition::Function::OrHash,
+                OpenAI::Responses::FileSearchTool::OrHash,
+                OpenAI::Responses::ComputerTool::OrHash,
+                OpenAI::Responses::ComputerUsePreviewTool::OrHash,
+                OpenAI::Responses::Tool::Mcp::OrHash,
+                OpenAI::Responses::Tool::CodeInterpreter::OrHash,
+                OpenAI::Responses::ClockTool::OrHash,
+                OpenAI::Responses::Tool::ProgrammaticToolCalling::OrHash,
+                OpenAI::Responses::Tool::ImageGeneration::OrHash,
+                OpenAI::Responses::FunctionShellTool::OrHash,
+                OpenAI::Responses::CustomTool::OrHash,
+                OpenAI::Responses::NamespaceTool::OrHash,
+                OpenAI::Responses::ToolSearchTool::OrHash,
+                OpenAI::Responses::ApplyPatchTool::OrHash,
+                OpenAI::Responses::ResponseVideoReadTool::OrHash,
+                OpenAI::Responses::WebSearchTool::OrHash,
+                OpenAI::Responses::WebSearchPreviewTool::OrHash
               )
             }
           )

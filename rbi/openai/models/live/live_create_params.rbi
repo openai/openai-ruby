@@ -74,7 +74,9 @@ module OpenAI
             )
           end
 
-          # Session Description Protocol message for the WebRTC connection.
+          # SDP offer in the request or SDP answer in the response. The offer must include
+          # audio. For video input, include a video media section with H.264 enabled in the
+          # initial offer.
           sig { returns(String) }
           attr_accessor :sdp
 
@@ -94,7 +96,9 @@ module OpenAI
           end
           def self.new(
 
-            # Session Description Protocol message for the WebRTC connection.
+            # SDP offer in the request or SDP answer in the response. The offer must include
+            # audio. For video input, include a video media section with H.264 enabled in the
+            # initial offer.
             sdp:,
 
             # The transport used for the Live session. Always `webrtc`.

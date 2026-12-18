@@ -66,9 +66,9 @@ module OpenAI
             fields["#{prefix}ContainerAuto"] = container
             fields["#{prefix}InlineSkill"] = skill
             fields["#{prefix}InlineSkillSource"] = source
-            fields["#{prefix}ToolDefinition::Mcp"] = mcp
-            fields["#{prefix}ToolDefinition::ImageGeneration"] = image
-            fields["#{prefix}ToolDefinition::ImageGeneration::InputImageMask"] = mask
+            fields["#{prefix}Tool::Mcp"] = mcp
+            fields["#{prefix}Tool::ImageGeneration"] = image
+            fields["#{prefix}Tool::ImageGeneration::InputImageMask"] = mask
             fields["#{prefix}ToolDefinitionEntry"] = entry
             fields["#{prefix}IncrementalToolUpdate"] = changes
             fields["#{prefix}ReplaceToolUpdate"] = changes

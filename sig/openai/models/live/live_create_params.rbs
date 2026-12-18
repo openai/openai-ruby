@@ -37,14 +37,18 @@ module OpenAI
         type transport = { sdp: String, ?type: :webrtc }
 
         class Transport < OpenAI::Internal::Type::BaseModel
-          # Session Description Protocol message for the WebRTC connection.
+          # SDP offer in the request or SDP answer in the response. The offer must include
+          # audio. For video input, include a video media section with H.264 enabled in the
+          # initial offer.
           attr_accessor sdp: String
 
           # The transport used for the Live session. Always `webrtc`.
           attr_accessor type: :webrtc
 
           # @param sdp
-          #   Session Description Protocol message for the WebRTC connection.
+          #   SDP offer in the request or SDP answer in the response. The offer must include
+          #   audio. For video input, include a video media section with H.264 enabled in the
+          #   initial offer.
           # @param type
           #   The transport used for the Live session. Always `webrtc`.
           def initialize: (sdp: String, ?type: :webrtc) -> void
