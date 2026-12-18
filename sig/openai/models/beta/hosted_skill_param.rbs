@@ -12,7 +12,8 @@ module OpenAI
           { skill_id: String, ?type: :skill_reference, ?version: String? }
 
         class SkillReference < OpenAI::Internal::Type::BaseModel
-          # The ID of the skill created through `/v1/skills`.
+          # A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+          # skills by ID, such as `openai/diagnose-ci-jobs`.
           attr_accessor skill_id: String
 
           # The type of the object. Always `skill_reference`.
@@ -22,7 +23,8 @@ module OpenAI
           attr_accessor version: String?
 
           # @param skill_id
-          #   The ID of the skill created through `/v1/skills`.
+          #   A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+          #   skills by ID, such as `openai/diagnose-ci-jobs`.
           # @param version
           #   The skill version, a positive integer or `latest`; omission selects the default.
           # @param type

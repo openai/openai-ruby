@@ -11,12 +11,6 @@ module OpenAI
           extend OpenAI::Internal::Type::RequestParameters::Converter
           include OpenAI::Internal::Type::RequestParameters
 
-          # @!attribute environment
-          #   An inline execution environment or a reference to an environment template.
-          #
-          #   @return [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
-          required :environment, union: -> { OpenAI::Beta::EnvironmentParam }
-
           # @!attribute access_programs
           #   Cyber access program for all turns in this session. Omit to use the model
           #   default.
@@ -25,18 +19,28 @@ module OpenAI
           optional :access_programs, -> { OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms }
 
           # @!attribute agent
-          #   Agent configuration. With `agent_id`, supplied fields override the saved agent
-          #   for this session. Without `agent_id`, `model` is required.
+          #   Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          #   agent returned by GET. Changes apply only to this session.
           #
           #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent, nil]
           optional :agent, -> { OpenAI::Beta::Agents::SessionCreateParams::Agent }
 
           # @!attribute agent_id
-          #   The ID of a saved reusable agent. Omit `agent` to use its configuration
-          #   unchanged.
+          #   The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          #   use its settings unchanged.
           #
           #   @return [String, nil]
           optional :agent_id, String
+
+          # @!attribute environment
+          #   An execution environment or template for this session. Omit to use the agent's
+          #   default environment. When overriding that default inline with the same type,
+          #   omitted or null fields keep their saved values. Each supplied value replaces the
+          #   whole field. Supply at most one of `environment` and
+          #   `agent.default_environment`.
+          #
+          #   @return [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted, nil]
+          optional :environment, union: -> { OpenAI::Beta::EnvironmentParam }
 
           # @!attribute events
           #   Initial events may contain a set_outcome command, a message, or both in that
@@ -114,21 +118,25 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :vault_ids, OpenAI::Internal::Type::ArrayOf[String], nil?: true
 
-          # @!method initialize(environment:, access_programs: nil, agent: nil, agent_id: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
-          #   @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
-          #     An inline execution environment or a reference to an environment template.
-          #
+          # @!method initialize(access_programs: nil, agent: nil, agent_id: nil, environment: nil, events: nil, expires_after: nil, input: nil, metadata: nil, prompt_cache_options: nil, review: nil, spend_control: nil, stream_options: nil, vault_ids: nil, request_options: {})
           #   @param access_programs [OpenAI::Models::Beta::Agents::SessionCreateParams::AccessPrograms]
           #     Cyber access program for all turns in this session. Omit to use the model
           #     default.
           #
           #   @param agent [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent]
-          #     Agent configuration. With `agent_id`, supplied fields override the saved agent
-          #     for this session. Without `agent_id`, `model` is required.
+          #     Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+          #     agent returned by GET. Changes apply only to this session.
           #
           #   @param agent_id [String]
-          #     The ID of a saved reusable agent. Omit `agent` to use its configuration
-          #     unchanged.
+          #     The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+          #     use its settings unchanged.
+          #
+          #   @param environment [OpenAI::Models::Beta::EnvironmentParam::None, OpenAI::Models::Beta::EnvironmentParam::OpenAIHosted, OpenAI::Models::Beta::EnvironmentParam::SelfHosted]
+          #     An execution environment or template for this session. Omit to use the agent's
+          #     default environment. When overriding that default inline with the same type,
+          #     omitted or null fields keep their saved values. Each supplied value replaces the
+          #     whole field. Supply at most one of `environment` and
+          #     `agent.default_environment`.
           #
           #   @param events [Array<OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputSetOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputClearOutcome, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMcpApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputComputerUseApprovalRequestResult, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputMessage, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputCancel, OpenAI::Models::Beta::AgentSessionInputParam::AgentSessionInputToolResult>, nil]
           #     Initial events may contain a set_outcome command, a message, or both in that
@@ -200,6 +208,13 @@ module OpenAI
           end
 
           class Agent < OpenAI::Internal::Type::BaseModel
+            # @!attribute id
+            #   The ID returned by GET. Include `object` and omit `agent_id` when using this
+            #   form.
+            #
+            #   @return [String, nil]
+            optional :id, String
+
             # @!attribute compaction
             #   Context compaction settings.
             #
@@ -209,6 +224,25 @@ module OpenAI
               -> {
                 OpenAI::Beta::Agents::SessionCreateParams::Agent::Compaction
               },
+              nil?: true
+            )
+
+            # @!attribute created_at
+            #   Ignored when passing an agent returned by GET.
+            #
+            #   @return [Integer, nil]
+            optional :created_at, Integer
+
+            # @!attribute default_environment
+            #   Settings for this session. Omit or pass null to use the agent's defaults. With
+            #   the same environment type, omitted or null fields keep their saved values. Each
+            #   supplied value replaces the whole field, including all packages or all
+            #   environment variables. Changing the type replaces the whole environment.
+            #
+            #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted, nil]
+            optional(
+              :default_environment,
+              union: -> { OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment },
               nil?: true
             )
 
@@ -226,6 +260,12 @@ module OpenAI
             #   @return [String, nil]
             optional :instructions, String, nil?: true
 
+            # @!attribute metadata
+            #   Agent metadata is ignored. Pass session metadata at the top level.
+            #
+            #   @return [Hash{Symbol=>String}, nil]
+            optional :metadata, OpenAI::Internal::Type::HashOf[String]
+
             # @!attribute model
             #   The model to use for the agent. The requested model name is preserved.
             #
@@ -235,8 +275,24 @@ module OpenAI
             # @!attribute multi_agent
             #   Configuration for creating and coordinating subagents.
             #
-            #   @return [OpenAI::Models::Beta::MultiAgentConfigParam, nil]
-            optional :multi_agent, -> { OpenAI::Beta::MultiAgentConfigParam }, nil?: true
+            #   @return [OpenAI::Models::Beta::MultiAgentConfigParam, OpenAI::Models::Beta::MultiAgentConfig, nil]
+            optional(
+              :multi_agent,
+              union: -> { OpenAI::Beta::Agents::SessionCreateParams::Agent::MultiAgent },
+              nil?: true
+            )
+
+            # @!attribute name
+            #   Ignored when passing an agent returned by GET.
+            #
+            #   @return [String, nil]
+            optional :name, String, nil?: true
+
+            # @!attribute object
+            #   Always `agent` when passing an agent returned by GET.
+            #
+            #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Object, nil]
+            optional :object, enum: -> { OpenAI::Beta::Agents::SessionCreateParams::Agent::Object }
 
             # @!attribute reasoning
             #   Configuration for model reasoning. Omit to keep the current settings; pass
@@ -275,12 +331,31 @@ module OpenAI
               nil?: true
             )
 
-            # @!method initialize(compaction: nil, experimental: nil, instructions: nil, model: nil, multi_agent: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil)
-            #   Agent configuration. With `agent_id`, supplied fields override the saved agent
-            #   for this session. Without `agent_id`, `model` is required.
+            # @!attribute updated_at
+            #   Ignored when passing an agent returned by GET.
+            #
+            #   @return [Integer, nil]
+            optional :updated_at, Integer
+
+            # @!method initialize(id: nil, compaction: nil, created_at: nil, default_environment: nil, experimental: nil, instructions: nil, metadata: nil, model: nil, multi_agent: nil, name: nil, object: nil, reasoning: nil, service_tier: nil, text: nil, tools: nil, updated_at: nil)
+            #   Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+            #   agent returned by GET. Changes apply only to this session.
+            #
+            #   @param id [String]
+            #     The ID returned by GET. Include `object` and omit `agent_id` when using this
+            #     form.
             #
             #   @param compaction [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Compaction, nil]
             #     Context compaction settings.
+            #
+            #   @param created_at [Integer]
+            #     Ignored when passing an agent returned by GET.
+            #
+            #   @param default_environment [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted, nil]
+            #     Settings for this session. Omit or pass null to use the agent's defaults. With
+            #     the same environment type, omitted or null fields keep their saved values. Each
+            #     supplied value replaces the whole field, including all packages or all
+            #     environment variables. Changing the type replaces the whole environment.
             #
             #   @param experimental [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Experimental]
             #     Experimental settings to merge by key. Omitted settings keep their current
@@ -290,11 +365,20 @@ module OpenAI
             #     Additional instructions appended to the agent's default base instructions. Omit
             #     to leave unchanged.
             #
+            #   @param metadata [Hash{Symbol=>String}]
+            #     Agent metadata is ignored. Pass session metadata at the top level.
+            #
             #   @param model [String]
             #     The model to use for the agent. The requested model name is preserved.
             #
-            #   @param multi_agent [OpenAI::Models::Beta::MultiAgentConfigParam, nil]
+            #   @param multi_agent [OpenAI::Models::Beta::MultiAgentConfigParam, OpenAI::Models::Beta::MultiAgentConfig, nil]
             #     Configuration for creating and coordinating subagents.
+            #
+            #   @param name [String, nil]
+            #     Ignored when passing an agent returned by GET.
+            #
+            #   @param object [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::Object]
+            #     Always `agent` when passing an agent returned by GET.
             #
             #   @param reasoning [OpenAI::Models::Beta::AgentReasoningParam, nil]
             #     Configuration for model reasoning. Omit to keep the current settings; pass
@@ -310,6 +394,9 @@ module OpenAI
             #     Tools available to the agent. Omit to inherit, or pass null to clear them. The
             #     resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8
             #     JSON.
+            #
+            #   @param updated_at [Integer]
+            #     Ignored when passing an agent returned by GET.
 
             # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#compaction
             class Compaction < OpenAI::Internal::Type::BaseModel
@@ -324,6 +411,328 @@ module OpenAI
               #
               #   @param async [Boolean, nil]
               #     Accepted for compatibility and ignored. Context compaction is always blocking.
+            end
+
+            # Settings for this session. Omit or pass null to use the agent's defaults. With
+            # the same environment type, omitted or null fields keep their saved values. Each
+            # supplied value replaces the whole field, including all packages or all
+            # environment variables. Changing the type replaces the whole environment.
+            #
+            # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#default_environment
+            module DefaultEnvironment
+              extend OpenAI::Internal::Type::Union
+
+              discriminator :type
+
+              # Run without a sandbox.
+              variant :none, -> { OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None }
+
+              # Provision a new OpenAI-hosted sandbox for each session.
+              variant(
+                :openai_hosted,
+                -> { OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted }
+              )
+
+              class None < OpenAI::Internal::Type::BaseModel
+                # @!attribute type
+                #   The type of the object. Always `none`.
+                #
+                #   @return [Symbol, :none]
+                required :type, const: :none
+
+                # @!method initialize(type: :none)
+                #   Run without a sandbox.
+                #
+                #   @param type [Symbol, :none]
+                #     The type of the object. Always `none`.
+              end
+
+              class OpenAIHosted < OpenAI::Internal::Type::BaseModel
+                # @!attribute type
+                #   The type of the object. Always `openai_hosted`.
+                #
+                #   @return [Symbol, :openai_hosted]
+                required :type, const: :openai_hosted
+
+                # @!attribute capability_directories
+                #   Directories that contain capabilities exposed to the agent. Defaults to an empty
+                #   list.
+                #
+                #   @return [Array<String>, nil]
+                optional :capability_directories, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+                # @!attribute container_size
+                #   The container size. Omit or pass null to inherit the saved size or use the
+                #   project default.
+                #
+                #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+                optional(
+                  :container_size,
+                  enum: -> {
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize
+                  },
+                  nil?: true
+                )
+
+                # @!attribute desktop
+                #   Desktop provisioning. Omission or null inherits the template setting, or
+                #   defaults to disabled.
+                #
+                #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+                optional(
+                  :desktop,
+                  -> {
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop
+                  },
+                  nil?: true
+                )
+
+                # @!attribute env
+                #   Environment variables made available to the agent.
+                #
+                #   @return [Hash{Symbol=>String}, nil]
+                optional :env, OpenAI::Internal::Type::HashOf[String], nil?: true
+
+                # @!attribute files
+                #   Files available before the agent starts. Defaults to an empty list.
+                #
+                #   @return [Array<OpenAI::Models::Beta::HostedEnvironmentFileParam::FileID, OpenAI::Models::Beta::HostedEnvironmentFileParam::Inline>, nil]
+                optional(
+                  :files,
+                  -> {
+                    OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::HostedEnvironmentFileParam]
+                  },
+                  nil?: true
+                )
+
+                # @!attribute network
+                #   Network access policy for the environment. If omitted, the API version
+                #   determines whether network access is enabled or disabled.
+                #
+                #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network, nil]
+                optional(
+                  :network,
+                  -> {
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network
+                  },
+                  nil?: true
+                )
+
+                # @!attribute packages
+                #   Packages to install in the environment. Defaults to empty package lists.
+                #
+                #   @return [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages, nil]
+                optional(
+                  :packages,
+                  -> {
+                    OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages
+                  },
+                  nil?: true
+                )
+
+                # @!attribute plugins
+                #   Plugins provided as inline ZIP archives. Defaults to an empty list.
+                #
+                #   @return [Array<OpenAI::Models::Beta::HostedPluginParam>, nil]
+                optional(
+                  :plugins,
+                  -> {
+                    OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::HostedPluginParam]
+                  },
+                  nil?: true
+                )
+
+                # @!attribute setup_commands
+                #   Ordered, confidential setup commands. Command bodies are never returned.
+                #
+                #   @return [Array<OpenAI::Models::Beta::SetupCommandParam>, nil]
+                optional(
+                  :setup_commands,
+                  -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::SetupCommandParam] },
+                  nil?: true
+                )
+
+                # @!attribute skills
+                #   Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                #   list.
+                #
+                #   @return [Array<OpenAI::Models::Beta::HostedSkillParam::SkillReference, OpenAI::Models::Beta::HostedSkillParam::Inline>, nil]
+                optional(
+                  :skills,
+                  -> { OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::HostedSkillParam] },
+                  nil?: true
+                )
+
+                # @!method initialize(capability_directories: nil, container_size: nil, desktop: nil, env: nil, files: nil, network: nil, packages: nil, plugins: nil, setup_commands: nil, skills: nil, type: :openai_hosted)
+                #   Provision a new OpenAI-hosted sandbox for each session.
+                #
+                #   @param capability_directories [Array<String>, nil]
+                #     Directories that contain capabilities exposed to the agent. Defaults to an empty
+                #     list.
+                #
+                #   @param container_size [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::ContainerSize, nil]
+                #     The container size. Omit or pass null to inherit the saved size or use the
+                #     project default.
+                #
+                #   @param desktop [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Desktop, nil]
+                #     Desktop provisioning. Omission or null inherits the template setting, or
+                #     defaults to disabled.
+                #
+                #   @param env [Hash{Symbol=>String}, nil]
+                #     Environment variables made available to the agent.
+                #
+                #   @param files [Array<OpenAI::Models::Beta::HostedEnvironmentFileParam::FileID, OpenAI::Models::Beta::HostedEnvironmentFileParam::Inline>, nil]
+                #     Files available before the agent starts. Defaults to an empty list.
+                #
+                #   @param network [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network, nil]
+                #     Network access policy for the environment. If omitted, the API version
+                #     determines whether network access is enabled or disabled.
+                #
+                #   @param packages [OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Packages, nil]
+                #     Packages to install in the environment. Defaults to empty package lists.
+                #
+                #   @param plugins [Array<OpenAI::Models::Beta::HostedPluginParam>, nil]
+                #     Plugins provided as inline ZIP archives. Defaults to an empty list.
+                #
+                #   @param setup_commands [Array<OpenAI::Models::Beta::SetupCommandParam>, nil]
+                #     Ordered, confidential setup commands. Command bodies are never returned.
+                #
+                #   @param skills [Array<OpenAI::Models::Beta::HostedSkillParam::SkillReference, OpenAI::Models::Beta::HostedSkillParam::Inline>, nil]
+                #     Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                #     list.
+                #
+                #   @param type [Symbol, :openai_hosted]
+                #     The type of the object. Always `openai_hosted`.
+
+                # The container size. Omit or pass null to inherit the saved size or use the
+                # project default.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted#container_size
+                module ContainerSize
+                  extend OpenAI::Internal::Type::Enum
+
+                  SMALL = :small
+                  MEDIUM = :medium
+                  LARGE = :large
+
+                  # @!method self.values
+                  #   @return [Array<Symbol>]
+                end
+
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted#desktop
+                class Desktop < OpenAI::Internal::Type::BaseModel
+                  # @!attribute enabled
+                  #   Whether to provision the desktop and its browser proxy.
+                  #
+                  #   @return [Boolean]
+                  required :enabled, OpenAI::Internal::Type::Boolean
+
+                  # @!method initialize(enabled:)
+                  #   Desktop provisioning. Omission or null inherits the template setting, or
+                  #   defaults to disabled.
+                  #
+                  #   @param enabled [Boolean]
+                  #     Whether to provision the desktop and its browser proxy.
+                end
+
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted#network
+                class Network < OpenAI::Internal::Type::BaseModel
+                  # @!attribute access
+                  #   The environment's network access mode.
+                  #
+                  #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access]
+                  required(
+                    :access,
+                    enum: -> {
+                      OpenAI::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access
+                    }
+                  )
+
+                  # @!attribute allowed_domains
+                  #   Domains the environment may access when network access is restricted.
+                  #
+                  #   @return [Array<String>, nil]
+                  optional :allowed_domains, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+                  # @!attribute blocked_domains
+                  #   Domains blocked for both executor and browser when access is restricted. A
+                  #   nonempty list requires `access: restricted` and cannot be combined with nonempty
+                  #   `allowed_domains`. Wildcard domains are not supported.
+                  #
+                  #   @return [Array<String>, nil]
+                  optional :blocked_domains, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+                  # @!method initialize(access:, allowed_domains: nil, blocked_domains: nil)
+                  #   Network access policy for the environment. If omitted, the API version
+                  #   determines whether network access is enabled or disabled.
+                  #
+                  #   @param access [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network::Access]
+                  #     The environment's network access mode.
+                  #
+                  #   @param allowed_domains [Array<String>, nil]
+                  #     Domains the environment may access when network access is restricted.
+                  #
+                  #   @param blocked_domains [Array<String>, nil]
+                  #     Domains blocked for both executor and browser when access is restricted. A
+                  #     nonempty list requires `access: restricted` and cannot be combined with nonempty
+                  #     `allowed_domains`. Wildcard domains are not supported.
+
+                  # The environment's network access mode.
+                  #
+                  # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted::Network#access
+                  module Access
+                    extend OpenAI::Internal::Type::Enum
+
+                    # Allows unrestricted network access.
+                    ENABLED = :enabled
+
+                    # Disables network access.
+                    DISABLED = :disabled
+
+                    # Applies the configured domain restrictions.
+                    RESTRICTED = :restricted
+
+                    # @!method self.values
+                    #   @return [Array<Symbol>]
+                  end
+                end
+
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted#packages
+                class Packages < OpenAI::Internal::Type::BaseModel
+                  # @!attribute npm
+                  #   npm packages to install globally. Defaults to an empty list.
+                  #
+                  #   @return [Array<String>, nil]
+                  optional :npm, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+                  # @!attribute python
+                  #   Python packages to install. Defaults to an empty list.
+                  #
+                  #   @return [Array<String>, nil]
+                  optional :python, OpenAI::Internal::Type::ArrayOf[String], nil?: true
+
+                  # @!attribute system_
+                  #   System packages to install. Defaults to an empty list.
+                  #
+                  #   @return [Array<String>, nil]
+                  optional :system_, OpenAI::Internal::Type::ArrayOf[String], api_name: :system, nil?: true
+
+                  # @!method initialize(npm: nil, python: nil, system_: nil)
+                  #   Packages to install in the environment. Defaults to empty package lists.
+                  #
+                  #   @param npm [Array<String>, nil]
+                  #     npm packages to install globally. Defaults to an empty list.
+                  #
+                  #   @param python [Array<String>, nil]
+                  #     Python packages to install. Defaults to an empty list.
+                  #
+                  #   @param system_ [Array<String>, nil]
+                  #     System packages to install. Defaults to an empty list.
+                end
+              end
+
+              # @!method self.variants
+              #   @return [Array(OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::None, OpenAI::Models::Beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted)]
             end
 
             # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#experimental
@@ -342,6 +751,34 @@ module OpenAI
               #   @param time_awareness [Boolean]
               #     Whether to give the model periodic current-time reminders. Omit to keep the
               #     current setting.
+            end
+
+            # Configuration for creating and coordinating subagents.
+            #
+            # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#multi_agent
+            module MultiAgent
+              extend OpenAI::Internal::Type::Union
+
+              # Explicit configuration for creating and coordinating subagents.
+              variant -> { OpenAI::Beta::MultiAgentConfigParam }
+
+              # The resolved configuration for creating and coordinating subagents.
+              variant -> { OpenAI::Beta::MultiAgentConfig }
+
+              # @!method self.variants
+              #   @return [Array(OpenAI::Models::Beta::MultiAgentConfigParam, OpenAI::Models::Beta::MultiAgentConfig)]
+            end
+
+            # Always `agent` when passing an agent returned by GET.
+            #
+            # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Agent#object
+            module Object
+              extend OpenAI::Internal::Type::Enum
+
+              AGENT = :agent
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
             end
 
             # The service tier used for model requests.

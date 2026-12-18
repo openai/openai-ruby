@@ -18,10 +18,10 @@ module OpenAI
           attr_reader outcome_evaluations: OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations
 
           def create: (
-            environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?environment: OpenAI::Models::Beta::environment_param,
             ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?input: OpenAI::Models::Beta::Agents::SessionCreateParams::input?,
@@ -35,10 +35,10 @@ module OpenAI
           ) -> OpenAI::Beta::AgentSession
 
           def create_streaming: (
-            environment: OpenAI::Models::Beta::environment_param,
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,
             ?agent: OpenAI::Beta::Agents::SessionCreateParams::Agent,
             ?agent_id: String,
+            ?environment: OpenAI::Models::Beta::environment_param,
             ?events: ::Array[OpenAI::Models::Beta::agent_session_input_param]?,
             ?expires_after: OpenAI::Beta::AgentSessionExpirationParam?,
             ?tool_handlers: ::Hash[String, OpenAI::Helpers::Agents::tool_handler],

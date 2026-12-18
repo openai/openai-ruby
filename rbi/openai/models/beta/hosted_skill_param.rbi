@@ -24,7 +24,8 @@ module OpenAI
             )
           end
 
-          # The ID of the skill created through `/v1/skills`.
+          # A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+          # skills by ID, such as `openai/diagnose-ci-jobs`.
           sig { returns(String) }
           attr_accessor :skill_id
 
@@ -36,7 +37,7 @@ module OpenAI
           sig { returns(T.nilable(String)) }
           attr_accessor :version
 
-          # References a skill uploaded through the Skills API.
+          # References a skill by ID.
           sig do
             params(
 
@@ -50,7 +51,8 @@ module OpenAI
           end
           def self.new(
 
-            # The ID of the skill created through `/v1/skills`.
+            # A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+            # skills by ID, such as `openai/diagnose-ci-jobs`.
             skill_id:,
 
             # The skill version, a positive integer or `latest`; omission selects the default.

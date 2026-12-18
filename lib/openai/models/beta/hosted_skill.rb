@@ -9,7 +9,7 @@ module OpenAI
 
         discriminator :type
 
-        # A skill installed from the Skills API.
+        # A skill installed by reference.
         variant :skill_reference, -> { OpenAI::Beta::HostedSkillReference }
 
         # A skill installed from an inline ZIP archive.
