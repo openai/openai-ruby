@@ -40,6 +40,12 @@ module OpenAI
 
       # Create a Live WebRTC session. Start with the
       # [Live prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+      #
+      # For video input on supported models, add a video track alongside audio on the
+      # same WebRTC peer connection before calling `createOffer()`. Keep H.264 enabled
+      # and pass the offer in `transport.sdp`. To start video later, negotiate a
+      # `sendonly` video transceiver in the initial offer and attach the track with
+      # `replaceTrack()`.
       sig {
         params(
           session: OpenAI::Live::MediaSessionConfig::OrHash,

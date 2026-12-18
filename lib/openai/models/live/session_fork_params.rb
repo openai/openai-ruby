@@ -40,7 +40,9 @@ module OpenAI
 
         class Transport < OpenAI::Internal::Type::BaseModel
           # @!attribute sdp
-          #   Session Description Protocol message for the WebRTC connection.
+          #   SDP offer in the request or SDP answer in the response. The offer must include
+          #   audio. For video input, include a video media section with H.264 enabled in the
+          #   initial offer.
           #
           #   @return [String]
           required :sdp, String
@@ -55,7 +57,9 @@ module OpenAI
           #   WebRTC transport with an SDP offer for the new connection to the forked session.
           #
           #   @param sdp [String]
-          #     Session Description Protocol message for the WebRTC connection.
+          #     SDP offer in the request or SDP answer in the response. The offer must include
+          #     audio. For video input, include a video media section with H.264 enabled in the
+          #     initial offer.
           #
           #   @param type [Symbol, :webrtc]
           #     The transport used for the Live session. Always `webrtc`.

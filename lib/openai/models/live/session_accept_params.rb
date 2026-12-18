@@ -91,6 +91,15 @@ module OpenAI
           #   @return [String, nil]
           optional :safety_identifier, String, nil?: true
 
+          # @!attribute speech_eagerness
+          #   How readily the model starts speaking during a pause. Defaults to `medium`. With
+          #   `low`, the model gives the caller more time to continue speaking. With `high`,
+          #   the model may reply sooner or interrupt a caller who pauses to think. Immutable
+          #   after startup.
+          #
+          #   @return [Symbol, OpenAI::Models::Live::SpeechEagerness, nil]
+          optional :speech_eagerness, enum: -> { OpenAI::Live::SpeechEagerness }
+
           # @!attribute store
           #   Whether to store the session for later forking and recording download. Defaults
           #   to false for new sessions.
@@ -107,7 +116,7 @@ module OpenAI
           #   @return [Array<OpenAI::Models::Live::DecisionTrigger>, nil]
           optional :triggers, -> { OpenAI::Internal::Type::ArrayOf[OpenAI::Live::DecisionTrigger] }
 
-          # @!method initialize(model:, audio: nil, delegation: nil, input: nil, instructions: nil, safety_identifier: nil, store: nil, triggers: nil, type: :live)
+          # @!method initialize(model:, audio: nil, delegation: nil, input: nil, instructions: nil, safety_identifier: nil, speech_eagerness: nil, store: nil, triggers: nil, type: :live)
           #   Model and startup configuration for the Live session that answers the incoming
           #   SIP call.
           #
@@ -142,6 +151,12 @@ module OpenAI
           #     A stable identifier for your end user, used for safety monitoring and abuse
           #     detection.
           #
+          #   @param speech_eagerness [Symbol, OpenAI::Models::Live::SpeechEagerness]
+          #     How readily the model starts speaking during a pause. Defaults to `medium`. With
+          #     `low`, the model gives the caller more time to continue speaking. With `high`,
+          #     the model may reply sooner or interrupt a caller who pauses to think. Immutable
+          #     after startup.
+          #
           #   @param store [Boolean]
           #     Whether to store the session for later forking and recording download. Defaults
           #     to false for new sessions.
@@ -167,6 +182,8 @@ module OpenAI
 
             variant const: -> { OpenAI::Models::Live::SessionAcceptParams::Session::Model::GPT_LIVE_1_1 }
 
+            variant const: -> { OpenAI::Models::Live::SessionAcceptParams::Session::Model::GPT_LIVE_1_2 }
+
             # @!method self.variants
             #   @return [Array(String, Symbol)]
 
@@ -181,6 +198,7 @@ module OpenAI
             # replacements.
             GPT_LIVE_1 = :"gpt-live-1"
             GPT_LIVE_1_1 = :"gpt-live-1.1"
+            GPT_LIVE_1_2 = :"gpt-live-1.2"
 
             # @!endgroup
           end

@@ -13,6 +13,7 @@ module OpenAI
           ?input: ::Array[OpenAI::Models::Live::initial_item],
           ?instructions: String?,
           ?safety_identifier: String?,
+          ?speech_eagerness: OpenAI::Models::Live::speech_eagerness,
           ?store: bool,
           ?triggers: ::Array[OpenAI::Live::DecisionTrigger]
         }
@@ -84,6 +85,16 @@ module OpenAI
         # detection.
         attr_accessor safety_identifier: String?
 
+        # The speech eagerness resolved at session startup. Older snapshots may omit this
+        # field.
+        attr_reader speech_eagerness: OpenAI::Models::Live::speech_eagerness?
+
+        # The speech eagerness resolved at session startup. Older snapshots may omit this
+        # field.
+        def speech_eagerness=: (
+          OpenAI::Models::Live::speech_eagerness
+        ) -> OpenAI::Models::Live::speech_eagerness
+
         # Whether to store the session for later forking and recording download. Defaults
         # to false for new sessions.
         attr_reader store: bool?
@@ -140,6 +151,9 @@ module OpenAI
         # @param safety_identifier
         #   A stable identifier for your end user, used for safety monitoring and abuse
         #   detection.
+        # @param speech_eagerness
+        #   The speech eagerness resolved at session startup. Older snapshots may omit this
+        #   field.
         # @param store
         #   Whether to store the session for later forking and recording download. Defaults
         #   to false for new sessions.
@@ -162,6 +176,7 @@ module OpenAI
           ?input: ::Array[OpenAI::Models::Live::initial_item],
           ?instructions: String?,
           ?safety_identifier: String?,
+          ?speech_eagerness: OpenAI::Models::Live::speech_eagerness,
           ?store: bool,
           ?triggers: ::Array[OpenAI::Live::DecisionTrigger],
           ?status: :active
@@ -178,11 +193,12 @@ module OpenAI
           ?input: ::Array[OpenAI::Models::Live::initial_item],
           ?instructions: String?,
           ?safety_identifier: String?,
+          ?speech_eagerness: OpenAI::Models::Live::speech_eagerness,
           ?store: bool,
           ?triggers: ::Array[OpenAI::Live::DecisionTrigger]
         }
 
-        type model = String | :"gpt-live-1" | :"gpt-live-1.1"
+        type model = String | :"gpt-live-1" | :"gpt-live-1.1" | :"gpt-live-1.2"
 
         module Model
           extend OpenAI::Internal::Type::Union
@@ -191,6 +207,7 @@ module OpenAI
 
           GPT_LIVE_1: :"gpt-live-1"
           GPT_LIVE_1_1: :"gpt-live-1.1"
+          GPT_LIVE_1_2: :"gpt-live-1.2"
         end
 
         type audio =

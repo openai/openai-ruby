@@ -104,6 +104,14 @@ module OpenAI
         sig { returns(T.nilable(String)) }
         attr_accessor :safety_identifier
 
+        # The speech eagerness resolved at session startup. Older snapshots may omit this
+        # field.
+        sig { returns(T.nilable(OpenAI::Live::SpeechEagerness::TaggedSymbol)) }
+        attr_reader :speech_eagerness
+
+        sig { params(speech_eagerness: OpenAI::Live::SpeechEagerness::OrSymbol).void }
+        attr_writer :speech_eagerness
+
         # Whether to store the session for later forking and recording download. Defaults
         # to false for new sessions.
         sig { returns(T.nilable(T::Boolean)) }
@@ -155,6 +163,8 @@ module OpenAI
             instructions: T.nilable(String),
 
             safety_identifier: T.nilable(String),
+
+            speech_eagerness: OpenAI::Live::SpeechEagerness::OrSymbol,
 
             store: T::Boolean,
 
@@ -209,6 +219,10 @@ module OpenAI
           # detection.
           safety_identifier: nil,
 
+          # The speech eagerness resolved at session startup. Older snapshots may omit this
+          # field.
+          speech_eagerness: nil,
+
           # Whether to store the session for later forking and recording download. Defaults
           # to false for new sessions.
           store: nil,
@@ -246,6 +260,7 @@ module OpenAI
               ],
               instructions: T.nilable(String),
               safety_identifier: T.nilable(String),
+              speech_eagerness: OpenAI::Live::SpeechEagerness::TaggedSymbol,
               store: T::Boolean,
               triggers: T::Array[OpenAI::Live::DecisionTrigger]
             }
@@ -273,6 +288,7 @@ module OpenAI
 
           GPT_LIVE_1 = T.let(:"gpt-live-1", OpenAI::Live::SessionResource::Model::TaggedSymbol)
           GPT_LIVE_1_1 = T.let(:"gpt-live-1.1", OpenAI::Live::SessionResource::Model::TaggedSymbol)
+          GPT_LIVE_1_2 = T.let(:"gpt-live-1.2", OpenAI::Live::SessionResource::Model::TaggedSymbol)
 
         end
 

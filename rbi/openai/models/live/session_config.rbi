@@ -99,6 +99,16 @@ module OpenAI
         sig { returns(T.nilable(String)) }
         attr_accessor :safety_identifier
 
+        # How readily the model starts speaking during a pause. Defaults to `medium`. With
+        # `low`, the model gives the caller more time to continue speaking. With `high`,
+        # the model may reply sooner or interrupt a caller who pauses to think. Immutable
+        # after startup.
+        sig { returns(T.nilable(OpenAI::Live::SpeechEagerness::OrSymbol)) }
+        attr_reader :speech_eagerness
+
+        sig { params(speech_eagerness: OpenAI::Live::SpeechEagerness::OrSymbol).void }
+        attr_writer :speech_eagerness
+
         # Whether to store the session for later forking and recording download. Defaults
         # to false for new sessions.
         sig { returns(T.nilable(T::Boolean)) }
@@ -148,6 +158,8 @@ module OpenAI
 
             safety_identifier: T.nilable(String),
 
+            speech_eagerness: OpenAI::Live::SpeechEagerness::OrSymbol,
+
             store: T::Boolean,
 
             triggers: T::Array[OpenAI::Live::DecisionTrigger::OrHash]
@@ -192,6 +204,12 @@ module OpenAI
           # detection.
           safety_identifier: nil,
 
+          # How readily the model starts speaking during a pause. Defaults to `medium`. With
+          # `low`, the model gives the caller more time to continue speaking. With `high`,
+          # the model may reply sooner or interrupt a caller who pauses to think. Immutable
+          # after startup.
+          speech_eagerness: nil,
+
           # Whether to store the session for later forking and recording download. Defaults
           # to false for new sessions.
           store: nil,
@@ -227,6 +245,7 @@ module OpenAI
               ],
               instructions: T.nilable(String),
               safety_identifier: T.nilable(String),
+              speech_eagerness: OpenAI::Live::SpeechEagerness::OrSymbol,
               store: T::Boolean,
               triggers: T::Array[OpenAI::Live::DecisionTrigger]
             }
@@ -254,6 +273,7 @@ module OpenAI
 
           GPT_LIVE_1 = T.let(:"gpt-live-1", OpenAI::Live::SessionConfig::Model::TaggedSymbol)
           GPT_LIVE_1_1 = T.let(:"gpt-live-1.1", OpenAI::Live::SessionConfig::Model::TaggedSymbol)
+          GPT_LIVE_1_2 = T.let(:"gpt-live-1.2", OpenAI::Live::SessionConfig::Model::TaggedSymbol)
 
         end
 
