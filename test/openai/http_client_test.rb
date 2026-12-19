@@ -129,6 +129,26 @@ class HTTPClientTest < Minitest::Test
     assert_equal(1, source.close_count)
   end
 
+  def test_closing_a_responses_stream_releases_the_body
+    event = {type: "response.created", sequence_number: 0, response: {id: "resp_test", output: []}}
+    assert_stream_closes_body(event) do |client|
+      client.responses.stream(model: "test", input: "hello")
+    end
+  end
+
+  def test_closing_a_chat_stream_releases_the_body
+    event = {
+      id: "chatcmpl_test",
+      object: "chat.completion.chunk",
+      created: 1,
+      model: "test",
+      choices: [{index: 0, delta: {role: "assistant", content: "hello"}, finish_reason: nil}]
+    }
+    assert_stream_closes_body(event) do |client|
+      client.chat.completions.stream(model: "test", messages: [{role: :user, content: "hello"}])
+    end
+  end
+
   def test_http_response_closes_its_source_when_consumption_stops_early
     source = CloseableBody.new("first", "second")
     response = OpenAI::HTTPClient::Response.new(status: 200, headers: {}, body: source)
@@ -1246,6 +1266,25 @@ class HTTPClientTest < Minitest::Test
     )
 
     assert_equal("https://api.openai.com/v1", client.base_url.to_s)
+  end
+
+  private def assert_stream_closes_body(event)
+    [0, 1].each do |reads|
+      source = CloseableBody.new("data: #{JSON.generate(event)}\n\n", "data: [DONE]\n\n")
+      requests = []
+      transport = StubHTTPClient.new do |request|
+        requests << request.method
+        OpenAI::HTTPClient::Response.new(status: 200, headers: {"content-type" => "text/event-stream"}, body: source)
+      end
+
+      stream = yield(OpenAI::Client.new(api_key: "fake", http_client: transport))
+      stream.to_enum.next if reads == 1
+      2.times { stream.close }
+
+      assert_equal(1, source.close_count)
+      assert_equal(reads, source.each_count)
+      assert_equal([:post], requests)
+    end
   end
 
   private def with_net_http_body(fail_once: false)

@@ -61,7 +61,7 @@ module OpenAI
         private
 
         def iterator
-          @iterator ||= OpenAI::Internal::Util.chain_fused(@raw_stream) do |y|
+          @iterator ||= OpenAI::Internal::Util.chain_fused(@raw_stream.to_enum) do |y|
             @raw_stream.each do |raw_event|
               next unless valid_chat_completion_chunk?(raw_event)
               @state.handle_chunk(raw_event, text_only: @text_only == true).each do |event|
