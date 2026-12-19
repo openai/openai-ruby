@@ -54,7 +54,7 @@ module OpenAI
         private
 
         def iterator
-          @iterator ||= OpenAI::Internal::Util.chain_fused(@raw_stream) do |y|
+          @iterator ||= OpenAI::Internal::Util.chain_fused(@raw_stream.to_enum) do |y|
             @raw_stream.each do |raw_event|
               events_to_yield = @state.handle_event(raw_event, text_only: @text_only == true)
               events_to_yield.each do |event|
