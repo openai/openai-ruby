@@ -12,6 +12,9 @@ module OpenAI
         required :type, enum: -> { OpenAI::Responses::WebSearchPreviewTool::Type }
 
         # @!attribute search_content_types
+        #   Response only. Omit this field when using `web_search_preview` or
+        #   `web_search_preview_2025_03_11`. To choose which content types to search, use
+        #   `web_search`.
         #
         #   @return [Array<Symbol, OpenAI::Models::Responses::WebSearchPreviewTool::SearchContentType>, nil]
         optional(
@@ -44,6 +47,9 @@ module OpenAI
         #     `web_search_preview_2025_03_11`.
         #
         #   @param search_content_types [Array<Symbol, OpenAI::Models::Responses::WebSearchPreviewTool::SearchContentType>]
+        #     Response only. Omit this field when using `web_search_preview` or
+        #     `web_search_preview_2025_03_11`. To choose which content types to search, use
+        #     `web_search`.
         #
         #   @param search_context_size [Symbol, OpenAI::Models::Responses::WebSearchPreviewTool::SearchContextSize]
         #     High level guidance for the amount of context window space to use for the

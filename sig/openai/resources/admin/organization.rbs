@@ -40,6 +40,8 @@ module OpenAI
 
         attr_reader text_watermarking: OpenAI::Resources::Admin::Organization::TextWatermarking
 
+        attr_reader api_key_expiry_policy: OpenAI::Resources::Admin::Organization::APIKeyExpiryPolicy
+
         attr_reader webhooks: OpenAI::Resources::Admin::Organization::Webhooks
 
         def retrieve: (

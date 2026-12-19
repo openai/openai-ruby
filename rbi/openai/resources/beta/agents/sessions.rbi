@@ -18,6 +18,9 @@ module OpenAI
           sig { returns(OpenAI::Resources::Beta::Agents::Sessions::Items) }
           attr_reader :items
 
+          sig { returns(OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations) }
+          attr_reader :outcome_evaluations
+
           sig { returns(OpenAI::Resources::Beta::Agents::Sessions::Events) }
           attr_reader :events
 
@@ -26,9 +29,6 @@ module OpenAI
 
           sig { returns(OpenAI::Resources::Beta::Agents::Sessions::Turns) }
           attr_reader :turns
-
-          sig { returns(OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations) }
-          attr_reader :outcome_evaluations
 
           # See {OpenAI::Resources::Beta::Agents::Sessions#create_streaming} for streaming
           # counterpart.

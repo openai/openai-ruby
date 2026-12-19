@@ -1163,6 +1163,14 @@ module OpenAI
                 #   @return [String, nil]
                 optional :model, String, nil?: true
 
+                # @!attribute model_family
+                #   Billing reporting-family label when grouped by model_family. Null for charges
+                #   without a mapping, or when not grouped by family, even if filtered. New labels
+                #   may be added, and some labels describe non-model charges.
+                #
+                #   @return [String, nil]
+                optional :model_family, String, nil?: true
+
                 # @!attribute project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   costs result.
@@ -1208,7 +1216,7 @@ module OpenAI
                 #   @return [String, nil]
                 optional :user_id, String, nil?: true
 
-                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, completion_window: nil, line_item: nil, model: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
+                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, completion_window: nil, line_item: nil, model: nil, model_family: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
                 #   The aggregated costs details of the specific time bucket.
                 #
                 #   @param amount [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount]
@@ -1238,6 +1246,11 @@ module OpenAI
                 #     may differ from the model ID used in a request, including fine-tuned model IDs.
                 #     Null when line_item is null or a model association is unavailable or not
                 #     applicable.
+                #
+                #   @param model_family [String, nil]
+                #     Billing reporting-family label when grouped by model_family. Null for charges
+                #     without a mapping, or when not grouped by family, even if filtered. New labels
+                #     may be added, and some labels describe non-model charges.
                 #
                 #   @param project_id [String, nil]
                 #     When `group_by=project_id`, this field provides the project ID of the grouped

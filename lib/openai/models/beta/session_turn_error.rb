@@ -43,6 +43,9 @@ module OpenAI
           # The organization has reached a usage, plan, or billing limit.
           USAGE_LIMIT_EXCEEDED = :usage_limit_exceeded
 
+          # The API key has reached its enforced spend limit.
+          API_KEY_SPEND_LIMIT_EXCEEDED = :api_key_spend_limit_exceeded
+
           # The project has reached its enforced spend limit.
           PROJECT_SPEND_LIMIT_EXCEEDED = :project_spend_limit_exceeded
 
@@ -72,6 +75,9 @@ module OpenAI
 
           # The request was blocked by the safety systems.
           MISALIGNMENT_POLICY_VIOLATION = :misalignment_policy_violation
+
+          # Audio input is unavailable for the organization.
+          AUDIO_INPUT_UNAVAILABLE = :audio_input_unavailable
 
           # The request could not connect to the model service.
           CONNECTION_FAILED = :connection_failed

@@ -1,0 +1,38 @@
+module OpenAI
+  module Models
+    module Admin
+      class OrganizationAPIKeyExpiryPolicy = Organization::OrganizationAPIKeyExpiryPolicy
+
+      module Organization
+        type organization_api_key_expiry_policy =
+          {
+            max_expiry_seconds: Integer?,
+            ?object: :"organization.api_key_expiry_policy"
+          }
+
+        class OrganizationAPIKeyExpiryPolicy < OpenAI::Internal::Type::BaseModel
+          # When you create a key or update its expiration, the key must expire within this
+          # many seconds. If null, this policy does not require expiration. Changing the
+          # limit does not change existing expiration dates.
+          attr_accessor max_expiry_seconds: Integer?
+
+          attr_accessor object: :"organization.api_key_expiry_policy"
+
+          # @param max_expiry_seconds
+          #   When you create a key or update its expiration, the key must expire within this
+          #   many seconds. If null, this policy does not require expiration. Changing the
+          #   limit does not change existing expiration dates.
+          def initialize: (
+            max_expiry_seconds: Integer?,
+            ?object: :"organization.api_key_expiry_policy"
+          ) -> void
+
+          def to_hash: -> {
+            max_expiry_seconds: Integer?,
+            ?object: :"organization.api_key_expiry_policy"
+          }
+        end
+      end
+    end
+  end
+end

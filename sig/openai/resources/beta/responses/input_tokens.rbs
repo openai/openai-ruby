@@ -4,6 +4,7 @@ module OpenAI
       class Responses
         class InputTokens
           def count: (
+            ?access_programs: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms,
             ?conversation: OpenAI::Models::Beta::Responses::InputTokenCountParams::conversation?,
             ?input: OpenAI::Models::Beta::Responses::InputTokenCountParams::input?,
             ?instructions: String?,

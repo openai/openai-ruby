@@ -3,6 +3,7 @@ module OpenAI
     module Responses
       type input_token_count_params =
         {
+          ?access_programs: OpenAI::Responses::InputTokenCountParams::AccessPrograms,
           ?conversation: OpenAI::Models::Responses::InputTokenCountParams::conversation?,
           ?input: OpenAI::Models::Responses::InputTokenCountParams::input?,
           ?instructions: String?,
@@ -21,6 +22,14 @@ module OpenAI
       class InputTokenCountParams < OpenAI::Internal::Type::BaseModel
         extend OpenAI::Internal::Type::RequestParameters::Converter
         include OpenAI::Internal::Type::RequestParameters
+
+        # Access-program settings to use when counting input tokens.
+        attr_reader access_programs: OpenAI::Responses::InputTokenCountParams::AccessPrograms?
+
+        # Access-program settings to use when counting input tokens.
+        def access_programs=: (
+          OpenAI::Responses::InputTokenCountParams::AccessPrograms
+        ) -> OpenAI::Responses::InputTokenCountParams::AccessPrograms
 
         # The conversation that this response belongs to. Items from this conversation are
         # prepended to `input_items` for this response request. Input items and output
@@ -114,6 +123,8 @@ module OpenAI
           OpenAI::Models::Responses::InputTokenCountParams::truncation
         ) -> OpenAI::Models::Responses::InputTokenCountParams::truncation
 
+        # @param access_programs
+        #   Access-program settings to use when counting input tokens.
         # @param conversation
         #   The conversation that this response belongs to. Items from this conversation are
         #   prepended to `input_items` for this response request. Input items and output
@@ -168,6 +179,7 @@ module OpenAI
         #   - `disabled` (default): If the input size will exceed the context window size
         #     for a model, the request will fail with a 400 error.
         def initialize: (
+          ?access_programs: OpenAI::Responses::InputTokenCountParams::AccessPrograms,
           ?conversation: OpenAI::Models::Responses::InputTokenCountParams::conversation?,
           ?input: OpenAI::Models::Responses::InputTokenCountParams::input?,
           ?instructions: String?,
@@ -185,6 +197,7 @@ module OpenAI
         ) -> void
 
         def to_hash: -> {
+          ?access_programs: OpenAI::Responses::InputTokenCountParams::AccessPrograms,
           ?conversation: OpenAI::Models::Responses::InputTokenCountParams::conversation?,
           ?input: OpenAI::Models::Responses::InputTokenCountParams::input?,
           ?instructions: String?,
@@ -199,6 +212,58 @@ module OpenAI
           ?truncation: OpenAI::Models::Responses::InputTokenCountParams::truncation,
           ?request_options: OpenAI::RequestOptions
         }
+
+        type access_programs =
+          {
+            ?cyber: OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber
+          }
+
+        class AccessPrograms < OpenAI::Internal::Type::BaseModel
+          # The Cyber mode to use when counting input tokens. Use the same mode as your
+          # generation request. Supported values are `standard`, `daybreak_blue`, and
+          # `daybreak_red`. If omitted, counting uses Standard and does not automatically
+          # select a Daybreak mode from the model or workspace access. Selecting a mode for
+          # counting does not authorize generation or grant access to that mode. A
+          # generation request independently applies its model and access requirements.
+          attr_reader cyber: OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber?
+
+          # The Cyber mode to use when counting input tokens. Use the same mode as your
+          # generation request. Supported values are `standard`, `daybreak_blue`, and
+          # `daybreak_red`. If omitted, counting uses Standard and does not automatically
+          # select a Daybreak mode from the model or workspace access. Selecting a mode for
+          # counting does not authorize generation or grant access to that mode. A
+          # generation request independently applies its model and access requirements.
+          def cyber=: (
+            OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber
+          ) -> OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber
+
+          # @param cyber
+          #   The Cyber mode to use when counting input tokens. Use the same mode as your
+          #   generation request. Supported values are `standard`, `daybreak_blue`, and
+          #   `daybreak_red`. If omitted, counting uses Standard and does not automatically
+          #   select a Daybreak mode from the model or workspace access. Selecting a mode for
+          #   counting does not authorize generation or grant access to that mode. A
+          #   generation request independently applies its model and access requirements.
+          def initialize: (
+            ?cyber: OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber
+          ) -> void
+
+          def to_hash: -> {
+            ?cyber: OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber
+          }
+
+          type cyber = :standard | :daybreak_blue | :daybreak_red
+
+          module Cyber
+            extend OpenAI::Internal::Type::Enum
+
+            STANDARD: :standard
+            DAYBREAK_BLUE: :daybreak_blue
+            DAYBREAK_RED: :daybreak_red
+
+            def self?.values: -> ::Array[OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms::cyber]
+          end
+        end
 
         type conversation =
           String | OpenAI::Responses::ResponseConversationParam

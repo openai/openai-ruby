@@ -10,7 +10,10 @@ module OpenAI
         # Returns an object with `object` set to `response.input_tokens` and an
         # `input_tokens` count.
         #
-        # @overload count(conversation: nil, input: nil, instructions: nil, model: nil, parallel_tool_calls: nil, personality: nil, previous_response_id: nil, reasoning: nil, text: nil, tool_choice: nil, tools: nil, truncation: nil, request_options: {})
+        # @overload count(access_programs: nil, conversation: nil, input: nil, instructions: nil, model: nil, parallel_tool_calls: nil, personality: nil, previous_response_id: nil, reasoning: nil, text: nil, tool_choice: nil, tools: nil, truncation: nil, request_options: {})
+        #
+        # @param access_programs [OpenAI::Models::Responses::InputTokenCountParams::AccessPrograms]
+        #   Access-program settings to use when counting input tokens.
         #
         # @param conversation [String, OpenAI::Models::Responses::ResponseConversationParam, nil]
         #   The conversation that this response belongs to. Items from this conversation are

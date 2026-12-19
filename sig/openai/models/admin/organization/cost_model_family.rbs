@@ -1,0 +1,35 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        type cost_model_family =
+          String
+          | :"gpt-5.5"
+          | :"gpt-5.4"
+          | :"gpt-5.2"
+          | :"gpt-5.1"
+          | :"gpt-5"
+          | :"gpt-4.1"
+          | :"gpt-4o"
+          | :o3
+          | :"o4-mini"
+
+        module CostModelFamily
+          extend OpenAI::Internal::Type::Union
+
+          def self?.variants: -> ::Array[OpenAI::Models::Admin::Organization::cost_model_family]
+
+          GPT_5_5: :"gpt-5.5"
+          GPT_5_4: :"gpt-5.4"
+          GPT_5_2: :"gpt-5.2"
+          GPT_5_1: :"gpt-5.1"
+          GPT_5: :"gpt-5"
+          GPT_4_1: :"gpt-4.1"
+          GPT_4O: :"gpt-4o"
+          O3: :o3
+          O4_MINI: :"o4-mini"
+        end
+      end
+    end
+  end
+end

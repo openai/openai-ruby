@@ -9,13 +9,13 @@ module OpenAI
 
           attr_reader items: OpenAI::Resources::Beta::Agents::Sessions::Items
 
+          attr_reader outcome_evaluations: OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations
+
           attr_reader events: OpenAI::Resources::Beta::Agents::Sessions::Events
 
           attr_reader traces: OpenAI::Resources::Beta::Agents::Sessions::Traces
 
           attr_reader turns: OpenAI::Resources::Beta::Agents::Sessions::Turns
-
-          attr_reader outcome_evaluations: OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations
 
           def create: (
             ?access_programs: OpenAI::Beta::Agents::SessionCreateParams::AccessPrograms,

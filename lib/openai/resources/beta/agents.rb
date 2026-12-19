@@ -10,17 +10,17 @@ module OpenAI
         # @return [OpenAI::Resources::Beta::Agents::Environments]
         attr_reader :environments
 
-        # @return [OpenAI::Resources::Beta::Agents::Vaults]
-        attr_reader :vaults
-
-        # @return [OpenAI::Resources::Beta::Agents::Sessions]
-        attr_reader :sessions
-
         # @return [OpenAI::Resources::Beta::Agents::HistoryStores]
         attr_reader :history_stores
 
         # @return [OpenAI::Resources::Beta::Agents::MemoryStores]
         attr_reader :memory_stores
+
+        # @return [OpenAI::Resources::Beta::Agents::Vaults]
+        attr_reader :vaults
+
+        # @return [OpenAI::Resources::Beta::Agents::Sessions]
+        attr_reader :sessions
 
         # Creates a reusable agent without storing credentials. See
         # [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
@@ -248,10 +248,10 @@ module OpenAI
           @client = client
           @automations = OpenAI::Resources::Beta::Agents::Automations.new(client: client)
           @environments = OpenAI::Resources::Beta::Agents::Environments.new(client: client)
-          @vaults = OpenAI::Resources::Beta::Agents::Vaults.new(client: client)
-          @sessions = OpenAI::Resources::Beta::Agents::Sessions.new(client: client)
           @history_stores = OpenAI::Resources::Beta::Agents::HistoryStores.new(client: client)
           @memory_stores = OpenAI::Resources::Beta::Agents::MemoryStores.new(client: client)
+          @vaults = OpenAI::Resources::Beta::Agents::Vaults.new(client: client)
+          @sessions = OpenAI::Resources::Beta::Agents::Sessions.new(client: client)
         end
       end
     end

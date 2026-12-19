@@ -8,6 +8,7 @@ module OpenAI
         extend OpenAI::Internal::Type::Converter
         extend OpenAI::Internal::Util::SorbetRuntimeSupport
 
+        MCP_SECRET_FIELDS = {authorization: true, headers: true, server_url: true}.freeze
         DOMAIN_SECRET_FIELDS = {value: true}.freeze
 
         # The generated models own the wire fields. This SDK policy governs only
@@ -31,14 +32,13 @@ module OpenAI
 
         # Input and output items can still be raw hashes when diagnostics are rendered.
         TOOL_UPDATE_SECRETS = begin
-          mcp = {authorization: true, headers: true, server_url: true}.freeze
           mask = {image_url: true}.freeze
           image = {input_image_mask: mask}.freeze
           source = {data: true}.freeze
           skill = {source: source}.freeze
           container = {skills: skill}.freeze
           shell = {environment: container}.freeze
-          entry = {definition: mcp.merge(image, shell).freeze}.freeze
+          entry = {definition: MCP_SECRET_FIELDS.merge(image, shell).freeze}.freeze
           changes = {add: entry, replace: entry}.freeze
           update = {tools: changes}.freeze
           request = {input: update}.freeze
@@ -66,7 +66,8 @@ module OpenAI
             fields["#{prefix}ContainerAuto"] = container
             fields["#{prefix}InlineSkill"] = skill
             fields["#{prefix}InlineSkillSource"] = source
-            fields["#{prefix}Tool::Mcp"] = mcp
+            fields["#{prefix}Tool::Mcp"] = MCP_SECRET_FIELDS
+            fields["#{prefix}ToolDefinition::Mcp"] = MCP_SECRET_FIELDS
             fields["#{prefix}Tool::ImageGeneration"] = image
             fields["#{prefix}Tool::ImageGeneration::InputImageMask"] = mask
             fields["#{prefix}ToolDefinitionEntry"] = entry
@@ -118,7 +119,13 @@ module OpenAI
           "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
 
-        private_constant :VAULT_SECRETS, :TOOL_UPDATE_SECRETS, :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
+        private_constant(
+          :VAULT_SECRETS,
+          :MCP_SECRET_FIELDS,
+          :TOOL_UPDATE_SECRETS,
+          :DOMAIN_SECRET_FIELDS,
+          :DIAGNOSTIC_SECRETS
+        )
 
         class << self
           # @api private
@@ -587,10 +594,13 @@ module OpenAI
 
               in Hash
                 # A raw update can be nested in any event, before model coercion.
-                if redact_signing_secrets && secrets.nil? && (x.key?(:tools) || x.key?("tools"))
+                if redact_signing_secrets && secrets.nil?
                   type = x.fetch(:type, nil) || x.fetch("type", nil)
-                  if type == :configuration_update || type == "configuration_update"
+                  case type
+                  when :configuration_update, "configuration_update"
                     secrets = TOOL_UPDATE_SECRETS.fetch("OpenAI::Models::Responses::ResponseConfigurationUpdateItem")
+                  when :mcp, "mcp"
+                    secrets = MCP_SECRET_FIELDS
                   end
                 end
 

@@ -65,6 +65,9 @@ module OpenAI
         sig { returns(OpenAI::Resources::Admin::Organization::TextWatermarking) }
         attr_reader :text_watermarking
 
+        sig { returns(OpenAI::Resources::Admin::Organization::APIKeyExpiryPolicy) }
+        attr_reader :api_key_expiry_policy
+
         sig { returns(OpenAI::Resources::Admin::Organization::Webhooks) }
         attr_reader :webhooks
 
