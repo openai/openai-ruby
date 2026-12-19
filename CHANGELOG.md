@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.18.1](https://github.com/openai/openai-ruby/compare/v1.18.0...v1.18.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* close the HTTP body when callers stop a Responses or Chat stream ([#1263](https://github.com/openai/openai-ruby/issues/1263)) ([0657ff6](https://github.com/openai/openai-ruby/commit/0657ff6608e3b03b907683768f2f240a8365d63e))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1261](https://github.com/openai/openai-ruby/issues/1261)) ([6b22930](https://github.com/openai/openai-ruby/commit/6b22930e07169b749810202207e505c9d1d0c7ec))
+
 ## [1.18.0](https://github.com/openai/openai-ruby/compare/v1.17.0...v1.18.0) (2026-12-18)
 
 
