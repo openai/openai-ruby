@@ -14,8 +14,14 @@ module OpenAI
         # `web_search_preview_2025_03_11`.
         attr_accessor type: OpenAI::Models::Responses::WebSearchPreviewTool::type_
 
+        # Response only. Omit this field when using `web_search_preview` or
+        # `web_search_preview_2025_03_11`. To choose which content types to search, use
+        # `web_search`.
         attr_reader search_content_types: ::Array[OpenAI::Models::Responses::WebSearchPreviewTool::search_content_type]?
 
+        # Response only. Omit this field when using `web_search_preview` or
+        # `web_search_preview_2025_03_11`. To choose which content types to search, use
+        # `web_search`.
         def search_content_types=: (
           ::Array[OpenAI::Models::Responses::WebSearchPreviewTool::search_content_type]
         ) -> ::Array[OpenAI::Models::Responses::WebSearchPreviewTool::search_content_type]
@@ -38,6 +44,10 @@ module OpenAI
         # @param type
         #   The type of the web search tool. One of `web_search_preview` or
         #   `web_search_preview_2025_03_11`.
+        # @param search_content_types
+        #   Response only. Omit this field when using `web_search_preview` or
+        #   `web_search_preview_2025_03_11`. To choose which content types to search, use
+        #   `web_search`.
         # @param search_context_size
         #   High level guidance for the amount of context window space to use for the
         #   search. One of `low`, `medium`, or `high`. `medium` is the default.

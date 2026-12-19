@@ -1,0 +1,15 @@
+module OpenAI
+  module Resources
+    class Admin
+      class Organization
+        class APIKeyExpiryPolicy
+          def retrieve: (
+            ?request_options: OpenAI::request_opts
+          ) -> OpenAI::Admin::Organization::OrganizationAPIKeyExpiryPolicy
+
+          def initialize: (client: OpenAI::Client) -> void
+        end
+      end
+    end
+  end
+end

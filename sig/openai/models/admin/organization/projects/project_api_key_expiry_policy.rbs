@@ -1,0 +1,91 @@
+module OpenAI
+  module Models
+    module Admin
+      module Organization
+        class ProjectAPIKeyExpiryPolicy = Projects::ProjectAPIKeyExpiryPolicy
+
+        module Projects
+          type project_api_key_expiry_policy =
+            {
+              effective_max_expiry_seconds: OpenAI::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds?,
+              max_expiry_seconds: Integer?,
+              ?object: :"project.api_key_expiry_policy"
+            }
+
+          class ProjectAPIKeyExpiryPolicy < OpenAI::Internal::Type::BaseModel
+            # The shortest configured limit and its source. Null when expiration is optional.
+            attr_accessor effective_max_expiry_seconds: OpenAI::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds?
+
+            # The project's saved limit in seconds, even if the organization sets a shorter
+            # limit. This value is null if the project has no limit or expiry policies are
+            # disabled.
+            attr_accessor max_expiry_seconds: Integer?
+
+            attr_accessor object: :"project.api_key_expiry_policy"
+
+            # @param effective_max_expiry_seconds
+            #   The shortest configured limit and its source. Null when expiration is optional.
+            # @param max_expiry_seconds
+            #   The project's saved limit in seconds, even if the organization sets a shorter
+            #   limit. This value is null if the project has no limit or expiry policies are
+            #   disabled.
+            def initialize: (
+              effective_max_expiry_seconds: OpenAI::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds?,
+              max_expiry_seconds: Integer?,
+              ?object: :"project.api_key_expiry_policy"
+            ) -> void
+
+            def to_hash: -> {
+              effective_max_expiry_seconds: OpenAI::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds?,
+              max_expiry_seconds: Integer?,
+              ?object: :"project.api_key_expiry_policy"
+            }
+
+            type effective_max_expiry_seconds =
+              {
+                source: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds::source,
+                value: Integer
+              }
+
+            class EffectiveMaxExpirySeconds < OpenAI::Internal::Type::BaseModel
+              # The scope that sets the effective limit. If the limits are equal, the source is
+              # `project`.
+              attr_accessor source: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds::source
+
+              # A key must expire within this many seconds of creation or its latest expiration
+              # update. Changing the limit leaves existing expiration dates unchanged.
+              attr_accessor value: Integer
+
+              # @param source
+              #   The scope that sets the effective limit. If the limits are equal, the source is
+              #   `project`.
+              # @param value
+              #   A key must expire within this many seconds of creation or its latest expiration
+              #   update. Changing the limit leaves existing expiration dates unchanged.
+              def initialize: (
+                source: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds::source,
+                value: Integer
+              ) -> void
+
+              def to_hash: -> {
+                source: OpenAI::Models::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds::source,
+                value: Integer
+              }
+
+              type source = :organization | :project
+
+              module Source
+                extend OpenAI::Internal::Type::Enum
+
+                ORGANIZATION: :organization
+                PROJECT: :project
+
+                def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Projects::ProjectAPIKeyExpiryPolicy::EffectiveMaxExpirySeconds::source]
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

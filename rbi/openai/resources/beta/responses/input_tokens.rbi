@@ -16,6 +16,7 @@ module OpenAI
           # `input_tokens` count.
           sig {
             params(
+              access_programs: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::OrHash,
               conversation: T.nilable(T.any(String, OpenAI::Beta::BetaResponseConversationParam::OrHash)),
               input: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Input::Variants),
               instructions: T.nilable(String),
@@ -68,6 +69,8 @@ module OpenAI
               .returns(OpenAI::Models::Beta::Responses::InputTokenCountResponse)
           }
           def count(
+            # Body param: Access-program settings to use when counting input tokens.
+            access_programs: nil,
             # Body param: The conversation that this response belongs to. Items from this
             # conversation are prepended to `input_items` for this response request. Input
             # items and output items from this response are automatically added to this

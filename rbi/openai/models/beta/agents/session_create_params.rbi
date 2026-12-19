@@ -1414,14 +1414,711 @@ module OpenAI
           module Input
             extend OpenAI::Internal::Type::Union
 
-            Variants = T.type_alias { T.any(String, T::Array[OpenAI::Beta::AgentSessionInputMessageParam]) }
+            Variants = T.type_alias {
+              T.any(String, T::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Variants])
+            }
+
+            # A user message submitted to a session.
+            module UnionMember1
+              extend OpenAI::Internal::Type::Union
+
+              Variants = T.type_alias {
+                T.any(
+                  OpenAI::Beta::AgentSessionInputMessageParam,
+                  OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User,
+                  OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer,
+                  OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant,
+                  OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall,
+                  OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput
+                )
+              }
+
+              class User < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                # The content of the message.
+                sig {
+                  returns(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content::Variants)
+                }
+                attr_accessor :content
+
+                # The type of the object. Always `user`.
+                sig { returns(Symbol) }
+                attr_accessor :role
+
+                # The type of a message item.
+                sig {
+                  returns(
+                    T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::OrSymbol)
+                  )
+                }
+                attr_reader :type
+
+                sig {
+                  params(type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::OrSymbol)
+                    .void
+                }
+                attr_writer :type
+
+                # A user message with text or structured content.
+                sig do
+                  params(
+
+                    content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content::Variants,
+
+                    type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::OrSymbol,
+
+                    role: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  # The content of the message.
+                  content:,
+
+                  # The type of a message item.
+                  type: nil,
+
+                  # The type of the object. Always `user`.
+
+                  role: :user
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {
+                      content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content::Variants,
+                      role: Symbol,
+                      type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::OrSymbol
+                    }
+                  )
+                end
+                def to_hash
+                end
+
+                # The content of the message.
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  Variants = T.type_alias { T.any(String, T::Array[OpenAI::Beta::InputContentParam::Variants]) }
+
+                  sig {
+                    override.returns(
+                      T::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content::Variants]
+                    )
+                  }
+                  def self.variants
+                  end
+
+                  InputContentParamArray = T.let(
+                    OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::InputContentParam],
+                    OpenAI::Internal::Type::Converter
+                  )
+
+                end
+
+                # The type of a message item.
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(Symbol, OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type)
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  MESSAGE = T.let(
+                    :message,
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type::TaggedSymbol]
+                    )
+                  }
+                  def self.values
+                  end
+                end
+              end
+
+              class Developer < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                sig {
+                  returns(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::Variants)
+                }
+                attr_accessor :content
+
+                # The type of the object. Always `developer`.
+                sig { returns(Symbol) }
+                attr_accessor :role
+
+                # The type of a message item.
+                sig {
+                  returns(
+                    T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::OrSymbol)
+                  )
+                }
+                attr_reader :type
+
+                sig {
+                  params(
+                    type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::OrSymbol
+                  )
+                    .void
+                }
+                attr_writer :type
+
+                sig do
+                  params(
+
+                    content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::Variants,
+
+                    type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::OrSymbol,
+
+                    role: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  content:,
+
+                  # The type of a message item.
+                  type: nil,
+
+                  # The type of the object. Always `developer`.
+
+                  role: :developer
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {
+                      content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::Variants,
+                      role: Symbol,
+                      type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::OrSymbol
+                    }
+                  )
+                end
+                def to_hash
+                end
+
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  Variants = T.type_alias {
+                    T.any(
+                      String,
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart
+                      ]
+                    )
+                  }
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    OrHash = T.type_alias do
+                      T.any(
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart,
+                        OpenAI::Internal::AnyHash
+                      )
+                    end
+
+                    sig { returns(String) }
+                    attr_accessor :text
+
+                    # The type of the object. Always `input_text`.
+                    sig { returns(Symbol) }
+                    attr_accessor :type
+
+                    sig do
+                      params(
+
+                        text: String,
+
+                        type: Symbol
+                      )
+                        .returns(T.attached_class)
+                    end
+                    def self.new(
+
+                      text:,
+
+                      # The type of the object. Always `input_text`.
+
+                      type: :input_text
+                    )
+                    end
+
+                    sig do
+                      override.returns(
+                        {text: String, type: Symbol}
+                      )
+                    end
+                    def to_hash
+                    end
+
+                  end
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::Variants
+                      ]
+                    )
+                  }
+                  def self.variants
+                  end
+
+                  InputTextPartsArray = T.let(
+                    OpenAI::Internal::Type::ArrayOf[
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart
+                    ],
+                    OpenAI::Internal::Type::Converter
+                  )
+
+                end
+
+                # The type of a message item.
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(Symbol, OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type)
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  MESSAGE = T.let(
+                    :message,
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type::TaggedSymbol
+                      ]
+                    )
+                  }
+                  def self.values
+                  end
+                end
+              end
+
+              class Assistant < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                sig {
+                  returns(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::Variants)
+                }
+                attr_accessor :content
+
+                # The type of the object. Always `assistant`.
+                sig { returns(Symbol) }
+                attr_accessor :role
+
+                # The phase of an assistant message.
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::OrSymbol
+                    )
+                  )
+                }
+                attr_accessor :phase
+
+                # The type of a message item.
+                sig {
+                  returns(
+                    T.nilable(OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::OrSymbol)
+                  )
+                }
+                attr_reader :type
+
+                sig {
+                  params(
+                    type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::OrSymbol
+                  )
+                    .void
+                }
+                attr_writer :type
+
+                sig do
+                  params(
+
+                    content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::Variants,
+
+                    phase: T.nilable(
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::OrSymbol
+                    ),
+
+                    type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::OrSymbol,
+
+                    role: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  content:,
+
+                  # The phase of an assistant message.
+                  phase: nil,
+
+                  # The type of a message item.
+                  type: nil,
+
+                  # The type of the object. Always `assistant`.
+
+                  role: :assistant
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {
+                      content: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::Variants,
+                      role: Symbol,
+                      phase: T.nilable(
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::OrSymbol
+                      ),
+                      type: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::OrSymbol
+                    }
+                  )
+                end
+                def to_hash
+                end
+
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  Variants = T.type_alias {
+                    T.any(
+                      String,
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart
+                      ],
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart
+                      ]
+                    )
+                  }
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    OrHash = T.type_alias do
+                      T.any(
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart,
+                        OpenAI::Internal::AnyHash
+                      )
+                    end
+
+                    sig { returns(String) }
+                    attr_accessor :text
+
+                    # The type of the object. Always `input_text`.
+                    sig { returns(Symbol) }
+                    attr_accessor :type
+
+                    sig do
+                      params(
+
+                        text: String,
+
+                        type: Symbol
+                      )
+                        .returns(T.attached_class)
+                    end
+                    def self.new(
+
+                      text:,
+
+                      # The type of the object. Always `input_text`.
+
+                      type: :input_text
+                    )
+                    end
+
+                    sig do
+                      override.returns(
+                        {text: String, type: Symbol}
+                      )
+                    end
+                    def to_hash
+                    end
+
+                  end
+
+                  class OutputTextPart < OpenAI::Internal::Type::BaseModel
+                    OrHash = T.type_alias do
+                      T.any(
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart,
+                        OpenAI::Internal::AnyHash
+                      )
+                    end
+
+                    sig { returns(String) }
+                    attr_accessor :text
+
+                    # The type of the object. Always `output_text`.
+                    sig { returns(Symbol) }
+                    attr_accessor :type
+
+                    sig do
+                      params(
+
+                        text: String,
+
+                        type: Symbol
+                      )
+                        .returns(T.attached_class)
+                    end
+                    def self.new(
+
+                      text:,
+
+                      # The type of the object. Always `output_text`.
+
+                      type: :output_text
+                    )
+                    end
+
+                    sig do
+                      override.returns(
+                        {text: String, type: Symbol}
+                      )
+                    end
+                    def to_hash
+                    end
+
+                  end
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::Variants
+                      ]
+                    )
+                  }
+                  def self.variants
+                  end
+
+                  InputTextPartsArray = T.let(
+                    OpenAI::Internal::Type::ArrayOf[
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart
+                    ],
+                    OpenAI::Internal::Type::Converter
+                  )
+
+                  OutputTextPartsArray = T.let(
+                    OpenAI::Internal::Type::ArrayOf[
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart
+                    ],
+                    OpenAI::Internal::Type::Converter
+                  )
+
+                end
+
+                # The phase of an assistant message.
+                module Phase
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(Symbol, OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase)
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  # Commentary produced while the agent works.
+                  COMMENTARY = T.let(
+                    :commentary,
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::TaggedSymbol
+                  )
+
+                  # The agent's final answer.
+                  FINAL_ANSWER = T.let(
+                    :final_answer,
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase::TaggedSymbol
+                      ]
+                    )
+                  }
+                  def self.values
+                  end
+                end
+
+                # The type of a message item.
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  TaggedSymbol = T.type_alias {
+                    T.all(Symbol, OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type)
+                  }
+                  OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+                  MESSAGE = T.let(
+                    :message,
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::TaggedSymbol
+                  )
+
+                  sig {
+                    override.returns(
+                      T::Array[
+                        OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type::TaggedSymbol
+                      ]
+                    )
+                  }
+                  def self.values
+                  end
+                end
+              end
+
+              class FunctionCall < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                sig { returns(String) }
+                attr_accessor :arguments
+
+                sig { returns(String) }
+                attr_accessor :call_id
+
+                sig { returns(String) }
+                attr_accessor :name
+
+                # The type of the object. Always `function_call`.
+                sig { returns(Symbol) }
+                attr_accessor :type
+
+                # A historical call. If a result is supplied, it must follow the call and use its
+                # ID.
+                sig do
+                  params(
+
+                    arguments: String,
+
+                    call_id: String,
+
+                    name: String,
+
+                    type: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  arguments:,
+
+                  call_id:,
+
+                  name:,
+
+                  # The type of the object. Always `function_call`.
+
+                  type: :function_call
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {arguments: String, call_id: String, name: String, type: Symbol}
+                  )
+                end
+                def to_hash
+                end
+
+              end
+
+              class FunctionCallOutput < OpenAI::Internal::Type::BaseModel
+                OrHash = T.type_alias do
+                  T.any(
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput,
+                    OpenAI::Internal::AnyHash
+                  )
+                end
+
+                sig { returns(String) }
+                attr_accessor :call_id
+
+                sig { returns(String) }
+                attr_accessor :output
+
+                # The type of the object. Always `function_call_output`.
+                sig { returns(Symbol) }
+                attr_accessor :type
+
+                sig do
+                  params(
+
+                    call_id: String,
+
+                    output: String,
+
+                    type: Symbol
+                  )
+                    .returns(T.attached_class)
+                end
+                def self.new(
+
+                  call_id:,
+
+                  output:,
+
+                  # The type of the object. Always `function_call_output`.
+
+                  type: :function_call_output
+                )
+                end
+
+                sig do
+                  override.returns(
+                    {call_id: String, output: String, type: Symbol}
+                  )
+                end
+                def to_hash
+                end
+
+              end
+
+              sig {
+                override.returns(T::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Variants])
+              }
+              def self.variants
+              end
+
+            end
 
             sig { override.returns(T::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::Variants]) }
             def self.variants
             end
 
-            AgentSessionInputMessageParamArray = T.let(
-              OpenAI::Internal::Type::ArrayOf[OpenAI::Beta::AgentSessionInputMessageParam],
+            UnionMember1Array = T.let(
+              OpenAI::Internal::Type::ArrayOf[union: OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1],
               OpenAI::Internal::Type::Converter
             )
 

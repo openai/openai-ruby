@@ -1024,6 +1024,7 @@ module OpenAI
                   ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
+                  ?model_family: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,
@@ -1066,6 +1067,11 @@ module OpenAI
                 # Null when line_item is null or a model association is unavailable or not
                 # applicable.
                 attr_accessor model: String?
+
+                # Billing reporting-family label when grouped by model_family. Null for charges
+                # without a mapping, or when not grouped by family, even if filtered. New labels
+                # may be added, and some labels describe non-model charges.
+                attr_accessor model_family: String?
 
                 # When `group_by=project_id`, this field provides the project ID of the grouped
                 # costs result.
@@ -1113,6 +1119,10 @@ module OpenAI
                 #   may differ from the model ID used in a request, including fine-tuned model IDs.
                 #   Null when line_item is null or a model association is unavailable or not
                 #   applicable.
+                # @param model_family
+                #   Billing reporting-family label when grouped by model_family. Null for charges
+                #   without a mapping, or when not grouped by family, even if filtered. New labels
+                #   may be added, and some labels describe non-model charges.
                 # @param project_id
                 #   When `group_by=project_id`, this field provides the project ID of the grouped
                 #   costs result.
@@ -1139,6 +1149,7 @@ module OpenAI
                   ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
+                  ?model_family: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,
@@ -1155,6 +1166,7 @@ module OpenAI
                   ?completion_window: String?,
                   ?line_item: String?,
                   ?model: String?,
+                  ?model_family: String?,
                   ?project_id: String?,
                   ?quantity: Float?,
                   ?quantity_unit: OpenAI::Models::Admin::Organization::cost_quantity_unit?,

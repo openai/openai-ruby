@@ -21,6 +21,9 @@ module OpenAI
         sig { returns(OpenAI::Beta::BetaWebSearchPreviewTool::Type::OrSymbol) }
         attr_accessor :type
 
+        # Response only. Omit this field when using `web_search_preview` or
+        # `web_search_preview_2025_03_11`. To choose which content types to search, use
+        # `web_search`.
         sig { returns(T.nilable(T::Array[OpenAI::Beta::BetaWebSearchPreviewTool::SearchContentType::OrSymbol])) }
         attr_reader :search_content_types
 
@@ -69,6 +72,9 @@ module OpenAI
           # `web_search_preview_2025_03_11`.
           type:,
 
+          # Response only. Omit this field when using `web_search_preview` or
+          # `web_search_preview_2025_03_11`. To choose which content types to search, use
+          # `web_search`.
           search_content_types: nil,
 
           # High level guidance for the amount of context window space to use for the

@@ -800,14 +800,346 @@ module OpenAI
           end
 
           type input =
-            String | ::Array[OpenAI::Beta::AgentSessionInputMessageParam]
+            String
+            | ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::union_member1]
 
           module Input
             extend OpenAI::Internal::Type::Union
 
+            type union_member1 =
+              OpenAI::Beta::AgentSessionInputMessageParam
+              | OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User
+              | OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer
+              | OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant
+              | OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall
+              | OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput
+
+            module UnionMember1
+              extend OpenAI::Internal::Type::Union
+
+              type user =
+                {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::content,
+                  ?role: :user,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_
+                }
+
+              class User < OpenAI::Internal::Type::BaseModel
+                # The content of the message.
+                attr_accessor content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::content
+
+                # The type of the object. Always `user`.
+                attr_accessor role: :user
+
+                # The type of a message item.
+                attr_reader type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_?
+
+                # The type of a message item.
+                def type=: (
+                  OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_
+                ) -> OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_
+
+                # @param content
+                #   The content of the message.
+                # @param type
+                #   The type of a message item.
+                # @param role
+                #   The type of the object. Always `user`.
+                def initialize: (
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::content,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_,
+                  ?role: :user
+                ) -> void
+
+                def to_hash: -> {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::content,
+                  ?role: :user,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_
+                }
+
+                type content =
+                  String | ::Array[OpenAI::Models::Beta::input_content_param]
+
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::content]
+
+                  InputContentParamArray: OpenAI::Internal::Type::Converter
+                end
+
+                type type_ = :message
+
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE: :message
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::type_]
+                end
+              end
+
+              type developer =
+                {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::content,
+                  ?role: :developer,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_
+                }
+
+              class Developer < OpenAI::Internal::Type::BaseModel
+                attr_accessor content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::content
+
+                # The type of the object. Always `developer`.
+                attr_accessor role: :developer
+
+                # The type of a message item.
+                attr_reader type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_?
+
+                # The type of a message item.
+                def type=: (
+                  OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_
+                ) -> OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_
+
+                # @param type
+                #   The type of a message item.
+                # @param role
+                #   The type of the object. Always `developer`.
+                def initialize: (
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::content,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_,
+                  ?role: :developer
+                ) -> void
+
+                def to_hash: -> {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::content,
+                  ?role: :developer,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_
+                }
+
+                type content =
+                  String
+                  | ::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart]
+
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  type input_text_part = { text: String, ?type: :input_text }
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    attr_accessor text: String
+
+                    # The type of the object. Always `input_text`.
+                    attr_accessor type: :input_text
+
+                    # @param type
+                    #   The type of the object. Always `input_text`.
+                    def initialize: (text: String, ?type: :input_text) -> void
+
+                    def to_hash: -> { text: String, ?type: :input_text }
+                  end
+
+                  def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::content]
+
+                  InputTextPartsArray: OpenAI::Internal::Type::Converter
+                end
+
+                type type_ = :message
+
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE: :message
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::type_]
+                end
+              end
+
+              type assistant =
+                {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::content,
+                  ?role: :assistant,
+                  ?phase: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::phase?,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_
+                }
+
+              class Assistant < OpenAI::Internal::Type::BaseModel
+                attr_accessor content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::content
+
+                # The type of the object. Always `assistant`.
+                attr_accessor role: :assistant
+
+                # The phase of an assistant message.
+                attr_accessor phase: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::phase?
+
+                # The type of a message item.
+                attr_reader type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_?
+
+                # The type of a message item.
+                def type=: (
+                  OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_
+                ) -> OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_
+
+                # @param phase
+                #   The phase of an assistant message.
+                # @param type
+                #   The type of a message item.
+                # @param role
+                #   The type of the object. Always `assistant`.
+                def initialize: (
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::content,
+                  ?phase: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::phase?,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_,
+                  ?role: :assistant
+                ) -> void
+
+                def to_hash: -> {
+                  content: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::content,
+                  ?role: :assistant,
+                  ?phase: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::phase?,
+                  ?type: OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_
+                }
+
+                type content =
+                  String
+                  | ::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart]
+                  | ::Array[OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart]
+
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  type input_text_part = { text: String, ?type: :input_text }
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    attr_accessor text: String
+
+                    # The type of the object. Always `input_text`.
+                    attr_accessor type: :input_text
+
+                    # @param type
+                    #   The type of the object. Always `input_text`.
+                    def initialize: (text: String, ?type: :input_text) -> void
+
+                    def to_hash: -> { text: String, ?type: :input_text }
+                  end
+
+                  type output_text_part = { text: String, ?type: :output_text }
+
+                  class OutputTextPart < OpenAI::Internal::Type::BaseModel
+                    attr_accessor text: String
+
+                    # The type of the object. Always `output_text`.
+                    attr_accessor type: :output_text
+
+                    # @param type
+                    #   The type of the object. Always `output_text`.
+                    def initialize: (text: String, ?type: :output_text) -> void
+
+                    def to_hash: -> { text: String, ?type: :output_text }
+                  end
+
+                  def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::content]
+
+                  InputTextPartsArray: OpenAI::Internal::Type::Converter
+
+                  OutputTextPartsArray: OpenAI::Internal::Type::Converter
+                end
+
+                type phase = :commentary | :final_answer
+
+                module Phase
+                  extend OpenAI::Internal::Type::Enum
+
+                  # Commentary produced while the agent works.
+                  COMMENTARY: :commentary
+
+                  # The agent's final answer.
+                  FINAL_ANSWER: :final_answer
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::phase]
+                end
+
+                type type_ = :message
+
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE: :message
+
+                  def self?.values: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::type_]
+                end
+              end
+
+              type function_call =
+                {
+                  arguments: String,
+                  call_id: String,
+                  name: String,
+                  ?type: :function_call
+                }
+
+              class FunctionCall < OpenAI::Internal::Type::BaseModel
+                attr_accessor arguments: String
+
+                attr_accessor call_id: String
+
+                attr_accessor name: String
+
+                # The type of the object. Always `function_call`.
+                attr_accessor type: :function_call
+
+                # @param type
+                #   The type of the object. Always `function_call`.
+                def initialize: (
+                  arguments: String,
+                  call_id: String,
+                  name: String,
+                  ?type: :function_call
+                ) -> void
+
+                def to_hash: -> {
+                  arguments: String,
+                  call_id: String,
+                  name: String,
+                  ?type: :function_call
+                }
+              end
+
+              type function_call_output =
+                {
+                  call_id: String,
+                  output: String,
+                  ?type: :function_call_output
+                }
+
+              class FunctionCallOutput < OpenAI::Internal::Type::BaseModel
+                attr_accessor call_id: String
+
+                attr_accessor output: String
+
+                # The type of the object. Always `function_call_output`.
+                attr_accessor type: :function_call_output
+
+                # @param type
+                #   The type of the object. Always `function_call_output`.
+                def initialize: (
+                  call_id: String,
+                  output: String,
+                  ?type: :function_call_output
+                ) -> void
+
+                def to_hash: -> {
+                  call_id: String,
+                  output: String,
+                  ?type: :function_call_output
+                }
+              end
+
+              def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::Input::union_member1]
+            end
+
             def self?.variants: -> ::Array[OpenAI::Models::Beta::Agents::SessionCreateParams::input]
 
-            AgentSessionInputMessageParamArray: OpenAI::Internal::Type::Converter
+            UnionMember1Array: OpenAI::Internal::Type::Converter
           end
 
           type prompt_cache_options =

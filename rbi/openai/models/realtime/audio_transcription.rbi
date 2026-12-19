@@ -56,12 +56,9 @@ module OpenAI
         # set to `transcription`. Set `session.audio.input.transcription` to the model and
         # language configuration and `session.audio.input.turn_detection` to `null`. If
         # you omit `turn_detection`, models that support VAD keep the current setting.
-        # Switching to `gpt-live-transcribe` disables VAD even when you omit the field. In
-        # Ruby, use a current Realtime transcription session and pass
-        # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
-        # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
-        # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
-        # models are scheduled to shut down on February 26, 2027.
+        # Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+        # Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+        # and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
         sig { returns(T.nilable(T.any(String, OpenAI::Realtime::AudioTranscription::Model::OrSymbol))) }
         attr_reader :model
 
@@ -124,12 +121,9 @@ module OpenAI
           # set to `transcription`. Set `session.audio.input.transcription` to the model and
           # language configuration and `session.audio.input.turn_detection` to `null`. If
           # you omit `turn_detection`, models that support VAD keep the current setting.
-          # Switching to `gpt-live-transcribe` disables VAD even when you omit the field. In
-          # Ruby, use a current Realtime transcription session and pass
-          # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
-          # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
-          # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
-          # models are scheduled to shut down on February 26, 2027.
+          # Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+          # Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+          # and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
           model: nil,
 
           # Provide context about the recording, such as its topic or setting, for
@@ -184,12 +178,9 @@ module OpenAI
         # set to `transcription`. Set `session.audio.input.transcription` to the model and
         # language configuration and `session.audio.input.turn_detection` to `null`. If
         # you omit `turn_detection`, models that support VAD keep the current setting.
-        # Switching to `gpt-live-transcribe` disables VAD even when you omit the field. In
-        # Ruby, use a current Realtime transcription session and pass
-        # `turn_detection: nil` to `RealtimeTranscriptionSessionAudioInput`. The legacy
-        # `TranscriptionSessionUpdate` type cannot clear VAD. Use `gpt-transcribe` for
-        # committed audio over WebSocket. The legacy Whisper 1 and GPT-4o transcription
-        # models are scheduled to shut down on February 26, 2027.
+        # Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+        # Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+        # and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
         module Model
           extend OpenAI::Internal::Type::Union
 

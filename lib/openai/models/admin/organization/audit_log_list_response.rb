@@ -2248,7 +2248,10 @@ module OpenAI
             optional :id, String
 
             # @!attribute changes_requested
-            #   The payload used to update the project.
+            #   The payload used to update the project. For Daybreak access changes made in the
+            #   dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+            #   boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+            #   value with the same field in the event's `previous` object to see what changed.
             #
             #   @return [OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested, nil]
             optional(
@@ -2263,7 +2266,10 @@ module OpenAI
             #     The project ID.
             #
             #   @param changes_requested [OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested]
-            #     The payload used to update the project.
+            #     The payload used to update the project. For Daybreak access changes made in the
+            #     dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+            #     boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+            #     value with the same field in the event's `previous` object to see what changed.
 
             # @see OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated#changes_requested
             class ChangesRequested < OpenAI::Internal::Type::BaseModel
@@ -2274,7 +2280,10 @@ module OpenAI
               optional :title, String
 
               # @!method initialize(title: nil)
-              #   The payload used to update the project.
+              #   The payload used to update the project. For Daybreak access changes made in the
+              #   dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+              #   boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+              #   value with the same field in the event's `previous` object to see what changed.
               #
               #   @param title [String]
               #     The title of the project as seen on the dashboard.

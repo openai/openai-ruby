@@ -175,13 +175,19 @@ module OpenAI
 
           # Get completions usage details for the organization.
           #
-          # @overload completions(start_time:, api_key_ids: nil, batch: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, models: nil, page: nil, project_ids: nil, user_ids: nil, request_options: {})
+          # @overload completions(start_time:, api_key_ids: nil, api_source: nil, batch: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, models: nil, page: nil, project_ids: nil, user_ids: nil, request_options: {})
           #
           # @param start_time [Integer]
           #   Start time (Unix seconds) of the query time range, inclusive.
           #
           # @param api_key_ids [Array<String>]
           #   Return only usage for these API keys.
+          #
+          # @param api_source [Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::APISource]
+          #   Filter by product attribution. agents_api selects activity attributed to Agents;
+          #   unlabeled selects all other activity this endpoint reports, including missing or
+          #   unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          #   to include all eligible sources.
           #
           # @param batch [Boolean]
           #   If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
@@ -248,13 +254,19 @@ module OpenAI
 
           # Get costs details for the organization.
           #
-          # @overload costs(start_time:, api_key_ids: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, line_items: nil, page: nil, project_ids: nil, request_options: {})
+          # @overload costs(start_time:, api_key_ids: nil, api_source: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, line_items: nil, model_families: nil, page: nil, project_ids: nil, request_options: {})
           #
           # @param start_time [Integer]
           #   Start time (Unix seconds) of the query time range, inclusive.
           #
           # @param api_key_ids [Array<String>]
           #   Return only costs for these API keys.
+          #
+          # @param api_source [Symbol, OpenAI::Models::Admin::Organization::UsageCostsParams::APISource]
+          #   Filter by product attribution. agents_api selects activity attributed to Agents;
+          #   unlabeled selects all other activity this endpoint reports, including missing or
+          #   unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          #   to include all eligible sources.
           #
           # @param bucket_width [Symbol, OpenAI::Models::Admin::Organization::UsageCostsParams::BucketWidth]
           #   Width of each time bucket in response. Currently only `1d` is supported, default
@@ -265,18 +277,23 @@ module OpenAI
           #
           # @param group_by [Array<Symbol, OpenAI::Models::Admin::Organization::UsageCostsParams::GroupBy>]
           #   Group the costs by the specified fields. Supported fields include `project_id`,
-          #   `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`.
-          #   Support for combining `user_id` with `project_id` grouping or the `project_ids`
-          #   filter depends on the organization and requested time range. Unsupported
-          #   combinations return HTTP 400. When grouped by `api_source`, results use
-          #   `agents_api` for attributed Agents API activity and `unlabeled` for all other
-          #   activity. Without source grouping, `api_source` is null. When grouped by
-          #   `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
-          #   applicable window is available. Without window grouping, `completion_window` is
-          #   null. Unlabeled does not imply Standard traffic. The field may be omitted when
-          #   completion-window reporting is unavailable. Batch's 24h window and legacy Flex
-          #   scheduling are not included. Existing line item names and exact-name filters are
-          #   unchanged. Keep the same grouping and filters when following `next_page`.
+          #   `user_id`, `line_item`, `api_key_id`, `model_family`, `api_source`, and
+          #   `completion_window`. Support for combining `user_id` with `project_id` grouping
+          #   or the `project_ids` filter depends on the organization and requested time
+          #   range. Unsupported combinations return HTTP 400. When grouped by `api_source`,
+          #   results use `agents_api` for attributed Agents API activity and `unlabeled` for
+          #   all other activity. Without source grouping, `api_source` is null. When grouped
+          #   by `model_family`, results include the billing reporting-family label. Charges
+          #   without a mapping remain in the null family group so totals still reconcile.
+          #   Without family grouping, `model_family` is null, including when a family filter
+          #   is used. Family names may be added over time; clients should accept names they
+          #   do not recognize. When grouped by `completion_window`, results use `2h`, `8h`,
+          #   or `unlabeled` when no known or applicable window is available. Without window
+          #   grouping, `completion_window` is null. Unlabeled does not imply Standard
+          #   traffic. The field may be omitted when completion-window reporting is
+          #   unavailable. Batch's 24h window and legacy Flex scheduling are not included.
+          #   Existing line item names and exact-name filters are unchanged. Keep the same
+          #   grouping and filters when following `next_page`.
           #
           # @param limit [Integer]
           #   A limit on the number of buckets to be returned. Limit can range between 1 and
@@ -285,6 +302,13 @@ module OpenAI
           # @param line_items [Array<String>]
           #   Return only costs for these exact line item names. Each value must match the
           #   complete `line_item` value, for example `gpt-6.3-astra, input_tokens`.
+          #
+          # @param model_families [String, Symbol, Array<String, Symbol>, OpenAI::Models::Admin::Organization::UsageCostsParams::ModelFamilies]
+          #   Filter by exact billing reporting-family names. Pass one name or repeat
+          #   model_families[] for multiple names; any listed name may match, and other
+          #   filters still apply. Unknown nonempty names match no records. Omit for all
+          #   families. Empty strings, empty arrays, and empty array entries are invalid.
+          #   Wildcards, aliases, and a selector for the null family are not supported.
           #
           # @param page [String]
           #   A cursor for use in pagination. Corresponding to the `next_page` field from the
@@ -300,6 +324,11 @@ module OpenAI
           # @see OpenAI::Models::Admin::Organization::UsageCostsParams
           def costs(params)
             parsed, options = OpenAI::Admin::Organization::UsageCostsParams.dump_request(params)
+            parsed.delete(:model_families) if parsed[:model_families].nil?
+            if parsed[:model_families].is_a?(::Array) && parsed[:model_families].length < 1
+              raise ::ArgumentError, "model_families must contain at least 1 item(s)"
+            end
+
             query = OpenAI::Internal::Util.encode_query_params(parsed)
             @client.request(
               method: :get,

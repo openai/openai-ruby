@@ -45,6 +45,7 @@ module OpenAI
           def completions: (
             start_time: Integer,
             ?api_key_ids: ::Array[String],
+            ?api_source: OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source,
             ?batch: bool,
             ?bucket_width: OpenAI::Models::Admin::Organization::UsageCompletionsParams::bucket_width,
             ?end_time: Integer,
@@ -60,11 +61,13 @@ module OpenAI
           def costs: (
             start_time: Integer,
             ?api_key_ids: ::Array[String],
+            ?api_source: OpenAI::Models::Admin::Organization::UsageCostsParams::api_source,
             ?bucket_width: OpenAI::Models::Admin::Organization::UsageCostsParams::bucket_width,
             ?end_time: Integer,
             ?group_by: ::Array[OpenAI::Models::Admin::Organization::UsageCostsParams::group_by],
             ?limit: Integer,
             ?line_items: ::Array[String],
+            ?model_families: OpenAI::Models::Admin::Organization::UsageCostsParams::model_families,
             ?page: String,
             ?project_ids: ::Array[String],
             ?request_options: OpenAI::request_opts

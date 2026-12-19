@@ -9,6 +9,40 @@ module OpenAI
 
         discriminator :type
 
+        # The outcome is available for evaluation lookups, even before the first turn.
+        variant :"agent.session.outcome.set", -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet }
+
+        # The outcome removed by a clear_outcome command.
+        variant(
+          :"agent.session.outcome.cleared",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared }
+        )
+
+        variant(
+          :"agent.session.outcome.evaluation.started",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted }
+        )
+
+        variant(
+          :"agent.session.outcome.evaluation.heartbeat",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat }
+        )
+
+        variant(
+          :"agent.session.outcome.evaluation.completed",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted }
+        )
+
+        variant(
+          :"agent.session.outcome.evaluation.failed",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed }
+        )
+
+        variant(
+          :"agent.session.outcome.evaluation.interrupted",
+          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted }
+        )
+
         # Emitted when a turn or session fails.
         variant :error, -> { OpenAI::Beta::AgentSessionErrorEvent }
 
@@ -139,40 +173,6 @@ module OpenAI
         variant(
           :"agent.session.turn.reasoning_summary_text.done",
           -> { OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent }
-        )
-
-        # The outcome is available for evaluation lookups, even before the first turn.
-        variant :"agent.session.outcome.set", -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet }
-
-        # The outcome removed by a clear_outcome command.
-        variant(
-          :"agent.session.outcome.cleared",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared }
-        )
-
-        variant(
-          :"agent.session.outcome.evaluation.started",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted }
-        )
-
-        variant(
-          :"agent.session.outcome.evaluation.heartbeat",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat }
-        )
-
-        variant(
-          :"agent.session.outcome.evaluation.completed",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted }
-        )
-
-        variant(
-          :"agent.session.outcome.evaluation.failed",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed }
-        )
-
-        variant(
-          :"agent.session.outcome.evaluation.interrupted",
-          -> { OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted }
         )
 
         class AgentSessionOutcomeSet < OpenAI::Internal::Type::BaseModel
@@ -509,7 +509,7 @@ module OpenAI
         end
 
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Beta::AgentSessionErrorEvent, OpenAI::Models::Beta::AgentSessionBudgetConsumedPercentageEvent, OpenAI::Models::Beta::AgentSessionEnvironmentReadyEvent, OpenAI::Models::Beta::AgentSessionEnvironmentSuspendedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentExpiredEvent, OpenAI::Models::Beta::AgentSessionEnvironmentResetEvent, OpenAI::Models::Beta::AgentOutputCommandExecutionOutputDeltaEvent, OpenAI::Models::Beta::AgentSessionCreatedEvent, OpenAI::Models::Beta::AgentSessionTurnCreatedEvent, OpenAI::Models::Beta::AgentSessionTurnInProgressEvent, OpenAI::Models::Beta::AgentSessionTurnCompletedEvent, OpenAI::Models::Beta::AgentSessionTurnFailedEvent, OpenAI::Models::Beta::AgentSessionTurnCancelledEvent, OpenAI::Models::Beta::AgentSessionTurnItemAddedEvent, OpenAI::Models::Beta::AgentSessionExpiredEvent, OpenAI::Models::Beta::AgentSessionIdleEvent, OpenAI::Models::Beta::AgentSessionBudgetReachedEvent, OpenAI::Models::Beta::AgentSessionInProgressEvent, OpenAI::Models::Beta::AgentSessionRequiresActionEvent, OpenAI::Models::Beta::AgentSessionFailedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentPendingEvent, OpenAI::Models::Beta::AgentSessionEnvironmentConnectedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentDisconnectedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentFailedEvent, OpenAI::Models::Beta::AgentSessionSubagentCreatedEvent, OpenAI::Models::Beta::AgentSessionSubagentActiveEvent, OpenAI::Models::Beta::AgentSessionSubagentClosedEvent, OpenAI::Models::Beta::AgentSessionTurnItemDoneEvent, OpenAI::Models::Beta::AgentSessionTurnContentPartAddedEvent, OpenAI::Models::Beta::AgentSessionTurnContentPartDoneEvent, OpenAI::Models::Beta::AgentSessionTurnOutputTextDeltaEvent, OpenAI::Models::Beta::AgentSessionTurnOutputTextDoneEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryPartAddedEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryPartDoneEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryTextDeltaEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeSet, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeCleared, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted)]
+        #   @return [Array(OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeSet, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeCleared, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed, OpenAI::Models::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted, OpenAI::Models::Beta::AgentSessionErrorEvent, OpenAI::Models::Beta::AgentSessionBudgetConsumedPercentageEvent, OpenAI::Models::Beta::AgentSessionEnvironmentReadyEvent, OpenAI::Models::Beta::AgentSessionEnvironmentSuspendedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentExpiredEvent, OpenAI::Models::Beta::AgentSessionEnvironmentResetEvent, OpenAI::Models::Beta::AgentOutputCommandExecutionOutputDeltaEvent, OpenAI::Models::Beta::AgentSessionCreatedEvent, OpenAI::Models::Beta::AgentSessionTurnCreatedEvent, OpenAI::Models::Beta::AgentSessionTurnInProgressEvent, OpenAI::Models::Beta::AgentSessionTurnCompletedEvent, OpenAI::Models::Beta::AgentSessionTurnFailedEvent, OpenAI::Models::Beta::AgentSessionTurnCancelledEvent, OpenAI::Models::Beta::AgentSessionTurnItemAddedEvent, OpenAI::Models::Beta::AgentSessionExpiredEvent, OpenAI::Models::Beta::AgentSessionIdleEvent, OpenAI::Models::Beta::AgentSessionBudgetReachedEvent, OpenAI::Models::Beta::AgentSessionInProgressEvent, OpenAI::Models::Beta::AgentSessionRequiresActionEvent, OpenAI::Models::Beta::AgentSessionFailedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentPendingEvent, OpenAI::Models::Beta::AgentSessionEnvironmentConnectedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentDisconnectedEvent, OpenAI::Models::Beta::AgentSessionEnvironmentFailedEvent, OpenAI::Models::Beta::AgentSessionSubagentCreatedEvent, OpenAI::Models::Beta::AgentSessionSubagentActiveEvent, OpenAI::Models::Beta::AgentSessionSubagentClosedEvent, OpenAI::Models::Beta::AgentSessionTurnItemDoneEvent, OpenAI::Models::Beta::AgentSessionTurnContentPartAddedEvent, OpenAI::Models::Beta::AgentSessionTurnContentPartDoneEvent, OpenAI::Models::Beta::AgentSessionTurnOutputTextDeltaEvent, OpenAI::Models::Beta::AgentSessionTurnOutputTextDoneEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryPartAddedEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryPartDoneEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryTextDeltaEvent, OpenAI::Models::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent)]
       end
     end
   end

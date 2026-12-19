@@ -7,6 +7,34 @@ class DiagnosticRedactionTest < Minitest::Test
     required :count, Integer
   end
 
+  def test_mcp_tool_definitions_hide_credentials_only_in_diagnostics
+    models = [OpenAI::Models::Responses::Tool::Mcp, OpenAI::Models::Beta::BetaTool::Mcp]
+    models.each do |model|
+      token = "fake-diagnostic-credential"
+      tool = model.new(server_label: "visible metadata", authorization: token, headers: {"X-Key" => token})
+      assert_redacted(tool)
+      wire = JSON.parse(tool.to_json)
+      assert_equal(token, wire.fetch("authorization"))
+      assert_equal(token, wire.fetch("headers").fetch("X-Key"))
+    end
+  end
+
+  def test_unconverted_mcp_definitions_hide_credentials_in_diagnostics
+    entries = [OpenAI::Models::Responses::ToolDefinitionEntry, OpenAI::Models::Beta::BetaToolDefinitionEntry]
+    token = "fake-diagnostic-credential"
+    raw = {type: "mcp", server_label: "visible metadata", authorization: token, headers: {"X-Key" => token}}
+
+    entries.each do |model|
+      [raw, raw.transform_keys(&:to_s)].each do |definition|
+        entry = model.new(definition: definition)
+        assert_redacted(entry)
+        wire = JSON.parse(entry.to_json).fetch("definition")
+        assert_equal(token, wire.fetch("authorization"))
+        assert_equal(token, wire.fetch("headers").fetch("X-Key"))
+      end
+    end
+  end
+
   def test_response_models_hide_credentials_only_in_diagnostics
     organization = OpenAI::Models::Admin::Organization
     models = [
