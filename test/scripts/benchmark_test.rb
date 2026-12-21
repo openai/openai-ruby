@@ -3,8 +3,10 @@
 require "minitest/autorun"
 require "open3"
 require "rbconfig"
+require "stringio"
 
 require_relative "../../benchmark/compare"
+require_relative "../../benchmark/http_request"
 require_relative "../../benchmark/run"
 
 class BenchmarkTest < Minitest::Test
@@ -31,6 +33,27 @@ class BenchmarkTest < Minitest::Test
         error = assert_raises(ArgumentError) { BenchmarkComparison.table([report("a", [1], 10), bad]) }
         refute_includes(error.message, label)
       end
+    end
+  end
+
+  def test_http_benchmark_drains_only_the_declared_body_in_bounded_reads
+    body = "x" * ((128 * 1024) + 3)
+    socket = StringIO.new("POST / HTTP/1.1\r\nContent-Length: #{body.bytesize}\r\n\r\n#{body}after")
+    reads = []
+    socket.define_singleton_method(:read) do |length, *args|
+      reads << length
+      super(length, *args)
+    end
+
+    assert(BenchmarkHTTPRequest.consume(socket))
+    assert_operator(reads.max, :<, body.bytesize)
+    assert_equal("after", socket.gets)
+  end
+
+  def test_http_benchmark_discards_truncated_and_malformed_requests
+    ["536870912", (2 ** 80).to_s, "123oops", "", "-1", "2\r\nContent-Length: 2"].each do |length|
+      socket = StringIO.new("POST / HTTP/1.1\r\nContent-Length: #{length}\r\n\r\n{}")
+      refute(BenchmarkHTTPRequest.consume(socket))
     end
   end
 
