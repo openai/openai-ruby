@@ -93,6 +93,74 @@ class DiagnosticRedactionTest < Minitest::Test
     end
   end
 
+  def test_agent_environment_diagnostics_keep_private_values_out_of_raw_and_typed_requests
+    beta = OpenAI::Beta
+    agents = beta::Agents
+    session = agents::SessionCreateParams
+    environment = {
+      type: "openai_hosted",
+      env: {API_TOKEN: "fake-env-value"},
+      setup_commands: [{command: "echo fake-command"}],
+      files: [{type: "inline", path: "fixture", data: "ZmFrZS1maWxl"}],
+      plugins: [inline_skill],
+      skills: [inline_skill]
+    }
+    agent = {default_environment: environment}
+    target = {type: "new_session", environment: environment}
+    [
+      [beta::AgentCreateParams, agent],
+      [beta::AgentUpdateParams, agent],
+      [session, {agent: agent}],
+      [session, {environment: environment}],
+      [agents::EnvironmentCreateParams, {environment: environment}],
+      [agents::AutomationCreateParams, {create_automation_params: {type: "once", target: target}}],
+      [agents::AutomationUpdateParams, {target: target}],
+      [agents::Environments::TemplateCreateParams, environment.except(:type)],
+      [agents::Environments::TemplateUpdateParams, environment.except(:type)]
+    ].each do |model, data|
+      expected = JSON.parse(data.to_json)
+      [data, expected].each do |fields|
+        params = model.new(fields)
+        [params.to_s, params.inspect].each do |diagnostic|
+          assert_includes(diagnostic, "[REDACTED]")
+          assert_includes(diagnostic, "fixture")
+          refute_includes(diagnostic, "fake-env-value")
+          refute_includes(diagnostic, "fake-command")
+          refute_includes(diagnostic, "ZmFrZS1maWxl")
+          refute_includes(diagnostic, "ZmFrZS1pbmxpbmUtc2tpbGw=")
+        end
+
+        assert_equal(expected, JSON.parse(model.dump_request(params).first.to_json))
+      end
+    end
+  end
+
+  def test_agent_environment_models_redact_values_when_inspected_independently
+    beta = OpenAI::Beta
+    [
+      beta::AgentCreateParams::DefaultEnvironment::OpenAIHosted,
+      beta::AgentUpdateParams::DefaultEnvironment::OpenAIHosted,
+      beta::Agents::SessionCreateParams::Agent::DefaultEnvironment::OpenAIHosted,
+      beta::EnvironmentParam::OpenAIHosted,
+      beta::Agents::EnvironmentCreateParams::Environment
+    ].each do |model|
+      assert_redacted(
+        model.new(env: {TOKEN: "fake-diagnostic-credential"}, capability_directories: ["visible metadata"])
+      )
+    end
+
+    command = beta::SetupCommandParam.new(command: "fake-diagnostic-credential", cwd: "visible metadata")
+    file = beta::HostedEnvironmentFileParam::Inline.new(data: "fake-diagnostic-credential", path: "visible metadata")
+    assert_redacted(command)
+    assert_redacted(file)
+    assert_redacted(beta::Agents::Environments::FileCreateParams.new(hosted_environment_file_param: file.to_h))
+    assert_tool_diagnostics(beta::HostedPluginParam, inline_skill, "fixture")
+    assert_tool_diagnostics(beta::HostedSkillParam::Inline, inline_skill, "fixture")
+    assert_tool_diagnostics(beta::InlineCapabilitySourceParam, inline_skill.fetch(:source), "application/zip")
+    assert_equal("fake-diagnostic-credential", command.command)
+    assert_equal("fake-diagnostic-credential", file.data)
+  end
+
   def test_raw_tool_updates_hide_credentials_and_file_data_in_diagnostics
     mcp = {
       type: "mcp",

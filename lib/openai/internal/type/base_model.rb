@@ -29,6 +29,45 @@ module OpenAI
           end
           .freeze
 
+        # Cover both raw request hashes and nested models inspected on their own.
+        AGENT_ENVIRONMENT_SECRETS = begin
+          command = {command: true}.freeze
+          file = {data: true}.freeze
+          capability = {source: file}.freeze
+          hosted = {env: true, setup_commands: command, files: file, plugins: capability, skills: capability}.freeze
+          agent = {default_environment: hosted}.freeze
+          target = {environment: hosted}.freeze
+          schedule = {target: target}.freeze
+          beta = "OpenAI::Models::Beta"
+          agents = "#{beta}::Agents"
+          session = "#{agents}::SessionCreateParams"
+          {
+            "#{beta}::AgentCreateParams" => agent,
+            "#{beta}::AgentUpdateParams" => agent,
+            "#{session}::Agent" => agent,
+            session => {agent: agent, environment: hosted}.freeze,
+            "#{beta}::AgentCreateParams::DefaultEnvironment::OpenAIHosted" => hosted,
+            "#{beta}::AgentUpdateParams::DefaultEnvironment::OpenAIHosted" => hosted,
+            "#{session}::Agent::DefaultEnvironment::OpenAIHosted" => hosted,
+            "#{beta}::EnvironmentParam::OpenAIHosted" => hosted,
+            "#{agents}::EnvironmentCreateParams" => target,
+            "#{agents}::EnvironmentCreateParams::Environment" => hosted,
+            "#{agents}::Environments::TemplateCreateParams" => hosted,
+            "#{agents}::Environments::TemplateUpdateParams" => hosted,
+            "#{agents}::Environments::FileCreateParams" => {hosted_environment_file_param: file}.freeze,
+            "#{agents}::AutomationCreateParams" => {create_automation_params: schedule}.freeze,
+            "#{agents}::AutomationUpdateParams" => schedule,
+            "#{agents}::AutomationScheduleParam::Once" => schedule,
+            "#{agents}::AutomationScheduleParam::Periodic" => schedule,
+            "#{agents}::AutomationTargetParam::NewSession" => target,
+            "#{beta}::SetupCommandParam" => command,
+            "#{beta}::HostedEnvironmentFileParam::Inline" => file,
+            "#{beta}::InlineCapabilitySourceParam" => file,
+            "#{beta}::HostedPluginParam" => capability,
+            "#{beta}::HostedSkillParam::Inline" => capability
+          }.freeze
+        end
+
         # Input and output items can still be raw hashes when diagnostics are rendered.
         TOOL_UPDATE_SECRETS = begin
           mcp = {authorization: true, headers: true, server_url: true}.freeze
@@ -81,6 +120,7 @@ module OpenAI
 
         DIAGNOSTIC_SECRETS = {
           **VAULT_SECRETS,
+          **AGENT_ENVIRONMENT_SECRETS,
           **TOOL_UPDATE_SECRETS,
           "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
           # Receiver URLs can contain credentials in the path or query.
@@ -118,7 +158,13 @@ module OpenAI
           "OpenAI::Models::Beta::BetaContainerNetworkPolicyDomainSecret" => DOMAIN_SECRET_FIELDS
         }.freeze
 
-        private_constant :VAULT_SECRETS, :TOOL_UPDATE_SECRETS, :DOMAIN_SECRET_FIELDS, :DIAGNOSTIC_SECRETS
+        private_constant(
+          :VAULT_SECRETS,
+          :AGENT_ENVIRONMENT_SECRETS,
+          :TOOL_UPDATE_SECRETS,
+          :DOMAIN_SECRET_FIELDS,
+          :DIAGNOSTIC_SECRETS
+        )
 
         class << self
           # @api private
