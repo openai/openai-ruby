@@ -147,6 +147,57 @@ class DiagnosticRedactionTest < Minitest::Test
     assert_equal(fields, params.deep_to_h)
   end
 
+  def test_extra_body_uses_the_unwrapped_request_fields
+    agents = OpenAI::Beta::Agents
+    file = {type: "inline", path: "visible metadata", data: "fake-diagnostic-credential"}
+    environment = {type: "openai_hosted", env: {TOKEN: "fake-diagnostic-credential"}}
+    schedule = {type: "once", name: "visible metadata", target: {type: "new_session", environment: environment}}
+    sample = {name: "visible metadata", audio_sample: "fake-diagnostic-credential"}
+    [
+      [agents::Environments::FileCreateParams, file],
+      [agents::AutomationCreateParams, schedule],
+      [OpenAI::Audio::VoiceCreateParams, sample]
+    ].each do |model, override|
+      [override, JSON.parse(override.to_json)].each do |body|
+        params = model.new(request_options: {extra_body: body})
+        assert_redacted(params)
+        assert_equal(body, params.deep_to_h.dig(:request_options, :extra_body))
+        assert_equal(JSON.parse(body.to_json), JSON.parse(params.to_json).dig("request_options", "extra_body"))
+      end
+    end
+  end
+
+  def test_typed_file_override_keeps_the_serialized_payload
+    model = OpenAI::Beta::Agents::Environments::FileCreateParams
+    file = OpenAI::Beta::HostedEnvironmentFileParam::Inline.new(
+      type: :inline,
+      path: "visible metadata",
+      data: "fake-diagnostic-credential"
+    )
+    params = model.new(request_options: OpenAI::RequestOptions.new(extra_body: file))
+
+    assert_redacted(params)
+    assert_equal(file.to_h, model.dump_request(params).last.fetch(:extra_body))
+    assert_equal(JSON.parse(file.to_json), JSON.parse(params.to_json).dig("request_options", "extra_body"))
+  end
+
+  def test_typed_override_combines_its_own_rules_with_the_endpoint_rules
+    # The template hides env and files[].data. The endpoint hides files entirely.
+    model = OpenAI::SkillCreateParams
+    override = OpenAI::Beta::Agents::Environments::TemplateCreateParams.new(
+      name: "visible metadata",
+      env: {TOKEN: "fake-diagnostic-credential"},
+      files: [{type: :inline, path: "fake-path", data: "ZmFrZS1maWxl"}]
+    )
+    params = model.new(request_options: {extra_body: override})
+
+    assert_redacted(params)
+    refute_includes(params.inspect, "fake-path")
+    refute_includes(params.to_s, "fake-path")
+    assert_equal(override.to_h, model.dump_request(params).last.fetch(:extra_body))
+    assert_equal(JSON.parse(override.to_json), JSON.parse(params.to_json).dig("request_options", "extra_body"))
+  end
+
   def test_agent_environment_models_redact_values_when_inspected_independently
     beta = OpenAI::Beta
     [
@@ -188,6 +239,12 @@ class DiagnosticRedactionTest < Minitest::Test
       {type: "configuration_update", tools: {add: entries}},
       {type: "configuration_update", tools: {replace: entries}}
     ]
+    assert_tool_diagnostics(
+      OpenAI::Responses::ResponseCreateParams,
+      {request_options: {extra_body: input.first}},
+      "desk"
+    )
+
     [
       OpenAI::Responses::ResponseCreateParams,
       OpenAI::Responses::ResponseCompactParams,
