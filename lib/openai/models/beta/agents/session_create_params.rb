@@ -66,7 +66,7 @@ module OpenAI
           #   `stream` is `true` for an environment that is not `self_hosted`; optional for
           #   self-hosted and non-streaming execution environments.
           #
-          #   @return [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
+          #   @return [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput>, nil]
           optional :input, union: -> { OpenAI::Beta::Agents::SessionCreateParams::Input }, nil?: true
 
           # @!attribute metadata
@@ -146,7 +146,7 @@ module OpenAI
           #     Inactivity timeout. Send null to disable expiration. If session expiration is
           #     unavailable, omit this field. Even null is rejected.
           #
-          #   @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
+          #   @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput>, nil]
           #     Initial input to submit when the session is created. A string is shorthand for a
           #     single user message. Required when `environment.type` is `none`, or when
           #     `stream` is `true` for an environment that is not `self_hosted`; optional for
@@ -819,14 +819,409 @@ module OpenAI
 
             variant String
 
-            variant -> { OpenAI::Models::Beta::Agents::SessionCreateParams::Input::AgentSessionInputMessageParamArray }
+            variant -> { OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1Array }
+
+            # A user message submitted to a session.
+            module UnionMember1
+              extend OpenAI::Internal::Type::Union
+
+              # A user message submitted to a session.
+              variant -> { OpenAI::Beta::AgentSessionInputMessageParam }
+
+              # A user message with text or structured content.
+              variant -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User }
+
+              variant -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer }
+
+              variant -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant }
+
+              # A historical call. If a result is supplied, it must follow the call and use its ID.
+              variant -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall }
+
+              variant -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput }
+
+              class User < OpenAI::Internal::Type::BaseModel
+                # @!attribute content
+                #   The content of the message.
+                #
+                #   @return [String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>]
+                required(
+                  :content,
+                  union: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content }
+                )
+
+                # @!attribute role
+                #   The type of the object. Always `user`.
+                #
+                #   @return [Symbol, :user]
+                required :role, const: :user
+
+                # @!attribute type
+                #   The type of a message item.
+                #
+                #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type, nil]
+                optional :type, enum: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type }
+
+                # @!method initialize(content:, type: nil, role: :user)
+                #   A user message with text or structured content.
+                #
+                #   @param content [String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>]
+                #     The content of the message.
+                #
+                #   @param type [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Type]
+                #     The type of a message item.
+                #
+                #   @param role [Symbol, :user]
+                #     The type of the object. Always `user`.
+
+                # The content of the message.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User#content
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  variant String
+
+                  # The content of the message.
+                  variant(
+                    -> {
+                      OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User::Content::InputContentParamArray
+                    }
+                  )
+
+                  # @!method self.variants
+                  #   @return [Array(String, Array<OpenAI::Models::Beta::InputContentParam::InputText, OpenAI::Models::Beta::InputContentParam::InputImage>)]
+
+                  # @type [OpenAI::Internal::Type::Converter]
+                  InputContentParamArray = OpenAI::Internal::Type::ArrayOf[
+                    union: -> { OpenAI::Beta::InputContentParam }
+                  ]
+                end
+
+                # The type of a message item.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User#type
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE = :message
+
+                  # @!method self.values
+                  #   @return [Array<Symbol>]
+                end
+              end
+
+              class Developer < OpenAI::Internal::Type::BaseModel
+                # @!attribute content
+                #
+                #   @return [String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart>]
+                required(
+                  :content,
+                  union: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content }
+                )
+
+                # @!attribute role
+                #   The type of the object. Always `developer`.
+                #
+                #   @return [Symbol, :developer]
+                required :role, const: :developer
+
+                # @!attribute type
+                #   The type of a message item.
+                #
+                #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type, nil]
+                optional(
+                  :type,
+                  enum: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type }
+                )
+
+                # @!method initialize(content:, type: nil, role: :developer)
+                #   @param content [String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart>]
+                #
+                #   @param type [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Type]
+                #     The type of a message item.
+                #
+                #   @param role [Symbol, :developer]
+                #     The type of the object. Always `developer`.
+
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer#content
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  variant String
+
+                  variant(
+                    -> {
+                      OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPartsArray
+                    }
+                  )
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    # @!attribute text
+                    #
+                    #   @return [String]
+                    required :text, String
+
+                    # @!attribute type
+                    #   The type of the object. Always `input_text`.
+                    #
+                    #   @return [Symbol, :input_text]
+                    required :type, const: :input_text
+
+                    # @!method initialize(text:, type: :input_text)
+                    #   @param text [String]
+                    #
+                    #   @param type [Symbol, :input_text]
+                    #     The type of the object. Always `input_text`.
+                  end
+
+                  # @!method self.variants
+                  #   @return [Array(String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart>)]
+
+                  # @type [OpenAI::Internal::Type::Converter]
+                  InputTextPartsArray = OpenAI::Internal::Type::ArrayOf[
+                    -> {
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer::Content::InputTextPart
+                    }
+                  ]
+                end
+
+                # The type of a message item.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer#type
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE = :message
+
+                  # @!method self.values
+                  #   @return [Array<Symbol>]
+                end
+              end
+
+              class Assistant < OpenAI::Internal::Type::BaseModel
+                # @!attribute content
+                #
+                #   @return [String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart>, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart>]
+                required(
+                  :content,
+                  union: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content }
+                )
+
+                # @!attribute role
+                #   The type of the object. Always `assistant`.
+                #
+                #   @return [Symbol, :assistant]
+                required :role, const: :assistant
+
+                # @!attribute phase
+                #   The phase of an assistant message.
+                #
+                #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase, nil]
+                optional(
+                  :phase,
+                  enum: -> {
+                    OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase
+                  },
+                  nil?: true
+                )
+
+                # @!attribute type
+                #   The type of a message item.
+                #
+                #   @return [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type, nil]
+                optional(
+                  :type,
+                  enum: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type }
+                )
+
+                # @!method initialize(content:, phase: nil, type: nil, role: :assistant)
+                #   @param content [String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart>, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart>]
+                #
+                #   @param phase [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Phase, nil]
+                #     The phase of an assistant message.
+                #
+                #   @param type [Symbol, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Type]
+                #     The type of a message item.
+                #
+                #   @param role [Symbol, :assistant]
+                #     The type of the object. Always `assistant`.
+
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant#content
+                module Content
+                  extend OpenAI::Internal::Type::Union
+
+                  variant String
+
+                  variant(
+                    -> {
+                      OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPartsArray
+                    }
+                  )
+
+                  variant(
+                    -> {
+                      OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPartsArray
+                    }
+                  )
+
+                  class InputTextPart < OpenAI::Internal::Type::BaseModel
+                    # @!attribute text
+                    #
+                    #   @return [String]
+                    required :text, String
+
+                    # @!attribute type
+                    #   The type of the object. Always `input_text`.
+                    #
+                    #   @return [Symbol, :input_text]
+                    required :type, const: :input_text
+
+                    # @!method initialize(text:, type: :input_text)
+                    #   @param text [String]
+                    #
+                    #   @param type [Symbol, :input_text]
+                    #     The type of the object. Always `input_text`.
+                  end
+
+                  class OutputTextPart < OpenAI::Internal::Type::BaseModel
+                    # @!attribute text
+                    #
+                    #   @return [String]
+                    required :text, String
+
+                    # @!attribute type
+                    #   The type of the object. Always `output_text`.
+                    #
+                    #   @return [Symbol, :output_text]
+                    required :type, const: :output_text
+
+                    # @!method initialize(text:, type: :output_text)
+                    #   @param text [String]
+                    #
+                    #   @param type [Symbol, :output_text]
+                    #     The type of the object. Always `output_text`.
+                  end
+
+                  # @!method self.variants
+                  #   @return [Array(String, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart>, Array<OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart>)]
+
+                  # @type [OpenAI::Internal::Type::Converter]
+                  InputTextPartsArray = OpenAI::Internal::Type::ArrayOf[
+                    -> {
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::InputTextPart
+                    }
+                  ]
+
+                  # @type [OpenAI::Internal::Type::Converter]
+                  OutputTextPartsArray = OpenAI::Internal::Type::ArrayOf[
+                    -> {
+                      OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant::Content::OutputTextPart
+                    }
+                  ]
+                end
+
+                # The phase of an assistant message.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant#phase
+                module Phase
+                  extend OpenAI::Internal::Type::Enum
+
+                  # Commentary produced while the agent works.
+                  COMMENTARY = :commentary
+
+                  # The agent's final answer.
+                  FINAL_ANSWER = :final_answer
+
+                  # @!method self.values
+                  #   @return [Array<Symbol>]
+                end
+
+                # The type of a message item.
+                #
+                # @see OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant#type
+                module Type
+                  extend OpenAI::Internal::Type::Enum
+
+                  MESSAGE = :message
+
+                  # @!method self.values
+                  #   @return [Array<Symbol>]
+                end
+              end
+
+              class FunctionCall < OpenAI::Internal::Type::BaseModel
+                # @!attribute arguments
+                #
+                #   @return [String]
+                required :arguments, String
+
+                # @!attribute call_id
+                #
+                #   @return [String]
+                required :call_id, String
+
+                # @!attribute name
+                #
+                #   @return [String]
+                required :name, String
+
+                # @!attribute type
+                #   The type of the object. Always `function_call`.
+                #
+                #   @return [Symbol, :function_call]
+                required :type, const: :function_call
+
+                # @!method initialize(arguments:, call_id:, name:, type: :function_call)
+                #   A historical call. If a result is supplied, it must follow the call and use its
+                #   ID.
+                #
+                #   @param arguments [String]
+                #
+                #   @param call_id [String]
+                #
+                #   @param name [String]
+                #
+                #   @param type [Symbol, :function_call]
+                #     The type of the object. Always `function_call`.
+              end
+
+              class FunctionCallOutput < OpenAI::Internal::Type::BaseModel
+                # @!attribute call_id
+                #
+                #   @return [String]
+                required :call_id, String
+
+                # @!attribute output
+                #
+                #   @return [String]
+                required :output, String
+
+                # @!attribute type
+                #   The type of the object. Always `function_call_output`.
+                #
+                #   @return [Symbol, :function_call_output]
+                required :type, const: :function_call_output
+
+                # @!method initialize(call_id:, output:, type: :function_call_output)
+                #   @param call_id [String]
+                #
+                #   @param output [String]
+                #
+                #   @param type [Symbol, :function_call_output]
+                #     The type of the object. Always `function_call_output`.
+              end
+
+              # @!method self.variants
+              #   @return [Array(OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput)]
+            end
 
             # @!method self.variants
-            #   @return [Array(String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>)]
+            #   @return [Array(String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput>)]
 
             # @type [OpenAI::Internal::Type::Converter]
-            AgentSessionInputMessageParamArray = OpenAI::Internal::Type::ArrayOf[
-              -> { OpenAI::Beta::AgentSessionInputMessageParam }
+            UnionMember1Array = OpenAI::Internal::Type::ArrayOf[
+              union: -> { OpenAI::Beta::Agents::SessionCreateParams::Input::UnionMember1 }
             ]
           end
 

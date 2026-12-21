@@ -39,10 +39,16 @@ module OpenAI
 
       private_constant :RequestWithFormatUpdate, :FunctionWithModel
 
-      # Convert schemas in input items after the SDK has copied the request or event.
+      # Prepare tool and schema fields after the SDK has copied the request or event.
       #
       # @api private
       def self.prepare_configuration_updates!(request)
+        prepare_preview_tools!(request)
+        data_source = request[:data_source] || request["data_source"]
+        if data_source.is_a?(Hash) && (data_source[:type] || data_source["type"]).to_s == "responses"
+          prepare_preview_tools!(data_source[:sampling_params] || data_source["sampling_params"])
+        end
+
         input = request[:input] || request["input"]
         items = request[:items] || request["items"]
         if input.is_a?(Array)
@@ -61,8 +67,15 @@ module OpenAI
 
       def self.prepare_configuration_update!(item)
         return unless item.is_a?(Hash)
-        type = item[:type] || item["type"]
-        return unless type == :configuration_update || type == "configuration_update"
+        case (item[:type] || item["type"]).to_s
+        when "additional_tools", "tool_search_output"
+          prepare_preview_tools!(item)
+          return
+        when "configuration_update"
+          # Continue with the configuration update below.
+        else
+          return
+        end
 
         prepare_tool_update!(item[:tools] || item["tools"])
         text = item[:text] || item["text"]
@@ -109,6 +122,8 @@ module OpenAI
       def self.prepare_inline_tool!(tool)
         return unless tool.is_a?(Hash)
 
+        omit_preview_search_content_types!(tool)
+
         case (tool[:type] || tool["type"]).to_s
         when "custom"
           # deep_to_h uses Ruby's format_ accessor for the wire field format.
@@ -131,7 +146,30 @@ module OpenAI
         end
       end
 
-      private_class_method :prepare_configuration_update!, :prepare_tool_update!, :prepare_inline_tool!
+      def self.prepare_preview_tools!(container)
+        return unless container.is_a?(Hash)
+
+        tools = container[:tools] || container["tools"]
+        tools.each { |tool| omit_preview_search_content_types!(tool) } if tools.is_a?(Array)
+      end
+
+      def self.omit_preview_search_content_types!(tool)
+        return unless tool.is_a?(Hash)
+
+        case (tool[:type] || tool["type"]).to_s
+        when "web_search_preview", "web_search_preview_2025_03_11"
+          tool.delete(:search_content_types)
+          tool.delete("search_content_types")
+        end
+      end
+
+      private_class_method(
+        :prepare_configuration_update!,
+        :prepare_tool_update!,
+        :prepare_inline_tool!,
+        :prepare_preview_tools!,
+        :omit_preview_search_content_types!
+      )
     end
   end
 end

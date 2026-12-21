@@ -2,7 +2,14 @@ module OpenAI
   module Models
     module Beta
       type agent_session_event =
-        OpenAI::Beta::AgentSessionErrorEvent
+        OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed
+        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted
+        | OpenAI::Beta::AgentSessionErrorEvent
         | OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent
         | OpenAI::Beta::AgentSessionEnvironmentReadyEvent
         | OpenAI::Beta::AgentSessionEnvironmentSuspendedEvent
@@ -38,13 +45,6 @@ module OpenAI
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryPartDoneEvent
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDeltaEvent
         | OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed
-        | OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted
 
       module AgentSessionEvent
         extend OpenAI::Internal::Type::Union

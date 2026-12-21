@@ -2630,10 +2630,16 @@ module OpenAI
             # The project ID.
             def id=: (String) -> String
 
-            # The payload used to update the project.
+            # The payload used to update the project. For Daybreak access changes made in the
+            # dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+            # boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+            # value with the same field in the event's `previous` object to see what changed.
             attr_reader changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested?
 
-            # The payload used to update the project.
+            # The payload used to update the project. For Daybreak access changes made in the
+            # dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+            # boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+            # value with the same field in the event's `previous` object to see what changed.
             def changes_requested=: (
               OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
             ) -> OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
@@ -2641,7 +2647,10 @@ module OpenAI
             # @param id
             #   The project ID.
             # @param changes_requested
-            #   The payload used to update the project.
+            #   The payload used to update the project. For Daybreak access changes made in the
+            #   dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+            #   boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+            #   value with the same field in the event's `previous` object to see what changed.
             def initialize: (
               ?id: String,
               ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested

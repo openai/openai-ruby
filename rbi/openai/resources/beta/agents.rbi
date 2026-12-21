@@ -13,17 +13,17 @@ module OpenAI
         sig { returns(OpenAI::Resources::Beta::Agents::Environments) }
         attr_reader :environments
 
-        sig { returns(OpenAI::Resources::Beta::Agents::Vaults) }
-        attr_reader :vaults
-
-        sig { returns(OpenAI::Resources::Beta::Agents::Sessions) }
-        attr_reader :sessions
-
         sig { returns(OpenAI::Resources::Beta::Agents::HistoryStores) }
         attr_reader :history_stores
 
         sig { returns(OpenAI::Resources::Beta::Agents::MemoryStores) }
         attr_reader :memory_stores
+
+        sig { returns(OpenAI::Resources::Beta::Agents::Vaults) }
+        attr_reader :vaults
+
+        sig { returns(OpenAI::Resources::Beta::Agents::Sessions) }
+        attr_reader :sessions
 
         # Creates a reusable agent without storing credentials. See
         # [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).

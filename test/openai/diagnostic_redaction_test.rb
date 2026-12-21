@@ -7,6 +7,34 @@ class DiagnosticRedactionTest < Minitest::Test
     required :count, Integer
   end
 
+  def test_mcp_tool_definitions_hide_credentials_only_in_diagnostics
+    models = [OpenAI::Models::Responses::Tool::Mcp, OpenAI::Models::Beta::BetaTool::Mcp]
+    models.each do |model|
+      token = "fake-diagnostic-credential"
+      tool = model.new(server_label: "visible metadata", authorization: token, headers: {"X-Key" => token})
+      assert_redacted(tool)
+      wire = JSON.parse(tool.to_json)
+      assert_equal(token, wire.fetch("authorization"))
+      assert_equal(token, wire.fetch("headers").fetch("X-Key"))
+    end
+  end
+
+  def test_unconverted_mcp_definitions_hide_credentials_in_diagnostics
+    entries = [OpenAI::Models::Responses::ToolDefinitionEntry, OpenAI::Models::Beta::BetaToolDefinitionEntry]
+    token = "fake-diagnostic-credential"
+    raw = {type: "mcp", server_label: "visible metadata", authorization: token, headers: {"X-Key" => token}}
+
+    entries.each do |model|
+      [raw, raw.transform_keys(&:to_s)].each do |definition|
+        entry = model.new(definition: definition)
+        assert_redacted(entry)
+        wire = JSON.parse(entry.to_json).fetch("definition")
+        assert_equal(token, wire.fetch("authorization"))
+        assert_equal(token, wire.fetch("headers").fetch("X-Key"))
+      end
+    end
+  end
+
   def test_response_models_hide_credentials_only_in_diagnostics
     organization = OpenAI::Models::Admin::Organization
     models = [
@@ -91,6 +119,143 @@ class DiagnosticRedactionTest < Minitest::Test
         container.deep_to_h.dig("network_policy", "domain_secrets", 0, "value")
       )
     end
+  end
+
+  def test_raw_mcp_create_tools_hide_credentials_only_in_diagnostics
+    raw = {
+      type: "mcp",
+      server_label: "fixture server",
+      authorization: "fake-inline-token",
+      headers: {"X-Fixture" => "fake-inline-header"},
+      server_url: "https://example.invalid/mcp?key=fake-inline-url"
+    }
+
+    [OpenAI::Responses::ResponseCreateParams, OpenAI::Beta::ResponseCreateParams].each do |model|
+      assert_tool_diagnostics(model, {tools: [raw]}, "fixture server")
+    end
+  end
+
+  def test_nested_mcp_tools_hide_credentials_only_in_diagnostics
+    raw = {
+      type: :mcp,
+      server_label: "fixture server",
+      authorization: "fake-inline-token",
+      headers: {"X-Fixture" => "fake-inline-header"},
+      server_url: "https://example.invalid/mcp?key=fake-inline-url"
+    }
+    models = {
+      OpenAI::Responses::ResponseCreateParams => OpenAI::Responses::Tool::Mcp,
+      OpenAI::Beta::ResponseCreateParams => OpenAI::Models::Beta::BetaTool::Mcp
+    }
+
+    models.each do |request, mcp|
+      [raw, mcp.new(**raw)].each do |tool|
+        [:additional_tools, :tool_search_output].each do |type|
+          assert_tool_diagnostics(request, {input: [{type: type, role: :developer, tools: [tool]}]}, "fixture server")
+        end
+      end
+    end
+  end
+
+  def test_concrete_tool_search_mcp_hides_credentials_only_in_diagnostics
+    models = {
+      OpenAI::Responses::ResponseCreateParams => OpenAI::Responses::ResponseToolSearchOutputItemParam,
+      OpenAI::Beta::ResponseCreateParams => OpenAI::Models::Beta::BetaResponseToolSearchOutputItemParam
+    }
+    models.each do |request, item|
+      tool = assert_concrete_mcp_diagnostics(item::Tool::Mcp)
+      input = item.new(type: :tool_search_output, tools: [tool])
+      assert_tool_diagnostics(request, {input: [input]}, "fixture server")
+    end
+  end
+
+  def test_concrete_realtime_mcp_hides_credentials_only_in_diagnostics
+    realtime = OpenAI::Models::Realtime
+    [
+      realtime::RealtimeResponseCreateMcpTool,
+      realtime::RealtimeToolsConfigUnion::Mcp,
+      realtime::RealtimeSessionCreateResponse::Tool::McpTool
+    ].each { assert_concrete_mcp_diagnostics(_1) }
+  end
+
+  def test_live_mcp_hides_credentials_only_in_diagnostics
+    assert_concrete_mcp_diagnostics(OpenAI::Live::McpTool)
+  end
+
+  def test_agent_mcp_transport_hides_credentials_only_in_diagnostics
+    beta = OpenAI::Models::Beta
+    token = "fake-inline-token"
+    server_url = "https://example.invalid/mcp?key=fake-inline-url"
+    fields = {server_url: server_url, authorization: token, headers: {"X-Fixture" => token}}
+    typed_transport = beta::McpTransportParam::HTTP.new(**fields)
+    raw_transport = {type: :http, **fields}
+    typed_tools = [typed_transport, raw_transport].map { beta::AgentToolParam::Mcp.new(transport: _1) }
+
+    [typed_transport, *typed_tools].each do |model|
+      [model.inspect, model.to_s].each do |diagnostic|
+        assert_includes(diagnostic, "[REDACTED]")
+        refute_includes(diagnostic, "fake-inline-")
+      end
+
+      wire = JSON.parse(model.to_json)
+      transport = wire.fetch("transport", wire)
+      assert_equal("http", transport.fetch("type"))
+      assert_equal(server_url, transport.fetch("server_url"))
+      assert_equal(token, transport.fetch("authorization"))
+      assert_equal(token, transport.fetch("headers").fetch("X-Fixture"))
+    end
+
+    raw_tool = {type: :mcp, description: "fixture tool", transport: raw_transport}
+    assert_tool_diagnostics(beta::AgentCreateParams, {tools: [raw_tool]}, "fixture tool")
+  end
+
+  def test_agent_stdio_mcp_hides_env_values_but_leaves_env_var_names_visible
+    beta = OpenAI::Models::Beta
+    env = {"FIXTURE_TOKEN" => "fake-inline-env"}
+    fields = {command: "fixture-server", cwd: ".", env: env, env_vars: env.keys}
+    transport = beta::McpTransportParam::Stdio.new(**fields)
+    raw_transport = {type: :stdio, **fields}
+
+    [transport, beta::AgentToolParam::Mcp.new(transport: raw_transport)].each do |model|
+      [model.inspect, model.to_s].each do |diagnostic|
+        assert_includes(diagnostic, "FIXTURE_TOKEN")
+        assert_includes(diagnostic, "[REDACTED]")
+        refute_includes(diagnostic, "fake-inline-env")
+      end
+
+      wire = JSON.parse(model.to_json)
+      wire_transport = wire.fetch("transport", wire)
+      assert_equal(env, wire_transport.fetch("env"))
+      assert_equal(env.keys, wire_transport.fetch("env_vars"))
+    end
+
+    raw_tool = {type: :mcp, transport: raw_transport}
+    assert_tool_diagnostics(beta::AgentCreateParams, {tools: [raw_tool]}, "FIXTURE_TOKEN")
+  end
+
+  def test_agent_http_mcp_response_hides_credentials_in_diagnostics
+    url = "https://example.invalid/?key=fake-inline-url"
+    transport = OpenAI::Models::Beta::McpTransport::HTTP.new(server_url: url)
+    [transport.inspect, transport.to_s].each do |diagnostic|
+      assert_includes(diagnostic, "[REDACTED]")
+      refute_includes(diagnostic, "fake-inline-url")
+    end
+
+    assert_equal(url, JSON.parse(transport.to_json).fetch("server_url"))
+  end
+
+  def test_rebuilt_agent_mcp_response_hides_nested_url_in_diagnostics
+    beta = OpenAI::Models::Beta
+    url = "https://example.invalid/?key=fake-inline-url"
+    original = beta::AgentTool::Mcp.new(transport: beta::McpTransport::HTTP.new(server_url: url))
+    rebuilt = beta::AgentTool::Mcp.new(**original.deep_to_h)
+
+    [rebuilt.inspect, rebuilt.to_s].each do |diagnostic|
+      assert_includes(diagnostic, "[REDACTED]")
+      refute_includes(diagnostic, "fake-inline-url")
+    end
+
+    assert_equal(url, JSON.parse(rebuilt.to_json).fetch("transport").fetch("server_url"))
   end
 
   def test_agent_environment_diagnostics_keep_private_values_out_of_raw_and_typed_requests
@@ -380,6 +545,29 @@ class DiagnosticRedactionTest < Minitest::Test
       description: "Example",
       source: {type: "base64", media_type: "application/zip", data: "ZmFrZS1pbmxpbmUtc2tpbGw="}
     }
+  end
+
+  private def assert_concrete_mcp_diagnostics(model)
+    token = "fake-inline-token"
+    server_url = "https://example.invalid/mcp?key=fake-inline-url"
+    tool = model.new(
+      server_label: "fixture server",
+      authorization: token,
+      headers: {"X-Fixture" => token},
+      server_url: server_url
+    )
+    [tool.inspect, tool.to_s].each do |diagnostic|
+      assert_includes(diagnostic, "fixture server")
+      assert_includes(diagnostic, "[REDACTED]")
+      refute_includes(diagnostic, "fake-inline-")
+    end
+
+    wire = JSON.parse(tool.to_json)
+    assert_equal("mcp", wire.fetch("type"))
+    assert_equal(token, wire.fetch("authorization"))
+    assert_equal(token, wire.fetch("headers").fetch("X-Fixture"))
+    assert_equal(server_url, wire.fetch("server_url"))
+    tool
   end
 
   private def assert_tool_diagnostics(model, data, visible)

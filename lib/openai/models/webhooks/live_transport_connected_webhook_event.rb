@@ -61,9 +61,18 @@ module OpenAI
           #   @return [Symbol, :webrtc]
           required :type, const: :webrtc
 
-          # @!method initialize(session_id:, type: :webrtc)
+          # @!attribute app
+          #   Opaque application data supplied on the activated Instant Connect ticket.
+          #
+          #   @return [Hash{Symbol=>Object}, nil]
+          optional :app, OpenAI::Internal::Type::HashOf[OpenAI::Internal::Type::Unknown]
+
+          # @!method initialize(session_id:, app: nil, type: :webrtc)
           #   @param session_id [String]
           #     The Live session ID to use with the sideband attach endpoint.
+          #
+          #   @param app [Hash{Symbol=>Object}]
+          #     Opaque application data supplied on the activated Instant Connect ticket.
           #
           #   @param type [Symbol, :webrtc]
           #     The session transport.

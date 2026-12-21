@@ -30,6 +30,16 @@ module OpenAI
           sig { params(api_key_ids: T::Array[String]).void }
           attr_writer :api_key_ids
 
+          # Filter by product attribution. agents_api selects activity attributed to Agents;
+          # unlabeled selects all other activity this endpoint reports, including missing or
+          # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          # to include all eligible sources.
+          sig { returns(T.nilable(OpenAI::Admin::Organization::UsageCompletionsParams::APISource::OrSymbol)) }
+          attr_reader :api_source
+
+          sig { params(api_source: OpenAI::Admin::Organization::UsageCompletionsParams::APISource::OrSymbol).void }
+          attr_writer :api_source
+
           # If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
           # default, return both.
           sig { returns(T.nilable(T::Boolean)) }
@@ -120,6 +130,8 @@ module OpenAI
 
               api_key_ids: T::Array[String],
 
+              api_source: OpenAI::Admin::Organization::UsageCompletionsParams::APISource::OrSymbol,
+
               batch: T::Boolean,
 
               bucket_width: OpenAI::Admin::Organization::UsageCompletionsParams::BucketWidth::OrSymbol,
@@ -149,6 +161,12 @@ module OpenAI
 
             # Return only usage for these API keys.
             api_key_ids: nil,
+
+            # Filter by product attribution. agents_api selects activity attributed to Agents;
+            # unlabeled selects all other activity this endpoint reports, including missing or
+            # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+            # to include all eligible sources.
+            api_source: nil,
 
             # If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
             # default, return both.
@@ -204,6 +222,7 @@ module OpenAI
               {
                 start_time: Integer,
                 api_key_ids: T::Array[String],
+                api_source: OpenAI::Admin::Organization::UsageCompletionsParams::APISource::OrSymbol,
                 batch: T::Boolean,
                 bucket_width: OpenAI::Admin::Organization::UsageCompletionsParams::BucketWidth::OrSymbol,
                 end_time: Integer,
@@ -218,6 +237,31 @@ module OpenAI
             )
           end
           def to_hash
+          end
+
+          # Filter by product attribution. agents_api selects activity attributed to Agents;
+          # unlabeled selects all other activity this endpoint reports, including missing or
+          # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          # to include all eligible sources.
+          module APISource
+            extend OpenAI::Internal::Type::Enum
+
+            TaggedSymbol = T.type_alias {
+              T.all(Symbol, OpenAI::Admin::Organization::UsageCompletionsParams::APISource)
+            }
+            OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+            AGENTS_API = T.let(
+              :agents_api,
+              OpenAI::Admin::Organization::UsageCompletionsParams::APISource::TaggedSymbol
+            )
+            UNLABELED = T.let(:unlabeled, OpenAI::Admin::Organization::UsageCompletionsParams::APISource::TaggedSymbol)
+
+            sig {
+              override.returns(T::Array[OpenAI::Admin::Organization::UsageCompletionsParams::APISource::TaggedSymbol])
+            }
+            def self.values
+            end
           end
 
           # Width of each time bucket in response. Currently `1m`, `1h` and `1d` are

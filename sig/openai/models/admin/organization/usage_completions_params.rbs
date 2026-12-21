@@ -6,6 +6,7 @@ module OpenAI
           {
             start_time: Integer,
             ?api_key_ids: ::Array[String],
+            ?api_source: OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source,
             ?batch: bool,
             ?bucket_width: OpenAI::Models::Admin::Organization::UsageCompletionsParams::bucket_width,
             ?end_time: Integer,
@@ -30,6 +31,20 @@ module OpenAI
 
           # Return only usage for these API keys.
           def api_key_ids=: (::Array[String]) -> ::Array[String]
+
+          # Filter by product attribution. agents_api selects activity attributed to Agents;
+          # unlabeled selects all other activity this endpoint reports, including missing or
+          # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          # to include all eligible sources.
+          attr_reader api_source: OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source?
+
+          # Filter by product attribution. agents_api selects activity attributed to Agents;
+          # unlabeled selects all other activity this endpoint reports, including missing or
+          # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          # to include all eligible sources.
+          def api_source=: (
+            OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source
+          ) -> OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source
 
           # If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
           # default, return both.
@@ -129,6 +144,11 @@ module OpenAI
           #   Start time (Unix seconds) of the query time range, inclusive.
           # @param api_key_ids
           #   Return only usage for these API keys.
+          # @param api_source
+          #   Filter by product attribution. agents_api selects activity attributed to Agents;
+          #   unlabeled selects all other activity this endpoint reports, including missing or
+          #   unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          #   to include all eligible sources.
           # @param batch
           #   If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
           #   default, return both.
@@ -168,6 +188,7 @@ module OpenAI
           def initialize: (
             start_time: Integer,
             ?api_key_ids: ::Array[String],
+            ?api_source: OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source,
             ?batch: bool,
             ?bucket_width: OpenAI::Models::Admin::Organization::UsageCompletionsParams::bucket_width,
             ?end_time: Integer,
@@ -183,6 +204,7 @@ module OpenAI
           def to_hash: -> {
             start_time: Integer,
             ?api_key_ids: ::Array[String],
+            ?api_source: OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source,
             ?batch: bool,
             ?bucket_width: OpenAI::Models::Admin::Organization::UsageCompletionsParams::bucket_width,
             ?end_time: Integer,
@@ -194,6 +216,17 @@ module OpenAI
             ?user_ids: ::Array[String],
             ?request_options: OpenAI::RequestOptions
           }
+
+          type api_source = :agents_api | :unlabeled
+
+          module APISource
+            extend OpenAI::Internal::Type::Enum
+
+            AGENTS_API: :agents_api
+            UNLABELED: :unlabeled
+
+            def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::UsageCompletionsParams::api_source]
+          end
 
           type bucket_width = :"1m" | :"1h" | :"1d"
 

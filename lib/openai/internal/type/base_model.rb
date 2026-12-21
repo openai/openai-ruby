@@ -8,6 +8,11 @@ module OpenAI
         extend OpenAI::Internal::Type::Converter
         extend OpenAI::Internal::Util::SorbetRuntimeSupport
 
+        MCP_SECRET_FIELDS = {authorization: true, headers: true, server_url: true}.freeze
+        MCP_STDIO_SECRET_FIELDS = {env: true}.freeze
+        MCP_TOOL_SECRETS = MCP_SECRET_FIELDS
+          .merge(transport: MCP_SECRET_FIELDS.merge(MCP_STDIO_SECRET_FIELDS).freeze)
+          .freeze
         DOMAIN_SECRET_FIELDS = {value: true}.freeze
 
         # These endpoints send only the wrapped value. Cover the wire fields in
@@ -77,14 +82,13 @@ module OpenAI
 
         # Input and output items can still be raw hashes when diagnostics are rendered.
         TOOL_UPDATE_SECRETS = begin
-          mcp = {authorization: true, headers: true, server_url: true}.freeze
           mask = {image_url: true}.freeze
           image = {input_image_mask: mask}.freeze
           source = {data: true}.freeze
           skill = {source: source}.freeze
           container = {skills: skill}.freeze
           shell = {environment: container}.freeze
-          entry = {definition: mcp.merge(image, shell).freeze}.freeze
+          entry = {definition: MCP_SECRET_FIELDS.merge(image, shell).freeze}.freeze
           changes = {add: entry, replace: entry}.freeze
           update = {tools: changes}.freeze
           request = {input: update}.freeze
@@ -112,7 +116,9 @@ module OpenAI
             fields["#{prefix}ContainerAuto"] = container
             fields["#{prefix}InlineSkill"] = skill
             fields["#{prefix}InlineSkillSource"] = source
-            fields["#{prefix}Tool::Mcp"] = mcp
+            fields["#{prefix}Tool::Mcp"] = MCP_SECRET_FIELDS
+            fields["#{prefix}ToolDefinition::Mcp"] = MCP_SECRET_FIELDS
+            fields["#{prefix}ResponseToolSearchOutputItemParam::Tool::Mcp"] = MCP_SECRET_FIELDS
             fields["#{prefix}Tool::ImageGeneration"] = image
             fields["#{prefix}Tool::ImageGeneration::InputImageMask"] = mask
             fields["#{prefix}ToolDefinitionEntry"] = entry
@@ -129,6 +135,15 @@ module OpenAI
           **VAULT_SECRETS,
           **AGENT_ENVIRONMENT_SECRETS,
           **TOOL_UPDATE_SECRETS,
+          "OpenAI::Models::Live::McpTool" => MCP_SECRET_FIELDS,
+          "OpenAI::Models::Beta::AgentTool::Mcp" => MCP_TOOL_SECRETS,
+          "OpenAI::Models::Beta::AgentToolParam::Mcp" => MCP_TOOL_SECRETS,
+          "OpenAI::Models::Beta::McpTransportParam::HTTP" => MCP_SECRET_FIELDS,
+          "OpenAI::Models::Beta::McpTransportParam::Stdio" => MCP_STDIO_SECRET_FIELDS,
+          "OpenAI::Models::Beta::McpTransport::HTTP" => MCP_SECRET_FIELDS,
+          "OpenAI::Models::Realtime::RealtimeResponseCreateMcpTool" => MCP_SECRET_FIELDS,
+          "OpenAI::Models::Realtime::RealtimeToolsConfigUnion::Mcp" => MCP_SECRET_FIELDS,
+          "OpenAI::Models::Realtime::RealtimeSessionCreateResponse::Tool::McpTool" => MCP_SECRET_FIELDS,
           "OpenAI::Models::Admin::Organization::AdminAPIKeyCreateResponse" => {value: true}.freeze,
           # Receiver URLs can contain credentials in the path or query.
           "OpenAI::Models::Admin::Organization::OrganizationWebhookEndpoint" => {url: true}.freeze,
@@ -167,6 +182,9 @@ module OpenAI
 
         private_constant(
           :VAULT_SECRETS,
+          :MCP_SECRET_FIELDS,
+          :MCP_TOOL_SECRETS,
+          :MCP_STDIO_SECRET_FIELDS,
           :AGENT_ENVIRONMENT_SECRETS,
           :TOOL_UPDATE_SECRETS,
           :DOMAIN_SECRET_FIELDS,
@@ -640,11 +658,17 @@ module OpenAI
 
               in Hash
                 # A raw update can be nested in any event, before model coercion.
-                if redact_signing_secrets && (x.key?(:tools) || x.key?("tools"))
+                if redact_signing_secrets
                   type = x.fetch(:type, nil) || x.fetch("type", nil)
-                  if type == :configuration_update || type == "configuration_update"
-                    update = TOOL_UPDATE_SECRETS.fetch("OpenAI::Models::Responses::ResponseConfigurationUpdateItem")
-                    secrets = merge_diagnostic_secrets(secrets, update)
+                  case type
+                  when :configuration_update, "configuration_update"
+                    if x.key?(:tools) || x.key?("tools")
+                      update = TOOL_UPDATE_SECRETS.fetch("OpenAI::Models::Responses::ResponseConfigurationUpdateItem")
+                      secrets = merge_diagnostic_secrets(secrets, update)
+                    end
+
+                  when :mcp, "mcp"
+                    secrets = merge_diagnostic_secrets(secrets, MCP_TOOL_SECRETS)
                   end
                 end
 

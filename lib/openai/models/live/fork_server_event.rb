@@ -19,12 +19,6 @@ module OpenAI
         # Returned when a Live session update is accepted. Contains the resolved session configuration after the update.
         variant :"session.updated", -> { OpenAI::Live::SessionUpdatedEvent }
 
-        # Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This occurs on the first wake and after each later wake. Delivered to the sideband and, when permitted by its event settings, the data channel.
-        variant :"session.resumed", -> { OpenAI::Live::ForkServerEvent::SessionResumed }
-
-        # Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection, sideband, and session ID persist. Delivered to the sideband and, when permitted by its event settings, the data channel.
-        variant :"session.paused", -> { OpenAI::Live::ForkServerEvent::SessionPaused }
-
         # Acknowledges a session.input_audio.mute command. An independent input mute sends silence to the model and preserves sideband audio reflection. Fixture playback does not emit this event.
         variant :"session.input_audio.muted", -> { OpenAI::Live::InputAudioMutedEvent }
 
@@ -103,73 +97,11 @@ module OpenAI
         # An asynchronous outbound SIP setup failure. Delivered only to sideband observers.
         variant :"transport.failed", -> { OpenAI::Live::ForkServerEvent::TransportFailed }
 
-        class SessionResumed < OpenAI::Internal::Type::BaseModel
-          # @!attribute event_id
-          #   The unique ID of the Live server event.
-          #
-          #   @return [String]
-          required :event_id, String
+        # Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This occurs on the first wake and after each later wake. Delivered to the sideband and, when permitted by its event settings, the data channel.
+        variant :"session.resumed", -> { OpenAI::Live::ForkServerEvent::SessionResumed }
 
-          # @!attribute type
-          #
-          #   @return [Symbol, :"session.resumed"]
-          required :type, const: :"session.resumed"
-
-          # @!attribute client_event_id
-          #   The event_id of the client command associated with this server event, when
-          #   supplied.
-          #
-          #   @return [String, nil]
-          optional :client_event_id, String
-
-          # @!method initialize(event_id:, client_event_id: nil, type: :"session.resumed")
-          #   Sent when speech wakes inference and it is ready for audio in a Live WebRTC
-          #   session. This occurs on the first wake and after each later wake. Delivered to
-          #   the sideband and, when permitted by its event settings, the data channel.
-          #
-          #   @param event_id [String]
-          #     The unique ID of the Live server event.
-          #
-          #   @param client_event_id [String]
-          #     The event_id of the client command associated with this server event, when
-          #     supplied.
-          #
-          #   @param type [Symbol, :"session.resumed"]
-        end
-
-        class SessionPaused < OpenAI::Internal::Type::BaseModel
-          # @!attribute event_id
-          #   The unique ID of the Live server event.
-          #
-          #   @return [String]
-          required :event_id, String
-
-          # @!attribute type
-          #
-          #   @return [Symbol, :"session.paused"]
-          required :type, const: :"session.paused"
-
-          # @!attribute client_event_id
-          #   The event_id of the client command associated with this server event, when
-          #   supplied.
-          #
-          #   @return [String, nil]
-          optional :client_event_id, String
-
-          # @!method initialize(event_id:, client_event_id: nil, type: :"session.paused")
-          #   Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC
-          #   connection, sideband, and session ID persist. Delivered to the sideband and,
-          #   when permitted by its event settings, the data channel.
-          #
-          #   @param event_id [String]
-          #     The unique ID of the Live server event.
-          #
-          #   @param client_event_id [String]
-          #     The event_id of the client command associated with this server event, when
-          #     supplied.
-          #
-          #   @param type [Symbol, :"session.paused"]
-        end
+        # Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection, sideband, and session ID persist. Delivered to the sideband and, when permitted by its event settings, the data channel.
+        variant :"session.paused", -> { OpenAI::Live::ForkServerEvent::SessionPaused }
 
         class SessionInputAudioAppend < OpenAI::Internal::Type::BaseModel
           # @!attribute audio
@@ -427,8 +359,76 @@ module OpenAI
           end
         end
 
+        class SessionResumed < OpenAI::Internal::Type::BaseModel
+          # @!attribute event_id
+          #   The unique ID of the Live server event.
+          #
+          #   @return [String]
+          required :event_id, String
+
+          # @!attribute type
+          #
+          #   @return [Symbol, :"session.resumed"]
+          required :type, const: :"session.resumed"
+
+          # @!attribute client_event_id
+          #   The event_id of the client command associated with this server event, when
+          #   supplied.
+          #
+          #   @return [String, nil]
+          optional :client_event_id, String
+
+          # @!method initialize(event_id:, client_event_id: nil, type: :"session.resumed")
+          #   Sent when speech wakes inference and it is ready for audio in a Live WebRTC
+          #   session. This occurs on the first wake and after each later wake. Delivered to
+          #   the sideband and, when permitted by its event settings, the data channel.
+          #
+          #   @param event_id [String]
+          #     The unique ID of the Live server event.
+          #
+          #   @param client_event_id [String]
+          #     The event_id of the client command associated with this server event, when
+          #     supplied.
+          #
+          #   @param type [Symbol, :"session.resumed"]
+        end
+
+        class SessionPaused < OpenAI::Internal::Type::BaseModel
+          # @!attribute event_id
+          #   The unique ID of the Live server event.
+          #
+          #   @return [String]
+          required :event_id, String
+
+          # @!attribute type
+          #
+          #   @return [Symbol, :"session.paused"]
+          required :type, const: :"session.paused"
+
+          # @!attribute client_event_id
+          #   The event_id of the client command associated with this server event, when
+          #   supplied.
+          #
+          #   @return [String, nil]
+          optional :client_event_id, String
+
+          # @!method initialize(event_id:, client_event_id: nil, type: :"session.paused")
+          #   Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC
+          #   connection, sideband, and session ID persist. Delivered to the sideband and,
+          #   when permitted by its event settings, the data channel.
+          #
+          #   @param event_id [String]
+          #     The unique ID of the Live server event.
+          #
+          #   @param client_event_id [String]
+          #     The event_id of the client command associated with this server event, when
+          #     supplied.
+          #
+          #   @param type [Symbol, :"session.paused"]
+        end
+
         # @!method self.variants
-        #   @return [Array(OpenAI::Models::Live::SessionStartedEvent, OpenAI::Models::Live::SessionUpdatedEvent, OpenAI::Models::Live::ForkServerEvent::SessionResumed, OpenAI::Models::Live::ForkServerEvent::SessionPaused, OpenAI::Models::Live::InputAudioMutedEvent, OpenAI::Models::Live::InputAudioUnmutedEvent, OpenAI::Models::Live::OutputAudioFixturePlayingEvent, OpenAI::Models::Live::OutputAudioFixturePlayedEvent, OpenAI::Models::Live::InstructionsAppendedEvent, OpenAI::Models::Live::ThinkingAppendedEvent, OpenAI::Models::Live::CommentaryAppendedEvent, OpenAI::Models::Live::ForkServerEvent::SessionInputAudioAppend, OpenAI::Models::Live::OutputAudioDeltaEvent, OpenAI::Models::Live::InputTranscriptDeltaEvent, OpenAI::Models::Live::OutputTranscriptDeltaEvent, OpenAI::Models::Live::DelegationCreatedEvent, OpenAI::Models::Live::DecisionEvent, OpenAI::Models::Live::DecisionItemCreatedEvent, OpenAI::Models::Live::DecisionItemDeletedEvent, OpenAI::Models::Live::ResponseEvent, OpenAI::Models::Live::SessionUsageUpdatedEvent, OpenAI::Models::Live::SessionClosedEvent, OpenAI::Models::Live::ErrorEvent, OpenAI::Models::Live::InfoEvent, OpenAI::Models::Live::ForkServerEvent::TransportDtmfReceived, OpenAI::Models::Live::ForkServerEvent::TransportDtmfSend, OpenAI::Models::Live::ForkServerEvent::TransportDtmfSent, OpenAI::Models::Live::ForkServerEvent::TransportRinging, OpenAI::Models::Live::ForkServerEvent::TransportAnswered, OpenAI::Models::Live::ForkServerEvent::TransportFailed)]
+        #   @return [Array(OpenAI::Models::Live::SessionStartedEvent, OpenAI::Models::Live::SessionUpdatedEvent, OpenAI::Models::Live::InputAudioMutedEvent, OpenAI::Models::Live::InputAudioUnmutedEvent, OpenAI::Models::Live::OutputAudioFixturePlayingEvent, OpenAI::Models::Live::OutputAudioFixturePlayedEvent, OpenAI::Models::Live::InstructionsAppendedEvent, OpenAI::Models::Live::ThinkingAppendedEvent, OpenAI::Models::Live::CommentaryAppendedEvent, OpenAI::Models::Live::ForkServerEvent::SessionInputAudioAppend, OpenAI::Models::Live::OutputAudioDeltaEvent, OpenAI::Models::Live::InputTranscriptDeltaEvent, OpenAI::Models::Live::OutputTranscriptDeltaEvent, OpenAI::Models::Live::DelegationCreatedEvent, OpenAI::Models::Live::DecisionEvent, OpenAI::Models::Live::DecisionItemCreatedEvent, OpenAI::Models::Live::DecisionItemDeletedEvent, OpenAI::Models::Live::ResponseEvent, OpenAI::Models::Live::SessionUsageUpdatedEvent, OpenAI::Models::Live::SessionClosedEvent, OpenAI::Models::Live::ErrorEvent, OpenAI::Models::Live::InfoEvent, OpenAI::Models::Live::ForkServerEvent::TransportDtmfReceived, OpenAI::Models::Live::ForkServerEvent::TransportDtmfSend, OpenAI::Models::Live::ForkServerEvent::TransportDtmfSent, OpenAI::Models::Live::ForkServerEvent::TransportRinging, OpenAI::Models::Live::ForkServerEvent::TransportAnswered, OpenAI::Models::Live::ForkServerEvent::TransportFailed, OpenAI::Models::Live::ForkServerEvent::SessionResumed, OpenAI::Models::Live::ForkServerEvent::SessionPaused)]
       end
     end
   end

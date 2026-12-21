@@ -1561,6 +1561,12 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :model
 
+                # Billing reporting-family label when grouped by model_family. Null for charges
+                # without a mapping, or when not grouped by family, even if filtered. New labels
+                # may be added, and some labels describe non-model charges.
+                sig { returns(T.nilable(String)) }
+                attr_accessor :model_family
+
                 # When `group_by=project_id`, this field provides the project ID of the grouped
                 # costs result.
                 sig { returns(T.nilable(String)) }
@@ -1608,6 +1614,8 @@ module OpenAI
 
                     model: T.nilable(String),
 
+                    model_family: T.nilable(String),
+
                     project_id: T.nilable(String),
 
                     quantity: T.nilable(Float),
@@ -1652,6 +1660,11 @@ module OpenAI
                   # applicable.
                   model: nil,
 
+                  # Billing reporting-family label when grouped by model_family. Null for charges
+                  # without a mapping, or when not grouped by family, even if filtered. New labels
+                  # may be added, and some labels describe non-model charges.
+                  model_family: nil,
+
                   # When `group_by=project_id`, this field provides the project ID of the grouped
                   # costs result.
                   project_id: nil,
@@ -1692,6 +1705,7 @@ module OpenAI
                       completion_window: T.nilable(String),
                       line_item: T.nilable(String),
                       model: T.nilable(String),
+                      model_family: T.nilable(String),
                       project_id: T.nilable(String),
                       quantity: T.nilable(Float),
                       quantity_unit: T.nilable(T.any(String, OpenAI::Admin::Organization::CostQuantityUnit::OrSymbol)),

@@ -19,6 +19,13 @@ module OpenAI
             )
           end
 
+          # Access-program settings to use when counting input tokens.
+          sig { returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::OrHash)) }
+          attr_reader :access_programs
+
+          sig { params(access_programs: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::OrHash).void }
+          attr_writer :access_programs
+
           # The conversation that this response belongs to. Items from this conversation are
           # prepended to `input_items` for this response request. Input items and output
           # items from this response are automatically added to this conversation after this
@@ -164,6 +171,8 @@ module OpenAI
           sig do
             params(
 
+              access_programs: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::OrHash,
+
               conversation: T.nilable(T.any(String, OpenAI::Beta::BetaResponseConversationParam::OrHash)),
 
               input: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Input::Variants),
@@ -229,6 +238,9 @@ module OpenAI
               .returns(T.attached_class)
           end
           def self.new(
+
+            # Access-program settings to use when counting input tokens.
+            access_programs: nil,
 
             # The conversation that this response belongs to. Items from this conversation are
             # prepended to `input_items` for this response request. Input items and output
@@ -304,6 +316,7 @@ module OpenAI
           sig do
             override.returns(
               {
+                access_programs: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::OrHash,
                 conversation: T.nilable(T.any(String, OpenAI::Beta::BetaResponseConversationParam)),
                 input: T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::Input::Variants),
                 instructions: T.nilable(String),
@@ -356,6 +369,92 @@ module OpenAI
             )
           end
           def to_hash
+          end
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            OrHash = T.type_alias do
+              T.any(
+                OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms,
+                OpenAI::Internal::AnyHash
+              )
+            end
+
+            # The Cyber mode to use when counting input tokens. Use the same mode as your
+            # generation request. Supported values are `standard`, `daybreak_blue`, and
+            # `daybreak_red`. If omitted, counting uses Standard and does not automatically
+            # select a Daybreak mode from the model or workspace access. Selecting a mode for
+            # counting does not authorize generation or grant access to that mode. A
+            # generation request independently applies its model and access requirements.
+            sig { returns(T.nilable(OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::OrSymbol)) }
+            attr_reader :cyber
+
+            sig { params(cyber: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::OrSymbol).void }
+            attr_writer :cyber
+
+            # Access-program settings to use when counting input tokens.
+            sig do
+              params(
+
+                cyber: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::OrSymbol
+              )
+                .returns(T.attached_class)
+            end
+            def self.new(
+
+              # The Cyber mode to use when counting input tokens. Use the same mode as your
+              # generation request. Supported values are `standard`, `daybreak_blue`, and
+              # `daybreak_red`. If omitted, counting uses Standard and does not automatically
+              # select a Daybreak mode from the model or workspace access. Selecting a mode for
+              # counting does not authorize generation or grant access to that mode. A
+              # generation request independently applies its model and access requirements.
+
+              cyber: nil
+            )
+            end
+
+            sig do
+              override.returns(
+                {cyber: OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::OrSymbol}
+              )
+            end
+            def to_hash
+            end
+
+            # The Cyber mode to use when counting input tokens. Use the same mode as your
+            # generation request. Supported values are `standard`, `daybreak_blue`, and
+            # `daybreak_red`. If omitted, counting uses Standard and does not automatically
+            # select a Daybreak mode from the model or workspace access. Selecting a mode for
+            # counting does not authorize generation or grant access to that mode. A
+            # generation request independently applies its model and access requirements.
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              TaggedSymbol = T.type_alias {
+                T.all(Symbol, OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber)
+              }
+              OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+              STANDARD = T.let(
+                :standard,
+                OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+              DAYBREAK_BLUE = T.let(
+                :daybreak_blue,
+                OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+              DAYBREAK_RED = T.let(
+                :daybreak_red,
+                OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::TaggedSymbol
+              )
+
+              sig {
+                override.returns(
+                  T::Array[OpenAI::Beta::Responses::InputTokenCountParams::AccessPrograms::Cyber::TaggedSymbol]
+                )
+              }
+              def self.values
+              end
+            end
           end
 
           # The conversation that this response belongs to. Items from this conversation are

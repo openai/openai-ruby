@@ -21,6 +21,15 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :api_key_ids, OpenAI::Internal::Type::ArrayOf[String]
 
+          # @!attribute api_source
+          #   Filter by product attribution. agents_api selects activity attributed to Agents;
+          #   unlabeled selects all other activity this endpoint reports, including missing or
+          #   unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          #   to include all eligible sources.
+          #
+          #   @return [Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::APISource, nil]
+          optional :api_source, enum: -> { OpenAI::Admin::Organization::UsageCompletionsParams::APISource }
+
           # @!attribute batch
           #   If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
           #   default, return both.
@@ -96,12 +105,18 @@ module OpenAI
           #   @return [Array<String>, nil]
           optional :user_ids, OpenAI::Internal::Type::ArrayOf[String]
 
-          # @!method initialize(start_time:, api_key_ids: nil, batch: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, models: nil, page: nil, project_ids: nil, user_ids: nil, request_options: {})
+          # @!method initialize(start_time:, api_key_ids: nil, api_source: nil, batch: nil, bucket_width: nil, end_time: nil, group_by: nil, limit: nil, models: nil, page: nil, project_ids: nil, user_ids: nil, request_options: {})
           #   @param start_time [Integer]
           #     Start time (Unix seconds) of the query time range, inclusive.
           #
           #   @param api_key_ids [Array<String>]
           #     Return only usage for these API keys.
+          #
+          #   @param api_source [Symbol, OpenAI::Models::Admin::Organization::UsageCompletionsParams::APISource]
+          #     Filter by product attribution. agents_api selects activity attributed to Agents;
+          #     unlabeled selects all other activity this endpoint reports, including missing or
+          #     unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          #     to include all eligible sources.
           #
           #   @param batch [Boolean]
           #     If `true`, return batch jobs only. If `false`, return non-batch jobs only. By
@@ -149,6 +164,20 @@ module OpenAI
           #     Return only usage for these users.
           #
           #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
+
+          # Filter by product attribution. agents_api selects activity attributed to Agents;
+          # unlabeled selects all other activity this endpoint reports, including missing or
+          # unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit
+          # to include all eligible sources.
+          module APISource
+            extend OpenAI::Internal::Type::Enum
+
+            AGENTS_API = :agents_api
+            UNLABELED = :unlabeled
+
+            # @!method self.values
+            #   @return [Array<Symbol>]
+          end
 
           # Width of each time bucket in response. Currently `1m`, `1h` and `1d` are
           # supported, default to `1d`.

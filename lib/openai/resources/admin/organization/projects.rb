@@ -50,6 +50,9 @@ module OpenAI
           # @return [OpenAI::Resources::Admin::Organization::Projects::TextWatermarking]
           attr_reader :text_watermarking
 
+          # @return [OpenAI::Resources::Admin::Organization::Projects::APIKeyExpiryPolicy]
+          attr_reader :api_key_expiry_policy
+
           # Create a new project in the organization. Projects can be created and archived,
           # but cannot be deleted.
           #
@@ -232,6 +235,9 @@ module OpenAI
             @certificates = OpenAI::Resources::Admin::Organization::Projects::Certificates.new(client: client)
             @health = OpenAI::Resources::Admin::Organization::Projects::Health.new(client: client)
             @text_watermarking = OpenAI::Resources::Admin::Organization::Projects::TextWatermarking.new(client: client)
+            @api_key_expiry_policy = OpenAI::Resources::Admin::Organization::Projects::APIKeyExpiryPolicy.new(
+              client: client
+            )
           end
         end
       end

@@ -97,10 +97,19 @@ module OpenAI
           sig { returns(Symbol) }
           attr_accessor :type
 
+          # Opaque application data supplied on the activated Instant Connect ticket.
+          sig { returns(T.nilable(T::Hash[Symbol, T.anything])) }
+          attr_reader :app
+
+          sig { params(app: T::Hash[Symbol, T.anything]).void }
+          attr_writer :app
+
           sig do
             params(
 
               session_id: String,
+
+              app: T::Hash[Symbol, T.anything],
 
               type: Symbol
             )
@@ -111,6 +120,9 @@ module OpenAI
             # The Live session ID to use with the sideband attach endpoint.
             session_id:,
 
+            # Opaque application data supplied on the activated Instant Connect ticket.
+            app: nil,
+
             # The session transport.
 
             type: :webrtc
@@ -119,7 +131,7 @@ module OpenAI
 
           sig do
             override.returns(
-              {session_id: String, type: Symbol}
+              {session_id: String, type: Symbol, app: T::Hash[Symbol, T.anything]}
             )
           end
           def to_hash

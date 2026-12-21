@@ -37,9 +37,6 @@ module OpenAI
         # `session.type` set to `transcription`. Place `transcription` and
         # `turn_detection` under `session.audio.input`. For live transcription with
         # `gpt-live-transcribe`, set `turn_detection` to `null`.
-        #
-        # In Ruby, use `SessionUpdateEvent` and pass `turn_detection: nil` to
-        # `RealtimeTranscriptionSessionAudioInput`. The legacy Ruby type cannot clear VAD.
         sig do
           params(
 
@@ -132,12 +129,11 @@ module OpenAI
           sig { params(input_audio_transcription: OpenAI::Realtime::AudioTranscription::OrHash).void }
           attr_writer :input_audio_transcription
 
-          # Server VAD detects when speech starts and stops based on audio volume. On a
+          # Set `turn_detection` to `null` to disable voice activity detection (VAD). On a
           # session update, omitting this field preserves the current setting for models
           # that support VAD. Switching to `gpt-live-transcribe` disables VAD even when you
-          # omit this field. The legacy Ruby type does not accept `nil`. To disable VAD, use
-          # the current Realtime API and pass `turn_detection: nil` to
-          # `RealtimeTranscriptionSessionAudioInput`.
+          # omit this field. Server VAD detects when speech starts and stops based on audio
+          # volume.
           sig { returns(T.nilable(OpenAI::Realtime::TranscriptionSessionUpdate::Session::TurnDetection)) }
           attr_reader :turn_detection
 
@@ -185,12 +181,11 @@ module OpenAI
             # transcription service.
             input_audio_transcription: nil,
 
-            # Server VAD detects when speech starts and stops based on audio volume. On a
+            # Set `turn_detection` to `null` to disable voice activity detection (VAD). On a
             # session update, omitting this field preserves the current setting for models
             # that support VAD. Switching to `gpt-live-transcribe` disables VAD even when you
-            # omit this field. The legacy Ruby type does not accept `nil`. To disable VAD, use
-            # the current Realtime API and pass `turn_detection: nil` to
-            # `RealtimeTranscriptionSessionAudioInput`.
+            # omit this field. Server VAD detects when speech starts and stops based on audio
+            # volume.
 
             turn_detection: nil
           )
@@ -355,12 +350,11 @@ module OpenAI
             }
             attr_writer :type
 
-            # Server VAD detects when speech starts and stops based on audio volume. On a
+            # Set `turn_detection` to `null` to disable voice activity detection (VAD). On a
             # session update, omitting this field preserves the current setting for models
             # that support VAD. Switching to `gpt-live-transcribe` disables VAD even when you
-            # omit this field. The legacy Ruby type does not accept `nil`. To disable VAD, use
-            # the current Realtime API and pass `turn_detection: nil` to
-            # `RealtimeTranscriptionSessionAudioInput`.
+            # omit this field. Server VAD detects when speech starts and stops based on audio
+            # volume.
             sig do
               params(
 
