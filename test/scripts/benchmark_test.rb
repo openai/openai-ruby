@@ -20,6 +20,20 @@ class BenchmarkTest < Minitest::Test
     assert_includes(table, "| rss | 42 | 42 (+0.0%) | n/a |")
   end
 
+  def test_comparison_rejects_unsafe_labels_without_echoing_them
+    ["\e[2J", "\u009b2J", "line\nbreak", "extra|column"].each do |label|
+      commit = report(label, [1], 10)
+      package = report("b", [1], 10)
+      package.fetch("package")[label] = 10
+      sample = report("c", [1], 10)
+      sample.fetch("samples").first[label] = 1
+      [commit, package, sample].each do |bad|
+        error = assert_raises(ArgumentError) { BenchmarkComparison.table([report("a", [1], 10), bad]) }
+        refute_includes(error.message, label)
+      end
+    end
+  end
+
   def test_rejects_invalid_inputs
     assert_raises(ArgumentError) { SDKBenchmark.run(0) }
     assert_raises(ArgumentError) { BenchmarkComparison.metrics(report("a", [], 10)) }
