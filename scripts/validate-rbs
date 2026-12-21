@@ -127,6 +127,7 @@ module OpenAI
           stdout.puts("#{path.relative_path_from(root)}: string contains null byte (RBS::UnexpectedError)")
         end
       end
+
       stderr.print(errors)
       status
     end
