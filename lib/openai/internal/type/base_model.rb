@@ -707,6 +707,9 @@ module OpenAI
             return DOMAIN_SECRET_FIELDS if key == :domain_secrets || key == "domain_secrets"
             return if secrets.nil?
 
+            # The transport merges extra_body into the request, so the same fields are sensitive.
+            return {extra_body: secrets} if key == :request_options || key == "request_options"
+
             secrets[key] || secrets.find { |name, _| name.to_s == key }&.last
           end
         end

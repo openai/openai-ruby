@@ -135,6 +135,18 @@ class DiagnosticRedactionTest < Minitest::Test
     end
   end
 
+  def test_string_keyed_request_overrides_inherit_nested_diagnostic_rules
+    fields = {
+      "model" => "visible metadata",
+      "request_options" => {
+        "extra_body" => {"default_environment" => {"env" => {"TOKEN" => "fake-diagnostic-credential"}}}
+      }
+    }
+    params = OpenAI::Beta::AgentCreateParams.new(fields)
+    assert_redacted(params)
+    assert_equal(fields, params.deep_to_h)
+  end
+
   def test_agent_environment_models_redact_values_when_inspected_independently
     beta = OpenAI::Beta
     [
