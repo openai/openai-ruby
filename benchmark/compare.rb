@@ -18,8 +18,15 @@ module BenchmarkComparison
     report.fetch("package").merge(medians)
   end
 
+  # Downloaded reports supply both metric names and revision headers.
+  def report_label(value)
+    raise ArgumentError, "invalid benchmark label" unless value.is_a?(String) && value.match?(/\A[A-Za-z0-9_.-]+\z/)
+
+    value
+  end
+
   def table(reports)
-    header = reports.map { |r| r.fetch("commit")[0, 10] + (r.fetch("dirty") ? "*" : "") }
+    header = reports.map { |r| report_label(r.fetch("commit"))[0, 10] + (r.fetch("dirty") ? "*" : "") }
     rows = [["Metric", *header], ["---", *header.map { "---:" }]]
     series = reports.map { metrics(_1) }
     series.flat_map(&:keys).uniq.each do |name|
@@ -33,7 +40,7 @@ module BenchmarkComparison
         label
       end
 
-      rows << [name, *cells]
+      rows << [report_label(name), *cells]
     end
 
     rows.map { "| #{_1.join(" | ")} |" }.join("\n")
@@ -42,7 +49,13 @@ end
 
 if $PROGRAM_NAME == __FILE__
   abort("usage: ruby benchmark/compare.rb BASE.json [NEXT.json ...]") if ARGV.empty?
-  reports = ARGV.map { JSON.parse(File.read(_1)) }
+  reports = ARGV.map.with_index(1) do |path, index|
+    JSON.parse(File.read(path))
+  rescue JSON::ParserError
+    # Parser errors can quote raw bytes from the report.
+    abort("invalid JSON in benchmark report #{index}")
+  end
+
   warn("Ruby or JSON versions differ") if reports.map { _1.values_at("ruby", "json") }.uniq.size > 1
   puts(BenchmarkComparison.table(reports))
 end

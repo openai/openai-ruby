@@ -3,8 +3,11 @@
 require "minitest/autorun"
 require "open3"
 require "rbconfig"
+require "stringio"
+require "tempfile"
 
 require_relative "../../benchmark/compare"
+require_relative "../../benchmark/http_request"
 require_relative "../../benchmark/run"
 
 class BenchmarkTest < Minitest::Test
@@ -18,6 +21,53 @@ class BenchmarkTest < Minitest::Test
     assert_includes(table, "| time | 2 | 3 (+50.0%) | 1 (-50.0%) |")
     assert_includes(table, "| size | 0 | 10 | 20 |")
     assert_includes(table, "| rss | 42 | 42 (+0.0%) | n/a |")
+  end
+
+  def test_comparison_rejects_unsafe_labels_without_echoing_them
+    ["\e[2J", "\u009b2J", "line\nbreak", "extra|column"].each do |label|
+      commit = report(label, [1], 10)
+      package = report("b", [1], 10)
+      package.fetch("package")[label] = 10
+      sample = report("c", [1], 10)
+      sample.fetch("samples").first[label] = 1
+      [commit, package, sample].each do |bad|
+        error = assert_raises(ArgumentError) { BenchmarkComparison.table([report("a", [1], 10), bad]) }
+        refute_includes(error.message, label)
+      end
+    end
+  end
+
+  def test_comparison_does_not_echo_malformed_json_to_the_terminal
+    script = File.expand_path("../../benchmark/compare.rb", __dir__)
+    Tempfile.create("benchmark") do |file|
+      file.write("{\"commit\":\"\e[31mexample\"}")
+      file.close
+      output, error, status = Open3.capture3(RbConfig.ruby, script, file.path)
+      refute_predicate(status, :success?)
+      assert_empty(output)
+      assert_equal("invalid JSON in benchmark report 1\n", error)
+    end
+  end
+
+  def test_http_benchmark_drains_only_the_declared_body_in_bounded_reads
+    body = "x" * ((128 * 1024) + 3)
+    socket = StringIO.new("POST / HTTP/1.1\r\nContent-Length: #{body.bytesize}\r\n\r\n#{body}after")
+    reads = []
+    socket.define_singleton_method(:read) do |length, *args|
+      reads << length
+      super(length, *args)
+    end
+
+    assert(BenchmarkHTTPRequest.consume(socket))
+    assert_operator(reads.max, :<, body.bytesize)
+    assert_equal("after", socket.gets)
+  end
+
+  def test_http_benchmark_discards_truncated_and_malformed_requests
+    ["536870912", (2 ** 80).to_s, "123oops", "", "-1", "2\r\nContent-Length: 2"].each do |length|
+      socket = StringIO.new("POST / HTTP/1.1\r\nContent-Length: #{length}\r\n\r\n{}")
+      refute(BenchmarkHTTPRequest.consume(socket))
+    end
   end
 
   def test_rejects_invalid_inputs

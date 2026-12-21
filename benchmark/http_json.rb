@@ -6,6 +6,8 @@
 require "openai"
 require "socket"
 
+require_relative "http_request"
+
 bytes = Integer(ENV.fetch("KIB", "256"), 10) * 1024
 iterations = Integer(ENV.fetch("ITERATIONS", "20"), 10)
 samples = Integer(ENV.fetch("SAMPLES", "9"), 10)
@@ -28,12 +30,9 @@ pid = fork do
   loop do
     socket = server.accept
     begin
-      request_length = 0
-      while (line = socket.gets) && line != "\r\n"
-        request_length = Integer(Regexp.last_match(1)) if line =~ /\Acontent-length: (\d+)/i
-      end
-
-      socket.read(request_length)
+      socket.timeout = 5
+      next unless BenchmarkHTTPRequest.consume(socket)
+      socket.timeout = nil
       socket.write(
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{length}\r\nConnection: close\r\n\r\n"
       )
@@ -41,6 +40,9 @@ pid = fork do
       whole.times { socket.write(chunk) }
       socket.write(chunk.byteslice(0, remainder)) unless remainder.zero?
       socket.write(suffix)
+    rescue IO::TimeoutError, Errno::ECONNRESET, Errno::EPIPE
+      # An idle or disconnected local peer must not stop the benchmark server.
+      next
     ensure
       socket.close
     end
