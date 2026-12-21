@@ -4,6 +4,7 @@ require "minitest/autorun"
 require "open3"
 require "rbconfig"
 require "stringio"
+require "tempfile"
 
 require_relative "../../benchmark/compare"
 require_relative "../../benchmark/http_request"
@@ -33,6 +34,18 @@ class BenchmarkTest < Minitest::Test
         error = assert_raises(ArgumentError) { BenchmarkComparison.table([report("a", [1], 10), bad]) }
         refute_includes(error.message, label)
       end
+    end
+  end
+
+  def test_comparison_does_not_echo_malformed_json_to_the_terminal
+    script = File.expand_path("../../benchmark/compare.rb", __dir__)
+    Tempfile.create("benchmark") do |file|
+      file.write("{\"commit\":\"\e[31mexample\"}")
+      file.close
+      output, error, status = Open3.capture3(RbConfig.ruby, script, file.path)
+      refute_predicate(status, :success?)
+      assert_empty(output)
+      assert_equal("invalid JSON in benchmark report 1\n", error)
     end
   end
 

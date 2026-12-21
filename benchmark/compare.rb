@@ -49,7 +49,13 @@ end
 
 if $PROGRAM_NAME == __FILE__
   abort("usage: ruby benchmark/compare.rb BASE.json [NEXT.json ...]") if ARGV.empty?
-  reports = ARGV.map { JSON.parse(File.read(_1)) }
+  reports = ARGV.map.with_index(1) do |path, index|
+    JSON.parse(File.read(path))
+  rescue JSON::ParserError
+    # Parser errors can quote raw bytes from the report.
+    abort("invalid JSON in benchmark report #{index}")
+  end
+
   warn("Ruby or JSON versions differ") if reports.map { _1.values_at("ruby", "json") }.uniq.size > 1
   puts(BenchmarkComparison.table(reports))
 end
