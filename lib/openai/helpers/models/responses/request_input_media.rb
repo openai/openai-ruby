@@ -35,10 +35,20 @@ module OpenAI
         keys.first
       end
 
-      # File and URL models bypass ResponseToolAudio.dump. Check the keys
-      # before dispatch, keeping the model's own serializer for nested fields.
-      def self.tool_output(union, items)
-        array(union, items)
+      def self.tool_output(model, items)
+        array(model::Output, items)
+        # Both aliases serialize as caller. Check stored keys before either can overwrite the other.
+        model.define_singleton_method(:dump) do |value, state:|
+          data = OpenAI::Internal::Util.coerce_hash(value)
+          if data.is_a?(Hash) && (data.keys & [:caller, "caller", :caller_, "caller_"]).length > 1
+            raise ArgumentError, "Duplicate caller in tool output"
+          end
+
+          super(data, state: state)
+        end
+
+        # File and URL models bypass ResponseToolAudio.dump. Check the keys
+        # before dispatch, keeping the model's own serializer for nested fields.
         items.item_type.define_singleton_method(:dump) do |value, state:|
           RequestInputMedia.format_key(value.to_h) if RequestInputMedia.typed_audio?(value)
           super(value, state: state)
@@ -112,15 +122,15 @@ module OpenAI
         "custom_tool_call_output" => ResponseCustomToolCallOutput
       }
       Internal::RequestInputMedia.tool_output(
-        ResponseInputItem::FunctionCallOutput::Output,
+        ResponseInputItem::FunctionCallOutput,
         ResponseFunctionCallOutputItemList
       )
       Internal::RequestInputMedia.tool_output(
-        ResponseFunctionToolCallOutputItem::Output,
+        ResponseFunctionToolCallOutputItem,
         ResponseFunctionToolCallOutputItem::Output::OutputContentListArray
       )
       Internal::RequestInputMedia.tool_output(
-        ResponseCustomToolCallOutput::Output,
+        ResponseCustomToolCallOutput,
         ResponseCustomToolCallOutput::Output::OutputContentListArray
       )
       Internal::RequestInputMedia.tool_audio(ResponseToolAudio)
@@ -159,15 +169,15 @@ module OpenAI
         "custom_tool_call_output" => BetaResponseCustomToolCallOutput
       }
       Internal::RequestInputMedia.tool_output(
-        BetaResponseInputItem::FunctionCallOutput::Output,
+        BetaResponseInputItem::FunctionCallOutput,
         BetaResponseFunctionCallOutputItemList
       )
       Internal::RequestInputMedia.tool_output(
-        BetaResponseFunctionToolCallOutputItem::Output,
+        BetaResponseFunctionToolCallOutputItem,
         BetaResponseFunctionToolCallOutputItem::Output::OutputContentListArray
       )
       Internal::RequestInputMedia.tool_output(
-        BetaResponseCustomToolCallOutput::Output,
+        BetaResponseCustomToolCallOutput,
         BetaResponseCustomToolCallOutput::Output::OutputContentListArray
       )
       Internal::RequestInputMedia.tool_audio(BetaResponseToolAudio)

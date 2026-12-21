@@ -649,6 +649,55 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     end
   end
 
+  def test_tool_results_reject_duplicate_caller_keys_before_sending
+    transport = Capture.new
+    api = client(http_client: transport)
+    direct = {type: "direct"}
+    program = {type: "program", caller_id: "prog_other"}
+    audio = {"type" => "input_audio", "file_id" => "file-audio"}
+    conflicts = [
+      {"caller" => direct, "caller_" => program},
+      {caller_: program, caller: direct},
+      {:caller => direct, "caller_" => program},
+      {"caller" => direct, :caller => program}
+    ]
+    [api.responses, api.beta.responses].each do |responses|
+      %w[function_call_output custom_tool_call_output].product(conflicts).each do |type, conflict|
+        item = {"type" => type, "call_id" => "call_1", "output" => [audio]}.merge(conflict).freeze
+        assert_raises(ArgumentError) { responses.create(model: "test", input: [item]) }
+        assert_raises(ArgumentError) { responses.compact(model: "test", input: [item]) }
+        assert_raises(ArgumentError) { responses.input_tokens.count(model: "test", input: [item]) }
+        assert_nil(transport.input)
+      end
+    end
+  end
+
+  def test_tool_output_checks_only_stored_caller_keys_on_the_result
+    transport = Capture.new
+    api = client(http_client: transport)
+    audio = {type: :input_audio, file_id: "file-audio"}
+    item = IndifferentHash[
+      "type" => "custom_tool_call_output",
+      "call_id" => "call_1",
+      "output" => [audio],
+      "caller" => {type: "direct"},
+      "future" => {caller_: "keep"}
+    ]
+      .freeze
+    [api.responses, api.beta.responses].each do |responses|
+      responses.create(model: "test", input: [item])
+      assert_equal(JSON.parse(JSON.generate([item])), transport.input)
+    end
+
+    result = OpenAI::Responses::ResponseFunctionToolCallOutputItem.new(
+      call_id: "call_1",
+      output: [audio],
+      caller: {type: "direct"},
+      caller_: nil
+    )
+    assert_raises(ArgumentError) { api.responses.create(model: "test", input: [result]) }
+  end
+
   def test_typed_tool_audio_preserves_caller_alias_on_result_hashes
     transport = Capture.new
     api = client(http_client: transport)
