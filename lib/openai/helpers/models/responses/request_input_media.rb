@@ -16,6 +16,12 @@ module OpenAI
         fallback(union) { |value| items if value.is_a?(Array) }
       end
 
+      # Calling to_s on a nested array or hash recursively renders its contents.
+      def self.discriminator(data, key = :type)
+        value = data[key] || data[key.name]
+        value.is_a?(Symbol) ? value.name : value
+      end
+
       # A typed part can omit its constant discriminator from the stored data.
       def self.typed_audio?(part)
         part.is_a?(OpenAI::Internal::Type::BaseModel) && part.class.known_fields.dig(:type, :const) == :input_audio
@@ -44,22 +50,22 @@ module OpenAI
         fallback(list.item_type) do |value|
           next unless value.is_a?(Hash)
 
-          type = value[:type] || value["type"]
-          next video_read if type.to_s == "video_read_call"
-          if results.key?(type.to_s)
+          type = discriminator(value)
+          next video_read if type == "video_read_call"
+          if type.is_a?(String) && (result = results[type])
             output = value[:output] || value["output"]
             next unless output.is_a?(Array)
 
             has_audio = output.any? do |part|
-              typed_audio?(part) || (part.is_a?(Hash) && (part[:type] || part["type"]).to_s == "input_audio")
+              typed_audio?(part) || (part.is_a?(Hash) && discriminator(part) == "input_audio")
             end
 
-            next results[type.to_s] if has_audio
+            next result if has_audio
           end
 
-          next unless type.nil? || type.to_s == "message"
+          next unless type.nil? || type == "message"
 
-          message if (value[:role] || value["role"]).to_s == "user"
+          message if discriminator(value, :role) == "user"
         end
       end
 
@@ -82,7 +88,7 @@ module OpenAI
 
       def self.parts(union, url, file)
         fallback(union) do |value|
-          next unless value.is_a?(Hash) && (value[:type] || value["type"]).to_s == "input_audio"
+          next unless value.is_a?(Hash) && discriminator(value) == "input_audio"
 
           has_url = value.key?(:audio_url) || value.key?("audio_url")
           has_file = value.key?(:file_id) || value.key?("file_id")
@@ -172,7 +178,7 @@ module OpenAI
         # @api private
         def self.coerce(value, state:)
           return super unless state[:request_only] && value.is_a?(Hash)
-          return super unless (value[:type] || value["type"]).to_s == "input_image"
+          return super unless Internal::RequestInputMedia.discriminator(value) == "input_image"
 
           Internal::Type::Converter.coerce(BetaResponseInputImageContent, value, state: state)
         end

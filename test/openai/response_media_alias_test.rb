@@ -498,6 +498,22 @@ class OpenAI::Test::ResponseMediaAliasTest < Minitest::Test
     end
   end
 
+  def test_tool_output_dispatch_does_not_stringify_nested_discriminators
+    transport = Capture.new
+    api = client(http_client: transport)
+    nested = 80.times.reduce("unknown") { |value, _| [value] }
+    def nested.to_s = raise "unexpected discriminator conversion"
+
+    input = %i[function_call_output custom_tool_call_output].map do |type|
+      {type: type, call_id: "call_#{type}", output: [{type: nested}, {"type" => nested}]}
+    end
+
+    [api.responses, api.beta.responses].each do |responses|
+      responses.create(model: "test", input: input)
+      assert_equal(JSON.parse(JSON.generate(input)), transport.input)
+    end
+  end
+
   def test_tool_audio_uses_wire_format_without_rewriting_its_siblings
     transport = Capture.new
     api = client(http_client: transport)
