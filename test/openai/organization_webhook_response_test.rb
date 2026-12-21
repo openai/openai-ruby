@@ -24,6 +24,31 @@ class OpenAI::Test::OrganizationWebhookNullableResponseTest < Minitest::Test
     super
   end
 
+  def test_webhook_url_overrides_are_redacted_only_in_diagnostics
+    organization = OpenAI::Admin::Organization
+    receiver = "https://receiver.example/synthetic-original"
+    override = "https://receiver.example/hook?token=synthetic-override"
+    options = {extra_body: {url: override, name: "visible override"}}
+    [
+      [organization::WebhookCreateParams, {event_types: ["safety.warning_issued"], name: "example", url: receiver}],
+      [organization::WebhookUpdateParams, {webhook_endpoint_id: "whe_test"}]
+    ].each do |model, data|
+      [options, OpenAI::RequestOptions.new(options), JSON.parse(options.to_json)].each do |opts|
+        params = model.new(**data, request_options: opts)
+        [params.to_s, params.inspect].each do |diagnostic|
+          refute_includes(diagnostic, "synthetic-original")
+          refute_includes(diagnostic, "synthetic-override")
+          assert_includes(diagnostic, "visible override")
+          assert_includes(diagnostic, "[REDACTED]")
+        end
+
+        body, request_options = model.dump_request(params)
+        assert_equal(data, body)
+        assert_equal(override, JSON.parse(request_options.to_json).dig("extra_body", "url"))
+      end
+    end
+  end
+
   def test_nullable_endpoint_fields
     path = "https://example.test/v1/organization/webhook_endpoints"
     receiver = "https://receiver.example/hook?token=synthetic-receiver"
