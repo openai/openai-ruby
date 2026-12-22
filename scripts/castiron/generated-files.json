@@ -3,7 +3,7 @@
   "files": {
     "lib/openai.rb": {
       "mode": "100644",
-      "sha256": "8df729d53b7cd5ff6be0f9367d71e57e499414c35e6d039bcb621d821cc4af6d"
+      "sha256": "5c1fbba8319e8a547c3b638a2958e8c2578aa925c5e44372eccf7ce5e69645fd"
     },
     "lib/openai/.rubocop.generated.yml": {
       "mode": "100644",
@@ -647,7 +647,11 @@
     },
     "lib/openai/models/admin/organization/projects/project_rate_limit.rb": {
       "mode": "100644",
-      "sha256": "b3ac9bb8766bc9fb07ed414cd325a8ca1556498bd46be8c59783d30c4fe9d0df"
+      "sha256": "8e8d270133c65ac9224a3c5332f251e052c3ba5b8b735a4024e3b1852f9009ed"
+    },
+    "lib/openai/models/admin/organization/projects/project_rate_limit_source.rb": {
+      "mode": "100644",
+      "sha256": "dd3263b29f2fcc40294efa865550b01011aa142c032eb80730d9d965607d24a2"
     },
     "lib/openai/models/admin/organization/projects/project_service_account.rb": {
       "mode": "100644",
@@ -687,7 +691,7 @@
     },
     "lib/openai/models/admin/organization/projects/rate_limit_update_rate_limit_params.rb": {
       "mode": "100644",
-      "sha256": "aee12157a56079f7706c8cadd5904afd3d3da4357360a3248d85ea91a6bde7c4"
+      "sha256": "500d03f69ec7cd148b314e8577aad89349cbcf2bde8313a5e8acb336f6bf5ace"
     },
     "lib/openai/models/admin/organization/projects/role_create_params.rb": {
       "mode": "100644",
@@ -6567,7 +6571,7 @@
     },
     "lib/openai/resources/admin/organization/projects/rate_limits.rb": {
       "mode": "100644",
-      "sha256": "8aa76aa82a82ddbb75fb87f16fa9eef7e4d11a5545e704f6dd77a0992fbf300f"
+      "sha256": "dc2983778fe10505fbd0cd17f1960798e1db6a9008db1b7564e7b1845f51346a"
     },
     "lib/openai/resources/admin/organization/projects/roles.rb": {
       "mode": "100644",
@@ -7667,7 +7671,11 @@
     },
     "rbi/openai/models/admin/organization/projects/project_rate_limit.rbi": {
       "mode": "100644",
-      "sha256": "e85f718aa6a650ce636aaab3cc5306d3e3f67f8fd566a5b5e64d28aeb39308a1"
+      "sha256": "f909bba177c306950f6845ee4704881bb123972f9e9b2742bdae899548a3e709"
+    },
+    "rbi/openai/models/admin/organization/projects/project_rate_limit_source.rbi": {
+      "mode": "100644",
+      "sha256": "8b7c929d0bd38fd45998cafb236d166f47fde70452d89040e333bf26bef1e517"
     },
     "rbi/openai/models/admin/organization/projects/project_service_account.rbi": {
       "mode": "100644",
@@ -7707,7 +7715,7 @@
     },
     "rbi/openai/models/admin/organization/projects/rate_limit_update_rate_limit_params.rbi": {
       "mode": "100644",
-      "sha256": "66d687ec196f97ef6c71663b8bedb301a2e569a291382218ba51615addd2a6d1"
+      "sha256": "b5dc96bd857522054584e582522acfcc15ea85c6436e8e1ff22c1a8440c8daf3"
     },
     "rbi/openai/models/admin/organization/projects/role_create_params.rbi": {
       "mode": "100644",
@@ -13587,7 +13595,7 @@
     },
     "rbi/openai/resources/admin/organization/projects/rate_limits.rbi": {
       "mode": "100644",
-      "sha256": "6af8320eca864524ba3d97d5406fd2e86bec52e81ee779e66e95bf98d04e9609"
+      "sha256": "c4ceb0aeb969e0e2113c6074b7ca53cc945df487d18de09b1d727e6cf2ee0a84"
     },
     "rbi/openai/resources/admin/organization/projects/roles.rbi": {
       "mode": "100644",
@@ -14687,7 +14695,11 @@
     },
     "sig/openai/models/admin/organization/projects/project_rate_limit.rbs": {
       "mode": "100644",
-      "sha256": "b79dd19bae31d3a2bac07ee1355e831d54d898a74a2dbc7565444a3ec2ec34cc"
+      "sha256": "a35cfb7b8dae31c14f71567d3f1bc3e3197a730a5f5dd3267f209b4e0382df09"
+    },
+    "sig/openai/models/admin/organization/projects/project_rate_limit_source.rbs": {
+      "mode": "100644",
+      "sha256": "05eaac22f2569dc5c1b3410926a7d6d4f5951377e79c0b801661d1efd67ddc7b"
     },
     "sig/openai/models/admin/organization/projects/project_service_account.rbs": {
       "mode": "100644",
@@ -14727,7 +14739,7 @@
     },
     "sig/openai/models/admin/organization/projects/rate_limit_update_rate_limit_params.rbs": {
       "mode": "100644",
-      "sha256": "1905fbf174caea07a3672b19e29b853af3df6df89e7961e630e2955fa92a8c28"
+      "sha256": "c7b001eae5010414215e11c9e71c1dcd1aeb9b395cbe2f50f04c34ad824a9956"
     },
     "sig/openai/models/admin/organization/projects/role_create_params.rbs": {
       "mode": "100644",
@@ -20607,7 +20619,7 @@
     },
     "sig/openai/resources/admin/organization/projects/rate_limits.rbs": {
       "mode": "100644",
-      "sha256": "2527a2ab742d709c552fd280b0d35739d0c03bdce175697e2d8c76256daef00f"
+      "sha256": "df6191dbc481d4b3c9228e1905bc3c700c266ef0ebffdd4ac6d0006c34299cec"
     },
     "sig/openai/resources/admin/organization/projects/roles.rbs": {
       "mode": "100644",
@@ -21183,7 +21195,7 @@
     },
     "test/openai/resources/admin/organization/projects/rate_limits_test.rb": {
       "mode": "100644",
-      "sha256": "7248d5f1fd8868cad9efa397d92b031176589a8d8819c7a12a4f8e5a095479f1"
+      "sha256": "79640cf78c8e583887e14d574e46384e8213f3d8d40ac26b2699093d7c50ae51"
     },
     "test/openai/resources/admin/organization/projects/roles_test.rb": {
       "mode": "100644",

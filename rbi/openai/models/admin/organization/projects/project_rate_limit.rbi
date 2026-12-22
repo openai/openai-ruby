@@ -68,6 +68,20 @@ module OpenAI
             sig { params(max_requests_per_1_day: Integer).void }
             attr_writer :max_requests_per_1_day
 
+            # The source of each returned limit, keyed by the limit field name.
+            sig {
+              returns(
+                T.nilable(T::Hash[Symbol, OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::TaggedSymbol])
+              )
+            }
+            attr_reader :sources
+
+            sig {
+              params(sources: T::Hash[Symbol, OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol])
+                .void
+            }
+            attr_writer :sources
+
             # Represents a project rate limit config.
             sig do
               params(
@@ -87,6 +101,8 @@ module OpenAI
                 max_images_per_1_minute: Integer,
 
                 max_requests_per_1_day: Integer,
+
+                sources: T::Hash[Symbol, OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol],
 
                 object: Symbol
               )
@@ -118,6 +134,9 @@ module OpenAI
               # The maximum requests per day. Only present for relevant models.
               max_requests_per_1_day: nil,
 
+              # The source of each returned limit, keyed by the limit field name.
+              sources: nil,
+
               # The object type, which is always `project.rate_limit`
 
               object: :"project.rate_limit"
@@ -135,7 +154,8 @@ module OpenAI
                   batch_1_day_max_input_tokens: Integer,
                   max_audio_megabytes_per_1_minute: Integer,
                   max_images_per_1_minute: Integer,
-                  max_requests_per_1_day: Integer
+                  max_requests_per_1_day: Integer,
+                  sources: T::Hash[Symbol, OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::TaggedSymbol]
                 }
               )
             end

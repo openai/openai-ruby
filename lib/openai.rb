@@ -384,6 +384,7 @@ require_relative "openai/models/admin/organization/projects/project_model_permis
 require_relative "openai/models/admin/organization/projects/project_model_permissions_deleted"
 require_relative "openai/models/admin/organization/projects/project_optional_service_tier"
 require_relative "openai/models/admin/organization/projects/project_rate_limit"
+require_relative "openai/models/admin/organization/projects/project_rate_limit_source"
 require_relative "openai/models/admin/organization/projects/project_service_account"
 require_relative "openai/models/admin/organization/projects/project_service_tier_settings"
 require_relative "openai/models/admin/organization/projects/project_spend_alert"
