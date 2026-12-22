@@ -151,7 +151,11 @@ module OpenAI
           )
         end
 
-        OpenAI::HTTPClient::Response.new(status: response.status, headers: response.headers, body: body)
+        OpenAI::HTTPClient::Response
+          .new(status: response.status, headers: response.headers, body: body)
+          .tap do |wrapped|
+            OpenAI::Internal::Util.preserve_buffering!(response.body, wrapped.body)
+          end
       end
 
       # Validates the effective API destination before a credential is acquired.

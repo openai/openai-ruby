@@ -11,6 +11,11 @@ module OpenAI
     sig { returns(T.nilable(String)) }
     attr_reader :request_id
 
+    # @api private
+    sig { returns(T.nilable(String)) }
+    def observer_request_id
+    end
+
     sig { returns(T.nilable(String)) }
     attr_reader :body
 
@@ -45,6 +50,49 @@ module OpenAI
   end
 
   class RetryEvent
+    class Summary < Data
+      sig { returns(String) }
+      attr_reader :call_id
+
+      sig { returns(Integer) }
+      attr_reader :attempts_sent
+
+      sig { returns(Integer) }
+      attr_reader :attempt
+
+      sig { returns(Integer) }
+      attr_reader :max_attempts
+
+      sig { returns(Symbol) }
+      attr_reader :reason
+
+      sig { returns(T.nilable(Integer)) }
+      attr_reader :status
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :request_id
+
+      sig { returns(T.nilable(Float)) }
+      attr_reader :server_delay
+
+      sig { returns(Float) }
+      attr_reader :delay
+
+      sig { returns(Symbol) }
+      attr_reader :delay_source
+
+      sig { params(printer: T.untyped).void }
+      def pretty_print(printer)
+      end
+    end
+
+    sig do
+      params(block: T.proc.params(summary: OpenAI::RetryEvent::Summary).void)
+        .returns(T.proc.params(event: OpenAI::RetryEvent).void)
+    end
+    def self.observer(&block)
+    end
+
     sig { returns(String) }
     attr_reader :call_id
 

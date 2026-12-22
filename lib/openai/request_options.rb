@@ -33,6 +33,14 @@ module OpenAI
           if (k == :on_retry || k == :on_call_finished) && !value.nil? && !value.respond_to?(:call)
             raise ArgumentError, "`#{k}` must respond to `call`"
           end
+
+          if k == :retry_deadline && !value.nil? && !value.is_a?(Time)
+            raise ArgumentError, "`retry_deadline` must be a Time"
+          end
+
+          if k == :max_saved_error_bytes && !value.nil? && (!value.is_a?(Integer) || value.negative?)
+            raise ArgumentError, "`max_saved_error_bytes` must be a nonnegative integer"
+          end
         end
       else
         raise ArgumentError.new("Request `opts` must be a Hash or RequestOptions, got #{opts.inspect}")
@@ -75,6 +83,19 @@ module OpenAI
     #
     #   @return [Integer, nil]
     optional :max_retries, Integer
+
+    # @!attribute retry_deadline
+    #   Latest time to start a retry after HTTP 429. Does not interrupt a request in flight.
+    #
+    #   @return [Time, nil]
+    optional :retry_deadline, Time
+
+    # @!attribute max_saved_error_bytes
+    #   Bytes to retain from a streamed 429 body when a retry deadline applies.
+    #   Defaults to 4 MiB. Set to zero to skip this copy.
+    #
+    #   @return [Integer, nil]
+    optional :max_saved_error_bytes, Integer
 
     # @!attribute on_retry
     #   Override the client retry callback. Pass nil to disable it for this request.

@@ -18,7 +18,7 @@ class OpenAI::Test::X509ClientSecurityTest < Minitest::Test
     super
   end
 
-  def test_authentication_timeouts_redact_signed_query_and_fragment_without_mutating_request
+  def test_authentication_errors_redact_signed_query_and_fragment_without_mutating_request
     client_class = Class.new(OpenAI::Client) do
       attr_reader(:original_url)
 
@@ -34,27 +34,36 @@ class OpenAI::Test::X509ClientSecurityTest < Minitest::Test
       api_key: nil,
       workload_identity: @identity,
       http_client: @transport,
-      timeout: 0.01,
+      timeout: 1,
       max_retries: 1
     )
-    response = OpenAI::HTTPClient::Response.new(status: 429, headers: {"retry-after" => "60"}, body: "")
+    [429, 503].each do |status|
+      response = OpenAI::HTTPClient::Response.new(status: status, headers: {"retry-after" => "60"}, body: "")
 
-    error = @native.stub(:execute, -> (_request) { response }) do
-      assert_raises(OpenAI::Errors::APITimeoutError) do
-        client.models.retrieve(
-          "fake-model",
-          request_options: {extra_query: {"signature" => "fake-sensitive-query"}}
-        )
+      error = @native.stub(:execute, -> (_request) { response }) do
+        assert_raises(OpenAI::Errors::APIError) do
+          client.models.retrieve(
+            "fake-model",
+            request_options: {extra_query: {"signature" => "fake-sensitive-query"}}
+          )
+        end
       end
-    end
 
-    assert_equal("https://mtls.api.openai.com/v1/models/fake-model", error.url.to_s)
-    assert_nil(error.url.query)
-    assert_nil(error.url.fragment)
-    assert_match(/fake-sensitive-query/, client.original_url.query)
-    assert_equal("fake-sensitive-fragment", client.original_url.fragment)
-    refute_match(/fake-sensitive-query|fake-sensitive-fragment/, error.inspect)
-    assert_nil(error.cause)
+      if status == 429
+        assert_equal(429, error.status)
+        assert_equal("https://mtls.auth.openai.com/oauth/token", error.url.to_s)
+      else
+        assert_instance_of(OpenAI::Errors::APITimeoutError, error)
+        assert_equal("https://mtls.api.openai.com/v1/models/fake-model", error.url.to_s)
+      end
+
+      assert_nil(error.url.query)
+      assert_nil(error.url.fragment)
+      assert_match(/fake-sensitive-query/, client.original_url.query)
+      assert_equal("fake-sensitive-fragment", client.original_url.fragment)
+      refute_match(/fake-sensitive-query|fake-sensitive-fragment/, error.inspect)
+      assert_nil(error.cause)
+    end
   end
 
   def test_workload_identity_and_token_exchange_inspection_redacts_configuration

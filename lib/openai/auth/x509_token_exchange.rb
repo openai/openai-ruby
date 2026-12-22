@@ -95,6 +95,10 @@ module OpenAI
       end
 
       private def parse_response(response, deadline:, strict:)
+        # An issuer 429 exposes only retry headers and the request ID. Close it
+        # without waiting for a body that could hide the denial or exhaust the deadline.
+        return if response.status == 429
+
         body = +""
         response.body.each do |chunk|
           remaining_timeout(deadline)

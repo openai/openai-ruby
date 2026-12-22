@@ -139,21 +139,30 @@ module OpenAI
 
         private def retry_plan: (
           ::Hash[String, String] headers,
-          retry_count: Integer
-        ) -> [Float, Symbol, Float?]
+          retry_count: Integer,
+          ?rate_limited: bool
+        ) -> [Float, Symbol, Float?, Time?]
+
+        private def admitted_retry_delay: (
+          OpenAI::Internal::Transport::BaseClient::request_input request,
+          Float? deadline,
+          Numeric | Time hint
+        ) -> Numeric?
+
+        private def retry_wait: (
+          OpenAI::Internal::Transport::BaseClient::request_input request,
+          Float delay
+        ) -> Float
 
         private def validate_retry_delay!: (
           OpenAI::Internal::Transport::BaseClient::request_input request,
           delay: Float
         ) -> void
 
-        private def raise_status_error!: (
-          url: URI::Generic,
-          status: Integer,
-          headers: ::Hash[String, String],
-          response: top,
-          stream: Enumerable[String]
-        ) -> bot
+        private def status_error: (
+          URI::Generic url,
+          OpenAI::HTTPClient::Response response
+        ) -> OpenAI::Errors::APIStatusError
 
         def send_request: (
           OpenAI::Internal::Transport::BaseClient::request_input request,
@@ -163,6 +172,16 @@ module OpenAI
         ) {
           -> OpenAI::Internal::Logging::Context
         } -> OpenAI::HTTPClient::Response
+
+        private def send_attempt: (
+          OpenAI::Internal::Transport::BaseClient::request_input request,
+          OpenAI::Internal::Logging::Context log_context,
+          redirect_count: Integer,
+          retry_count: Integer,
+          send_retry_header: bool
+        ) {
+          -> OpenAI::Internal::Logging::Context
+        } -> (OpenAI::HTTPClient::Response | :retry)
 
         def request: (
           OpenAI::Internal::Transport::BaseClient::request_components req

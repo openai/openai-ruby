@@ -27,6 +27,7 @@ module OpenAI
         def authentication_rejected_at?: (Integer redirect_count) -> bool
 
         attr_accessor stop_reason: Symbol?
+        attr_accessor pending_rate_limit: (^((Numeric | Time)) -> Numeric)?
         def begin_attempt: (URI::Generic url) -> void
         def measure_wait: { -> top } -> void
         def call_finished: (Symbol outcome) -> void
@@ -34,6 +35,7 @@ module OpenAI
           OpenAI::HTTPClient::Request request,
           redirect_count: Integer
         ) -> void
+        def record_response: (OpenAI::HTTPClient::Response response) -> void
         def response_received: (
           OpenAI::HTTPClient::Response response
         ) -> OpenAI::HTTPClient::Response

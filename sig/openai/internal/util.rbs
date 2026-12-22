@@ -153,6 +153,18 @@ module OpenAI
         (String body) -> void
       } -> top
 
+      def self?.preserve_buffering!: (
+        Enumerable[String] source,
+        Enumerable[String] wrapped
+      ) -> void
+
+      def self?.capture_retry_body: (
+        OpenAI::HTTPClient::Response response,
+        Integer limit
+      ) {
+        -> bool
+      } -> OpenAI::HTTPClient::Response
+
       def self?.fused_enum: (
         Enumerable[top] enum,
         ?external: bool

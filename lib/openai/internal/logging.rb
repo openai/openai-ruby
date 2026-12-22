@@ -52,6 +52,11 @@ module OpenAI
         # @api private
         attr_accessor :stop_reason
 
+        # The first API dispatch consumes this check even if authentication later
+        # reuses the same request (for example, after a 401).
+        # @api private
+        attr_accessor :pending_rate_limit
+
         # @api private
         def authentication_rejected_at?(redirect_count)
           @status == 401 && @redirect_count == redirect_count
@@ -95,6 +100,16 @@ module OpenAI
         end
 
         def request_started(request, redirect_count:)
+          log(:debug) do
+            "[openai] request started log_id=#{id} attempt=#{@attempts + 1} " \
+              "redirect=#{redirect_count} method=#{request.method.to_s.upcase} " \
+              "url=#{OpenAI::Internal::Logging.safe_url(request.url)} " \
+              "headers=#{OpenAI::Internal::Logging.format_headers(request.headers)} " \
+              "body=#{OpenAI::Internal::Logging.format_body(request.body, headers: request.headers)}"
+          end
+
+          @pending_rate_limit&.call(0)
+          @pending_rate_limit = nil
           @request_url = request.url
           @first_request_url ||= request.url
           @attempts += 1
@@ -102,20 +117,16 @@ module OpenAI
           # redirect carries the previous redirect count forward.
           @attempts_sent += 1 if redirect_count <= @redirect_count
           @redirect_count = redirect_count
-          log(:debug) do
-            "[openai] request started log_id=#{id} attempt=#{@attempts} " \
-              "redirect=#{redirect_count} method=#{request.method.to_s.upcase} " \
-              "url=#{OpenAI::Internal::Logging.safe_url(request.url)} " \
-              "headers=#{OpenAI::Internal::Logging.format_headers(request.headers)} " \
-              "body=#{OpenAI::Internal::Logging.format_body(request.body, headers: request.headers)}"
-          end
-
           @attempt_started_at = OpenAI::Internal::Util.monotonic_secs
         end
 
-        def response_received(response)
+        def record_response(response)
           @status = response.status
-          @request_id = response.metadata.request_id
+          @request_id = response.metadata.observer_request_id
+        end
+
+        def response_received(response)
+          record_response(response)
           @on_response&.call(response, @first_request_url || @url, @request_url)
           log(:debug) do
             "[openai] response received log_id=#{id} attempt=#{@attempts} " \
@@ -132,11 +143,15 @@ module OpenAI
             context: self,
             attempt: @attempts
           )
-          OpenAI::HTTPClient::Response.new(
-            status: response.status,
-            headers: response.headers,
-            body: observed
-          )
+          OpenAI::HTTPClient::Response
+            .new(
+              status: response.status,
+              headers: response.headers,
+              body: observed
+            )
+            .tap do |wrapped|
+              OpenAI::Internal::Util.preserve_buffering!(response.body, wrapped.body)
+            end
         end
 
         def attempt_failed(error)
@@ -164,6 +179,25 @@ module OpenAI
 
           return unless @on_retry
 
+          if cause.is_a?(OpenAI::Errors::APIConnectionError)
+            # A custom transport can raise the same exception on the next send.
+            # The legacy callback may inspect it, but must not mutate that error.
+            klass = if cause.is_a?(OpenAI::Errors::APITimeoutError)
+              OpenAI::Errors::APITimeoutError
+            else
+              OpenAI::Errors::APIConnectionError
+            end
+
+            error = klass.new(
+              url: URI(cause.url.to_s),
+              status: cause.status,
+              headers: cause.headers&.transform_values(&:dup),
+              message: cause.message.dup,
+              request_may_have_been_sent: cause.request_may_have_been_sent?
+            )
+            error.set_backtrace(cause.backtrace&.map(&:dup))
+          end
+
           event = OpenAI::RetryEvent.new(
             call_id: id,
             attempts_sent: @attempts_sent,
@@ -182,7 +216,7 @@ module OpenAI
             max_attempts: max_retries + 1,
             delay: delay,
             response: response,
-            error: cause.is_a?(OpenAI::Errors::APIConnectionError) ? cause : nil
+            error: error
           )
           @on_retry.call(event)
         rescue StandardError

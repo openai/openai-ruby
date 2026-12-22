@@ -29,8 +29,11 @@ module OpenAI
         return built.merge(provider_request_model: model)
       end
 
-      unless @workload_identity_auth && x509_transport?(@requester)
-        return super
+      return super unless @workload_identity_auth
+
+      default_timeout = !options.key?(:timeout) && @copy_options.fetch(:timeout).equal?(OpenAI::Internal::OMIT)
+      unless x509_transport?(@requester)
+        return super.merge(default_timeout: default_timeout)
       end
 
       selected = {}.merge(request.fetch(:security, {bearer_auth: true, admin_api_key_auth: true})).freeze
@@ -53,7 +56,7 @@ module OpenAI
       end
 
       auth_max_retries = options.fetch(:max_retries, @max_retries)
-      built.merge(headers: canonical_headers, x509_auth_max_retries: auth_max_retries)
+      built.merge(headers: canonical_headers, x509_auth_max_retries: auth_max_retries, default_timeout: default_timeout)
     end
 
     # @api private
@@ -247,6 +250,7 @@ module OpenAI
       deadline = request[:workload_identity_deadline]
       previous_issuer_retries = request[:x509_request_context]&.fetch(:issuer_retries, 0) || 0
       attempts = 0
+      issuer_guarded = false
       begin
         token = @workload_identity_auth.get_token(deadline: deadline)
       rescue OpenAI::Errors::APIError => error
@@ -258,8 +262,8 @@ module OpenAI
         connection_failure = error.is_a?(OpenAI::Errors::APIConnectionError)
         consumed_retries = attempts + previous_issuer_retries + retry_count
 
-        # The issuer owns this decision. The API retry budget is temporarily
-        # zero until we have a token, and says nothing about issuer retries.
+        # API retries are disabled until we have a token. Use the issuer's
+        # response and the shared retry count to decide whether to try again.
         if connection_failure
           unless false.equal?(error.request_may_have_been_sent?)
             log_context.stop_reason = :unsafe_replay
@@ -279,8 +283,34 @@ module OpenAI
           raise
         end
 
-        delay, source, server_delay = retry_plan(error.headers || {}, retry_count: attempts)
-        if deadline && delay >= deadline - OpenAI::Internal::Util.monotonic_secs
+        check_wait = log_context.pending_rate_limit
+        full_hint = !check_wait.nil? ||
+          !request[:retry_deadline].nil? ||
+          (deadline&.finite? && !request[:default_timeout]) ||
+          !@copy_options.fetch(:max_retry_delay).equal?(OpenAI::Internal::OMIT)
+        # An inherited timeout still bounds the existing capped wait.
+        issuer_guarded = true if !check_wait && status == 429 && (full_hint || deadline&.finite?)
+        if issuer_guarded
+          # After an issuer 429, check each subsequent wait until we have
+          # a token. A refusal belongs to the latest exchange.
+          retry_deadline = [request[:retry_deadline], deadline].compact.min
+          check_wait = lambda do |hint|
+            wait = admitted_retry_delay(request, retry_deadline, hint)
+            next wait if wait
+
+            log_context.stop_reason = :retry_delay_exceeded
+            raise error
+          end
+        end
+
+        delay, source, server_delay, retry_at = retry_plan(
+          error.headers || {},
+          retry_count: attempts,
+          rate_limited: status == 429 && full_hint
+        )
+        delay = check_wait.call(retry_at || delay) if check_wait
+        server_delay = delay if retry_at
+        if !check_wait && deadline && retry_wait(request, delay) >= deadline - OpenAI::Internal::Util.monotonic_secs
           log_context.stop_reason = :retry_delay_exceeded
           raise Timeout::Error, "request timed out during workload identity authentication"
         end
@@ -293,7 +323,7 @@ module OpenAI
 
         log_context.retry_scheduled(
           connection_failure ? error : status,
-          delay: delay,
+          delay: retry_wait(request, delay),
           response: response,
           authentication: true,
           delay_source: source,
@@ -301,7 +331,9 @@ module OpenAI
           retry_count: consumed_retries,
           max_retries: context.fetch(:auth_max_retries)
         )
-        log_context.measure_wait { sleep(delay) }
+        delay = check_wait.call(retry_at || delay) if check_wait
+        log_context.measure_wait { sleep(retry_wait(request, delay)) }
+        check_wait&.call(0)
         attempts += 1
         retry
       end
@@ -314,7 +346,7 @@ module OpenAI
 
       updated_headers = request[:headers].merge("authorization" => "Bearer #{token}")
       updated_request = request
-        .except(:workload_identity_deadline, :x509_request_context, :x509_auth_max_retries)
+        .except(:workload_identity_deadline, :default_timeout, :x509_request_context, :x509_auth_max_retries)
         .merge(headers: updated_headers)
       if context
         updated_request = updated_request.merge(

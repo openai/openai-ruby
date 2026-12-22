@@ -929,18 +929,20 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
       [{"retry-after-ms" => "125", "retry-after" => "2"}, 0.125],
       [{"retry-after" => "NaN"}, 0.0],
       [{"retry-after" => "-10"}, 0.0],
-      [{"retry-after" => "999999999999999999999"}, 5.0],
+      [{"retry-after" => "999999999999999999999"}, nil],
+      [{"retry-after" => "9"}, nil, 8],
+      [{"retry-after" => "9"}, 9.0, 10],
       [{"retry-after-ms" => "Infinity", "retry-after" => "0.2"}, 0.2]
     ]
 
-    delays.each do |headers, expected_delay|
+    delays.each do |headers, expected_delay, limit|
       client = OpenAI::Client.new(
         api_key: nil,
         workload_identity: @identity,
         http_client: @transport,
         max_retries: 1,
         initial_retry_delay: 0,
-        max_retry_delay: 5
+        max_retry_delay: limit || 5
       )
       issuer_attempts = 0
       dispatch = lambda do |request|
@@ -948,6 +950,7 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
           issuer_attempts += 1
           issuer_attempts == 1 ? x509_issuer_failure(429, headers: headers) : x509_issuer_success
         else
+          flunk("API request after a refused issuer retry") unless expected_delay
           x509_model_response
         end
       end
@@ -957,11 +960,18 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
       Thread.current.thread_variable_set(:mock_sleep, sleeps)
 
       @native.stub(:execute, dispatch) do
-        assert_equal("fake-model", client.models.retrieve("fake-model").id)
+        if expected_delay
+          assert_equal("fake-model", client.models.retrieve("fake-model").id)
+          assert_equal([expected_delay], sleeps)
+          assert_equal(2, issuer_attempts)
+        else
+          error = assert_raises(OpenAI::Errors::APIError) { client.models.retrieve("fake-model") }
+          assert_equal([429, "req_fake", nil], [error.status, error.request_id, error.body])
+          assert_empty(sleeps)
+          assert_equal(1, issuer_attempts)
+        end
       end
 
-      assert_equal([expected_delay], sleeps)
-      assert_equal(2, issuer_attempts)
     ensure
       Thread.current.thread_variable_set(:mock_sleep, previous_sleep)
     end
@@ -989,8 +999,8 @@ class OpenAI::Test::X509ClientTest < Minitest::Test
     end
 
     @native.stub(:execute, dispatch) do
-      error = assert_raises(OpenAI::Errors::APITimeoutError) { client.models.retrieve("fake-model") }
-      assert_match(/timed out during workload identity authentication/, error.message)
+      error = assert_raises(OpenAI::Errors::APIError) { client.models.retrieve("fake-model") }
+      assert_equal([429, "req_fake", nil], [error.status, error.request_id, error.body])
     end
 
     assert_equal(1, attempts)

@@ -288,11 +288,35 @@ module OpenAI
         sig do
           params(
             headers: T::Hash[String, String],
-            retry_count: Integer
+            retry_count: Integer,
+            rate_limited: T::Boolean
           )
-            .returns([Float, Symbol, T.nilable(Float)])
+            .returns([Float, Symbol, T.nilable(Float), T.nilable(Time)])
         end
-        private def retry_plan(headers, retry_count:)
+        private def retry_plan(headers, retry_count:, rate_limited: false)
+        end
+
+        # @api private
+        sig do
+          params(
+            request: OpenAI::Internal::Transport::BaseClient::RequestInput,
+            deadline: T.nilable(Float),
+            hint: T.any(Numeric, Time)
+          )
+            .returns(T.nilable(Numeric))
+        end
+        private def admitted_retry_delay(request, deadline, hint)
+        end
+
+        # @api private
+        sig do
+          params(
+            request: OpenAI::Internal::Transport::BaseClient::RequestInput,
+            delay: Float
+          )
+            .returns(Float)
+        end
+        private def retry_wait(request, delay)
         end
 
         # @api private
@@ -309,22 +333,10 @@ module OpenAI
 
         # @api private
         sig do
-          params(
-            url: URI::Generic,
-            status: Integer,
-            headers: T::Hash[String, String],
-            response: OpenAI::HTTPClient::Response,
-            stream: T::Enumerable[String]
-          )
-            .returns(T.noreturn)
+          params(url: URI::Generic, response: OpenAI::HTTPClient::Response)
+            .returns(OpenAI::Errors::APIStatusError)
         end
-        private def raise_status_error!(
-          url:,
-          status:,
-          headers:,
-          response:,
-          stream:
-        )
+        private def status_error(url, response)
         end
 
         # @api private
@@ -340,6 +352,28 @@ module OpenAI
         end
         def send_request(
           request,
+          redirect_count:,
+          retry_count:,
+          send_retry_header:,
+          &context_provider
+        )
+        end
+
+        # @api private
+        sig do
+          params(
+            request: OpenAI::Internal::Transport::BaseClient::RequestInput,
+            log_context: OpenAI::Internal::Logging::Context,
+            redirect_count: Integer,
+            retry_count: Integer,
+            send_retry_header: T::Boolean,
+            context_provider: T.proc.returns(OpenAI::Internal::Logging::Context)
+          )
+            .returns(T.any(OpenAI::HTTPClient::Response, Symbol))
+        end
+        private def send_attempt(
+          request,
+          log_context,
           redirect_count:,
           retry_count:,
           send_retry_header:,

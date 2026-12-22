@@ -48,6 +48,11 @@ module OpenAI
     # @return [String]
     def inspect = "#<#{self.class} status=#{@status}>"
 
+    # @api private
+    def observer_request_id
+      @request_id if @request_id&.ascii_only? && /\A[a-zA-Z0-9_.:-]{1,256}\z/.match?(@request_id)
+    end
+
     # Keep retained response bodies out of Psych object serialization.
     #
     # @api private
@@ -82,6 +87,51 @@ module OpenAI
 
   # Details about an API request retry that is about to run.
   class RetryEvent
+    # Immutable fields for observers that don't need response headers or exceptions.
+    Summary = Data.define(
+      :call_id,
+      :attempts_sent,
+      :attempt,
+      :max_attempts,
+      :reason,
+      :status,
+      :request_id,
+      :server_delay,
+      :delay,
+      :delay_source
+    ) do
+      def inspect = "#<#{self.class} attempt=#{attempt} max_attempts=#{max_attempts}>"
+      alias to_s inspect
+
+      # @api private
+      def pretty_print(printer) = printer.text(inspect)
+    end
+
+    # Create an on_retry callback that receives only a {Summary}.
+    #
+    # @yieldparam summary [OpenAI::RetryEvent::Summary]
+    # @return [Proc]
+    def self.observer(&block)
+      raise ArgumentError, "a block is required" unless block
+
+      lambda do |event|
+        block.call(
+          Summary.new(
+            call_id: event.call_id,
+            attempts_sent: event.attempts_sent,
+            attempt: event.attempt,
+            max_attempts: event.max_attempts,
+            reason: event.reason,
+            status: event.status,
+            request_id: event.response&.observer_request_id,
+            server_delay: event.server_delay,
+            delay: event.delay,
+            delay_source: event.delay_source
+          )
+        )
+      end
+    end
+
     # Opaque identifier shared with the final call event.
     # @return [String]
     attr_reader :call_id
@@ -98,7 +148,7 @@ module OpenAI
     # @return [Symbol]
     attr_reader :delay_source
 
-    # Valid server hint in seconds before applying max_retry_delay.
+    # Valid server hint in seconds before any delay limit.
     # @return [Float, nil]
     attr_reader :server_delay
 
@@ -122,8 +172,7 @@ module OpenAI
     # @return [OpenAI::ResponseMetadata, nil]
     attr_reader :response
 
-    # The connection error that caused the retry, if the request failed before
-    # an HTTP response was received.
+    # A copy of the connection or timeout error for a failure before a response.
     #
     # @return [OpenAI::Errors::APIConnectionError, nil]
     attr_reader :error

@@ -857,6 +857,37 @@ module OpenAI
       end
 
       class << self
+        # Observing reads does not turn buffered data into a live stream.
+        # @api private
+        def preserve_buffering!(source, wrapped)
+          wrapped.extend(BufferedEnumerator) if source.is_a?(BufferedEnumerator)
+        end
+
+        # Limit the optional copy across a retry wait. If the wait no longer
+        # fits, keep the entire response for the ordinary terminal error.
+        #
+        # @api private
+        def capture_retry_body(response, limit)
+          return response if response.body.is_a?(BufferedEnumerator)
+
+          if limit.zero? && yield
+            close_fused!(response.body)
+            return OpenAI::HTTPClient::Response.new(status: response.status, headers: response.headers, body: "")
+          end
+
+          body = String.new(encoding: Encoding::BINARY)
+          response.body.each do |chunk|
+            if body.bytesize <= limit && body.bytesize + chunk.bytesize > limit && yield
+              body = ""
+              break
+            end
+
+            body << chunk
+          end
+
+          OpenAI::HTTPClient::Response.new(status: response.status, headers: response.headers, body: body)
+        end
+
         # @api private
         #
         # https://doc.rust-lang.org/std/iter/trait.FusedIterator.html

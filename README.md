@@ -1213,6 +1213,70 @@ openai.responses.create(
 )
 ```
 
+#### Rate limits
+
+On HTTP 429, `x-should-retry: false` stops retries even if the response
+specifies a wait. Otherwise, the SDK uses `retry-after-ms` first, then
+`retry-after` in seconds or as an HTTP date. If neither is valid, it uses
+exponential backoff with jitter. Rate-limit reset headers and error codes
+don't determine whether to retry.
+
+By default, the SDK caps each wait at 8 seconds. If the server asks for
+90 seconds, the SDK can retry after 8 seconds. This can succeed or result
+in another 429.
+
+To honor the full wait or skip the retry, set `retry_deadline` for a request
+or `max_retry_delay` on the client. An explicit `max_retry_delay` still
+applies if you also set a deadline. For example, `max_retry_delay: 8`
+rejects a 90-second wait even if your deadline would allow it.
+
+Pass `retry_deadline` as a `Time` to limit when a retry can start.
+For a Flex request, `request_options: {retry_deadline: Time.now + 360}`
+allows a 300-second server delay if enough time remains.
+If 10 seconds remain and the server asks for 90, the SDK skips the retry
+without calling `on_retry`. When it schedules a retry, it checks the deadline
+again after the wait and just before sending the next attempt.
+
+The retry deadline doesn't interrupt an attempt in progress. When the SDK
+skips a retry because the wait won't fit, it still reads the API error body
+under the usual `timeout`. If the body arrives after the retry deadline,
+`OpenAI::Errors::RateLimitError` still includes the body, code and request ID.
+If the read times out after that deadline, the error keeps the status and
+request ID. Its `body` and `code` are `nil` and its `cause` is the timeout.
+
+With a deadline, the SDK releases the connection before waiting. It saves up
+to 4 MiB of a streamed 429 body by default in case time runs out before
+the retry starts. To change the allowance for one request, pass
+`request_options: {retry_deadline: Time.now + 10, max_saved_error_bytes: 6 * 1024 * 1024}`.
+Set `max_saved_error_bytes` to zero to skip this copy.
+A larger body doesn't prevent the retry. If time runs out after the SDK
+discards that body, the error still includes the status and request ID, but
+the body and code are unavailable. This limit doesn't apply to the final
+response or to a body already buffered in memory.
+
+With workload identity, authentication and API requests share a timeout.
+By default, the capped wait must fit the time left. If you set a timeout
+on the client or request, the full server delay must fit, even if you
+choose the default value of 600 seconds. Setting `timeout` alone still
+leaves the 8-second cap in place. If an API 429 is pending and the wait
+won't fit, the SDK raises the API's `RateLimitError`, even if an X.509
+issuer also returned 429 during token renewal. Earlier versions could raise
+`APITimeoutError` in this case. During renewal after an API 401, you get
+the issuer's error if its wait won't fit.
+
+The limits you set with `retry_deadline`, `timeout` and `max_retry_delay`
+also apply to an X.509 issuer's 429 before the first API request. If the
+full wait won't fit, you get the issuer's `OpenAI::Errors::APIError` with
+its status and request ID. If a later token exchange fails, the deadline
+still applies to its usual retry wait. You get the latest issuer error if
+that wait won't fit. In both cases, `on_call_finished` reports zero API
+attempts. A successful token exchange still allows the first API request.
+
+If you use X.509 with `timeout: nil` and no retry deadline, the SDK keeps
+buffered errors but closes unread bodies before it waits. If a token refresh
+then requires a wait over your explicit limit, you get the API's original 429 and
+request ID. The body and code are available only if the body was buffered.
+
 #### Observing retries
 
 Use `on_retry` to see each planned wait and `on_call_finished` to see how
@@ -1220,8 +1284,10 @@ the call ended, including calls that succeeded on the first attempt. Both
 callbacks work with logging disabled.
 
 ```ruby
+require "openai"
+
 client = OpenAI::Client.new(
-  on_retry: -> (event) {
+  on_retry: OpenAI::RetryEvent.observer { |event|
     warn "#{event.call_id} attempt #{event.attempt}/#{event.max_attempts} " \
          "reason=#{event.reason} status=#{event.status} wait=#{event.delay}s"
   },
@@ -1230,15 +1296,15 @@ client = OpenAI::Client.new(
          "waited=#{event.total_wait}s elapsed=#{event.elapsed}s"
   }
 )
+
+client.models.list(request_options: {retry_deadline: Time.now + 10})
 ```
 
-* **Before a wait**, `OpenAI::RetryEvent#attempt` is the upcoming one-based
+* **Before a wait**, `OpenAI::RetryEvent::Summary#attempt` is the upcoming one-based
   attempt in the retry budget. `reason` is `:http`, `:timeout`, `:connection` or
   `:authentication`. `server_delay` is the valid server hint before capping,
   or `nil`. `delay` is the planned wait in seconds and `delay_source` is
-  `:retry_after_ms`, `:retry_after` or `:backoff`. `inspect` shows only
-  `attempt` and `max_attempts`. Treat `event.error` as read-only. A custom
-  transport can reuse the same exception on a later attempt.
+  `:retry_after_ms`, `:retry_after` or `:backoff`.
 * **At completion**, `OpenAI::CallFinishedEvent` reports `outcome`
   (`:success`, `:error` or `:cancelled`), `stop_reason`, `status`, `request_id`,
   `attempts_sent`, `retries_sent`, actual `total_wait` and `elapsed` in seconds.
@@ -1247,10 +1313,14 @@ client = OpenAI::Client.new(
   A returned stream completes the call at handoff. Reading it later emits
   no further completion event.
 
-Log selected fields, such as `status`, `reason`, and `delay` for retries
-and `outcome` and `total_wait` at completion. Omit `call_id` and `request_id` from
-metrics. Don't serialize events. `response`, `error`, and `request_id`
-can contain private data.
+Both events in the example are immutable. They omit URLs, headers, bodies
+and exceptions. They include the server's `request_id` when available.
+Keep request and call IDs out of metrics.
+
+Passing a plain callback to `on_retry` still gives you an `OpenAI::RetryEvent`.
+Its `response` includes headers. Its `error` is a separate connection or timeout
+error with the original message. It omits the cause and custom transport fields.
+These details can contain private data. Avoid logging them.
 
 Both events share an opaque `call_id`. The send count includes authentication
 replays and excludes credential exchanges, redirect hops and retries inside

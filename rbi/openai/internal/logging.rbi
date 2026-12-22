@@ -40,6 +40,9 @@ module OpenAI
         sig { returns(T.nilable(Symbol)) }
         attr_accessor :stop_reason
 
+        sig { returns(T.nilable(T.proc.params(hint: T.any(Numeric, Time)).returns(Numeric))) }
+        attr_accessor :pending_rate_limit
+
         sig { params(redirect_count: Integer).returns(T::Boolean) }
         def authentication_rejected_at?(redirect_count)
         end
@@ -64,6 +67,10 @@ module OpenAI
             .void
         end
         def request_started(request, redirect_count:)
+        end
+
+        sig { params(response: OpenAI::HTTPClient::Response).void }
+        def record_response(response)
         end
 
         sig do

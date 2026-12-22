@@ -307,25 +307,27 @@ class OpenAI::Test::Resources::PollingHelpersTest < Minitest::Test
     assert_instance_of(Float, auth.deadlines.fetch(0))
   end
 
-  def test_workload_identity_retry_deadline_redacts_the_timeout_error_url
-    transport = scripted_transport do
-      [429, {"retry-after" => "1"}, {error: {message: "retry", type: "rate_limit_error"}}]
+  def test_workload_identity_retry_deadline_redacts_the_error_url
+    {429 => OpenAI::Errors::RateLimitError, 503 => OpenAI::Errors::APITimeoutError}.each do |status, expected|
+      transport = scripted_transport do
+        [status, {"retry-after" => "2"}, {error: {message: "retry"}}]
+      end
+
+      auth = ScriptedWorkloadIdentityAuth.new(slow_token_requests: [])
+      client = build_workload_identity_client(transport, auth)
+
+      error = assert_raises(expected) do
+        client.files.retrieve(
+          "file_123",
+          request_options: {timeout: 1, extra_query: {"signature" => "fake-sensitive-query"}}
+        )
+      end
+
+      assert_nil(error.url.query)
+      assert_nil(error.url.fragment)
+      refute_match(/fake-sensitive-query/, error.inspect)
+      assert_equal(1, transport.requests.length)
     end
-
-    auth = ScriptedWorkloadIdentityAuth.new(slow_token_requests: [])
-    client = build_workload_identity_client(transport, auth)
-
-    error = assert_raises(OpenAI::Errors::APITimeoutError) do
-      client.files.retrieve(
-        "file_123",
-        request_options: {timeout: 0.01, extra_query: {"signature" => "fake-sensitive-query"}}
-      )
-    end
-
-    assert_nil(error.url.query)
-    assert_nil(error.url.fragment)
-    refute_match(/fake-sensitive-query/, error.inspect)
-    assert_equal(1, transport.requests.length)
   end
 
   def test_workload_identity_timeout_uses_the_sdk_error_and_retry_contract

@@ -12,6 +12,8 @@ module OpenAI
     attr_reader request_id: String?
     attr_reader body: String?
 
+    def observer_request_id: -> String?
+
     def initialize: (
       status: Integer,
       headers: ::Hash[String, String],
@@ -28,6 +30,25 @@ module OpenAI
   end
 
   class RetryEvent
+    class Summary < Data
+      attr_reader call_id: String
+      attr_reader attempts_sent: Integer
+      attr_reader attempt: Integer
+      attr_reader max_attempts: Integer
+      attr_reader reason: Symbol
+      attr_reader status: Integer?
+      attr_reader request_id: String?
+      attr_reader server_delay: Float?
+      attr_reader delay: Float
+      attr_reader delay_source: Symbol
+
+      def pretty_print: (top printer) -> void
+    end
+
+    def self.observer: {
+      (OpenAI::RetryEvent::Summary) -> void
+    } -> (^(OpenAI::RetryEvent) -> void)
+
     attr_reader call_id: String
     attr_reader attempts_sent: Integer
     attr_reader reason: Symbol

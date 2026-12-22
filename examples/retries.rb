@@ -29,8 +29,7 @@ summaries = []
 client = OpenAI::Client.new(
   api_key: "synthetic",
   http_client: SyntheticTransport.new,
-  on_retry: -> (event) {
-    # Save only the fields you need. The event can contain headers and error details.
+  on_retry: OpenAI::RetryEvent.observer { |event|
     waits << {call_id: event.call_id, status: event.status}.freeze
     puts("#{event.call_id} HTTP #{event.status}, waiting #{event.delay}s before attempt #{event.attempt}")
   },
@@ -40,7 +39,7 @@ client = OpenAI::Client.new(
   }
 )
 
-model = client.models.retrieve("demo")
+model = client.models.retrieve("demo", request_options: {retry_deadline: Time.now + 10})
 summary = summaries.fetch(0)
 raise "Unexpected result" unless model.id == "demo" && summary.status == 200
 raise "Missing retry" unless waits.map { |wait| wait.fetch(:status) } == [429, 503] && summary.retries_sent == 2

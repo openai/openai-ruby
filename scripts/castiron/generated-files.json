@@ -11,7 +11,7 @@
     },
     "lib/openai/client.rb": {
       "mode": "100644",
-      "sha256": "eef9807f8a4c6cc4542ba08264421ea4e6f5798d821700324d2d20eb39538891"
+      "sha256": "6b4f00bf710d4d2a0b34db8408a37cfd1b2f92c373beaabf50b6bc61a1366017"
     },
     "lib/openai/helpers/data_residency.rb": {
       "mode": "100644",

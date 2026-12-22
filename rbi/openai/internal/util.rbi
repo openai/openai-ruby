@@ -389,6 +389,17 @@ module OpenAI
       end
 
       class << self
+        sig { params(source: T::Enumerable[String], wrapped: T::Enumerable[String]).void }
+        def preserve_buffering!(source, wrapped)
+        end
+
+        sig do
+          params(response: OpenAI::HTTPClient::Response, limit: Integer, can_retry: T.proc.returns(T::Boolean))
+            .returns(OpenAI::HTTPClient::Response)
+        end
+        def capture_retry_body(response, limit, &can_retry)
+        end
+
         # @api private
         #
         # https://doc.rust-lang.org/std/iter/trait.FusedIterator.html
