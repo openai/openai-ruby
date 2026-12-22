@@ -157,6 +157,8 @@ module OpenAI
 
   class ImageEditPartialImageEvent = OpenAI::Models::ImageEditPartialImageEvent
 
+  class ImageEditReference = OpenAI::Models::ImageEditReference
+
   module ImageEditStreamEvent = OpenAI::Models::ImageEditStreamEvent
 
   class ImageGenCompletedEvent = OpenAI::Models::ImageGenCompletedEvent

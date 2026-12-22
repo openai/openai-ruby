@@ -1,0 +1,27 @@
+module OpenAI
+  module Models
+    type image_edit_reference = { ?file_id: String, ?image_url: String }
+
+    class ImageEditReference < OpenAI::Internal::Type::BaseModel
+      # The File API ID of an uploaded image to use as input.
+      attr_reader file_id: String?
+
+      # The File API ID of an uploaded image to use as input.
+      def file_id=: (String) -> String
+
+      # A fully qualified URL or base64-encoded data URL.
+      attr_reader image_url: String?
+
+      # A fully qualified URL or base64-encoded data URL.
+      def image_url=: (String) -> String
+
+      # @param file_id
+      #   The File API ID of an uploaded image to use as input.
+      # @param image_url
+      #   A fully qualified URL or base64-encoded data URL.
+      def initialize: (?file_id: String, ?image_url: String) -> void
+
+      def to_hash: -> { ?file_id: String, ?image_url: String }
+    end
+  end
+end

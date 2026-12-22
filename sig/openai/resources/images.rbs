@@ -12,12 +12,14 @@ module OpenAI
       ) -> OpenAI::ImagesResponse
 
       def edit: (
-        image: OpenAI::Models::ImageEditParams::image,
         prompt: String,
         ?background: OpenAI::Models::ImageEditParams::background?,
         ?complexity: OpenAI::Models::ImageEditParams::complexity?,
+        ?encrypted_edit_state: String,
         ?frame_count: Integer?,
         ?frame_duration_ms: Integer?,
+        ?image: OpenAI::Models::ImageEditParams::image,
+        ?images: ::Array[OpenAI::ImageEditReference],
         ?input_fidelity: OpenAI::Models::ImageEditParams::input_fidelity?,
         ?markup: OpenAI::Internal::file_input,
         ?mask: OpenAI::Internal::file_input,
@@ -27,22 +29,26 @@ module OpenAI
         ?output_compression: Integer?,
         ?output_format: OpenAI::Models::ImageEditParams::output_format?,
         ?partial_images: Integer?,
+        ?previous_request_id: String,
         ?quality: OpenAI::Models::ImageEditParams::quality?,
         ?response_format: OpenAI::Models::ImageEditParams::response_format?,
         ?safety_identifier: String?,
         ?size: OpenAI::Models::ImageEditParams::size?,
+        ?store: bool,
         ?svg: OpenAI::ImageEditParams::Svg?,
         ?user: String,
         ?request_options: OpenAI::request_opts
       ) -> OpenAI::ImagesResponse
 
       def edit_stream_raw: (
-        image: OpenAI::Models::ImageEditParams::image,
         prompt: String,
         ?background: OpenAI::Models::ImageEditParams::background?,
         ?complexity: OpenAI::Models::ImageEditParams::complexity?,
+        ?encrypted_edit_state: String,
         ?frame_count: Integer?,
         ?frame_duration_ms: Integer?,
+        ?image: OpenAI::Models::ImageEditParams::image,
+        ?images: ::Array[OpenAI::ImageEditReference],
         ?input_fidelity: OpenAI::Models::ImageEditParams::input_fidelity?,
         ?markup: OpenAI::Internal::file_input,
         ?mask: OpenAI::Internal::file_input,
@@ -52,10 +58,12 @@ module OpenAI
         ?output_compression: Integer?,
         ?output_format: OpenAI::Models::ImageEditParams::output_format?,
         ?partial_images: Integer?,
+        ?previous_request_id: String,
         ?quality: OpenAI::Models::ImageEditParams::quality?,
         ?response_format: OpenAI::Models::ImageEditParams::response_format?,
         ?safety_identifier: String?,
         ?size: OpenAI::Models::ImageEditParams::size?,
+        ?store: bool,
         ?svg: OpenAI::ImageEditParams::Svg?,
         ?user: String,
         ?request_options: OpenAI::request_opts

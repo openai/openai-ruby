@@ -28,8 +28,11 @@ class OpenAI::Test::Resources::ImagesTest < OpenAI::Test::ResourceTest
 
   def test_edit_required_params
     response = @openai.images.edit(
-      image: StringIO.new("Example data"),
-      prompt: "A cute baby sea otter wearing a beret"
+      prompt: "A cute baby sea otter wearing a beret",
+      model: "gpt-image-2.6-flare",
+      previous_request_id: "req_123",
+      quality: "high",
+      size: "1024x1024"
     )
 
     assert_pattern do
