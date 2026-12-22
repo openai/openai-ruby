@@ -16,6 +16,9 @@ module OpenAI
           # @return [OpenAI::Resources::Beta::Agents::Sessions::Items]
           attr_reader :items
 
+          # @return [OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations]
+          attr_reader :outcome_evaluations
+
           # @return [OpenAI::Resources::Beta::Agents::Sessions::Events]
           attr_reader :events
 
@@ -24,9 +27,6 @@ module OpenAI
 
           # @return [OpenAI::Resources::Beta::Agents::Sessions::Turns]
           attr_reader :turns
-
-          # @return [OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations]
-          attr_reader :outcome_evaluations
 
           # See {OpenAI::Resources::Beta::Agents::Sessions#create_streaming} for streaming
           # counterpart.
@@ -64,7 +64,7 @@ module OpenAI
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
           #   unavailable, omit this field. Even null is rejected.
           #
-          # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
+          # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput>, nil]
           #   Initial input to submit when the session is created. A string is shorthand for a
           #   single user message. Required when `environment.type` is `none`, or when
           #   `stream` is `true` for an environment that is not `self_hosted`; optional for
@@ -150,7 +150,7 @@ module OpenAI
           #   Inactivity timeout. Send null to disable expiration. If session expiration is
           #   unavailable, omit this field. Even null is rejected.
           #
-          # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam>, nil]
+          # @param input [String, Array<OpenAI::Models::Beta::AgentSessionInputMessageParam, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::User, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Developer, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::Assistant, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCall, OpenAI::Models::Beta::Agents::SessionCreateParams::Input::UnionMember1::FunctionCallOutput>, nil]
           #   Initial input to submit when the session is created. A string is shorthand for a
           #   single user message. Required when `environment.type` is `none`, or when
           #   `stream` is `true` for an environment that is not `self_hosted`; optional for
@@ -387,10 +387,10 @@ module OpenAI
             @subagents = OpenAI::Resources::Beta::Agents::Sessions::Subagents.new(client: client)
             @artifacts = OpenAI::Resources::Beta::Agents::Sessions::Artifacts.new(client: client)
             @items = OpenAI::Resources::Beta::Agents::Sessions::Items.new(client: client)
+            @outcome_evaluations = OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations.new(client: client)
             @events = OpenAI::Resources::Beta::Agents::Sessions::Events.new(client: client)
             @traces = OpenAI::Resources::Beta::Agents::Sessions::Traces.new(client: client)
             @turns = OpenAI::Resources::Beta::Agents::Sessions::Turns.new(client: client)
-            @outcome_evaluations = OpenAI::Resources::Beta::Agents::Sessions::OutcomeEvaluations.new(client: client)
           end
         end
       end

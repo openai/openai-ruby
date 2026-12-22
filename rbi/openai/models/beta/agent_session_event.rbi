@@ -11,6 +11,13 @@ module OpenAI
 
         Variants = T.type_alias do
           T.any(
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed,
+            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted,
             OpenAI::Beta::AgentSessionErrorEvent,
             OpenAI::Beta::AgentSessionBudgetConsumedPercentageEvent,
             OpenAI::Beta::AgentSessionEnvironmentReadyEvent,
@@ -46,14 +53,7 @@ module OpenAI
             OpenAI::Beta::AgentSessionTurnReasoningSummaryPartAddedEvent,
             OpenAI::Beta::AgentSessionTurnReasoningSummaryPartDoneEvent,
             OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDeltaEvent,
-            OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeSet,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeCleared,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationStarted,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationHeartbeat,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationCompleted,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationFailed,
-            OpenAI::Beta::AgentSessionEvent::AgentSessionOutcomeEvaluationInterrupted
+            OpenAI::Beta::AgentSessionTurnReasoningSummaryTextDoneEvent
           )
         end
 

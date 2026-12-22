@@ -33,6 +33,8 @@ module OpenAI
 
           attr_reader text_watermarking: OpenAI::Resources::Admin::Organization::Projects::TextWatermarking
 
+          attr_reader api_key_expiry_policy: OpenAI::Resources::Admin::Organization::Projects::APIKeyExpiryPolicy
+
           def create: (
             name: String,
             ?external_key_id: String?,

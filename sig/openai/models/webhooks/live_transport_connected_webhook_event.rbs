@@ -43,7 +43,8 @@ module OpenAI
           ?type: :"live.transport.connected"
         }
 
-        type data = { session_id: String, ?type: :webrtc }
+        type data =
+          { session_id: String, ?type: :webrtc, ?app: ::Hash[Symbol, top] }
 
         class Data < OpenAI::Internal::Type::BaseModel
           # The Live session ID to use with the sideband attach endpoint.
@@ -52,13 +53,29 @@ module OpenAI
           # The session transport.
           attr_accessor type: :webrtc
 
+          # Opaque application data supplied on the activated Instant Connect ticket.
+          attr_reader app: ::Hash[Symbol, top]?
+
+          # Opaque application data supplied on the activated Instant Connect ticket.
+          def app=: (::Hash[Symbol, top]) -> ::Hash[Symbol, top]
+
           # @param session_id
           #   The Live session ID to use with the sideband attach endpoint.
+          # @param app
+          #   Opaque application data supplied on the activated Instant Connect ticket.
           # @param type
           #   The session transport.
-          def initialize: (session_id: String, ?type: :webrtc) -> void
+          def initialize: (
+            session_id: String,
+            ?app: ::Hash[Symbol, top],
+            ?type: :webrtc
+          ) -> void
 
-          def to_hash: -> { session_id: String, ?type: :webrtc }
+          def to_hash: -> {
+            session_id: String,
+            ?type: :webrtc,
+            ?app: ::Hash[Symbol, top]
+          }
         end
       end
     end

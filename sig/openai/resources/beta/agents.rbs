@@ -6,13 +6,13 @@ module OpenAI
 
         attr_reader environments: OpenAI::Resources::Beta::Agents::Environments
 
-        attr_reader vaults: OpenAI::Resources::Beta::Agents::Vaults
-
-        attr_reader sessions: OpenAI::Resources::Beta::Agents::Sessions
-
         attr_reader history_stores: OpenAI::Resources::Beta::Agents::HistoryStores
 
         attr_reader memory_stores: OpenAI::Resources::Beta::Agents::MemoryStores
+
+        attr_reader vaults: OpenAI::Resources::Beta::Agents::Vaults
+
+        attr_reader sessions: OpenAI::Resources::Beta::Agents::Sessions
 
         def create: (
           model: String,

@@ -70,6 +70,12 @@ module OpenAI
           # The organization has reached a usage, plan, or billing limit.
           USAGE_LIMIT_EXCEEDED = T.let(:usage_limit_exceeded, OpenAI::Beta::SessionTurnError::Code::TaggedSymbol)
 
+          # The API key has reached its enforced spend limit.
+          API_KEY_SPEND_LIMIT_EXCEEDED = T.let(
+            :api_key_spend_limit_exceeded,
+            OpenAI::Beta::SessionTurnError::Code::TaggedSymbol
+          )
+
           # The project has reached its enforced spend limit.
           PROJECT_SPEND_LIMIT_EXCEEDED = T.let(
             :project_spend_limit_exceeded,
@@ -114,6 +120,9 @@ module OpenAI
             :misalignment_policy_violation,
             OpenAI::Beta::SessionTurnError::Code::TaggedSymbol
           )
+
+          # Audio input is unavailable for the organization.
+          AUDIO_INPUT_UNAVAILABLE = T.let(:audio_input_unavailable, OpenAI::Beta::SessionTurnError::Code::TaggedSymbol)
 
           # The request could not connect to the model service.
           CONNECTION_FAILED = T.let(:connection_failed, OpenAI::Beta::SessionTurnError::Code::TaggedSymbol)
