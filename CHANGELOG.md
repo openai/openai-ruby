@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.19.0](https://github.com/openai/openai-ruby/compare/v1.18.0...v1.19.0) (2026-12-22)
+
+
+### Features
+
+* **api:** add model family and API source cost filters ([#1235](https://github.com/openai/openai-ruby/issues/1235)) ([43ea3a9](https://github.com/openai/openai-ruby/commit/43ea3a9074dc7728307fc9b96a6be00d4ce6a335))
+* **api:** support image edits by saved request ID or image reference ([#1270](https://github.com/openai/openai-ruby/issues/1270)) ([52619dd](https://github.com/openai/openai-ruby/commit/52619dd4fc08c9b67dec46271eddf726b2ea369c))
+
+
+### Bug Fixes
+
+* apply consistent request redaction and validate tool output aliases ([#1269](https://github.com/openai/openai-ruby/issues/1269)) ([36c827d](https://github.com/openai/openai-ruby/commit/36c827d29e9f4d88d23c943d2067beebc3367e82))
+* close the HTTP body when callers stop a Responses or Chat stream ([#1263](https://github.com/openai/openai-ruby/issues/1263)) ([0657ff6](https://github.com/openai/openai-ruby/commit/0657ff6608e3b03b907683768f2f240a8365d63e))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1261](https://github.com/openai/openai-ruby/issues/1261)) ([6b22930](https://github.com/openai/openai-ruby/commit/6b22930e07169b749810202207e505c9d1d0c7ec))
+* **deps:** bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#1268](https://github.com/openai/openai-ruby/issues/1268)) ([c2f1188](https://github.com/openai/openai-ruby/commit/c2f1188ee13618d18f6326f2258a0b3d6d6198e9))
+* **deps:** bump googleapis/release-please-action from 5.0.3 to 5.0.4 ([#1267](https://github.com/openai/openai-ruby/issues/1267)) ([6f6bad3](https://github.com/openai/openai-ruby/commit/6f6bad35689077522c681113a0c9e33d0404fc00))
+* **deps:** bump yard from 0.9.46 to 0.9.47 in /docs in the production-dependencies group ([#1264](https://github.com/openai/openai-ruby/issues/1264)) ([2c4458e](https://github.com/openai/openai-ruby/commit/2c4458e35a3690d2122b66fc19800b826b715019))
+
 ## [1.18.0](https://github.com/openai/openai-ruby/compare/v1.17.0...v1.18.0) (2026-12-18)
 
 
