@@ -21,6 +21,14 @@ module OpenAI
       sig { params(b64_json: String).void }
       attr_writer :b64_json
 
+      # Eligible generations and edits can return encrypted edit state. To continue
+      # editing, send the image and its edit state unchanged to `POST /v1/images/edits`.
+      sig { returns(T.nilable(String)) }
+      attr_reader :encrypted_edit_state
+
+      sig { params(encrypted_edit_state: String).void }
+      attr_writer :encrypted_edit_state
+
       # The revised prompt used to generate the image, for models that support prompt
       # revision. Not returned by GPT image models.
       sig { returns(T.nilable(String)) }
@@ -43,6 +51,8 @@ module OpenAI
 
           b64_json: String,
 
+          encrypted_edit_state: String,
+
           revised_prompt: String,
 
           url: String
@@ -55,6 +65,10 @@ module OpenAI
         # image models, or when `response_format` is set to `b64_json` for models that
         # support that parameter.
         b64_json: nil,
+
+        # Eligible generations and edits can return encrypted edit state. To continue
+        # editing, send the image and its edit state unchanged to `POST /v1/images/edits`.
+        encrypted_edit_state: nil,
 
         # The revised prompt used to generate the image, for models that support prompt
         # revision. Not returned by GPT image models.
@@ -69,7 +83,7 @@ module OpenAI
 
       sig do
         override.returns(
-          {b64_json: String, revised_prompt: String, url: String}
+          {b64_json: String, encrypted_edit_state: String, revised_prompt: String, url: String}
         )
       end
       def to_hash

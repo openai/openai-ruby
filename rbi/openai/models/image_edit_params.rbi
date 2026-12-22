@@ -15,15 +15,6 @@ module OpenAI
         )
       end
 
-      # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
-      # than 50 MB.
-      #
-      # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
-      # metadata. Use `OpenAI::FilePart` when you need to override the filename or
-      # content type.
-      sig { returns(OpenAI::ImageEditParams::Image::Variants) }
-      attr_accessor :image
-
       # A text description of the desired image(s). The maximum length is 32000
       # characters for the GPT image models.
       sig { returns(String) }
@@ -47,6 +38,14 @@ module OpenAI
       sig { returns(T.nilable(OpenAI::ImageEditParams::Complexity::OrSymbol)) }
       attr_accessor :complexity
 
+      # To help preserve details, send the latest image and its edit state unchanged.
+      # Put that image first.
+      sig { returns(T.nilable(String)) }
+      attr_reader :encrypted_edit_state
+
+      sig { params(encrypted_edit_state: String).void }
+      attr_writer :encrypted_edit_state
+
       # Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
       # 9 when omitted. Only supported with output_format=gif. The requested size must
       # satisfy the selected model's GIF size limits. GIF output does not support
@@ -60,6 +59,27 @@ module OpenAI
       # per frame. Only supported with output_format=gif.
       sig { returns(T.nilable(Integer)) }
       attr_accessor :frame_duration_ms
+
+      # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      # than 50 MB.
+      #
+      # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
+      # metadata. Use `OpenAI::FilePart` when you need to override the filename or
+      # content type.
+      sig { returns(T.nilable(OpenAI::ImageEditParams::Image::Variants)) }
+      attr_reader :image
+
+      sig { params(image: OpenAI::ImageEditParams::Image::Variants).void }
+      attr_writer :image
+
+      # The images to edit. This field is required unless you continue a stored edit
+      # with `previous_request_id`. For a standard edit, you can provide up to 16 images
+      # as URLs, base64 data URLs, or file IDs.
+      sig { returns(T.nilable(T::Array[OpenAI::ImageEditReference])) }
+      attr_reader :images
+
+      sig { params(images: T::Array[OpenAI::ImageEditReference::OrHash]).void }
+      attr_writer :images
 
       # Legacy control for matching the style and features of input images. Omit this
       # parameter for GPT Image 2 and later.
@@ -131,6 +151,17 @@ module OpenAI
       sig { returns(T.nilable(Integer)) }
       attr_accessor :partial_images
 
+      # To continue a stored edit in the same project, use the value of its
+      # `x-request-id` response header. Send a new `prompt` in a JSON request. Omit
+      # `images` to reuse the stored images. Your organization must have access to
+      # stored edits. If Zero Data Retention (ZDR) applies to your organization or
+      # project, the API ignores `previous_request_id` and requires `images`.
+      sig { returns(T.nilable(String)) }
+      attr_reader :previous_request_id
+
+      sig { params(previous_request_id: String).void }
+      attr_writer :previous_request_id
+
       # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
       # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
       sig { returns(T.nilable(OpenAI::ImageEditParams::Quality::OrSymbol)) }
@@ -160,6 +191,21 @@ module OpenAI
       sig { returns(T.nilable(T.any(String, OpenAI::ImageEditParams::Size::OrSymbol))) }
       attr_accessor :size
 
+      # Set `store` to `true` to save this JSON edit for use with `previous_request_id`.
+      #
+      # When stored edits are enabled, the API saves eligible first edits on
+      # `gpt-image-2.6-sunburst` and edits with `previous_request_id` by default. Set
+      # `store` to `false` to skip saving this edit. Request IDs in a sequence expire 30
+      # days after the first saved edit.
+      #
+      # If Zero Data Retention (ZDR) applies to your organization or project, the API
+      # ignores `store` and does not save the edit.
+      sig { returns(T.nilable(T::Boolean)) }
+      attr_reader :store
+
+      sig { params(store: T::Boolean).void }
+      attr_writer :store
+
       # Selects the author model and reasoning effort for `output_format=svg`. Supply
       # `svg.model` when SVG model selection is enabled. Otherwise, omit this object.
       # SVG output requires `n=1` and cannot use streaming, partial images, or output
@@ -183,17 +229,21 @@ module OpenAI
       sig do
         params(
 
-          image: OpenAI::ImageEditParams::Image::Variants,
-
           prompt: String,
 
           background: T.nilable(OpenAI::ImageEditParams::Background::OrSymbol),
 
           complexity: T.nilable(OpenAI::ImageEditParams::Complexity::OrSymbol),
 
+          encrypted_edit_state: String,
+
           frame_count: T.nilable(Integer),
 
           frame_duration_ms: T.nilable(Integer),
+
+          image: OpenAI::ImageEditParams::Image::Variants,
+
+          images: T::Array[OpenAI::ImageEditReference::OrHash],
 
           input_fidelity: T.nilable(OpenAI::ImageEditParams::InputFidelity::OrSymbol),
 
@@ -213,6 +263,8 @@ module OpenAI
 
           partial_images: T.nilable(Integer),
 
+          previous_request_id: String,
+
           quality: T.nilable(OpenAI::ImageEditParams::Quality::OrSymbol),
 
           response_format: T.nilable(OpenAI::ImageEditParams::ResponseFormat::OrSymbol),
@@ -220,6 +272,8 @@ module OpenAI
           safety_identifier: T.nilable(String),
 
           size: T.nilable(T.any(String, OpenAI::ImageEditParams::Size::OrSymbol)),
+
+          store: T::Boolean,
 
           svg: T.nilable(OpenAI::ImageEditParams::Svg::OrHash),
 
@@ -230,14 +284,6 @@ module OpenAI
           .returns(T.attached_class)
       end
       def self.new(
-
-        # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
-        # than 50 MB.
-        #
-        # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
-        # metadata. Use `OpenAI::FilePart` when you need to override the filename or
-        # content type.
-        image:,
 
         # A text description of the desired image(s). The maximum length is 32000
         # characters for the GPT image models.
@@ -259,6 +305,10 @@ module OpenAI
         # reference image, independently of the SVG author's reasoning.
         complexity: nil,
 
+        # To help preserve details, send the latest image and its edit state unchanged.
+        # Put that image first.
+        encrypted_edit_state: nil,
+
         # Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
         # 9 when omitted. Only supported with output_format=gif. The requested size must
         # satisfy the selected model's GIF size limits. GIF output does not support
@@ -270,6 +320,19 @@ module OpenAI
         # GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
         # per frame. Only supported with output_format=gif.
         frame_duration_ms: nil,
+
+        # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+        # than 50 MB.
+        #
+        # `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
+        # metadata. Use `OpenAI::FilePart` when you need to override the filename or
+        # content type.
+        image: nil,
+
+        # The images to edit. This field is required unless you continue a stored edit
+        # with `previous_request_id`. For a standard edit, you can provide up to 16 images
+        # as URLs, base64 data URLs, or file IDs.
+        images: nil,
 
         # Legacy control for matching the style and features of input images. Omit this
         # parameter for GPT Image 2 and later.
@@ -323,6 +386,13 @@ module OpenAI
         # are generated if the full image is generated more quickly.
         partial_images: nil,
 
+        # To continue a stored edit in the same project, use the value of its
+        # `x-request-id` response header. Send a new `prompt` in a JSON request. Omit
+        # `images` to reuse the stored images. Your organization must have access to
+        # stored edits. If Zero Data Retention (ZDR) applies to your organization or
+        # project, the API ignores `previous_request_id` and requires `images`.
+        previous_request_id: nil,
+
         # Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
         # 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
         quality: nil,
@@ -348,6 +418,17 @@ module OpenAI
         # 2.5, resolutions above `2560x1440` are experimental.
         size: nil,
 
+        # Set `store` to `true` to save this JSON edit for use with `previous_request_id`.
+        #
+        # When stored edits are enabled, the API saves eligible first edits on
+        # `gpt-image-2.6-sunburst` and edits with `previous_request_id` by default. Set
+        # `store` to `false` to skip saving this edit. Request IDs in a sequence expire 30
+        # days after the first saved edit.
+        #
+        # If Zero Data Retention (ZDR) applies to your organization or project, the API
+        # ignores `store` and does not save the edit.
+        store: nil,
+
         # Selects the author model and reasoning effort for `output_format=svg`. Supply
         # `svg.model` when SVG model selection is enabled. Otherwise, omit this object.
         # SVG output requires `n=1` and cannot use streaming, partial images, or output
@@ -367,12 +448,14 @@ module OpenAI
       sig do
         override.returns(
           {
-            image: OpenAI::ImageEditParams::Image::Variants,
             prompt: String,
             background: T.nilable(OpenAI::ImageEditParams::Background::OrSymbol),
             complexity: T.nilable(OpenAI::ImageEditParams::Complexity::OrSymbol),
+            encrypted_edit_state: String,
             frame_count: T.nilable(Integer),
             frame_duration_ms: T.nilable(Integer),
+            image: OpenAI::ImageEditParams::Image::Variants,
+            images: T::Array[OpenAI::ImageEditReference],
             input_fidelity: T.nilable(OpenAI::ImageEditParams::InputFidelity::OrSymbol),
             markup: OpenAI::Internal::FileInput,
             mask: OpenAI::Internal::FileInput,
@@ -382,10 +465,12 @@ module OpenAI
             output_compression: T.nilable(Integer),
             output_format: T.nilable(OpenAI::ImageEditParams::OutputFormat::OrSymbol),
             partial_images: T.nilable(Integer),
+            previous_request_id: String,
             quality: T.nilable(OpenAI::ImageEditParams::Quality::OrSymbol),
             response_format: T.nilable(OpenAI::ImageEditParams::ResponseFormat::OrSymbol),
             safety_identifier: T.nilable(String),
             size: T.nilable(T.any(String, OpenAI::ImageEditParams::Size::OrSymbol)),
+            store: T::Boolean,
             svg: T.nilable(OpenAI::ImageEditParams::Svg),
             user: String,
             request_options: OpenAI::RequestOptions
@@ -393,24 +478,6 @@ module OpenAI
         )
       end
       def to_hash
-      end
-
-      # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
-      # than 50 MB.
-      module Image
-        extend OpenAI::Internal::Type::Union
-
-        Variants = T.type_alias { T.any(StringIO, T::Array[StringIO]) }
-
-        sig { override.returns(T::Array[OpenAI::ImageEditParams::Image::Variants]) }
-        def self.variants
-        end
-
-        StringArray = T.let(
-          OpenAI::Internal::Type::ArrayOf[OpenAI::Internal::Type::FileInput],
-          OpenAI::Internal::Type::Converter
-        )
-
       end
 
       # Allows to set transparency for the background of the generated image(s). Must be
@@ -453,6 +520,24 @@ module OpenAI
         sig { override.returns(T::Array[OpenAI::ImageEditParams::Complexity::TaggedSymbol]) }
         def self.values
         end
+      end
+
+      # Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      # than 50 MB.
+      module Image
+        extend OpenAI::Internal::Type::Union
+
+        Variants = T.type_alias { T.any(StringIO, T::Array[StringIO]) }
+
+        sig { override.returns(T::Array[OpenAI::ImageEditParams::Image::Variants]) }
+        def self.variants
+        end
+
+        StringArray = T.let(
+          OpenAI::Internal::Type::ArrayOf[OpenAI::Internal::Type::FileInput],
+          OpenAI::Internal::Type::Converter
+        )
+
       end
 
       # Legacy control for matching the style and features of input images. Omit this

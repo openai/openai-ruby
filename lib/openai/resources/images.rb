@@ -74,15 +74,7 @@ module OpenAI
       # metadata. Use `OpenAI::FilePart` when you need to override the filename or
       # content type.
       #
-      # @overload edit(image:, prompt:, background: nil, complexity: nil, frame_count: nil, frame_duration_ms: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, moderation: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, svg: nil, user: nil, request_options: {})
-      #
-      # @param image [Pathname, StringIO, IO, String, OpenAI::FilePart, Array<Pathname, StringIO, IO, String, OpenAI::FilePart>]
-      #   Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
-      #   than 50 MB.
-      #
-      #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
-      #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
-      #   content type.
+      # @overload edit(prompt:, background: nil, complexity: nil, encrypted_edit_state: nil, frame_count: nil, frame_duration_ms: nil, image: nil, images: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, moderation: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, previous_request_id: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, store: nil, svg: nil, user: nil, request_options: {})
       #
       # @param prompt [String]
       #   A text description of the desired image(s). The maximum length is 32000
@@ -104,6 +96,10 @@ module OpenAI
       #   the image model's configured default when omitted. For SVG output, controls the
       #   reference image, independently of the SVG author's reasoning.
       #
+      # @param encrypted_edit_state [String]
+      #   To help preserve details, send the latest image and its edit state unchanged.
+      #   Put that image first.
+      #
       # @param frame_count [Integer, nil]
       #   Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
       #   9 when omitted. Only supported with output_format=gif. The requested size must
@@ -115,6 +111,19 @@ module OpenAI
       #   Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted.
       #   GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
       #   per frame. Only supported with output_format=gif.
+      #
+      # @param image [Pathname, StringIO, IO, String, OpenAI::FilePart, Array<Pathname, StringIO, IO, String, OpenAI::FilePart>]
+      #   Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      #   than 50 MB.
+      #
+      #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
+      #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
+      #   content type.
+      #
+      # @param images [Array<OpenAI::Models::ImageEditReference>]
+      #   The images to edit. This field is required unless you continue a stored edit
+      #   with `previous_request_id`. For a standard edit, you can provide up to 16 images
+      #   as URLs, base64 data URLs, or file IDs.
       #
       # @param input_fidelity [Symbol, OpenAI::Models::ImageEditParams::InputFidelity, nil]
       #   Legacy control for matching the style and features of input images. Omit this
@@ -168,6 +177,13 @@ module OpenAI
       #   Note that the final image may be sent before the full number of partial images
       #   are generated if the full image is generated more quickly.
       #
+      # @param previous_request_id [String]
+      #   To continue a stored edit in the same project, use the value of its
+      #   `x-request-id` response header. Send a new `prompt` in a JSON request. Omit
+      #   `images` to reuse the stored images. Your organization must have access to
+      #   stored edits. If Zero Data Retention (ZDR) applies to your organization or
+      #   project, the API ignores `previous_request_id` and requires `images`.
+      #
       # @param quality [Symbol, OpenAI::Models::ImageEditParams::Quality, nil]
       #   Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
       #   2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
@@ -192,6 +208,17 @@ module OpenAI
       #   edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
       #   between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
       #   2.5, resolutions above `2560x1440` are experimental.
+      #
+      # @param store [Boolean]
+      #   Set `store` to `true` to save this JSON edit for use with `previous_request_id`.
+      #
+      #   When stored edits are enabled, the API saves eligible first edits on
+      #   `gpt-image-2.6-sunburst` and edits with `previous_request_id` by default. Set
+      #   `store` to `false` to skip saving this edit. Request IDs in a sequence expire 30
+      #   days after the first saved edit.
+      #
+      #   If Zero Data Retention (ZDR) applies to your organization or project, the API
+      #   ignores `store` and does not save the edit.
       #
       # @param svg [OpenAI::Models::ImageEditParams::Svg, nil]
       #   Selects the author model and reasoning effort for `output_format=svg`. Supply
@@ -221,7 +248,9 @@ module OpenAI
         @client.request(
           method: :post,
           path: "images/edits",
-          headers: {"content-type" => "multipart/form-data"},
+          headers: parsed[:image].nil? && parsed[:markup].nil? && parsed[:mask].nil? ? nil : {
+            "content-type" => "multipart/form-data"
+          },
           body: parsed,
           model: OpenAI::ImagesResponse,
           security: {bearer_auth: true},
@@ -238,15 +267,7 @@ module OpenAI
       # metadata. Use `OpenAI::FilePart` when you need to override the filename or
       # content type.
       #
-      # @overload edit_stream_raw(image:, prompt:, background: nil, complexity: nil, frame_count: nil, frame_duration_ms: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, moderation: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, svg: nil, user: nil, request_options: {})
-      #
-      # @param image [Pathname, StringIO, IO, String, OpenAI::FilePart, Array<Pathname, StringIO, IO, String, OpenAI::FilePart>]
-      #   Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
-      #   than 50 MB.
-      #
-      #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
-      #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
-      #   content type.
+      # @overload edit_stream_raw(prompt:, background: nil, complexity: nil, encrypted_edit_state: nil, frame_count: nil, frame_duration_ms: nil, image: nil, images: nil, input_fidelity: nil, markup: nil, mask: nil, model: nil, moderation: nil, n: nil, output_compression: nil, output_format: nil, partial_images: nil, previous_request_id: nil, quality: nil, response_format: nil, safety_identifier: nil, size: nil, store: nil, svg: nil, user: nil, request_options: {})
       #
       # @param prompt [String]
       #   A text description of the desired image(s). The maximum length is 32000
@@ -268,6 +289,10 @@ module OpenAI
       #   the image model's configured default when omitted. For SVG output, controls the
       #   reference image, independently of the SVG author's reasoning.
       #
+      # @param encrypted_edit_state [String]
+      #   To help preserve details, send the latest image and its edit state unchanged.
+      #   Put that image first.
+      #
       # @param frame_count [Integer, nil]
       #   Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
       #   9 when omitted. Only supported with output_format=gif. The requested size must
@@ -279,6 +304,19 @@ module OpenAI
       #   Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted.
       #   GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
       #   per frame. Only supported with output_format=gif.
+      #
+      # @param image [Pathname, StringIO, IO, String, OpenAI::FilePart, Array<Pathname, StringIO, IO, String, OpenAI::FilePart>]
+      #   Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+      #   than 50 MB.
+      #
+      #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
+      #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
+      #   content type.
+      #
+      # @param images [Array<OpenAI::Models::ImageEditReference>]
+      #   The images to edit. This field is required unless you continue a stored edit
+      #   with `previous_request_id`. For a standard edit, you can provide up to 16 images
+      #   as URLs, base64 data URLs, or file IDs.
       #
       # @param input_fidelity [Symbol, OpenAI::Models::ImageEditParams::InputFidelity, nil]
       #   Legacy control for matching the style and features of input images. Omit this
@@ -332,6 +370,13 @@ module OpenAI
       #   Note that the final image may be sent before the full number of partial images
       #   are generated if the full image is generated more quickly.
       #
+      # @param previous_request_id [String]
+      #   To continue a stored edit in the same project, use the value of its
+      #   `x-request-id` response header. Send a new `prompt` in a JSON request. Omit
+      #   `images` to reuse the stored images. Your organization must have access to
+      #   stored edits. If Zero Data Retention (ZDR) applies to your organization or
+      #   project, the API ignores `previous_request_id` and requires `images`.
+      #
       # @param quality [Symbol, OpenAI::Models::ImageEditParams::Quality, nil]
       #   Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
       #   2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
@@ -356,6 +401,17 @@ module OpenAI
       #   edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
       #   between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
       #   2.5, resolutions above `2560x1440` are experimental.
+      #
+      # @param store [Boolean]
+      #   Set `store` to `true` to save this JSON edit for use with `previous_request_id`.
+      #
+      #   When stored edits are enabled, the API saves eligible first edits on
+      #   `gpt-image-2.6-sunburst` and edits with `previous_request_id` by default. Set
+      #   `store` to `false` to skip saving this edit. Request IDs in a sequence expire 30
+      #   days after the first saved edit.
+      #
+      #   If Zero Data Retention (ZDR) applies to your organization or project, the API
+      #   ignores `store` and does not save the edit.
       #
       # @param svg [OpenAI::Models::ImageEditParams::Svg, nil]
       #   Selects the author model and reasoning effort for `output_format=svg`. Supply
@@ -386,11 +442,12 @@ module OpenAI
         @client.request(
           method: :post,
           path: "images/edits",
-          headers: {
-            "content-type" => "multipart/form-data",
+          headers: parsed[:image].nil? && parsed[:markup].nil? && parsed[:mask].nil? ? {
             "accept" => "text/event-stream",
             "accept-encoding" => "identity"
-          },
+          } : {"content-type" => "multipart/form-data"}.merge(
+            {"accept" => "text/event-stream", "accept-encoding" => "identity"}
+          ),
           body: parsed,
           stream: OpenAI::Internal::Stream,
           model: OpenAI::ImageEditStreamEvent,
