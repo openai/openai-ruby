@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.0](https://github.com/openai/openai-ruby/compare/v1.19.0...v1.20.0) (2026-12-23)
+
+
+### Features
+
+* **api:** show which project rate limits inherit organization defaults ([#1273](https://github.com/openai/openai-ruby/issues/1273)) ([97cb2f5](https://github.com/openai/openai-ruby/commit/97cb2f5d7278c6863dacc0d255073ec04782ee3f))
+
 ## [1.19.0](https://github.com/openai/openai-ruby/compare/v1.18.0...v1.19.0) (2026-12-22)
 
 
