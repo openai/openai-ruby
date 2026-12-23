@@ -69,15 +69,6 @@ module OpenAI
             sig { params(max_tokens_per_1_minute: Integer).void }
             attr_writer :max_tokens_per_1_minute
 
-            # Send `organization_default` alone to confirm inheritance. To save an override,
-            # send at least one supported limit and either omit `source` or set it to
-            # `project_override`. Zero is a valid limit.
-            sig { returns(T.nilable(OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol)) }
-            attr_reader :source
-
-            sig { params(source: OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol).void }
-            attr_writer :source
-
             sig do
               params(
 
@@ -96,8 +87,6 @@ module OpenAI
                 max_requests_per_1_minute: Integer,
 
                 max_tokens_per_1_minute: Integer,
-
-                source: OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol,
 
                 request_options: OpenAI::RequestOptions::OrHash
               )
@@ -127,11 +116,6 @@ module OpenAI
               # The maximum tokens per minute.
               max_tokens_per_1_minute: nil,
 
-              # Send `organization_default` alone to confirm inheritance. To save an override,
-              # send at least one supported limit and either omit `source` or set it to
-              # `project_override`. Zero is a valid limit.
-              source: nil,
-
               request_options: {}
             )
             end
@@ -147,7 +131,6 @@ module OpenAI
                   max_requests_per_1_day: Integer,
                   max_requests_per_1_minute: Integer,
                   max_tokens_per_1_minute: Integer,
-                  source: OpenAI::Admin::Organization::Projects::ProjectRateLimitSource::OrSymbol,
                   request_options: OpenAI::RequestOptions
                 }
               )
