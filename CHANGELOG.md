@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.1](https://github.com/openai/openai-ruby/compare/v1.20.0...v1.20.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **api:** remove source fields from project rate limits ([#1275](https://github.com/openai/openai-ruby/issues/1275)) ([b62f505](https://github.com/openai/openai-ruby/commit/b62f5055676fe06e9a64aaa9f50294b7025fa94c))
+
 ## [1.20.0](https://github.com/openai/openai-ruby/compare/v1.19.0...v1.20.0) (2026-12-23)
 
 
