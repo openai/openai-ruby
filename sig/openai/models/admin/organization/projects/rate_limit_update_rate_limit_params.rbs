@@ -13,7 +13,6 @@ module OpenAI
               ?:max_requests_per_1_day => Integer,
               ?:max_requests_per_1_minute => Integer,
               ?:max_tokens_per_1_minute => Integer,
-              ?source: OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source,
               ?request_options: OpenAI::request_opts
             }
 
@@ -61,18 +60,6 @@ module OpenAI
             # The maximum tokens per minute.
             def max_tokens_per_1_minute=: (Integer) -> Integer
 
-            # Send `organization_default` alone to confirm inheritance. To save an override,
-            # send at least one supported limit and either omit `source` or set it to
-            # `project_override`. Zero is a valid limit.
-            attr_reader source: OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source?
-
-            # Send `organization_default` alone to confirm inheritance. To save an override,
-            # send at least one supported limit and either omit `source` or set it to
-            # `project_override`. Zero is a valid limit.
-            def source=: (
-              OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source
-            ) -> OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source
-
             # @param batch_1_day_max_input_tokens
             #   The maximum batch input tokens per day. Only relevant for certain models.
             # @param max_audio_megabytes_per_1_minute
@@ -85,10 +72,6 @@ module OpenAI
             #   The maximum requests per minute.
             # @param max_tokens_per_1_minute
             #   The maximum tokens per minute.
-            # @param source
-            #   Send `organization_default` alone to confirm inheritance. To save an override,
-            #   send at least one supported limit and either omit `source` or set it to
-            #   `project_override`. Zero is a valid limit.
             def initialize: (
               project_id: String,
               rate_limit_id: String,
@@ -98,7 +81,6 @@ module OpenAI
               ?max_requests_per_1_day: Integer,
               ?max_requests_per_1_minute: Integer,
               ?max_tokens_per_1_minute: Integer,
-              ?source: OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source,
               ?request_options: OpenAI::request_opts
             ) -> void
 
@@ -111,7 +93,6 @@ module OpenAI
               ?:max_requests_per_1_day => Integer,
               ?:max_requests_per_1_minute => Integer,
               ?:max_tokens_per_1_minute => Integer,
-              ?source: OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source,
               ?request_options: OpenAI::RequestOptions
             }
           end

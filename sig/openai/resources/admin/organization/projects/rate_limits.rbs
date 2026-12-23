@@ -21,7 +21,6 @@ module OpenAI
               ?max_requests_per_1_day: Integer,
               ?max_requests_per_1_minute: Integer,
               ?max_tokens_per_1_minute: Integer,
-              ?source: OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source,
               ?request_options: OpenAI::request_opts
             ) -> OpenAI::Admin::Organization::Projects::ProjectRateLimit
 

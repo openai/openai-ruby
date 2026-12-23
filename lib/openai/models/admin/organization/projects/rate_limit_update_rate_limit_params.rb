@@ -56,15 +56,7 @@ module OpenAI
             #   @return [Integer, nil]
             optional :max_tokens_per_1_minute, Integer
 
-            # @!attribute source
-            #   Send `organization_default` alone to confirm inheritance. To save an override,
-            #   send at least one supported limit and either omit `source` or set it to
-            #   `project_override`. Zero is a valid limit.
-            #
-            #   @return [Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectRateLimitSource, nil]
-            optional :source, enum: -> { OpenAI::Admin::Organization::Projects::ProjectRateLimitSource }
-
-            # @!method initialize(project_id:, rate_limit_id:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, max_requests_per_1_minute: nil, max_tokens_per_1_minute: nil, source: nil, request_options: {})
+            # @!method initialize(project_id:, rate_limit_id:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, max_requests_per_1_minute: nil, max_tokens_per_1_minute: nil, request_options: {})
             #   @param project_id [String]
             #
             #   @param rate_limit_id [String]
@@ -86,11 +78,6 @@ module OpenAI
             #
             #   @param max_tokens_per_1_minute [Integer]
             #     The maximum tokens per minute.
-            #
-            #   @param source [Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectRateLimitSource]
-            #     Send `organization_default` alone to confirm inheritance. To save an override,
-            #     send at least one supported limit and either omit `source` or set it to
-            #     `project_override`. Zero is a valid limit.
             #
             #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
           end

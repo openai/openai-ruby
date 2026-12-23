@@ -49,14 +49,9 @@ module OpenAI
               )
             end
 
-            # Updates a project rate limit. Setting a limit to the current organization value
-            # saves a project override. A later increase in the organization limit leaves the
-            # override in place. Send `{"source": "organization_default"}` alone to check
-            # whether the project inherits its limits. This check never removes overrides. If
-            # the project has any stored rate-limit profile, even for another model, the API
-            # returns HTTP 400 with error code `rate_limit_reset_conflict`.
+            # Updates a project rate limit.
             #
-            # @overload update_rate_limit(rate_limit_id, project_id:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, max_requests_per_1_minute: nil, max_tokens_per_1_minute: nil, source: nil, request_options: {})
+            # @overload update_rate_limit(rate_limit_id, project_id:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, max_requests_per_1_minute: nil, max_tokens_per_1_minute: nil, request_options: {})
             #
             # @param rate_limit_id [String]
             #   Path param: The ID of the rate limit.
@@ -83,11 +78,6 @@ module OpenAI
             #
             # @param max_tokens_per_1_minute [Integer]
             #   Body param: The maximum tokens per minute.
-            #
-            # @param source [Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectRateLimitSource]
-            #   Body param: Send `organization_default` alone to confirm inheritance. To save an
-            #   override, send at least one supported limit and either omit `source` or set it
-            #   to `project_override`. Zero is a valid limit.
             #
             # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
             #
