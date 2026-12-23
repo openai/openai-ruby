@@ -15,7 +15,8 @@ module OpenAI
               ?:batch_1_day_max_input_tokens => Integer,
               ?:max_audio_megabytes_per_1_minute => Integer,
               ?:max_images_per_1_minute => Integer,
-              ?:max_requests_per_1_day => Integer
+              ?:max_requests_per_1_day => Integer,
+              ?sources: ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source]
             }
 
           class ProjectRateLimit < OpenAI::Internal::Type::BaseModel
@@ -58,6 +59,14 @@ module OpenAI
             # The maximum requests per day. Only present for relevant models.
             def max_requests_per_1_day=: (Integer) -> Integer
 
+            # The source of each returned limit, keyed by the limit field name.
+            attr_reader sources: ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source]?
+
+            # The source of each returned limit, keyed by the limit field name.
+            def sources=: (
+              ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source]
+            ) -> ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source]
+
             # @param id
             #   The identifier, which can be referenced in API endpoints.
             # @param max_requests_per_1_minute
@@ -74,6 +83,8 @@ module OpenAI
             #   The maximum images per minute. Only present for relevant models.
             # @param max_requests_per_1_day
             #   The maximum requests per day. Only present for relevant models.
+            # @param sources
+            #   The source of each returned limit, keyed by the limit field name.
             # @param object
             #   The object type, which is always `project.rate_limit`
             def initialize: (
@@ -85,6 +96,7 @@ module OpenAI
               ?max_audio_megabytes_per_1_minute: Integer,
               ?max_images_per_1_minute: Integer,
               ?max_requests_per_1_day: Integer,
+              ?sources: ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source],
               ?object: :"project.rate_limit"
             ) -> void
 
@@ -97,7 +109,8 @@ module OpenAI
               ?:batch_1_day_max_input_tokens => Integer,
               ?:max_audio_megabytes_per_1_minute => Integer,
               ?:max_images_per_1_minute => Integer,
-              ?:max_requests_per_1_day => Integer
+              ?:max_requests_per_1_day => Integer,
+              ?sources: ::Hash[Symbol, OpenAI::Models::Admin::Organization::Projects::project_rate_limit_source]
             }
           end
         end

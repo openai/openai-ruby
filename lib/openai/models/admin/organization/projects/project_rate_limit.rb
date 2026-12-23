@@ -61,7 +61,16 @@ module OpenAI
             #   @return [Integer, nil]
             optional :max_requests_per_1_day, Integer
 
-            # @!method initialize(id:, max_requests_per_1_minute:, max_tokens_per_1_minute:, model:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, object: :"project.rate_limit")
+            # @!attribute sources
+            #   The source of each returned limit, keyed by the limit field name.
+            #
+            #   @return [Hash{Symbol=>Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectRateLimitSource}, nil]
+            optional(
+              :sources,
+              OpenAI::Internal::Type::HashOf[-> { OpenAI::Admin::Organization::Projects::ProjectRateLimitSource }]
+            )
+
+            # @!method initialize(id:, max_requests_per_1_minute:, max_tokens_per_1_minute:, model:, batch_1_day_max_input_tokens: nil, max_audio_megabytes_per_1_minute: nil, max_images_per_1_minute: nil, max_requests_per_1_day: nil, sources: nil, object: :"project.rate_limit")
             #   Represents a project rate limit config.
             #
             #   @param id [String]
@@ -87,6 +96,9 @@ module OpenAI
             #
             #   @param max_requests_per_1_day [Integer]
             #     The maximum requests per day. Only present for relevant models.
+            #
+            #   @param sources [Hash{Symbol=>Symbol, OpenAI::Models::Admin::Organization::Projects::ProjectRateLimitSource}]
+            #     The source of each returned limit, keyed by the limit field name.
             #
             #   @param object [Symbol, :"project.rate_limit"]
             #     The object type, which is always `project.rate_limit`
