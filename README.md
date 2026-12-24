@@ -777,6 +777,14 @@ Verifying webhook signatures is _optional but encouraged_.
 
 For more information about webhooks, see [the API docs](https://platform.openai.com/docs/guides/webhooks).
 
+### Handling duplicate deliveries
+
+`unwrap` and `verify_signature` check authenticity and timestamp freshness; they do not deduplicate deliveries. OpenAI can deliver the same webhook more than once and can retry failed deliveries for up to 72 hours.
+
+After verification succeeds, use the signed `webhook-id` header (`HTTP_WEBHOOK_ID` in Rack) as an idempotency key, scoped to your tenant and webhook endpoint. Use durable storage shared by your workers, and atomically record the key with the work (for example, by inserting a job with a unique key), so concurrent deliveries cannot both enqueue it. Retain the key for the retry period, not just the signature tolerance window.
+
+Return `2xx` for a delivery already durably accepted or processed. If storage or processing fails before durable acceptance, return a retryable error; don't mark the delivery as handled and lose the retry.
+
 ### Parsing webhook payloads
 
 For most use cases, you will likely want to verify the webhook and parse the payload at the same time. To achieve this, we provide the method `client.webhooks.unwrap`, which parses a webhook request and verifies that it was sent by OpenAI. This method will raise an error if the signature is invalid.
