@@ -86,6 +86,7 @@ module OpenAI
         GPT_DAYBREAK_RED_LATEST = :"gpt-daybreak-red-latest"
         GPT_5_6_CYBER = :"gpt-5.6-cyber"
         GPT_6_CYBER = :"gpt-6-cyber"
+        GPT_6_2_CYBER = :"gpt-6.2-cyber"
         GPT_ROSALIND_RESEARCH = :"gpt-rosalind-research"
         GPT_6_ROSALIND = :"gpt-6-rosalind"
         GPT_6_2_ASTRA_LAW = :"gpt-6.2-astra-law"

@@ -35,6 +35,7 @@ module OpenAI
         | OpenAI::Webhooks::SafetyWarningIssuedWebhookEvent
         | OpenAI::Webhooks::HealthAlertResolvedWebhookEvent
         | OpenAI::Webhooks::HealthAlertTriggeredWebhookEvent
+        | OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent
 
       module UnwrapWebhookEvent
         extend OpenAI::Internal::Type::Union

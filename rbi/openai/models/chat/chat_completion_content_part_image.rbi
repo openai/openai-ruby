@@ -86,7 +86,8 @@ module OpenAI
             )
           end
 
-          # Either a URL of the image or the base64 encoded image data.
+          # A fully qualified image URL or a Base64 data URL with the image's media type.
+          # For a PNG, prefix the Base64 data with `data:image/png;base64,`.
           sig { returns(String) }
           attr_accessor :url
 
@@ -109,7 +110,8 @@ module OpenAI
           end
           def self.new(
 
-            # Either a URL of the image or the base64 encoded image data.
+            # A fully qualified image URL or a Base64 data URL with the image's media type.
+            # For a PNG, prefix the Base64 data with `data:image/png;base64,`.
             url:,
 
             # Specifies the detail level of the image. Learn more in the

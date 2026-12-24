@@ -107,6 +107,7 @@ module OpenAI
           sig {
             params(
               project_id: String,
+              access_programs: OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms::OrHash,
               external_key_id: T.nilable(String),
               geography: T.nilable(String),
               name: T.nilable(String),
@@ -117,6 +118,9 @@ module OpenAI
           def update(
             # The ID of the project.
             project_id,
+            # Access settings for an existing project. Omit this field to keep the current
+            # settings. Send changes to `external_key_id` in a separate request.
+            access_programs: nil,
             # External key ID to associate with the project.
             external_key_id: nil,
             # Geography for the project. Deprecated: use `residency` when creating a project

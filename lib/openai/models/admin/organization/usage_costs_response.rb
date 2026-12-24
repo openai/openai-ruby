@@ -1154,6 +1154,20 @@ module OpenAI
                 #   @return [String, nil]
                 optional :line_item, String, nil?: true
 
+                # @!attribute list_amount
+                #   Cost at the list prices in effect when the usage occurred, before discounts and
+                #   incentives. Includes signed adjustments. Null for buckets before December 17,
+                #   2026 (UTC).
+                #
+                #   @return [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount, nil]
+                optional(
+                  :list_amount,
+                  -> {
+                    OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount
+                  },
+                  nil?: true
+                )
+
                 # @!attribute model
                 #   The model associated with the billed product, including purchased capacity. This
                 #   may differ from the model ID used in a request, including fine-tuned model IDs.
@@ -1216,7 +1230,7 @@ module OpenAI
                 #   @return [String, nil]
                 optional :user_id, String, nil?: true
 
-                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, completion_window: nil, line_item: nil, model: nil, model_family: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
+                # @!method initialize(amount: nil, api_key_id: nil, api_source: nil, completion_window: nil, line_item: nil, list_amount: nil, model: nil, model_family: nil, project_id: nil, quantity: nil, quantity_unit: nil, token_type: nil, user_id: nil, object: :"organization.costs.result")
                 #   The aggregated costs details of the specific time bucket.
                 #
                 #   @param amount [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::Amount]
@@ -1240,6 +1254,11 @@ module OpenAI
                 #   @param line_item [String, nil]
                 #     When `group_by=line_item`, this field provides the line item of the grouped
                 #     costs result.
+                #
+                #   @param list_amount [OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount, nil]
+                #     Cost at the list prices in effect when the usage occurred, before discounts and
+                #     incentives. Includes signed adjustments. Null for buckets before December 17,
+                #     2026 (UTC).
                 #
                 #   @param model [String, nil]
                 #     The model associated with the billed product, including purchased capacity. This
@@ -1316,6 +1335,27 @@ module OpenAI
 
                   # @!method self.values
                   #   @return [Array<Symbol>]
+                end
+
+                # @see OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult#list_amount
+                class ListAmount < OpenAI::Internal::Type::BaseModel
+                  # @!attribute currency
+                  #
+                  #   @return [String]
+                  required :currency, String
+
+                  # @!attribute value
+                  #
+                  #   @return [Float]
+                  required :value, Float
+
+                  # @!method initialize(currency:, value:)
+                  #   Cost at the list prices in effect when the usage occurred, before discounts and
+                  #   incentives. Includes signed adjustments. Null for buckets before December 17,
+                  #   2026 (UTC).
+                  #
+                  #   @param currency [String]
+                  #   @param value [Float]
                 end
               end
 

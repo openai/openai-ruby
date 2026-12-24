@@ -206,11 +206,12 @@ module OpenAI
           # Cannot be used in conjunction with `conversation`.
           attr_accessor previous_response_id: String?
 
-          # Reference to a prompt template and its variables.
-          #
-          # This field is deprecated in favor of
-          # [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-          # OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+          # You can no longer use a saved prompt to create a response. If the API returns
+          # HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+          # set to `prompt`,
+          # [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          # Remove `prompt`, fill in the template variables, and send `model` and `input`
+          # explicitly. Preserve the message roles, instructions, tools, and other settings.
           attr_accessor prompt: OpenAI::Beta::BetaResponsePrompt?
 
           # Used by OpenAI to cache responses for similar requests to optimize your cache
@@ -339,7 +340,8 @@ module OpenAI
           # What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
           # make the output more random, while lower values like 0.2 will make it more
           # focused and deterministic. We generally recommend altering this or `top_p` but
-          # not both.
+          # not both. When creating a response or chat completion, omit `temperature` if
+          # your model and reasoning effort require the default of `1`.
           attr_accessor temperature: Float?
 
           # Configuration options for a text response from the model. Can be plain text or
@@ -425,7 +427,12 @@ module OpenAI
           # model considers the results of the tokens with top_p probability mass. So 0.1
           # means only the tokens comprising the top 10% probability mass are considered.
           #
-          # We generally recommend altering this or `temperature` but not both.
+          # We generally recommend altering this or `temperature` but not both. The schema
+          # lists `1` as the default. When creating a response or chat completion, omit
+          # `top_p` to use the default for your model and API. Responses can reject an
+          # explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+          # reasoning disabled. See the
+          # [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
           attr_accessor top_p: Float?
 
           # The truncation strategy to use for the model response.
@@ -540,11 +547,12 @@ module OpenAI
           #   [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
           #   Cannot be used in conjunction with `conversation`.
           # @param prompt
-          #   Reference to a prompt template and its variables.
-          #
-          #   This field is deprecated in favor of
-          #   [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-          #   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+          #   You can no longer use a saved prompt to create a response. If the API returns
+          #   HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+          #   set to `prompt`,
+          #   [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+          #   Remove `prompt`, fill in the template variables, and send `model` and `input`
+          #   explicitly. Preserve the message roles, instructions, tools, and other settings.
           # @param prompt_cache_key
           #   Used by OpenAI to cache responses for similar requests to optimize your cache
           #   hit rates. Replaces the `user` field.
@@ -641,7 +649,8 @@ module OpenAI
           #   What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
           #   make the output more random, while lower values like 0.2 will make it more
           #   focused and deterministic. We generally recommend altering this or `top_p` but
-          #   not both.
+          #   not both. When creating a response or chat completion, omit `temperature` if
+          #   your model and reasoning effort require the default of `1`.
           # @param text
           #   Configuration options for a text response from the model. Can be plain text or
           #   structured JSON data. Learn more:
@@ -682,7 +691,12 @@ module OpenAI
           #   model considers the results of the tokens with top_p probability mass. So 0.1
           #   means only the tokens comprising the top 10% probability mass are considered.
           #
-          #   We generally recommend altering this or `temperature` but not both.
+          #   We generally recommend altering this or `temperature` but not both. The schema
+          #   lists `1` as the default. When creating a response or chat completion, omit
+          #   `top_p` to use the default for your model and API. Responses can reject an
+          #   explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+          #   reasoning disabled. See the
+          #   [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
           # @param truncation
           #   The truncation strategy to use for the model response.
           #
@@ -1107,6 +1121,7 @@ module OpenAI
             | :"gpt-daybreak-red-latest"
             | :"gpt-5.6-cyber"
             | :"gpt-6-cyber"
+            | :"gpt-6.2-cyber"
             | :"gpt-rosalind-research"
             | :"gpt-6-rosalind"
             | :"gpt-6.2-astra-law"
@@ -1235,6 +1250,7 @@ module OpenAI
             GPT_DAYBREAK_RED_LATEST: :"gpt-daybreak-red-latest"
             GPT_5_6_CYBER: :"gpt-5.6-cyber"
             GPT_6_CYBER: :"gpt-6-cyber"
+            GPT_6_2_CYBER: :"gpt-6.2-cyber"
             GPT_ROSALIND_RESEARCH: :"gpt-rosalind-research"
             GPT_6_ROSALIND: :"gpt-6-rosalind"
             GPT_6_2_ASTRA_LAW: :"gpt-6.2-astra-law"
@@ -1540,12 +1556,20 @@ module OpenAI
             # for the response.
             attr_accessor context: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::context?
 
-            # Constrains effort on reasoning for reasoning models. Currently supported values
-            # are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-            # reasoning effort can result in faster responses and fewer tokens used on
-            # reasoning in a response. Not all reasoning models support every value. See the
-            # [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-            # model-specific support.
+            # Controls how much the model reasons. Lower effort can reduce latency and
+            # reasoning token use. Supported values and defaults depend on the model and API.
+            # Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+            # `max`.
+            #
+            # The schema lists `medium` as the default. If you omit this field, the model's
+            # default can be `none`. If you need `medium`, set it explicitly when supported. A
+            # client that inserts `medium` can enable reasoning and cause the API to reject a
+            # custom `temperature` or `top_p`.
+            #
+            # When creating a response, use `reasoning.effort`. In Chat Completions, use
+            # `reasoning_effort`. The same model can accept `max` on Responses and reject it
+            # on Chat Completions. Chat Completions can reject an explicit `null`. See the
+            # [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
             attr_accessor effort: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::effort?
 
             # Experimental reasoning capabilities.
@@ -1563,12 +1587,16 @@ module OpenAI
             # `concise`, or `detailed`.
             attr_accessor generate_summary: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::generate_summary?
 
-            # Controls the reasoning execution mode for the request.
+            # Controls the reasoning execution mode for the request. Some models support only
+            # `standard`. With those models, omit `reasoning.mode` to use the default. See
+            # [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
             #
             # When returned on a response, this is the effective execution mode.
             attr_reader mode: OpenAI::Models::Beta::BetaResponsesClientEvent::ResponseCreate::Reasoning::mode?
 
-            # Controls the reasoning execution mode for the request.
+            # Controls the reasoning execution mode for the request. Some models support only
+            # `standard`. With those models, omit `reasoning.mode` to use the default. See
+            # [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
             #
             # When returned on a response, this is the effective execution mode.
             def mode=: (
@@ -1591,12 +1619,20 @@ module OpenAI
             #   When returned on a response, this is the effective reasoning context mode used
             #   for the response.
             # @param effort
-            #   Constrains effort on reasoning for reasoning models. Currently supported values
-            #   are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-            #   reasoning effort can result in faster responses and fewer tokens used on
-            #   reasoning in a response. Not all reasoning models support every value. See the
-            #   [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-            #   model-specific support.
+            #   Controls how much the model reasons. Lower effort can reduce latency and
+            #   reasoning token use. Supported values and defaults depend on the model and API.
+            #   Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+            #   `max`.
+            #
+            #   The schema lists `medium` as the default. If you omit this field, the model's
+            #   default can be `none`. If you need `medium`, set it explicitly when supported. A
+            #   client that inserts `medium` can enable reasoning and cause the API to reject a
+            #   custom `temperature` or `top_p`.
+            #
+            #   When creating a response, use `reasoning.effort`. In Chat Completions, use
+            #   `reasoning_effort`. The same model can accept `max` on Responses and reject it
+            #   on Chat Completions. Chat Completions can reject an explicit `null`. See the
+            #   [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
             # @param experimental
             #   Experimental reasoning capabilities.
             # @param generate_summary
@@ -1606,7 +1642,9 @@ module OpenAI
             #   debugging and understanding the model's reasoning process. One of `auto`,
             #   `concise`, or `detailed`.
             # @param mode
-            #   Controls the reasoning execution mode for the request.
+            #   Controls the reasoning execution mode for the request. Some models support only
+            #   `standard`. With those models, omit `reasoning.mode` to use the default. See
+            #   [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
             #
             #   When returned on a response, this is the effective execution mode.
             # @param summary

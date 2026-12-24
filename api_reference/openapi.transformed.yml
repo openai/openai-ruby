@@ -1300,7 +1300,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/audio/voice_consents?limit=20 \
+              curl "https://api.openai.com/v1/audio/voice_consents?limit=20" \
                 -H "Authorization: Bearer $OPENAI_API_KEY"
   /audio/voice_consents/{consent_id}:
     get:
@@ -1706,7 +1706,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/batches?limit=2 \
+              curl "https://api.openai.com/v1/batches?limit=2" \
                 -H "Authorization: Bearer $OPENAI_API_KEY" \
                 -H "Content-Type: application/json"
             python: |
@@ -3405,6 +3405,10 @@ paths:
                       - text
                       properties:
                         finish_reason:
+                          description: |
+                            The reason the model stopped generating tokens. This will be `stop` if the model hit a natural stop point or a provided stop sequence,
+                            `length` if the maximum number of tokens specified in the request was reached,
+                            or `content_filter` if content was omitted due to a flag from our content filters. The value is null while a streamed completion is unfinished.
                           anyOf:
                           - type: string
                             enum:
@@ -3412,10 +3416,6 @@ paths:
                             - length
                             - content_filter
                           - type: 'null'
-                          description: |
-                            The reason the model stopped generating tokens. This will be `stop` if the model hit a natural stop point or a provided stop sequence,
-                            `length` if the maximum number of tokens specified in the request was reached,
-                            or `content_filter` if content was omitted due to a flag from our content filters. The value is null while a streamed completion is unfinished.
                         index:
                           type: integer
                         logprobs:
@@ -8612,6 +8612,7 @@ paths:
               prompt: Add a watercolor effect to this image
               quality: high
               size: 1024x1024
+              image: <binary image file>
               previous_request_id: req_123
           application/json:
             schema:
@@ -8621,6 +8622,7 @@ paths:
               prompt: Add a watercolor effect to this image
               quality: high
               size: 1024x1024
+              image: <binary image file>
               previous_request_id: req_123
       responses:
         '200':
@@ -9404,7 +9406,7 @@ paths:
       tags:
       - Models
       summary: List models
-      description: Lists the currently available models, and provides basic information about each one such as the owner and availability.
+      description: Lists the models available to your organization.
       responses:
         '200':
           description: OK
@@ -9418,6 +9420,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PermissionErrorResponse'
+        '400':
+          description: The model listing parameters are invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
       x-oaiMeta:
         group: models
         examples:
@@ -9429,7 +9437,8 @@ paths:
               from openai import OpenAI
               client = OpenAI()
 
-              client.models.list()
+              for model in client.models.list():
+                  print(model.id)
             javascript: |-
               import OpenAI from "openai";
 
@@ -9459,6 +9468,9 @@ paths:
           response: |
             {
               "object": "list",
+              "first_id": "gpt-6.3-astra",
+              "last_id": "gpt-6-luna",
+              "has_more": false,
               "data": [
                 {
                   "id": "gpt-6.3-astra",
@@ -9483,6 +9495,31 @@ paths:
                 }
               ]
             }
+      parameters:
+      - name: limit
+        in: query
+        description: Maximum number of models to return. Defaults to 10,000.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 10000
+      - name: order
+        in: query
+        description: Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest first. Exact ties are ordered by model ID in the same direction. Keep the same order when continuing.
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: after
+        in: query
+        description: |
+          Pass the previous page's last_id to continue when has_more is true. Each request uses the current catalog and permissions. If the model is no longer visible, the request returns a 400 error. Omit after to restart from the beginning.
+        schema:
+          type: string
+          minLength: 1
   /models/{model}:
     get:
       operationId: retrieveModel
@@ -9935,7 +9972,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/admin_api_keys?after=key_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/admin_api_keys?after=key_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -10902,14 +10939,14 @@ paths:
         required: true
         schema:
           type: integer
-          example: 1796256000
+          example: 1797465600
       - name: end_time
         in: query
         description: End time (Unix seconds) of the query time range, exclusive.
         required: false
         schema:
           type: integer
-          example: 1796342400
+          example: 1797552000
       - name: bucket_width
         in: query
         description: Width of each time bucket in response. Currently only `1d` is supported, default to `1d`.
@@ -10986,12 +11023,12 @@ paths:
                 object: page
                 data:
                 - object: bucket
-                  start_time: 1796256000
-                  end_time: 1796342400
+                  start_time: 1797465600
+                  end_time: 1797552000
                   results:
                   - object: organization.costs.result
                     amount:
-                      value: 0.06
+                      value: 0.054
                       currency: usd
                     line_item: null
                     model: null
@@ -11000,6 +11037,9 @@ paths:
                     api_source: null
                     completion_window: null
                     project_id: null
+                    list_amount:
+                      value: 0.06
+                      currency: usd
                 has_more: false
                 next_page: null
         '400':
@@ -11022,7 +11062,7 @@ paths:
         - title: Total costs
           request:
             curl: |
-              curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400" \
+              curl "https://api.openai.com/v1/organization/costs?start_time=1797465600&end_time=1797552000" \
               -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
               -H "Content-Type: application/json"
           response: |
@@ -11031,12 +11071,16 @@ paths:
                 "data": [
                     {
                         "object": "bucket",
-                        "start_time": 1796256000,
-                        "end_time": 1796342400,
+                        "start_time": 1797465600,
+                        "end_time": 1797552000,
                         "results": [
                             {
                                 "object": "organization.costs.result",
                                 "amount": {
+                                    "value": 0.054,
+                                    "currency": "usd"
+                                },
+                                "list_amount": {
                                     "value": 0.06,
                                     "currency": "usd"
                                 },
@@ -11058,7 +11102,7 @@ paths:
         - title: Costs by line item and completion window
           request:
             curl: |
-              curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400&group_by=line_item&group_by=completion_window" \
+              curl "https://api.openai.com/v1/organization/costs?start_time=1797465600&end_time=1797552000&group_by=line_item&group_by=completion_window" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -11067,12 +11111,16 @@ paths:
                 "data": [
                     {
                         "object": "bucket",
-                        "start_time": 1796256000,
-                        "end_time": 1796342400,
+                        "start_time": 1797465600,
+                        "end_time": 1797552000,
                         "results": [
                             {
                                 "object": "organization.costs.result",
                                 "amount": {
+                                    "value": 0.054,
+                                    "currency": "usd"
+                                },
+                                "list_amount": {
                                     "value": 0.06,
                                     "currency": "usd"
                                 },
@@ -11257,7 +11305,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/groups?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/groups?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -11952,7 +12000,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/groups/group_01J1F8ABCDXYZ/users?limit=20 \
+              curl "https://api.openai.com/v1/organization/groups/group_01J1F8ABCDXYZ/users?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12236,7 +12284,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/invites?after=invite-abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/invites?after=invite-abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12555,7 +12603,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects?after=proj_abc&limit=20&include_archived=false \
+              curl "https://api.openai.com/v1/organization/projects?after=proj_abc&limit=20&include_archived=false" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -13779,7 +13827,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc123/groups?limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc123/groups?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -14449,7 +14497,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/rate_limits?after=rl_xxx&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/rate_limits?after=rl_xxx&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -14616,7 +14664,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/service_accounts?after=custom_id&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/service_accounts?after=custom_id&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15018,7 +15066,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/spend_alerts?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/spend_alerts?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15399,7 +15447,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/users?after=user_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/users?after=user_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15793,7 +15841,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/roles?limit=20 \
+              curl "https://api.openai.com/v1/organization/roles?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -16149,7 +16197,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/spend_alerts?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/spend_alerts?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -17954,7 +18002,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/users?after=user_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/users?after=user_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -18921,7 +18969,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/projects/proj_abc123/roles?limit=20 \
+              curl "https://api.openai.com/v1/projects/proj_abc123/roles?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -19921,7 +19969,12 @@ paths:
         applied to any sessions created using that client secret, but these can also be overridden
         by the client connection.
 
-        [Learn more about authentication with client secrets over WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc).
+        To associate a safety identifier with the client secret, send the optional
+        `OpenAI-Safety-Identifier` header from your server. Use a stable, privacy-preserving
+        value of 128 characters or fewer. The Realtime API binds the identifier to the
+        ephemeral token, so the client doesn't need to send the header when it connects.
+
+        [Learn more about using ephemeral tokens with WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime#creating-an-ephemeral-token).
 
         Returns the created client secret and the effective session object. The client secret is a string that looks like `ek_1234`.
       operationId: create-realtime-client-secret
@@ -33186,14 +33239,6 @@ paths:
         description: Exact string matches supplied as `metadata[key]=value`. All supplied pairs must match. Up to 16 pairs, with keys from 1 to 64 characters and values up to 512 characters. New sessions and metadata updates may take time to appear in filtered results.
         style: deepObject
         explode: true
-      - name: fleet_id
-        in: query
-        required: false
-        schema:
-          type: string
-          minLength: 0
-          maxLength: 1048576
-        description: Filter by authenticated fleet membership, including finalizers.
       responses:
         '200':
           description: A page of sessions.
@@ -38185,6 +38230,21 @@ webhooks:
           description: |
             Return a 200 status code to acknowledge receipt of the event. Non-200
             status codes will be retried.
+  agent_session_async_action_requested:
+    post:
+      description: |
+        Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in `data.requested_action` to retrieve the function name and arguments.
+      requestBody:
+        description: The event payload sent by the API.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookAgentSessionAsyncActionRequested'
+      responses:
+        '200':
+          description: |
+            Return a 200 status code to acknowledge receipt of the event. Non-200
+            status codes will be retried.
 components:
   schemas:
     ApiKeyCreationAllowance:
@@ -39518,6 +39578,17 @@ components:
                 title:
                   type: string
                   description: The title of the project as seen on the dashboard.
+                daybreak_blue_enabled:
+                  type: boolean
+                daybreak_red_enabled:
+                  type: boolean
+            previous:
+              type: object
+              properties:
+                daybreak_blue_enabled:
+                  type: boolean
+                daybreak_red_enabled:
+                  type: boolean
         project.archived:
           type: object
           description: The details for events with this `type`.
@@ -41215,7 +41286,7 @@ components:
           properties:
             url:
               type: string
-              description: Either a URL of the image or the base64 encoded image data.
+              description: A fully qualified image URL or a Base64 data URL with the image's media type. For a PNG, prefix the Base64 data with `data:image/png;base64,`.
               format: uri
             detail:
               type: string
@@ -41675,8 +41746,8 @@ components:
       x-stainless-go-variant-constructor:
         naming: tool_choice_option_{variant}
     ChunkingStrategyRequestParam:
-      type: object
       description: The chunking strategy used to chunk the file(s). If not set, will use the `auto` strategy. Only applicable if `file_ids` is non-empty.
+      type: object
       anyOf:
       - $ref: '#/components/schemas/AutoChunkingStrategyRequestParam'
       - $ref: '#/components/schemas/StaticChunkingStrategyRequestParam'
@@ -42902,8 +42973,10 @@ components:
               chat completion. This value can be used to control
               [costs](https://openai.com/api/pricing/) for text generated via API.
 
-              This value is now deprecated in favor of `max_completion_tokens`, and is
-              not compatible with [o-series models](https://developers.openai.com/api/docs/guides/reasoning).
+              `max_tokens` is deprecated. [O-series models](https://developers.openai.com/api/docs/guides/reasoning)
+              and some other reasoning models reject it. To set a limit, remove
+              `max_tokens` and set `max_completion_tokens` to a positive integer.
+              The limit includes both visible output and reasoning tokens.
             type:
             - integer
             - 'null'
@@ -43597,7 +43670,7 @@ components:
             type: string
         expires_after:
           type: object
-          description: Container expiration time in seconds relative to the 'anchor' time.
+          description: The container expires after the specified number of minutes of inactivity.
           properties:
             anchor:
               type: string
@@ -43653,7 +43726,15 @@ components:
       properties:
         input:
           description: |
-            Input text to embed, encoded as a string or array of tokens. To embed multiple inputs in a single request, pass an array of strings or array of token arrays. The input must not exceed the max input tokens for the model (8192 tokens for all embedding models), cannot be an empty string, and any array must be 2048 dimensions or less. [Example Python code](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken) for counting tokens. In addition to the per-input token limit, all embedding models enforce a maximum of 300,000 tokens summed across all inputs in a single request.
+            To [embed one input](https://developers.openai.com/api/docs/guides/embeddings#how-to-get-embeddings),
+            send a nonempty string or a nonempty array of token IDs. For a batch,
+            send 1 to 2,048 inputs. Send strings and token arrays in separate batches.
+            If you split a batch, keep a list of the original input positions for
+            each request. Use the result's `index` to look up the original position
+            in that request's list.
+
+            Limit each input to 8,192 tokens and the sum across all inputs to
+            300,000 tokens per request. See [how to count tokens in Python](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken).
           example: The quick brown fox jumped over the lazy dog
           anyOf:
           - type: string
@@ -44644,7 +44725,6 @@ components:
                 message: This legacy size suggestion is retained for SDK compatibility. Check the selected GPT image model's supported sizes.
               512x512:
                 message: This legacy size suggestion is retained for SDK compatibility. Check the selected GPT image model's supported sizes.
-          nullable: true
           example: 1024x1024
           description: |
             Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
@@ -44654,6 +44734,7 @@ components:
             Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
             between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5,
             resolutions above `2560x1440` are experimental.
+          nullable: true
         response_format:
           type:
           - string
@@ -44904,7 +44985,6 @@ components:
                 message: This legacy size suggestion is retained for SDK compatibility. Check the selected GPT image model's supported sizes.
               1024x1792:
                 message: This legacy size suggestion is retained for SDK compatibility. Check the selected GPT image model's supported sizes.
-          nullable: true
           example: 1024x1024
           description: |
             Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
@@ -44914,6 +44994,7 @@ components:
             Both edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
             between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5,
             resolutions above `2560x1440` are experimental.
+          nullable: true
         moderation:
           anyOf:
           - type: string
@@ -46817,8 +46898,8 @@ components:
                 properties:
                   type:
                     type: string
-                    description: Unconstrained text format. Always `text`.
                     const: text
+                    description: Unconstrained text format. Always `text`.
                 required:
                 - type
                 additionalProperties: false
@@ -46828,8 +46909,8 @@ components:
                 properties:
                   type:
                     type: string
-                    description: Grammar format. Always `grammar`.
                     const: grammar
+                    description: Grammar format. Always `grammar`.
                   grammar:
                     type: object
                     title: Grammar format
@@ -51717,11 +51798,11 @@ components:
     ItemResource:
       description: |
         Content item used to generate a response.
+      discriminator:
+        propertyName: type
       x-openai-go-public-shape:
         dispatch:
           message: '#/components/schemas/OutputMessage'
-      discriminator:
-        propertyName: type
       anyOf:
       - $ref: '#/components/schemas/InputMessageResource'
       - $ref: '#/components/schemas/OutputMessage'
@@ -52042,9 +52123,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Model'
+        first_id:
+          $ref: '#/components/schemas/first_id'
+        last_id:
+          $ref: '#/components/schemas/last_id'
+        has_more:
+          $ref: '#/components/schemas/has_more'
       required:
       - object
       - data
+      - first_id
+      - last_id
+      - has_more
     ListPaginatedFineTuningJobsResponse:
       type: object
       properties:
@@ -53738,6 +53828,7 @@ components:
         - gpt-daybreak-red-latest
         - gpt-5.6-cyber
         - gpt-6-cyber
+        - gpt-6.2-cyber
         - gpt-rosalind-research
         - gpt-6-rosalind
         - gpt-6.2-astra-law
@@ -53813,6 +53904,8 @@ components:
             description: |
               What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
               We generally recommend altering this or `top_p` but not both.
+              When creating a response or chat completion, omit `temperature`
+              if your model and reasoning effort require the default of `1`.
           - type: 'null'
         top_p:
           anyOf:
@@ -53828,6 +53921,12 @@ components:
               are considered.
 
               We generally recommend altering this or `temperature` but not both.
+              The schema lists `1` as the default. When creating a response or
+              chat completion, omit `top_p` to use the default for your model
+              and API. Responses can reject an explicit `1` with reasoning
+              enabled. Chat Completions can reject `0` even with reasoning
+              disabled. See the
+              [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
           - type: 'null'
         user:
           type: string
@@ -54404,11 +54503,11 @@ components:
       - $ref: '#/components/schemas/RefusalContent'
       - $ref: '#/components/schemas/ReasoningTextContent'
     OutputItem:
+      discriminator:
+        propertyName: type
       x-openai-go-public-shape:
         projection_sources:
           content: '#/components/schemas/OutputMessage/properties/content'
-      discriminator:
-        propertyName: type
       anyOf:
       - $ref: '#/components/schemas/OutputMessage'
       - $ref: '#/components/schemas/FileSearchToolCall'
@@ -54601,6 +54700,9 @@ components:
         residency:
           $ref: '#/components/schemas/PublicProjectResidency'
           description: The residency configuration for the project.
+        access_programs:
+          $ref: '#/components/schemas/PublicProjectAccessPrograms'
+          description: The project's saved access settings. For the default project and projects where the organization manages Daybreak access, `cyber` is read-only and returns `organization_managed`.
       required:
       - id
       - object
@@ -55508,6 +55610,9 @@ components:
           description: |-
             Geography for the project.
             Deprecated: use `residency` when creating a project to configure data residency. This field is retained for backward compatibility.
+        access_programs:
+          $ref: '#/components/schemas/UpdateProjectAccessProgramsParam'
+          description: Access settings for an existing project. Omit this field to keep the current settings. Send changes to `external_key_id` in a separate request.
     ProjectUser:
       type: object
       description: Represents an individual user in a project.
@@ -59718,650 +59823,6 @@ components:
             using their id.
           items:
             $ref: '#/components/schemas/RealtimeConversationItem'
-    SubmitToolOutputsRunRequestWithoutStream:
-      type: object
-      additionalProperties: false
-      properties:
-        tool_outputs:
-          description: A list of tools for which the outputs are being submitted.
-          type: array
-          items:
-            type: object
-            properties:
-              tool_call_id:
-                type: string
-                description: The ID of the tool call in the `required_action` object within the run object the output is being submitted for.
-              output:
-                type: string
-                description: The output of the tool call to be submitted to continue the run.
-      required:
-      - tool_outputs
-    LegacyComputerAction:
-      discriminator:
-        propertyName: type
-      anyOf:
-      - $ref: '#/components/schemas/ClickParam'
-      - $ref: '#/components/schemas/DoubleClickAction'
-      - $ref: '#/components/schemas/DragParam'
-      - $ref: '#/components/schemas/KeyPressAction'
-      - $ref: '#/components/schemas/MoveParam'
-      - $ref: '#/components/schemas/ScreenshotParam'
-      - $ref: '#/components/schemas/ScrollParam'
-      - $ref: '#/components/schemas/TypeParam'
-      - $ref: '#/components/schemas/WaitParam'
-    CodeInterpreterContainerAuto:
-      properties:
-        type:
-          type: string
-          const: auto
-          description: Always `auto`.
-          default: auto
-        file_ids:
-          items:
-            type: string
-            example: file-123
-          type: array
-          maxItems: 50
-          description: An optional list of uploaded files to make available to your code.
-        memory_limit:
-          anyOf:
-          - $ref: '#/components/schemas/ContainerMemoryLimit'
-            description: The memory limit for the code interpreter container.
-          - type: 'null'
-        network_policy:
-          discriminator:
-            propertyName: type
-          description: Network access policy for the container.
-          anyOf:
-          - $ref: '#/components/schemas/ContainerNetworkPolicyDisabledParam'
-          - $ref: '#/components/schemas/ContainerNetworkPolicyAllowlistParam'
-      type: object
-      required:
-      - type
-      title: CodeInterpreterToolAuto
-      description: Configuration for a code interpreter container. Optionally specify the IDs of the files to run the code on.
-      x-stainless-naming:
-        go:
-          type_name: ToolCodeInterpreterContainerCodeInterpreterContainerAuto
-    CreateRunRequestWithoutStream:
-      type: object
-      additionalProperties: false
-      properties:
-        assistant_id:
-          description: The ID of the [assistant](https://developers.openai.com/api/docs/assistants/migration) to use to execute this run.
-          type: string
-        model:
-          description: The ID of the [Model](https://developers.openai.com/api/reference/resources/models) to be used to execute this run. If a value is provided here, it will override the model associated with the assistant. If not, the model associated with the assistant will be used.
-          example: gpt-4.1
-          anyOf:
-          - type: string
-          - $ref: '#/components/schemas/AssistantSupportedModels'
-          x-oaiTypeLabel: string
-          nullable: true
-        reasoning_effort:
-          $ref: '#/components/schemas/ReasoningEffort'
-        instructions:
-          description: Overrides the [instructions](https://developers.openai.com/api/docs/assistants/migration) of the assistant. This is useful for modifying the behavior on a per-run basis.
-          type:
-          - string
-          - 'null'
-        additional_instructions:
-          description: Appends additional instructions at the end of the instructions for the run. This is useful for modifying the behavior on a per-run basis without overriding other instructions.
-          type:
-          - string
-          - 'null'
-        additional_messages:
-          description: Adds additional messages to the thread before creating the run.
-          type:
-          - array
-          - 'null'
-          items:
-            $ref: '#/components/schemas/CreateMessageRequest'
-        tools:
-          description: Override the tools the assistant can use for this run. This is useful for modifying the behavior on a per-run basis.
-          type:
-          - array
-          - 'null'
-          maxItems: 20
-          items:
-            $ref: '#/components/schemas/AssistantTool'
-        metadata:
-          $ref: '#/components/schemas/Metadata'
-        temperature:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-          maximum: 2
-          default: 1
-          example: 1
-          description: |
-            What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
-        top_p:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-          maximum: 1
-          default: 1
-          example: 1
-          description: |
-            An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
-
-            We generally recommend altering this or temperature but not both.
-        response_format:
-          $ref: '#/components/schemas/AssistantsApiResponseFormatOption'
-          nullable: true
-        max_prompt_tokens:
-          type:
-          - integer
-          - 'null'
-          description: |
-            The maximum number of prompt tokens that may be used over the course of the run. The run will make a best effort to use only the number of prompt tokens specified, across multiple turns of the run. If the run exceeds the number of prompt tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
-          minimum: 256
-        max_completion_tokens:
-          type:
-          - integer
-          - 'null'
-          description: |
-            The maximum number of completion tokens that may be used over the course of the run. The run will make a best effort to use only the number of completion tokens specified, across multiple turns of the run. If the run exceeds the number of completion tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
-          minimum: 256
-        truncation_strategy:
-          allOf:
-          - $ref: '#/components/schemas/TruncationObject'
-          - nullable: true
-        tool_choice:
-          allOf:
-          - $ref: '#/components/schemas/AssistantsApiToolChoiceOption'
-          - nullable: true
-        parallel_tool_calls:
-          $ref: '#/components/schemas/ParallelToolCalls'
-      required:
-      - assistant_id
-    RealtimeClientEventResponseCreateWithReferencesParam:
-      type: object
-      description: "This event instructs the server to create a Response, which means triggering \nmodel inference. When in Server VAD mode, the server will create Responses \nautomatically.\n\nA Response will include at least one Item, and may have two, in which case \nthe second will be a function call. These Items will be appended to the \nconversation history by default.\n\nThe server will respond with a `response.created` event, events for Items \nand content created, and finally a `response.done` event to indicate the \nResponse is complete.\n\nThe `response.create` event includes inference configuration like \n`instructions` and `tools`. If these are set, they will override the Session's \nconfiguration for this Response only.\n\nResponses can be created out-of-band of the default Conversation, meaning that they can\nhave arbitrary input, and it's possible to disable writing the output to the Conversation.\nOnly one Response can write to the default Conversation at a time, but otherwise multiple\nResponses can be created in parallel. The `metadata` field is a good way to disambiguate\nmultiple simultaneous Responses.\n\nClients can set `conversation` to `none` to create a Response that does not write to the default\nConversation. Arbitrary input can be provided with the `input` field, which is an array accepting\nraw Items and references to existing Items.\n"
-      properties:
-        event_id:
-          type: string
-          maxLength: 512
-          description: Optional client-generated ID used to identify this event.
-        type:
-          description: The event type, must be `response.create`.
-          const: response.create
-        response:
-          $ref: '#/components/schemas/RealtimeResponseCreateParams'
-      required:
-      - type
-      x-oaiMeta:
-        name: response.create
-        group: realtime
-        example: |
-          // Trigger a response with the default Conversation and no special parameters
-          {
-            "type": "response.create"
-          }
-
-          // Trigger an out-of-band response that does not write to the default Conversation
-          {
-            "type": "response.create",
-            "response": {
-              "instructions": "Provide a concise answer.",
-              "tools": [], // clear any session tools
-              "conversation": "none",
-              "output_modalities": ["text"],
-              "metadata": {
-                "response_purpose": "summarization"
-              },
-              "input": [
-                {
-                  "type": "item_reference",
-                  "id": "item_12345"
-                },
-                {
-                  "type": "message",
-                  "role": "user",
-                  "content": [
-                    {
-                      "type": "input_text",
-                      "text": "Summarize the above message in one sentence."
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-    RealtimeResponseCreateParamsWithReferencesParam:
-      type: object
-      description: Create a new Realtime response with these parameters
-      properties:
-        output_modalities:
-          type: array
-          description: |
-            The set of modalities the model used to respond, currently the only possible values are
-            `[\"audio\"]`, `[\"text\"]`. Audio output always include a text transcript. Setting the
-            output to mode `text` will disable audio output from the model.
-          items:
-            type: string
-            enum:
-            - text
-            - audio
-        instructions:
-          type: string
-          description: |
-            The default system instructions (i.e. system message) prepended to model calls. This field allows the client to guide the model on desired responses. The model can be instructed on response content and format, (e.g. "be extremely succinct", "act friendly", "here are examples of good responses") and on audio behavior (e.g. "talk quickly", "inject emotion into your voice", "laugh frequently"). The instructions are not guaranteed to be followed by the model, but they provide guidance to the model on the desired behavior.
-            Note that the server sets default instructions which will be used if this field is not set and are visible in the `session.created` event at the start of the session.
-        audio:
-          type: object
-          description: Configuration for audio input and output.
-          properties:
-            output:
-              type: object
-              properties:
-                format:
-                  $ref: '#/components/schemas/RealtimeAudioFormats'
-                  description: The format of the output audio.
-                voice:
-                  $ref: '#/components/schemas/VoiceIdsOrCustomVoice'
-                  default: alloy
-                  description: |
-                    The voice the model uses to respond. Supported built-in voices are
-                    `alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`,
-                    `marin`, and `cedar`. You may also provide a custom voice object with
-                    an `id`, for example `{ "id": "voice_1234" }`. Voice cannot be changed
-                    during the session once the model has responded with audio at least once.
-                    Custom voices must be created from audio samples. Voices created from text prompts are supported only in Live.
-                    We recommend `marin` and `cedar` for best quality.
-        tools:
-          type: array
-          description: Tools available to the model.
-          items:
-            anyOf:
-            - $ref: '#/components/schemas/RealtimeFunctionTool'
-            - $ref: '#/components/schemas/MCPTool'
-        tool_choice:
-          description: |
-            How the model chooses tools. Provide one of the string modes or force a specific
-            function/MCP tool.
-          default: auto
-          anyOf:
-          - $ref: '#/components/schemas/ToolChoiceOptions'
-          - $ref: '#/components/schemas/ToolChoiceFunction'
-          - $ref: '#/components/schemas/ToolChoiceMCP'
-        parallel_tool_calls:
-          type: boolean
-          description: |
-            Whether the model may call multiple tools in parallel. Only supported by
-            reasoning Realtime models such as `gpt-realtime-2.1`.
-        reasoning:
-          $ref: '#/components/schemas/RealtimeReasoning'
-        max_output_tokens:
-          description: |
-            Maximum number of output tokens for a single assistant response,
-            inclusive of tool calls. Provide an integer between 1 and 4096 to
-            limit output tokens, or `inf` for the maximum available tokens for a
-            given model. Defaults to `inf`.
-          anyOf:
-          - type: integer
-          - type: string
-            const: inf
-        conversation:
-          description: |
-            Controls which conversation the response is added to. Currently supports
-            `auto` and `none`, with `auto` as the default value. The `auto` value
-            means that the contents of the response will be added to the default
-            conversation. Set this to `none` to create an out-of-band response which
-            will not add items to default conversation.
-          anyOf:
-          - type: string
-          - type: string
-            default: auto
-            enum:
-            - auto
-            - none
-        metadata:
-          $ref: '#/components/schemas/Metadata'
-        prompt:
-          deprecated: true
-          $ref: '#/components/schemas/Prompt'
-        input:
-          type: array
-          description: |
-            Input items to include in the prompt for the model. Using this field
-            creates a new context for this Response instead of using the default
-            conversation. An empty array `[]` will clear the context for this Response.
-            Note that this can include references to items that previously appeared in the session
-            using their id.
-          items:
-            $ref: '#/components/schemas/RealtimeConversationItem'
-    LiveBuiltInVoice:
-      type: string
-      enum:
-      - alloy
-      - ash
-      - ballad
-      - beacon
-      - bossa
-      - cedar
-      - cinder
-      - coral
-      - delta
-      - echo
-      - gleam
-      - marin
-      - meridian
-      - quartz
-      - ripple
-      - sage
-      - shida
-      - shimmer
-      - stone
-      - tempo
-      - verse
-      - vesper
-      - willow
-      description: A built-in voice available for Live speech.
-    LiveDecisionInputItemValidation:
-      discriminator:
-        propertyName: type
-      x-oai-default-discriminator-value: message
-      anyOf:
-      - discriminator:
-          propertyName: role
-        properties:
-          type:
-            type: string
-            enum:
-            - message
-        anyOf:
-        - $ref: '#/components/schemas/LiveDecisionUserMessageParam'
-        - $ref: '#/components/schemas/LiveDecisionDeveloperMessageParam'
-        - $ref: '#/components/schemas/LiveDecisionSystemMessageParam'
-        - $ref: '#/components/schemas/LiveDecisionAssistantMessageParam'
-      - $ref: '#/components/schemas/LiveDecisionFunctionCallParam'
-      - $ref: '#/components/schemas/LiveDecisionFunctionCallOutputParam'
-      - $ref: '#/components/schemas/LiveDecisionCustomToolCallParam'
-      - $ref: '#/components/schemas/LiveDecisionCustomToolCallOutputParam'
-    LiveTransportDTMFSend:
-      description: Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events. Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the client command.
-      example:
-        type: transport.dtmf.send
-        event_id: event_dtmf_2
-        event: '#'
-      type: object
-      properties:
-        type:
-          default: transport.dtmf.send
-          type: string
-          const: transport.dtmf.send
-        event_id:
-          type: string
-        event:
-          type: string
-          minLength: 1
-          maxLength: 1
-          pattern: ^[0-9A-D*#]$
-        client_event_id:
-          description: The event_id of the client command, when supplied.
-          type: string
-          x-stainless-skip:
-          - cli
-      required:
-      - type
-      - event_id
-      - event
-      x-oaiMeta:
-        example:
-          type: transport.dtmf.send
-          event_id: event_dtmf_2
-          event: '#'
-    CreateThreadAndRunRequestWithoutStream:
-      type: object
-      additionalProperties: false
-      properties:
-        assistant_id:
-          description: The ID of the [assistant](https://developers.openai.com/api/docs/assistants/migration) to use to execute this run.
-          type: string
-        thread:
-          $ref: '#/components/schemas/CreateThreadRequest'
-        model:
-          description: The ID of the [Model](https://developers.openai.com/api/reference/resources/models) to be used to execute this run. If a value is provided here, it will override the model associated with the assistant. If not, the model associated with the assistant will be used.
-          example: gpt-4.1
-          anyOf:
-          - type: string
-          - type: string
-            enum:
-            - gpt-5
-            - gpt-5-mini
-            - gpt-5-nano
-            - gpt-5-2025-08-07
-            - gpt-5-mini-2025-08-07
-            - gpt-5-nano-2025-08-07
-            - gpt-4.1
-            - gpt-4.1-mini
-            - gpt-4.1-nano
-            - gpt-4.1-2025-04-14
-            - gpt-4.1-mini-2025-04-14
-            - gpt-4.1-nano-2025-04-14
-            - gpt-4o
-            - gpt-4o-2024-11-20
-            - gpt-4o-2024-08-06
-            - gpt-4o-2024-05-13
-            - gpt-4o-mini
-            - gpt-4o-mini-2024-07-18
-            - gpt-4.5-preview
-            - gpt-4.5-preview-2025-02-27
-            - gpt-4-turbo
-            - gpt-4-turbo-2024-04-09
-            - gpt-4-0125-preview
-            - gpt-4-turbo-preview
-            - gpt-4-1106-preview
-            - gpt-4
-            - gpt-4-0314
-            - gpt-4-0613
-            - gpt-4-32k
-            - gpt-4-32k-0314
-            - gpt-4-32k-0613
-            - gpt-3.5-turbo
-            - gpt-3.5-turbo-16k
-            - gpt-3.5-turbo-1106
-            - gpt-3.5-turbo-0125
-            x-openai-enum-deprecations:
-              gpt-5:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-5-mini:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-5-nano:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-5-2025-08-07:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-5-mini-2025-08-07:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-5-nano-2025-08-07:
-                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1-mini:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1-nano:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1-2025-04-14:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1-mini-2025-04-14:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.1-nano-2025-04-14:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o-2024-11-20:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o-2024-08-06:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o-2024-05-13:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o-mini:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4o-mini-2024-07-18:
-                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.5-preview:
-                message: 'Announced shutdown date: 2025-07-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4.5-preview-2025-02-27:
-                message: 'Announced shutdown date: 2025-07-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-turbo:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-turbo-2024-04-09:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-0125-preview:
-                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-turbo-preview:
-                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-1106-preview:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-3.5-turbo-1106:
-                message: 'Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-0314:
-                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-0613:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-32k:
-                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-32k-0314:
-                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-4-32k-0613:
-                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-3.5-turbo:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-3.5-turbo-16k:
-                message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-              gpt-3.5-turbo-0125:
-                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-          x-oaiTypeLabel: string
-          nullable: true
-        instructions:
-          description: Override the default system message of the assistant. This is useful for modifying the behavior on a per-run basis.
-          type:
-          - string
-          - 'null'
-        tools:
-          description: Override the tools the assistant can use for this run. This is useful for modifying the behavior on a per-run basis.
-          type:
-          - array
-          - 'null'
-          maxItems: 20
-          items:
-            $ref: '#/components/schemas/AssistantTool'
-        tool_resources:
-          type:
-          - object
-          - 'null'
-          description: |
-            A set of resources that are used by the assistant's tools. The resources are specific to the type of tool. For example, the `code_interpreter` tool requires a list of file IDs, while the `file_search` tool requires a list of vector store IDs.
-          properties:
-            code_interpreter:
-              type: object
-              properties:
-                file_ids:
-                  type: array
-                  description: |
-                    A list of [file](https://developers.openai.com/api/reference/resources/files) IDs made available to the `code_interpreter` tool. There can be a maximum of 20 files associated with the tool.
-                  default: []
-                  maxItems: 20
-                  items:
-                    type: string
-            file_search:
-              type: object
-              properties:
-                vector_store_ids:
-                  type: array
-                  description: |
-                    The ID of the [vector store](https://developers.openai.com/api/reference/resources/vector_stores) attached to this assistant. There can be a maximum of 1 vector store attached to the assistant.
-                  maxItems: 1
-                  items:
-                    type: string
-        metadata:
-          $ref: '#/components/schemas/Metadata'
-        temperature:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-          maximum: 2
-          default: 1
-          example: 1
-          description: |
-            What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
-        top_p:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-          maximum: 1
-          default: 1
-          example: 1
-          description: |
-            An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
-
-            We generally recommend altering this or temperature but not both.
-        response_format:
-          $ref: '#/components/schemas/AssistantsApiResponseFormatOption'
-          nullable: true
-        max_prompt_tokens:
-          type:
-          - integer
-          - 'null'
-          description: |
-            The maximum number of prompt tokens that may be used over the course of the run. The run will make a best effort to use only the number of prompt tokens specified, across multiple turns of the run. If the run exceeds the number of prompt tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
-          minimum: 256
-        max_completion_tokens:
-          type:
-          - integer
-          - 'null'
-          description: |
-            The maximum number of completion tokens that may be used over the course of the run. The run will make a best effort to use only the number of completion tokens specified, across multiple turns of the run. If the run exceeds the number of completion tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
-          minimum: 256
-        truncation_strategy:
-          allOf:
-          - $ref: '#/components/schemas/TruncationObject'
-          - nullable: true
-        tool_choice:
-          allOf:
-          - $ref: '#/components/schemas/AssistantsApiToolChoiceOption'
-          - nullable: true
-        parallel_tool_calls:
-          $ref: '#/components/schemas/ParallelToolCalls'
-      required:
-      - assistant_id
-    Summary:
-      properties:
-        type:
-          type: string
-          description: The type of the object. Always `summary_text`.
-          default: summary_text
-          const: summary_text
-        text:
-          type: string
-          description: A summary of the reasoning output from the model so far.
-      type: object
-      required:
-      - type
-      - text
-      title: Summary text
-      description: A summary text from the model.
-    RunStatus:
-      description: The status of the run, which can be either `queued`, `in_progress`, `requires_action`, `cancelling`, `cancelled`, `failed`, `completed`, `incomplete`, or `expired`.
-      type: string
-      enum:
-      - queued
-      - in_progress
-      - requires_action
-      - cancelling
-      - cancelled
-      - failed
-      - completed
-      - incomplete
-      - expired
     RealtimeResponseItemReference:
       type: object
       description: |
@@ -63665,6 +63126,12 @@ components:
         tracing:
           anyOf:
           - title: Tracing Configuration
+            description: |
+              Realtime API can write session traces to the [Traces Dashboard](https://platform.openai.com/logs?api=traces). Set to null to disable tracing. Once
+              tracing is enabled for a session, the configuration cannot be modified.
+
+              `auto` will create a trace for the session with default values for the
+              workflow name, group id, and metadata.
             anyOf:
             - type: string
               title: auto
@@ -63692,12 +63159,6 @@ components:
                   description: |
                     The arbitrary metadata to attach to this trace to enable
                     filtering in the Traces Dashboard.
-            description: |
-              Realtime API can write session traces to the [Traces Dashboard](https://platform.openai.com/logs?api=traces). Set to null to disable tracing. Once
-              tracing is enabled for a session, the configuration cannot be modified.
-
-              `auto` will create a trace for the session with default values for the
-              workflow name, group id, and metadata.
           - type: 'null'
         tools:
           type: array
@@ -64906,7 +64367,10 @@ components:
         mode:
           $ref: '#/components/schemas/ReasoningModeEnum'
           description: |
-            Controls the reasoning execution mode for the request.
+            Controls the reasoning execution mode for the request. Some models
+            support only `standard`. With those models, omit `reasoning.mode`
+            to use the default. See
+            [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
 
             When returned on a response, this is the effective execution mode.
         effort:
@@ -64972,13 +64436,21 @@ components:
         - max
         default: medium
         description: |
-          Constrains effort on reasoning for reasoning models. Currently supported
-          values are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
-          Reducing reasoning effort can result in faster responses and fewer tokens
-          used on reasoning in a response. Not all reasoning models support every
-          value. See the
-          [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
-          for model-specific support.
+          Controls how much the model reasons. Lower effort can reduce latency and
+          reasoning token use. Supported values and defaults depend on the model
+          and API. Values can include `none`, `minimal`, `low`, `medium`, `high`,
+          `xhigh`, and `max`.
+
+          The schema lists `medium` as the default. If you omit this field, the
+          model's default can be `none`. If you need `medium`, set it explicitly
+          when supported. A client that inserts `medium` can enable reasoning and
+          cause the API to reject a custom `temperature` or `top_p`.
+
+          When creating a response, use `reasoning.effort`. In Chat Completions,
+          use `reasoning_effort`. The same model can accept `max` on Responses
+          and reject it on Chat Completions. Chat Completions can reject an
+          explicit `null`. See the
+          [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
       - type: 'null'
     ReasoningItem:
       type: object
@@ -67320,6 +66792,13 @@ components:
         prompt:
           deprecated: true
           $ref: '#/components/schemas/Prompt'
+          description: |
+            You can no longer use a saved prompt to create a response. If the API
+            returns HTTP 400 with `error.code` set to `saved_prompts_deprecated` and
+            `error.param` set to `prompt`, [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+            Remove `prompt`, fill in the template variables, and send `model` and
+            `input` explicitly. Preserve the message roles, instructions, tools, and
+            other settings.
     ResponseQueuedEvent:
       type: object
       title: ResponseQueuedEvent
@@ -71728,10 +71207,10 @@ components:
       - description: 'Controls how the audio is cut into chunks. When set to `"auto"`, the server first normalizes loudness and then uses voice activity detection (VAD) to choose boundaries. `server_vad` object can be provided to tweak VAD detection parameters manually. If unset, the audio is transcribed as a single block. Required when using `gpt-4o-transcribe-diarize` for inputs longer than 30 seconds. '
         anyOf:
         - type: string
+          const: auto
           default: auto
           description: |
             Automatically set chunking parameters based on the audio. Must be set to `"auto"`.
-          const: auto
         - $ref: '#/components/schemas/VadConfig'
         x-oaiTypeLabel: string
       - type: 'null'
@@ -73956,11 +73435,11 @@ components:
           description: |
             An object describing the specific action taken in this web search call.
             Includes details on how the model used the web (search, open_page, find_in_page).
+          discriminator:
+            propertyName: type
           x-openai-go-public-shape:
             variant_names:
               '#/components/schemas/WebSearchActionFind': Find
-          discriminator:
-            propertyName: type
           anyOf:
           - $ref: '#/components/schemas/WebSearchActionSearch'
           - $ref: '#/components/schemas/WebSearchActionOpenPage'
@@ -75890,10 +75369,10 @@ components:
           description: The URL of the web resource.
         start_index:
           type: integer
-          description: The index of the first character of the URL citation in the message.
+          description: Where the citation starts in this part's `text`. Count Unicode code points from zero.
         end_index:
           type: integer
-          description: The index of the last character of the URL citation in the message.
+          description: The position immediately after the citation in this part's `text`. Count Unicode code points from zero. If the citation ends the part, `end_index` equals the length of `text` in code points.
         title:
           type: string
           description: The title of the web resource.
@@ -76956,18 +76435,6 @@ components:
       - 4g
       - 16g
       - 64g
-    RunStepDeltaObjectDelta:
-      description: The delta containing the fields that have changed on the run step.
-      type: object
-      properties:
-        step_details:
-          type: object
-          description: The details of the run step.
-          anyOf:
-          - $ref: '#/components/schemas/RunStepDeltaStepDetailsMessageCreationObject'
-          - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsObject'
-          discriminator:
-            propertyName: type
     ClockToolParam:
       properties:
         type:
@@ -79376,7 +78843,7 @@ components:
       required:
       - id
     LiveInitialSessionAudioOutputParam:
-      description: Settings for speech generated by the Live model. Choose the voice before starting the session.
+      description: Choose the voice and output gain before starting the Live session.
       type: object
       properties:
         voice:
@@ -79386,6 +78853,9 @@ components:
             - type: string
             - $ref: '#/components/schemas/LiveBuiltInVoice'
           - $ref: '#/components/schemas/LiveCustomVoiceParam'
+        gain_db:
+          description: Gain applied to the mixed output before recording and encoding, from -12 to +12 dB. Defaults to 0 dB (unchanged). Negative values lower the volume. Positive values raise it, subject to peak limiting. Cannot change after startup.
+          type: number
       required: []
     LiveClientDelegationParam:
       description: Delegate tasks to your application. The Live session emits delegation events that your backend handles.
@@ -79399,10 +78869,8 @@ components:
         type:
           description: The delegation owner. Always `client` for tasks handled by your application.
           default: client
-          x-stainless-const: true
           type: string
-          enum:
-          - client
+          const: client
       required:
       - type
     LiveResponsesServiceTier:
@@ -79467,10 +78935,8 @@ components:
         type:
           description: The tool type. Always `function`.
           default: function
-          x-stainless-const: true
           type: string
-          enum:
-          - function
+          const: function
         name:
           description: The name the delegated Responses model uses when calling this function.
           type: string
@@ -79500,10 +78966,8 @@ components:
         type:
           description: The tool type. Always `web_search`.
           default: web_search
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search
+          const: web_search
       required:
       - type
     LiveFileSearchToolInputParam:
@@ -79511,10 +78975,8 @@ components:
       properties:
         type:
           default: file_search
-          x-stainless-const: true
           type: string
-          enum:
-          - file_search
+          const: file_search
       required:
       - type
     LiveCodeInterpreterToolInputParam:
@@ -79522,10 +78984,8 @@ components:
       properties:
         type:
           default: code_interpreter
-          x-stainless-const: true
           type: string
-          enum:
-          - code_interpreter
+          const: code_interpreter
       required:
       - type
     LiveContainerMemoryLimit:
@@ -79541,10 +79001,8 @@ components:
         type:
           description: Disable outbound network access. Always `disabled`.
           default: disabled
-          x-stainless-const: true
           type: string
-          enum:
-          - disabled
+          const: disabled
       required:
       - type
     LiveHostedShellNetworkPolicyAllowlistParam:
@@ -79553,10 +79011,8 @@ components:
         type:
           description: Allow outbound network access only to specified domains. Always `allowlist`.
           default: allowlist
-          x-stainless-const: true
           type: string
-          enum:
-          - allowlist
+          const: allowlist
         allowed_domains:
           description: A list of allowed domains when type is `allowlist`.
           type: array
@@ -79572,10 +79028,8 @@ components:
         type:
           description: References a skill created with the /v1/skills endpoint.
           default: skill_reference
-          x-stainless-const: true
           type: string
-          enum:
-          - skill_reference
+          const: skill_reference
         skill_id:
           description: The ID of the referenced skill.
           type: string
@@ -79596,17 +79050,13 @@ components:
         type:
           description: The type of the inline skill source. Must be `base64`.
           default: base64
-          x-stainless-const: true
           type: string
-          enum:
-          - base64
+          const: base64
         media_type:
           description: The media type of the inline skill payload. Must be `application/zip`.
           default: application/zip
-          x-stainless-const: true
           type: string
-          enum:
-          - application/zip
+          const: application/zip
         data:
           description: Base64-encoded skill zip bundle.
           type: string
@@ -79622,10 +79072,8 @@ components:
         type:
           description: Defines an inline skill for this request.
           default: inline
-          x-stainless-const: true
           type: string
-          enum:
-          - inline
+          const: inline
         name:
           description: The name of the skill.
           type: string
@@ -79646,10 +79094,8 @@ components:
         type:
           description: Automatically creates a container for this request
           default: container_auto
-          x-stainless-const: true
           type: string
-          enum:
-          - container_auto
+          const: container_auto
         file_ids:
           anyOf:
           - description: An optional list of uploaded files to make available to your code.
@@ -79692,10 +79138,8 @@ components:
         type:
           description: References a container created with the /v1/containers endpoint
           default: container_reference
-          x-stainless-const: true
           type: string
-          enum:
-          - container_reference
+          const: container_reference
         container_id:
           description: The ID of the referenced container.
           type: string
@@ -79724,10 +79168,8 @@ components:
         type:
           description: Use a local computer environment.
           default: local
-          x-stainless-const: true
           type: string
-          enum:
-          - local
+          const: local
         skills:
           anyOf:
           - description: An optional list of skills.
@@ -79744,10 +79186,8 @@ components:
       properties:
         type:
           default: shell
-          x-stainless-const: true
           type: string
-          enum:
-          - shell
+          const: shell
         environment:
           anyOf:
           - discriminator:
@@ -79764,10 +79204,8 @@ components:
       properties:
         type:
           default: image_generation
-          x-stainless-const: true
           type: string
-          enum:
-          - image_generation
+          const: image_generation
       required:
       - type
     LiveMCPToolInputParam:
@@ -79775,10 +79213,8 @@ components:
       properties:
         type:
           default: mcp
-          x-stainless-const: true
           type: string
-          enum:
-          - mcp
+          const: mcp
         server_label:
           description: A label used to identify the MCP server.
           type: string
@@ -79861,10 +79297,8 @@ components:
       properties:
         type:
           default: custom
-          x-stainless-const: true
           type: string
-          enum:
-          - custom
+          const: custom
       required:
       - type
     LiveNamespaceToolInputParam:
@@ -79872,10 +79306,8 @@ components:
       properties:
         type:
           default: namespace
-          x-stainless-const: true
           type: string
-          enum:
-          - namespace
+          const: namespace
       required:
       - type
     LiveToolSearchToolInputParam:
@@ -79883,10 +79315,8 @@ components:
       properties:
         type:
           default: tool_search
-          x-stainless-const: true
           type: string
-          enum:
-          - tool_search
+          const: tool_search
       required:
       - type
     LiveProgrammaticToolInputParam:
@@ -79894,10 +79324,8 @@ components:
       properties:
         type:
           default: programmatic_tool_calling
-          x-stainless-const: true
           type: string
-          enum:
-          - programmatic_tool_calling
+          const: programmatic_tool_calling
       required:
       - type
     LiveComputerToolInputParam:
@@ -79905,10 +79333,8 @@ components:
       properties:
         type:
           default: computer
-          x-stainless-const: true
           type: string
-          enum:
-          - computer
+          const: computer
       required:
       - type
     LiveApplyPatchToolInputParam:
@@ -79916,10 +79342,8 @@ components:
       properties:
         type:
           default: apply_patch
-          x-stainless-const: true
           type: string
-          enum:
-          - apply_patch
+          const: apply_patch
       required:
       - type
     LiveToolChoiceEnum:
@@ -79934,10 +79358,8 @@ components:
         type:
           description: The tool to call. Always `function`.
           default: function
-          x-stainless-const: true
           type: string
-          enum:
-          - function
+          const: function
         name:
           description: The name of the function tool to call.
           type: string
@@ -79950,10 +79372,8 @@ components:
         type:
           description: The tool to call. Always `mcp`.
           default: mcp
-          x-stainless-const: true
           type: string
-          enum:
-          - mcp
+          const: mcp
         server_label:
           description: The label of the MCP server to call.
           type: string
@@ -79971,10 +79391,8 @@ components:
         type:
           description: The tool to call. Always `file_search`.
           default: file_search
-          x-stainless-const: true
           type: string
-          enum:
-          - file_search
+          const: file_search
       required:
       - type
     LiveSpecificWebSearchParam:
@@ -79983,10 +79401,8 @@ components:
         type:
           description: The tool to call. Always `web_search`.
           default: web_search
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search
+          const: web_search
       required:
       - type
     LiveSpecificWebSearchPreviewParam:
@@ -79995,10 +79411,8 @@ components:
         type:
           description: The tool to call. Always `web_search_preview`.
           default: web_search_preview
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search_preview
+          const: web_search_preview
       required:
       - type
     LiveSpecificImageGenParam:
@@ -80007,10 +79421,8 @@ components:
         type:
           description: The tool to call. Always `image_generation`.
           default: image_generation
-          x-stainless-const: true
           type: string
-          enum:
-          - image_generation
+          const: image_generation
       required:
       - type
     LiveSpecificComputerParam:
@@ -80019,10 +79431,8 @@ components:
         type:
           description: The tool to call. Always `computer`.
           default: computer
-          x-stainless-const: true
           type: string
-          enum:
-          - computer
+          const: computer
       required:
       - type
     LiveSpecificCodeInterpreterParam:
@@ -80031,10 +79441,8 @@ components:
         type:
           description: The tool to call. Always `code_interpreter`.
           default: code_interpreter
-          x-stainless-const: true
           type: string
-          enum:
-          - code_interpreter
+          const: code_interpreter
       required:
       - type
     LiveSpecificProgrammaticToolCallingParam:
@@ -80043,10 +79451,8 @@ components:
         type:
           description: The tool to call. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
           type: string
-          enum:
-          - programmatic_tool_calling
+          const: programmatic_tool_calling
       required:
       - type
     LiveSpecificFunctionShellParam:
@@ -80057,10 +79463,8 @@ components:
         type:
           description: The tool to call. Always `shell`.
           default: shell
-          x-stainless-const: true
           type: string
-          enum:
-          - shell
+          const: shell
       required:
       - type
     LiveSpecificCustomToolParam:
@@ -80069,10 +79473,8 @@ components:
         type:
           description: The tool to call. Always `custom`.
           default: custom
-          x-stainless-const: true
           type: string
-          enum:
-          - custom
+          const: custom
         name:
           description: The name of the custom tool to call.
           type: string
@@ -80087,10 +79489,8 @@ components:
         type:
           description: The tool to call. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
           type: string
-          enum:
-          - apply_patch
+          const: apply_patch
       required:
       - type
     LiveToolChoiceValueEnum:
@@ -80105,10 +79505,8 @@ components:
         type:
           description: The tool choice type. Always `allowed_tools`.
           default: allowed_tools
-          x-stainless-const: true
           type: string
-          enum:
-          - allowed_tools
+          const: allowed_tools
         tools:
           description: The tools that the delegated Responses model may call.
           type: array
@@ -80233,10 +79631,8 @@ components:
         type:
           description: The delegation owner. Always `responses` for tasks handled by the Responses API.
           default: responses
-          x-stainless-const: true
           type: string
-          enum:
-          - responses
+          const: responses
         responses:
           description: Backend model, prompt, and tools used when the Live session delegates a task to Responses.
           $ref: '#/components/schemas/LiveResponsesDelegationSettingsInputParam'
@@ -80249,10 +79645,8 @@ components:
       properties:
         type:
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The text input to the model.
           type: string
@@ -80272,10 +79666,8 @@ components:
       properties:
         type:
           default: input_image
-          x-stainless-const: true
           type: string
-          enum:
-          - input_image
+          const: input_image
         image_url:
           description: A base64-encoded image data URL or a publicly accessible HTTP(S) image URL.
           type: string
@@ -80298,10 +79690,8 @@ components:
       properties:
         type:
           default: input_json
-          x-stainless-const: true
           type: string
-          enum:
-          - input_json
+          const: input_json
         data:
           anyOf:
           - $ref: '#/components/schemas/LiveDecisionJsonObject'
@@ -80327,10 +79717,8 @@ components:
       properties:
         type:
           default: choice
-          x-stainless-const: true
           type: string
-          enum:
-          - choice
+          const: choice
         name:
           type: string
         instructions:
@@ -80362,10 +79750,8 @@ components:
       properties:
         type:
           default: predicate
-          x-stainless-const: true
           type: string
-          enum:
-          - predicate
+          const: predicate
         name:
           type: string
         instructions:
@@ -80396,10 +79782,8 @@ components:
       properties:
         type:
           default: score
-          x-stainless-const: true
           type: string
-          enum:
-          - score
+          const: score
         name:
           type: string
         instructions:
@@ -80456,10 +79840,8 @@ components:
           maximum: 800
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         decisions:
           $ref: '#/components/schemas/LiveDecisionsSettingsInputParam'
       required:
@@ -80493,10 +79875,8 @@ components:
       properties:
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         event_type:
           type: string
           enum:
@@ -80531,10 +79911,8 @@ components:
         type:
           description: The text content type. Always `input_text`.
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80552,10 +79930,8 @@ components:
         type:
           description: The history item type. Always `message`.
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         status:
           anyOf:
           - description: The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
@@ -80564,10 +79940,8 @@ components:
         role:
           description: The author of this history message. Always `developer`.
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           description: The message content. Supply exactly one text part for the initial Live conversation history.
           type: array
@@ -80590,10 +79964,8 @@ components:
         type:
           description: The history item type. Always `message`.
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         status:
           anyOf:
           - description: The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
@@ -80602,10 +79974,8 @@ components:
         role:
           description: The author of this history message. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           description: The message content. Supply exactly one text part for the initial Live conversation history.
           type: array
@@ -80623,10 +79993,8 @@ components:
         type:
           description: The text content type. Always `text`.
           default: text
-          x-stainless-const: true
           type: string
-          enum:
-          - text
+          const: text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80639,10 +80007,8 @@ components:
         type:
           description: The text content type. Always `output_text`.
           default: output_text
-          x-stainless-const: true
           type: string
-          enum:
-          - output_text
+          const: output_text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80867,10 +80233,8 @@ components:
         type:
           description: The delegation owner. Always `responses` for tasks handled by the Responses API.
           default: responses
-          x-stainless-const: true
           type: string
-          enum:
-          - responses
+          const: responses
         responses:
           description: Responses backend settings to update. Omitted settings keep their existing values.
           $ref: '#/components/schemas/LiveResponsesDelegationSettingsUpdateInputParam'
@@ -84466,11 +83830,9 @@ components:
           description: Identifier for the ChatKit session.
         object:
           type: string
-          enum:
-          - chatkit.session
           description: Type discriminator that is always `chatkit.session`.
           default: chatkit.session
-          x-stainless-const: true
+          const: chatkit.session
         expires_at:
           type: integer
           format: unixtime
@@ -84578,11 +83940,9 @@ components:
       properties:
         anchor:
           type: string
-          enum:
-          - created_at
           description: Base timestamp used to calculate expiration. Currently fixed to `created_at`.
           default: created_at
-          x-stainless-const: true
+          const: created_at
         seconds:
           type: integer
           maximum: 600
@@ -84689,11 +84049,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
           description: Type discriminator that is always `input_text`.
           default: input_text
-          x-stainless-const: true
+          const: input_text
         text:
           type: string
           description: Plain-text content supplied by the user.
@@ -84707,11 +84065,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - quoted_text
           description: Type discriminator that is always `quoted_text`.
           default: quoted_text
-          x-stainless-const: true
+          const: quoted_text
         text:
           type: string
           description: Quoted text content.
@@ -84790,11 +84146,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -84804,10 +84158,8 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.user_message
           default: chatkit.user_message
-          x-stainless-const: true
+          const: chatkit.user_message
         content:
           items:
             discriminator:
@@ -84844,11 +84196,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file
           description: Type discriminator that is always `file`.
           default: file
-          x-stainless-const: true
+          const: file
         filename:
           type: string
           description: Filename referenced by the annotation.
@@ -84862,11 +84212,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file
           description: Type discriminator that is always `file` for this annotation.
           default: file
-          x-stainless-const: true
+          const: file
         source:
           $ref: '#/components/schemas/FileAnnotationSource'
           description: File attachment referenced by the annotation.
@@ -84880,11 +84228,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url
           description: Type discriminator that is always `url`.
           default: url
-          x-stainless-const: true
+          const: url
         url:
           type: string
           format: uri
@@ -84899,11 +84245,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url
           description: Type discriminator that is always `url` for this annotation.
           default: url
-          x-stainless-const: true
+          const: url
         source:
           $ref: '#/components/schemas/UrlAnnotationSource'
           description: URL referenced by the annotation.
@@ -84917,11 +84261,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - output_text
           description: Type discriminator that is always `output_text`.
           default: output_text
-          x-stainless-const: true
+          const: output_text
         text:
           type: string
           description: Assistant generated text.
@@ -84949,11 +84291,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -84963,11 +84303,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.assistant_message
           description: Type discriminator that is always `chatkit.assistant_message`.
           default: chatkit.assistant_message
-          x-stainless-const: true
+          const: chatkit.assistant_message
         content:
           items:
             $ref: '#/components/schemas/ResponseOutputText'
@@ -84990,11 +84328,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -85004,11 +84340,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.widget
           description: Type discriminator that is always `chatkit.widget`.
           default: chatkit.widget
-          x-stainless-const: true
+          const: chatkit.widget
         widget:
           type: string
           description: Serialized widget payload rendered in the UI.
@@ -85034,11 +84368,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -85048,11 +84380,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.client_tool_call
           description: Type discriminator that is always `chatkit.client_tool_call`.
           default: chatkit.client_tool_call
-          x-stainless-const: true
+          const: chatkit.client_tool_call
         status:
           $ref: '#/components/schemas/ClientToolCallStatus'
           description: Execution status for the tool call.
@@ -85096,11 +84426,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -85110,11 +84438,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.task
           description: Type discriminator that is always `chatkit.task`.
           default: chatkit.task
-          x-stainless-const: true
+          const: chatkit.task
         task_type:
           $ref: '#/components/schemas/TaskType'
           description: Subtype for the task.
@@ -85169,11 +84495,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
+          const: chatkit.thread_item
         created_at:
           type: integer
           format: unixtime
@@ -85183,11 +84507,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.task_group
           description: Type discriminator that is always `chatkit.task_group`.
           default: chatkit.task_group
-          x-stainless-const: true
+          const: chatkit.task_group
         tasks:
           items:
             $ref: '#/components/schemas/TaskGroupTask'
@@ -85217,7 +84539,6 @@ components:
     ThreadItemListResource:
       properties:
         object:
-          x-stainless-const: true
           default: list
           description: The type of object returned, must be `list`.
           const: list
@@ -85252,11 +84573,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - active
           description: Status discriminator that is always `active`.
           default: active
-          x-stainless-const: true
+          const: active
       type: object
       required:
       - type
@@ -85266,11 +84585,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - locked
           description: Status discriminator that is always `locked`.
           default: locked
-          x-stainless-const: true
+          const: locked
         reason:
           anyOf:
           - type: string
@@ -85286,11 +84603,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - closed
           description: Status discriminator that is always `closed`.
           default: closed
-          x-stainless-const: true
+          const: closed
         reason:
           anyOf:
           - type: string
@@ -85309,11 +84624,9 @@ components:
           description: Identifier of the thread.
         object:
           type: string
-          enum:
-          - chatkit.thread
           description: Type discriminator that is always `chatkit.thread`.
           default: chatkit.thread
-          x-stainless-const: true
+          const: chatkit.thread
         created_at:
           type: integer
           format: unixtime
@@ -85359,11 +84672,9 @@ components:
           description: Identifier of the deleted thread.
         object:
           type: string
-          enum:
-          - chatkit.thread.deleted
           description: Type discriminator that is always `chatkit.thread.deleted`.
           default: chatkit.thread.deleted
-          x-stainless-const: true
+          const: chatkit.thread.deleted
         deleted:
           type: boolean
           description: Indicates that the thread has been deleted.
@@ -85377,7 +84688,6 @@ components:
     ThreadListResource:
       properties:
         object:
-          x-stainless-const: true
           default: list
           description: The type of object returned, must be `list`.
           const: list
@@ -97824,6 +97134,7 @@ components:
       - agent.environment.expired
       - agent.session.created
       - agent.session.action_required
+      - agent.session.async_action_requested
       - agent.session.in_progress
       - agent.session.idle
       - agent.session.failed
@@ -98111,10 +97422,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcm`.
           default: audio/pcm
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcm
+          const: audio/pcm
         rate:
           description: Audio sample rate in hertz. Live WebSocket PCM audio supports 16000 or 24000 Hz.
           type: integer
@@ -98133,10 +97442,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcmu`.
           default: audio/pcmu
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcmu
+          const: audio/pcmu
         rate:
           description: Audio sample rate in hertz. G.711 audio uses 8000 Hz.
           type: integer
@@ -98152,10 +97459,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcma`.
           default: audio/pcma
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcma
+          const: audio/pcma
         rate:
           description: Audio sample rate in hertz. G.711 audio uses 8000 Hz.
           type: integer
@@ -98173,14 +97478,14 @@ components:
       - $ref: '#/components/schemas/LiveSessionAudioFormatPCMUParam'
       - $ref: '#/components/schemas/LiveSessionAudioFormatPCMAParam'
     LiveInitialSessionAudioParam:
-      description: Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup.
+      description: Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice, gain, and format are immutable after startup.
       type: object
       properties:
         format:
           description: Audio encoding and sample rate for audio sent and received over a Live WebSocket connection. WebRTC and SIP negotiate their media format separately.
           $ref: '#/components/schemas/LiveAudioFormat'
         output:
-          description: The voice used for speech generated by the Live model.
+          description: Voice and gain settings for Live audio output.
           $ref: '#/components/schemas/LiveInitialSessionAudioOutputParam'
       required: []
     LiveSpeechEagerness:
@@ -98265,10 +97570,8 @@ components:
         type:
           description: The Live client event type. Always `session.start`.
           default: session.start
-          x-stainless-const: true
           type: string
-          enum:
-          - session.start
+          const: session.start
         session:
           description: Initial configuration for a primary WebSocket. Send session.start first and wait for session.started before application commands. WebRTC creation already starts the session; do not send this event again on its data channel.
           $ref: '#/components/schemas/LiveSessionCreateParams'
@@ -98314,10 +97617,8 @@ components:
           maximum: 800
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         decisions:
           $ref: '#/components/schemas/LiveDecisionsSettingsUpdateParam'
       required:
@@ -98361,10 +97662,8 @@ components:
         type:
           description: The Live client event type. Always `session.update`.
           default: session.update
-          x-stainless-const: true
           type: string
-          enum:
-          - session.update
+          const: session.update
         session:
           description: Sparse delegation and trigger updates. Omitted settings retain their values. The delegation type cannot change. Model, frontend instructions, audio, and startup input are immutable.
           $ref: '#/components/schemas/LiveSessionUpdateParams'
@@ -98397,10 +97696,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.append`.
           default: session.input_audio.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.append
+          const: session.input_audio.append
         audio:
           description: Base64-encoded raw audio in the startup-selected format, without a WAV or other container header. Primary WebSocket only; media transports use their audio track. Audio appends have no acknowledgment. Reflected sideband server events reuse this event type and audio key, with no timestamps or event_id; their audio is always mono PCM16LE at 24 kHz.
           type: string
@@ -98428,10 +97725,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.mute`.
           default: session.input_audio.mute
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.mute
+          const: session.input_audio.mute
       required:
       - type
       x-oaiMeta:
@@ -98454,10 +97749,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.unmute`.
           default: session.input_audio.unmute
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.unmute
+          const: session.input_audio.unmute
       required:
       - type
       x-oaiMeta:
@@ -98480,10 +97773,8 @@ components:
           - type: 'null'
         type:
           default: session.output_audio.fixture.play
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.play
+          const: session.output_audio.fixture.play
         audio:
           description: Base64-encoded raw mono PCM16 audio, little-endian, at 24 kHz. Do not include a WAV or other container header.
           type: string
@@ -98515,10 +97806,8 @@ components:
         type:
           description: The Live client event type. Always `session.instructions.append`.
           default: session.instructions.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.instructions.append
+          const: session.instructions.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -98556,10 +97845,8 @@ components:
         type:
           description: The Live client event type. Always `session.thinking.append`.
           default: session.thinking.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.thinking.append
+          const: session.thinking.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -98597,10 +97884,8 @@ components:
         type:
           description: The Live client event type. Always `session.commentary.append`.
           default: session.commentary.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.commentary.append
+          const: session.commentary.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -98633,10 +97918,8 @@ components:
           maxLength: 256
         type:
           default: decision.create
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.create
+          const: decision.create
       required:
       - event_id
       - type
@@ -98649,10 +97932,8 @@ components:
       properties:
         type:
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The text input to the model.
           type: string
@@ -98665,10 +97946,8 @@ components:
       properties:
         type:
           default: input_image
-          x-stainless-const: true
           type: string
-          enum:
-          - input_image
+          const: input_image
         image_url:
           description: A base64-encoded image data URL or a publicly accessible HTTP(S) image URL.
           type: string
@@ -98692,17 +97971,13 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           anyOf:
           - description: The text input to the model.
@@ -98734,16 +98009,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           anyOf:
           - description: The text input to the model.
@@ -98767,16 +98038,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: system
-          x-stainless-const: true
           type: string
-          enum:
-          - system
+          const: system
         content:
           anyOf:
           - description: The text input to the model.
@@ -98795,10 +98062,8 @@ components:
       properties:
         type:
           default: output_text
-          x-stainless-const: true
           type: string
-          enum:
-          - output_text
+          const: output_text
         text:
           description: The text content.
           type: string
@@ -98811,10 +98076,8 @@ components:
       properties:
         type:
           default: refusal
-          x-stainless-const: true
           type: string
-          enum:
-          - refusal
+          const: refusal
         refusal:
           description: The refusal text.
           type: string
@@ -98837,16 +98100,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: assistant
-          x-stainless-const: true
           type: string
-          enum:
-          - assistant
+          const: assistant
         content:
           anyOf:
           - description: The text input to the model.
@@ -98895,10 +98154,8 @@ components:
         type:
           description: The item type. Always `function_call`.
           default: function_call
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call
+          const: function_call
         name:
           type: string
           minLength: 1
@@ -98940,10 +98197,8 @@ components:
         type:
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call_output
+          const: function_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -98981,10 +98236,8 @@ components:
         type:
           description: The item type. Always `custom_tool_call`.
           default: custom_tool_call
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call
+          const: custom_tool_call
         name:
           description: The name of the custom tool to call.
           type: string
@@ -99026,10 +98279,8 @@ components:
           - type: 'null'
         type:
           default: custom_tool_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call_output
+          const: custom_tool_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -99089,10 +98340,8 @@ components:
           - type: 'null'
         type:
           default: decision.item.create
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.create
+          const: decision.item.create
         item:
           $ref: '#/components/schemas/LiveDecisionInputItemParam'
           x-openai-go-skip-union-projection: true
@@ -99125,10 +98374,8 @@ components:
           - type: 'null'
         type:
           default: decision.item.delete
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.delete
+          const: decision.item.delete
         item_id:
           type: string
           minLength: 1
@@ -99162,10 +98409,8 @@ components:
         type:
           description: The Live client event type. Always `response.item.create`.
           default: response.item.create
-          x-stainless-const: true
           type: string
-          enum:
-          - response.item.create
+          const: response.item.create
         item:
           description: An input item to append to the Responses backend conversation, such as a user message or a function tool result.
           $ref: '#/components/schemas/InputItem'
@@ -99198,10 +98443,8 @@ components:
         type:
           description: The Live client event type. Always `response.create`.
           default: response.create
-          x-stainless-const: true
           type: string
-          enum:
-          - response.create
+          const: response.create
       required:
       - type
       x-oaiMeta:
@@ -99224,10 +98467,8 @@ components:
         type:
           description: The Live client event type. Always `session.close`.
           default: session.close
-          x-stainless-const: true
           type: string
-          enum:
-          - session.close
+          const: session.close
       required:
       - type
       x-oaiMeta:
@@ -99275,10 +98516,8 @@ components:
         type:
           description: The Live client event type. Always `session.start`.
           default: session.start
-          x-stainless-const: true
           type: string
-          enum:
-          - session.start
+          const: session.start
         session:
           description: Overrides for a stored session after connecting to the fork WebSocket. An empty object inherits the stored configuration; do not supply a new model. audio.format applies only to the new WebSocket connection. client overrides are only supported for WebRTC forks.
           $ref: '#/components/schemas/LiveForkSessionConfigParam'
@@ -99377,10 +98616,8 @@ components:
         type:
           description: The event type, always `session.started`.
           default: session.started
-          x-stainless-const: true
           type: string
-          enum:
-          - session.started
+          const: session.started
         event_id:
           description: The unique ID of the Live server event.
           type: string
@@ -99446,10 +98683,8 @@ components:
         type:
           description: The event type, always `session.updated`.
           default: session.updated
-          x-stainless-const: true
           type: string
-          enum:
-          - session.updated
+          const: session.updated
         event_id:
           description: The unique ID of the Live server event.
           type: string
@@ -99505,10 +98740,8 @@ components:
         type:
           description: The event type, always `session.input_audio.muted`.
           default: session.input_audio.muted
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.muted
+          const: session.input_audio.muted
       required:
       - event_id
       - type
@@ -99534,10 +98767,8 @@ components:
         type:
           description: The event type, always `session.input_audio.unmuted`.
           default: session.input_audio.unmuted
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.unmuted
+          const: session.input_audio.unmuted
       required:
       - event_id
       - type
@@ -99562,10 +98793,8 @@ components:
           type: string
         type:
           default: session.output_audio.fixture.playing
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.playing
+          const: session.output_audio.fixture.playing
       required:
       - event_id
       - type
@@ -99590,10 +98819,8 @@ components:
           type: string
         type:
           default: session.output_audio.fixture.played
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.played
+          const: session.output_audio.fixture.played
       required:
       - event_id
       - type
@@ -99627,10 +98854,8 @@ components:
         type:
           description: The event type, always `session.instructions.appended`.
           default: session.instructions.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.instructions.appended
+          const: session.instructions.appended
       required:
       - event_id
       - start_ms
@@ -99668,10 +98893,8 @@ components:
         type:
           description: The event type, always `session.thinking.appended`.
           default: session.thinking.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.thinking.appended
+          const: session.thinking.appended
       required:
       - event_id
       - start_ms
@@ -99709,10 +98932,8 @@ components:
         type:
           description: The event type, always `session.commentary.appended`.
           default: session.commentary.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.commentary.appended
+          const: session.commentary.appended
       required:
       - event_id
       - start_ms
@@ -99735,10 +98956,8 @@ components:
         type:
           description: The event type, always `session.input_audio.append`.
           default: session.input_audio.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.append
+          const: session.input_audio.append
         audio:
           description: Base64-encoded raw mono PCM16LE at 24 kHz received from the primary transport, reflected to the sideband before model-input muting. This server event uses the same audio key as the client command, but is not an acknowledgment of it.
           type: string
@@ -99761,10 +98980,8 @@ components:
         type:
           description: The event type, always `session.output_audio.delta`.
           default: session.output_audio.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.delta
+          const: session.output_audio.delta
         delta:
           description: Base64-encoded raw audio. Primary WebSocket events use the session's configured format; reflected sideband events use mono PCM16LE at 24 kHz.
           type: string
@@ -99811,10 +99028,8 @@ components:
         type:
           description: The event type, always `session.input_transcript.delta`.
           default: session.input_transcript.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_transcript.delta
+          const: session.input_transcript.delta
       required:
       - event_id
       - start_ms
@@ -99856,10 +99071,8 @@ components:
         type:
           description: The event type, always `session.output_transcript.delta`.
           default: session.output_transcript.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_transcript.delta
+          const: session.output_transcript.delta
       required:
       - event_id
       - start_ms
@@ -99925,10 +99138,8 @@ components:
         type:
           description: The event type, always `session.delegation.created`.
           default: session.delegation.created
-          x-stainless-const: true
           type: string
-          enum:
-          - session.delegation.created
+          const: session.delegation.created
         offset_ms:
           description: The position on the Live session timeline where the delegation was created, in milliseconds from the beginning of the session.
           type: integer
@@ -99971,10 +99182,8 @@ components:
           type: string
         type:
           default: session.delegation.video.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.delegation.video.delta
+          const: session.delegation.video.delta
         delegation_id:
           description: The client delegation ID.
           type: string
@@ -100022,10 +99231,8 @@ components:
       properties:
         type:
           default: decision.completed
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.completed
+          const: decision.completed
         decision:
           description: The native Decision API response, including its model, ordered answers, and token usage.
           $ref: '#/components/schemas/DecisionResponse'
@@ -100062,10 +99269,8 @@ components:
       properties:
         type:
           default: decision.event
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.event
+          const: decision.event
         event_id:
           description: The unique ID of this Live server event.
           type: string
@@ -100083,15 +99288,11 @@ components:
           anyOf:
           - anyOf:
             - default: session.input_transcript.delta
-              x-stainless-const: true
               type: string
-              enum:
-              - session.input_transcript.delta
+              const: session.input_transcript.delta
             - default: session.output_transcript.delta
-              x-stainless-const: true
               type: string
-              enum:
-              - session.output_transcript.delta
+              const: session.output_transcript.delta
           - type: 'null'
         source_event_id:
           anyOf:
@@ -100140,17 +99341,13 @@ components:
           type: string
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           anyOf:
           - description: The text input to the model.
@@ -100180,16 +99377,12 @@ components:
           type: string
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           anyOf:
           - description: The text input to the model.
@@ -100211,16 +99404,12 @@ components:
           type: string
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: system
-          x-stainless-const: true
           type: string
-          enum:
-          - system
+          const: system
         content:
           anyOf:
           - description: The text input to the model.
@@ -100242,16 +99431,12 @@ components:
           type: string
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: assistant
-          x-stainless-const: true
           type: string
-          enum:
-          - assistant
+          const: assistant
         content:
           anyOf:
           - description: The text input to the model.
@@ -100292,10 +99477,8 @@ components:
         type:
           description: The item type. Always `function_call`.
           default: function_call
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call
+          const: function_call
         name:
           type: string
           minLength: 1
@@ -100335,10 +99518,8 @@ components:
         type:
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call_output
+          const: function_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -100374,10 +99555,8 @@ components:
         type:
           description: The item type. Always `custom_tool_call`.
           default: custom_tool_call
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call
+          const: custom_tool_call
         name:
           description: The name of the custom tool to call.
           type: string
@@ -100417,10 +99596,8 @@ components:
           - type: 'null'
         type:
           default: custom_tool_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call_output
+          const: custom_tool_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -100483,10 +99660,8 @@ components:
           type: string
         type:
           default: decision.item.created
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.created
+          const: decision.item.created
         item:
           $ref: '#/components/schemas/LiveDecisionStoredInputItemParam'
       required:
@@ -100522,10 +99697,8 @@ components:
           type: string
         type:
           default: decision.item.deleted
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.deleted
+          const: decision.item.deleted
         item_id:
           type: string
       required:
@@ -100563,10 +99736,8 @@ components:
         type:
           description: The event type, always `response.event`.
           default: response.event
-          x-stainless-const: true
           type: string
-          enum:
-          - response.event
+          const: response.event
         delegation_id:
           anyOf:
           - description: The Live delegation associated with the nested Responses event. May be null or omitted when the event cannot be correlated with a delegation.
@@ -100600,10 +99771,8 @@ components:
         type:
           description: The wake policy type, always `speech`.
           default: speech
-          x-stainless-const: true
           type: string
-          enum:
-          - speech
+          const: speech
         vad_threshold:
           description: The speech detection threshold for the first wake and each later wake, from 0 to 1 inclusive. Defaults to 0.5. Higher values require stronger evidence of speech. This setting is independent of active turn detection.
           type: number
@@ -100661,10 +99830,8 @@ components:
           type: string
         type:
           default: session.resumed
-          x-stainless-const: true
           type: string
-          enum:
-          - session.resumed
+          const: session.resumed
       required:
       - event_id
       - type
@@ -100687,10 +99854,8 @@ components:
           type: string
         type:
           default: session.paused
-          x-stainless-const: true
           type: string
-          enum:
-          - session.paused
+          const: session.paused
       required:
       - event_id
       - type
@@ -100711,6 +99876,9 @@ components:
         paused_seconds:
           description: Billable time attributed to paused inference at the configured rate, rounded down to whole seconds.
           type: integer
+        video_seconds:
+          description: Cumulative billable video duration in whole seconds. Video overlaps `seconds` and is charged separately. Omitted when video metering does not apply.
+          type: integer
       required:
       - seconds
     LiveContextWindowUsage:
@@ -100723,7 +99891,7 @@ components:
       required:
       - usage_ratio
     LiveSessionUsageUpdated:
-      description: Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
+      description: Reports cumulative Live usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
       example:
         type: session.usage.updated
         event_id: evt_usage_001
@@ -100742,12 +99910,10 @@ components:
         type:
           description: The event type, always `session.usage.updated`.
           default: session.usage.updated
-          x-stainless-const: true
           type: string
-          enum:
-          - session.usage.updated
+          const: session.usage.updated
         usage:
-          description: The cumulative Live audio usage so far.
+          description: The cumulative Live usage so far.
           $ref: '#/components/schemas/LiveSessionUsage'
         context_window:
           description: The latest measured Live context-window usage. Omitted when the context limit is unknown.
@@ -100903,10 +100069,8 @@ components:
         type:
           description: The event type, always `error`.
           default: error
-          x-stainless-const: true
           type: string
-          enum:
-          - error
+          const: error
         error:
           description: Details of the Live error and the client command that caused it, when known.
           $ref: '#/components/schemas/LiveLiveError'
@@ -100942,10 +100106,8 @@ components:
         type:
           description: The event type, always `info`.
           default: info
-          x-stainless-const: true
           type: string
-          enum:
-          - info
+          const: info
         code:
           description: A machine-readable code for the notice, such as `data_channel_permissions`.
           type: string
@@ -100973,10 +100135,8 @@ components:
       properties:
         type:
           default: transport.dtmf.received
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.dtmf.received
+          const: transport.dtmf.received
         event_id:
           type: string
         event:
@@ -101039,10 +100199,8 @@ components:
           type: string
         type:
           default: transport.ringing
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.ringing
+          const: transport.ringing
       required:
       - event_id
       - session_id
@@ -101067,10 +100225,8 @@ components:
           type: string
         type:
           default: transport.answered
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.answered
+          const: transport.answered
       required:
       - event_id
       - session_id
@@ -101085,10 +100241,8 @@ components:
       properties:
         type:
           default: call_error
-          x-stainless-const: true
           type: string
-          enum:
-          - call_error
+          const: call_error
         code:
           description: The call setup failure code.
           type: string
@@ -101121,10 +100275,8 @@ components:
           type: string
         type:
           default: transport.failed
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.failed
+          const: transport.failed
         error:
           $ref: '#/components/schemas/LiveTransportCallError'
       required:
@@ -101193,10 +100345,8 @@ components:
           - type: 'null'
         type:
           default: transport.dtmf.send
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.dtmf.send
+          const: transport.dtmf.send
         event:
           description: 'The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`.'
           type: string
@@ -101621,7 +100771,10 @@ components:
         mode:
           $ref: '#/components/schemas/BetaReasoningModeEnum'
           description: |
-            Controls the reasoning execution mode for the request.
+            Controls the reasoning execution mode for the request. Some models
+            support only `standard`. With those models, omit `reasoning.mode`
+            to use the default. See
+            [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
 
             When returned on a response, this is the effective execution mode.
         effort:
@@ -101705,13 +100858,21 @@ components:
         - max
         default: medium
         description: |
-          Constrains effort on reasoning for reasoning models. Currently supported
-          values are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
-          Reducing reasoning effort can result in faster responses and fewer tokens
-          used on reasoning in a response. Not all reasoning models support every
-          value. See the
-          [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
-          for model-specific support.
+          Controls how much the model reasons. Lower effort can reduce latency and
+          reasoning token use. Supported values and defaults depend on the model
+          and API. Values can include `none`, `minimal`, `low`, `medium`, `high`,
+          `xhigh`, and `max`.
+
+          The schema lists `medium` as the default. If you omit this field, the
+          model's default can be `none`. If you need `medium`, set it explicitly
+          when supported. A client that inserts `medium` can enable reasoning and
+          cause the API to reject a custom `temperature` or `top_p`.
+
+          When creating a response, use `reasoning.effort`. In Chat Completions,
+          use `reasoning_effort`. The same model can accept `max` on Responses
+          and reject it on Chat Completions. Chat Completions can reject an
+          explicit `null`. See the
+          [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
       - type: 'null'
     BetaReasoningModeEnum:
       anyOf:
@@ -106581,10 +105742,10 @@ components:
           description: The URL of the web resource.
         start_index:
           type: integer
-          description: The index of the first character of the URL citation in the message.
+          description: Where the citation starts in this part's `text`. Count Unicode code points from zero.
         end_index:
           type: integer
-          description: The index of the last character of the URL citation in the message.
+          description: The position immediately after the citation in this part's `text`. Count Unicode code points from zero. If the citation ends the part, `end_index` equals the length of `text` in code points.
         title:
           type: string
           description: The title of the web resource.
@@ -106911,6 +106072,7 @@ components:
         - gpt-daybreak-red-latest
         - gpt-5.6-cyber
         - gpt-6-cyber
+        - gpt-6.2-cyber
         - gpt-rosalind-research
         - gpt-6-rosalind
         - gpt-6.2-astra-law
@@ -107082,11 +106244,11 @@ components:
     BetaItemResource:
       description: |
         Content item used to generate a response.
+      discriminator:
+        propertyName: type
       x-openai-go-public-shape:
         dispatch:
           message: '#/components/schemas/BetaOutputMessage'
-      discriminator:
-        propertyName: type
       anyOf:
       - $ref: '#/components/schemas/BetaInputMessageResource'
       - $ref: '#/components/schemas/BetaOutputMessage'
@@ -108920,6 +108082,7 @@ components:
               - gpt-daybreak-red-latest
               - gpt-5.6-cyber
               - gpt-6-cyber
+              - gpt-6.2-cyber
               - gpt-rosalind-research
               - gpt-6.2-astra-law
               - gpt-6.3-astra-law
@@ -109523,6 +108686,13 @@ components:
         prompt:
           deprecated: true
           $ref: '#/components/schemas/BetaPrompt'
+          description: |
+            You can no longer use a saved prompt to create a response. If the API
+            returns HTTP 400 with `error.code` set to `saved_prompts_deprecated` and
+            `error.param` set to `prompt`, [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+            Remove `prompt`, fill in the template variables, and send `model` and
+            `input` explicitly. Preserve the message roles, instructions, tools, and
+            other settings.
     BetaPrompt:
       anyOf:
       - type: object
@@ -109612,6 +108782,8 @@ components:
             description: |
               What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
               We generally recommend altering this or `top_p` but not both.
+              When creating a response or chat completion, omit `temperature`
+              if your model and reasoning effort require the default of `1`.
           - type: 'null'
         top_p:
           anyOf:
@@ -109627,6 +108799,12 @@ components:
               are considered.
 
               We generally recommend altering this or `temperature` but not both.
+              The schema lists `1` as the default. When creating a response or
+              chat completion, omit `top_p` to use the default for your model
+              and API. Responses can reject an explicit `1` with reasoning
+              enabled. Chat Completions can reject `0` even with reasoning
+              disabled. See the
+              [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
           - type: 'null'
         user:
           type: string
@@ -115484,7 +114662,7 @@ components:
         list_amount:
           anyOf:
           - $ref: '#/components/schemas/OrganizationCostAmountModel'
-            description: Cost at the list prices in effect when the usage occurred, before discounts and incentives. Includes signed adjustments. Null when the full list cost is unavailable.
+            description: Cost at the list prices in effect when the usage occurred, before discounts and incentives. Includes signed adjustments. Null for buckets before December 17, 2026 (UTC).
           - type: 'null'
         model:
           anyOf:
@@ -120002,6 +119180,770 @@ components:
     properties-encrypted_edit_state:
       type: string
       description: Eligible generations and edits can return encrypted edit state. To continue editing, send the image and its edit state unchanged to `POST /v1/images/edits`.
+    SubmitToolOutputsRunRequestWithoutStream:
+      type: object
+      additionalProperties: false
+      properties:
+        tool_outputs:
+          description: A list of tools for which the outputs are being submitted.
+          type: array
+          items:
+            type: object
+            properties:
+              tool_call_id:
+                type: string
+                description: The ID of the tool call in the `required_action` object within the run object the output is being submitted for.
+              output:
+                type: string
+                description: The output of the tool call to be submitted to continue the run.
+      required:
+      - tool_outputs
+    LegacyComputerAction:
+      discriminator:
+        propertyName: type
+      anyOf:
+      - $ref: '#/components/schemas/ClickParam'
+      - $ref: '#/components/schemas/DoubleClickAction'
+      - $ref: '#/components/schemas/DragParam'
+      - $ref: '#/components/schemas/KeyPressAction'
+      - $ref: '#/components/schemas/MoveParam'
+      - $ref: '#/components/schemas/ScreenshotParam'
+      - $ref: '#/components/schemas/ScrollParam'
+      - $ref: '#/components/schemas/TypeParam'
+      - $ref: '#/components/schemas/WaitParam'
+    CodeInterpreterContainerAuto:
+      properties:
+        type:
+          type: string
+          const: auto
+          description: Always `auto`.
+          default: auto
+        file_ids:
+          items:
+            type: string
+            example: file-123
+          type: array
+          maxItems: 50
+          description: An optional list of uploaded files to make available to your code.
+        memory_limit:
+          anyOf:
+          - $ref: '#/components/schemas/ContainerMemoryLimit'
+            description: The memory limit for the code interpreter container.
+          - type: 'null'
+        network_policy:
+          discriminator:
+            propertyName: type
+          description: Network access policy for the container.
+          anyOf:
+          - $ref: '#/components/schemas/ContainerNetworkPolicyDisabledParam'
+          - $ref: '#/components/schemas/ContainerNetworkPolicyAllowlistParam'
+      type: object
+      required:
+      - type
+      title: CodeInterpreterToolAuto
+      description: Configuration for a code interpreter container. Optionally specify the IDs of the files to run the code on.
+      x-stainless-naming:
+        go:
+          type_name: ToolCodeInterpreterContainerCodeInterpreterContainerAuto
+    CreateRunRequestWithoutStream:
+      type: object
+      additionalProperties: false
+      properties:
+        assistant_id:
+          description: The ID of the [assistant](https://developers.openai.com/api/docs/assistants/migration) to use to execute this run.
+          type: string
+        model:
+          description: The ID of the [Model](https://developers.openai.com/api/reference/resources/models) to be used to execute this run. If a value is provided here, it will override the model associated with the assistant. If not, the model associated with the assistant will be used.
+          example: gpt-4.1
+          anyOf:
+          - type: string
+          - $ref: '#/components/schemas/AssistantSupportedModels'
+          x-oaiTypeLabel: string
+          nullable: true
+        reasoning_effort:
+          $ref: '#/components/schemas/ReasoningEffort'
+        instructions:
+          description: Overrides the [instructions](https://developers.openai.com/api/docs/assistants/migration) of the assistant. This is useful for modifying the behavior on a per-run basis.
+          type:
+          - string
+          - 'null'
+        additional_instructions:
+          description: Appends additional instructions at the end of the instructions for the run. This is useful for modifying the behavior on a per-run basis without overriding other instructions.
+          type:
+          - string
+          - 'null'
+        additional_messages:
+          description: Adds additional messages to the thread before creating the run.
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/CreateMessageRequest'
+        tools:
+          description: Override the tools the assistant can use for this run. This is useful for modifying the behavior on a per-run basis.
+          type:
+          - array
+          - 'null'
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/AssistantTool'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        temperature:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 2
+          default: 1
+          example: 1
+          description: |
+            What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
+        top_p:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 1
+          default: 1
+          example: 1
+          description: |
+            An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
+
+            We generally recommend altering this or temperature but not both.
+        response_format:
+          $ref: '#/components/schemas/AssistantsApiResponseFormatOption'
+          nullable: true
+        max_prompt_tokens:
+          type:
+          - integer
+          - 'null'
+          description: |
+            The maximum number of prompt tokens that may be used over the course of the run. The run will make a best effort to use only the number of prompt tokens specified, across multiple turns of the run. If the run exceeds the number of prompt tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
+          minimum: 256
+        max_completion_tokens:
+          type:
+          - integer
+          - 'null'
+          description: |
+            The maximum number of completion tokens that may be used over the course of the run. The run will make a best effort to use only the number of completion tokens specified, across multiple turns of the run. If the run exceeds the number of completion tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
+          minimum: 256
+        truncation_strategy:
+          allOf:
+          - $ref: '#/components/schemas/TruncationObject'
+          - nullable: true
+        tool_choice:
+          allOf:
+          - $ref: '#/components/schemas/AssistantsApiToolChoiceOption'
+          - nullable: true
+        parallel_tool_calls:
+          $ref: '#/components/schemas/ParallelToolCalls'
+      required:
+      - assistant_id
+    RealtimeClientEventResponseCreateWithReferencesParam:
+      type: object
+      description: "This event instructs the server to create a Response, which means triggering \nmodel inference. When in Server VAD mode, the server will create Responses \nautomatically.\n\nA Response will include at least one Item, and may have two, in which case \nthe second will be a function call. These Items will be appended to the \nconversation history by default.\n\nThe server will respond with a `response.created` event, events for Items \nand content created, and finally a `response.done` event to indicate the \nResponse is complete.\n\nThe `response.create` event includes inference configuration like \n`instructions` and `tools`. If these are set, they will override the Session's \nconfiguration for this Response only.\n\nResponses can be created out-of-band of the default Conversation, meaning that they can\nhave arbitrary input, and it's possible to disable writing the output to the Conversation.\nOnly one Response can write to the default Conversation at a time, but otherwise multiple\nResponses can be created in parallel. The `metadata` field is a good way to disambiguate\nmultiple simultaneous Responses.\n\nClients can set `conversation` to `none` to create a Response that does not write to the default\nConversation. Arbitrary input can be provided with the `input` field, which is an array accepting\nraw Items and references to existing Items.\n"
+      properties:
+        event_id:
+          type: string
+          maxLength: 512
+          description: Optional client-generated ID used to identify this event.
+        type:
+          description: The event type, must be `response.create`.
+          const: response.create
+        response:
+          $ref: '#/components/schemas/RealtimeResponseCreateParams'
+      required:
+      - type
+      x-oaiMeta:
+        name: response.create
+        group: realtime
+        example: |
+          // Trigger a response with the default Conversation and no special parameters
+          {
+            "type": "response.create"
+          }
+
+          // Trigger an out-of-band response that does not write to the default Conversation
+          {
+            "type": "response.create",
+            "response": {
+              "instructions": "Provide a concise answer.",
+              "tools": [], // clear any session tools
+              "conversation": "none",
+              "output_modalities": ["text"],
+              "metadata": {
+                "response_purpose": "summarization"
+              },
+              "input": [
+                {
+                  "type": "item_reference",
+                  "id": "item_12345"
+                },
+                {
+                  "type": "message",
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Summarize the above message in one sentence."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+    RealtimeResponseCreateParamsWithReferencesParam:
+      type: object
+      description: Create a new Realtime response with these parameters
+      properties:
+        output_modalities:
+          type: array
+          description: |
+            The set of modalities the model used to respond, currently the only possible values are
+            `[\"audio\"]`, `[\"text\"]`. Audio output always include a text transcript. Setting the
+            output to mode `text` will disable audio output from the model.
+          items:
+            type: string
+            enum:
+            - text
+            - audio
+        instructions:
+          type: string
+          description: |
+            The default system instructions (i.e. system message) prepended to model calls. This field allows the client to guide the model on desired responses. The model can be instructed on response content and format, (e.g. "be extremely succinct", "act friendly", "here are examples of good responses") and on audio behavior (e.g. "talk quickly", "inject emotion into your voice", "laugh frequently"). The instructions are not guaranteed to be followed by the model, but they provide guidance to the model on the desired behavior.
+            Note that the server sets default instructions which will be used if this field is not set and are visible in the `session.created` event at the start of the session.
+        audio:
+          type: object
+          description: Configuration for audio input and output.
+          properties:
+            output:
+              type: object
+              properties:
+                format:
+                  $ref: '#/components/schemas/RealtimeAudioFormats'
+                  description: The format of the output audio.
+                voice:
+                  $ref: '#/components/schemas/VoiceIdsOrCustomVoice'
+                  default: alloy
+                  description: |
+                    The voice the model uses to respond. Supported built-in voices are
+                    `alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`,
+                    `marin`, and `cedar`. You may also provide a custom voice object with
+                    an `id`, for example `{ "id": "voice_1234" }`. Voice cannot be changed
+                    during the session once the model has responded with audio at least once.
+                    Custom voices must be created from audio samples. Voices created from text prompts are supported only in Live.
+                    We recommend `marin` and `cedar` for best quality.
+        tools:
+          type: array
+          description: Tools available to the model.
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/RealtimeFunctionTool'
+            - $ref: '#/components/schemas/MCPTool'
+        tool_choice:
+          description: |
+            How the model chooses tools. Provide one of the string modes or force a specific
+            function/MCP tool.
+          default: auto
+          anyOf:
+          - $ref: '#/components/schemas/ToolChoiceOptions'
+          - $ref: '#/components/schemas/ToolChoiceFunction'
+          - $ref: '#/components/schemas/ToolChoiceMCP'
+        parallel_tool_calls:
+          type: boolean
+          description: |
+            Whether the model may call multiple tools in parallel. Only supported by
+            reasoning Realtime models such as `gpt-realtime-2.1`.
+        reasoning:
+          $ref: '#/components/schemas/RealtimeReasoning'
+        max_output_tokens:
+          description: |
+            Maximum number of output tokens for a single assistant response,
+            inclusive of tool calls. Provide an integer between 1 and 4096 to
+            limit output tokens, or `inf` for the maximum available tokens for a
+            given model. Defaults to `inf`.
+          anyOf:
+          - type: integer
+          - type: string
+            const: inf
+        conversation:
+          description: |
+            Controls which conversation the response is added to. Currently supports
+            `auto` and `none`, with `auto` as the default value. The `auto` value
+            means that the contents of the response will be added to the default
+            conversation. Set this to `none` to create an out-of-band response which
+            will not add items to default conversation.
+          anyOf:
+          - type: string
+          - type: string
+            default: auto
+            enum:
+            - auto
+            - none
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        prompt:
+          deprecated: true
+          $ref: '#/components/schemas/Prompt'
+        input:
+          type: array
+          description: |
+            Input items to include in the prompt for the model. Using this field
+            creates a new context for this Response instead of using the default
+            conversation. An empty array `[]` will clear the context for this Response.
+            Note that this can include references to items that previously appeared in the session
+            using their id.
+          items:
+            $ref: '#/components/schemas/RealtimeConversationItem'
+    LiveBuiltInVoice:
+      type: string
+      enum:
+      - alloy
+      - ash
+      - ballad
+      - beacon
+      - bossa
+      - cedar
+      - cinder
+      - coral
+      - delta
+      - echo
+      - gleam
+      - marin
+      - meridian
+      - quartz
+      - ripple
+      - sage
+      - shida
+      - shimmer
+      - stone
+      - tempo
+      - verse
+      - vesper
+      - willow
+      description: A built-in voice available for Live speech.
+    LiveDecisionInputItemValidation:
+      discriminator:
+        propertyName: type
+      x-oai-default-discriminator-value: message
+      anyOf:
+      - discriminator:
+          propertyName: role
+        properties:
+          type:
+            type: string
+            enum:
+            - message
+        anyOf:
+        - $ref: '#/components/schemas/LiveDecisionUserMessageParam'
+        - $ref: '#/components/schemas/LiveDecisionDeveloperMessageParam'
+        - $ref: '#/components/schemas/LiveDecisionSystemMessageParam'
+        - $ref: '#/components/schemas/LiveDecisionAssistantMessageParam'
+      - $ref: '#/components/schemas/LiveDecisionFunctionCallParam'
+      - $ref: '#/components/schemas/LiveDecisionFunctionCallOutputParam'
+      - $ref: '#/components/schemas/LiveDecisionCustomToolCallParam'
+      - $ref: '#/components/schemas/LiveDecisionCustomToolCallOutputParam'
+    LiveTransportDTMFSend:
+      description: Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events. Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the client command.
+      example:
+        type: transport.dtmf.send
+        event_id: event_dtmf_2
+        event: '#'
+      type: object
+      properties:
+        type:
+          default: transport.dtmf.send
+          type: string
+          const: transport.dtmf.send
+        event_id:
+          type: string
+        event:
+          type: string
+          minLength: 1
+          maxLength: 1
+          pattern: ^[0-9A-D*#]$
+        client_event_id:
+          description: The event_id of the client command, when supplied.
+          type: string
+          x-stainless-skip:
+          - cli
+      required:
+      - type
+      - event_id
+      - event
+      x-oaiMeta:
+        example:
+          type: transport.dtmf.send
+          event_id: event_dtmf_2
+          event: '#'
+    CreateThreadAndRunRequestWithoutStream:
+      type: object
+      additionalProperties: false
+      properties:
+        assistant_id:
+          description: The ID of the [assistant](https://developers.openai.com/api/docs/assistants/migration) to use to execute this run.
+          type: string
+        thread:
+          $ref: '#/components/schemas/CreateThreadRequest'
+        model:
+          description: The ID of the [Model](https://developers.openai.com/api/reference/resources/models) to be used to execute this run. If a value is provided here, it will override the model associated with the assistant. If not, the model associated with the assistant will be used.
+          example: gpt-4.1
+          anyOf:
+          - type: string
+          - type: string
+            enum:
+            - gpt-5
+            - gpt-5-mini
+            - gpt-5-nano
+            - gpt-5-2025-08-07
+            - gpt-5-mini-2025-08-07
+            - gpt-5-nano-2025-08-07
+            - gpt-4.1
+            - gpt-4.1-mini
+            - gpt-4.1-nano
+            - gpt-4.1-2025-04-14
+            - gpt-4.1-mini-2025-04-14
+            - gpt-4.1-nano-2025-04-14
+            - gpt-4o
+            - gpt-4o-2024-11-20
+            - gpt-4o-2024-08-06
+            - gpt-4o-2024-05-13
+            - gpt-4o-mini
+            - gpt-4o-mini-2024-07-18
+            - gpt-4.5-preview
+            - gpt-4.5-preview-2025-02-27
+            - gpt-4-turbo
+            - gpt-4-turbo-2024-04-09
+            - gpt-4-0125-preview
+            - gpt-4-turbo-preview
+            - gpt-4-1106-preview
+            - gpt-4
+            - gpt-4-0314
+            - gpt-4-0613
+            - gpt-4-32k
+            - gpt-4-32k-0314
+            - gpt-4-32k-0613
+            - gpt-3.5-turbo
+            - gpt-3.5-turbo-16k
+            - gpt-3.5-turbo-1106
+            - gpt-3.5-turbo-0125
+            x-openai-enum-deprecations:
+              gpt-5:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-5-mini:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-5-nano:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-5-2025-08-07:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-5-mini-2025-08-07:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-5-nano-2025-08-07:
+                message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1-mini:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1-nano:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1-2025-04-14:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1-mini-2025-04-14:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.1-nano-2025-04-14:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o-2024-11-20:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o-2024-08-06:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o-2024-05-13:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o-mini:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4o-mini-2024-07-18:
+                message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.5-preview:
+                message: 'Announced shutdown date: 2025-07-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4.5-preview-2025-02-27:
+                message: 'Announced shutdown date: 2025-07-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-turbo:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-turbo-2024-04-09:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-0125-preview:
+                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-turbo-preview:
+                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-1106-preview:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-3.5-turbo-1106:
+                message: 'Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-0314:
+                message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-0613:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-32k:
+                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-32k-0314:
+                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-4-32k-0613:
+                message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-3.5-turbo:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-3.5-turbo-16k:
+                message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+              gpt-3.5-turbo-0125:
+                message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+          x-oaiTypeLabel: string
+          nullable: true
+        instructions:
+          description: Override the default system message of the assistant. This is useful for modifying the behavior on a per-run basis.
+          type:
+          - string
+          - 'null'
+        tools:
+          description: Override the tools the assistant can use for this run. This is useful for modifying the behavior on a per-run basis.
+          type:
+          - array
+          - 'null'
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/AssistantTool'
+        tool_resources:
+          type:
+          - object
+          - 'null'
+          description: |
+            A set of resources that are used by the assistant's tools. The resources are specific to the type of tool. For example, the `code_interpreter` tool requires a list of file IDs, while the `file_search` tool requires a list of vector store IDs.
+          properties:
+            code_interpreter:
+              type: object
+              properties:
+                file_ids:
+                  type: array
+                  description: |
+                    A list of [file](https://developers.openai.com/api/reference/resources/files) IDs made available to the `code_interpreter` tool. There can be a maximum of 20 files associated with the tool.
+                  default: []
+                  maxItems: 20
+                  items:
+                    type: string
+            file_search:
+              type: object
+              properties:
+                vector_store_ids:
+                  type: array
+                  description: |
+                    The ID of the [vector store](https://developers.openai.com/api/reference/resources/vector_stores) attached to this assistant. There can be a maximum of 1 vector store attached to the assistant.
+                  maxItems: 1
+                  items:
+                    type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        temperature:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 2
+          default: 1
+          example: 1
+          description: |
+            What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
+        top_p:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 1
+          default: 1
+          example: 1
+          description: |
+            An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
+
+            We generally recommend altering this or temperature but not both.
+        response_format:
+          $ref: '#/components/schemas/AssistantsApiResponseFormatOption'
+          nullable: true
+        max_prompt_tokens:
+          type:
+          - integer
+          - 'null'
+          description: |
+            The maximum number of prompt tokens that may be used over the course of the run. The run will make a best effort to use only the number of prompt tokens specified, across multiple turns of the run. If the run exceeds the number of prompt tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
+          minimum: 256
+        max_completion_tokens:
+          type:
+          - integer
+          - 'null'
+          description: |
+            The maximum number of completion tokens that may be used over the course of the run. The run will make a best effort to use only the number of completion tokens specified, across multiple turns of the run. If the run exceeds the number of completion tokens specified, the run will end with status `incomplete`. See `incomplete_details` for more info.
+          minimum: 256
+        truncation_strategy:
+          allOf:
+          - $ref: '#/components/schemas/TruncationObject'
+          - nullable: true
+        tool_choice:
+          allOf:
+          - $ref: '#/components/schemas/AssistantsApiToolChoiceOption'
+          - nullable: true
+        parallel_tool_calls:
+          $ref: '#/components/schemas/ParallelToolCalls'
+      required:
+      - assistant_id
+    Summary:
+      properties:
+        type:
+          type: string
+          description: The type of the object. Always `summary_text`.
+          default: summary_text
+          const: summary_text
+        text:
+          type: string
+          description: A summary of the reasoning output from the model so far.
+      type: object
+      required:
+      - type
+      - text
+      title: Summary text
+      description: A summary text from the model.
+    RunStatus:
+      description: The status of the run, which can be either `queued`, `in_progress`, `requires_action`, `cancelling`, `cancelled`, `failed`, `completed`, `incomplete`, or `expired`.
+      type: string
+      enum:
+      - queued
+      - in_progress
+      - requires_action
+      - cancelling
+      - cancelled
+      - failed
+      - completed
+      - incomplete
+      - expired
+    WebhookAgentSessionAsyncActionRequested:
+      type: object
+      title: agent.session.async_action_requested
+      description: |
+        Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in `data.requested_action` to retrieve the function name and arguments.
+      allOf:
+      - $ref: '#/components/schemas/WebhookAgentSessionEnvelope'
+      - type: object
+        required:
+        - type
+        - data
+        properties:
+          type:
+            type: string
+            description: The event type. Always `agent.session.async_action_requested`.
+            const: agent.session.async_action_requested
+          data:
+            $ref: '#/components/schemas/AgentSessionAsyncActionRequestedPayloadResource'
+      x-oaiMeta:
+        name: agent.session.async_action_requested
+        group: webhook-events
+        example: |
+          {
+            "id": "evt_123",
+            "object": "event",
+            "created_at": 1719168000,
+            "type": "agent.session.async_action_requested",
+            "data": {
+              "id": "sess_123",
+              "requested_action": {
+                "type": "function_call",
+                "turn_id": "turn_123",
+                "call_id": "call_123"
+              }
+            }
+          }
+    RunStepDeltaObjectDelta:
+      description: The delta containing the fields that have changed on the run step.
+      type: object
+      properties:
+        step_details:
+          type: object
+          description: The details of the run step.
+          anyOf:
+          - $ref: '#/components/schemas/RunStepDeltaStepDetailsMessageCreationObject'
+          - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsObject'
+          discriminator:
+            propertyName: type
+    first_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    last_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    has_more:
+      type: boolean
+    PublicProjectCyberAccess:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+      - daybreak_red
+      - organization_managed
+    PublicProjectAccessPrograms:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/PublicProjectCyberAccess'
+          description: Saved project Cyber access, or organization_managed when the organization manages access.
+      type: object
+      required:
+      - cyber
+    ProjectCyberAccessParam:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+    UpdateProjectAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/ProjectCyberAccessParam'
+          description: Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Project access programs to update. Omitted programs keep their settings.
+    AgentSessionRequestedActionPayloadResource:
+      type: object
+      properties:
+        type:
+          type: string
+          const: function_call
+          default: function_call
+        turn_id:
+          type: string
+          minLength: 0
+          description: The ID of the turn that issued the async function call.
+        call_id:
+          type: string
+          minLength: 0
+          description: The ID of the async function call. Match it against the function calls in the turn items.
+      required:
+      - type
+      - turn_id
+      - call_id
+      additionalProperties: false
+    AgentSessionAsyncActionRequestedPayloadResource:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 0
+          description: The ID of the session.
+        requested_action:
+          $ref: '#/components/schemas/AgentSessionRequestedActionPayloadResource'
+      required:
+      - id
+      - requested_action
+      additionalProperties: false
     LocalShellToolParam:
       properties:
         type:
@@ -120328,6 +120270,11 @@ components:
           - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
             $ref: '#/components/schemas/ReportedCompletionWindow'
           - type: 'null'
+        list_amount:
+          anyOf:
+          - $ref: '#/components/schemas/OrganizationCostAmountModel'
+            description: Cost at the list prices in effect when the usage occurred, before discounts and incentives. Includes signed adjustments. Null for buckets before December 17, 2026 (UTC).
+          - type: 'null'
       required:
       - object
       x-oaiMeta:
@@ -120402,9 +120349,9 @@ components:
       properties:
         mode:
           type: string
+          const: explicit
           default: explicit
           description: The breakpoint mode. Always `explicit`.
-          const: explicit
       required:
       - mode
       additionalProperties: false
@@ -120488,8 +120435,8 @@ components:
       - type: integer
       - type: number
     ChunkingStrategyResponse:
-      type: object
       description: The strategy used to chunk the file.
+      type: object
       anyOf:
       - $ref: '#/components/schemas/StaticChunkingStrategyResponseParam'
       - $ref: '#/components/schemas/OtherChunkingStrategyResponseParam'

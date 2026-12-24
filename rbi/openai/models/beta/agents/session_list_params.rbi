@@ -34,13 +34,6 @@ module OpenAI
           sig { params(agent_id: String).void }
           attr_writer :agent_id
 
-          # Filter by authenticated fleet membership, including finalizers.
-          sig { returns(T.nilable(String)) }
-          attr_reader :fleet_id
-
-          sig { params(fleet_id: String).void }
-          attr_writer :fleet_id
-
           # The maximum number of resources to return, between 1 and 100. Defaults to 20.
           sig { returns(T.nilable(Integer)) }
           attr_reader :limit
@@ -72,8 +65,6 @@ module OpenAI
 
               agent_id: String,
 
-              fleet_id: String,
-
               limit: Integer,
 
               metadata: T::Hash[Symbol, String],
@@ -92,9 +83,6 @@ module OpenAI
             # Only return sessions whose root agent has this ID. Omit to return sessions for
             # all agents.
             agent_id: nil,
-
-            # Filter by authenticated fleet membership, including finalizers.
-            fleet_id: nil,
 
             # The maximum number of resources to return, between 1 and 100. Defaults to 20.
             limit: nil,
@@ -117,7 +105,6 @@ module OpenAI
               {
                 after: String,
                 agent_id: String,
-                fleet_id: String,
                 limit: Integer,
                 metadata: T::Hash[Symbol, String],
                 order: OpenAI::Beta::Agents::SessionListParams::Order::OrSymbol,

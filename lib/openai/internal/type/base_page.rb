@@ -37,6 +37,7 @@ module OpenAI
           coder["data"] = @data
           coder["object"] = @object if defined?(@object)
           coder["has_more"] = @has_more if defined?(@has_more)
+          coder["first_id"] = @first_id if defined?(@first_id)
           coder["last_id"] = @last_id if defined?(@last_id)
           coder["next_"] = @next_ if defined?(@next_)
         end

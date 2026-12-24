@@ -14,6 +14,13 @@ module OpenAI
           #   @return [String]
           required :project_id, String
 
+          # @!attribute access_programs
+          #   Access settings for an existing project. Omit this field to keep the current
+          #   settings. Send changes to `external_key_id` in a separate request.
+          #
+          #   @return [OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms, nil]
+          optional :access_programs, -> { OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms }
+
           # @!attribute external_key_id
           #   External key ID to associate with the project.
           #
@@ -35,8 +42,12 @@ module OpenAI
           #   @return [String, nil]
           optional :name, String, nil?: true
 
-          # @!method initialize(project_id:, external_key_id: nil, geography: nil, name: nil, request_options: {})
+          # @!method initialize(project_id:, access_programs: nil, external_key_id: nil, geography: nil, name: nil, request_options: {})
           #   @param project_id [String]
+          #
+          #   @param access_programs [OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms]
+          #     Access settings for an existing project. Omit this field to keep the current
+          #     settings. Send changes to `external_key_id` in a separate request.
           #
           #   @param external_key_id [String, nil]
           #     External key ID to associate with the project.
@@ -49,6 +60,40 @@ module OpenAI
           #     The updated name of the project, this name appears in reports.
           #
           #   @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}]
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # @!attribute cyber
+            #   Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            #   rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            #   dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+            #
+            #   @return [Symbol, OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::Cyber, nil]
+            optional :cyber, enum: -> { OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms::Cyber }
+
+            # @!method initialize(cyber: nil)
+            #   Access settings for an existing project. Omit this field to keep the current
+            #   settings. Send changes to `external_key_id` in a separate request.
+            #
+            #   @param cyber [Symbol, OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::Cyber]
+            #     Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            #     rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            #     dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+
+            # Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            # rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            # dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+            #
+            # @see OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms#cyber
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD = :standard
+              DAYBREAK_BLUE = :daybreak_blue
+
+              # @!method self.values
+              #   @return [Array<Symbol>]
+            end
+          end
         end
       end
     end

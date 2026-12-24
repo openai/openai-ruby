@@ -7,6 +7,8 @@ module OpenAI
             id: String,
             created_at: Integer,
             ?object: :"organization.project",
+            ?access_programs: OpenAI::Admin::Organization::Project::AccessPrograms
+            | OpenAI::Models::Admin::Organization::Project::access_programs,
             ?archived_at: Integer?,
             ?external_key_id: String?,
             ?name: String?,
@@ -23,6 +25,21 @@ module OpenAI
 
           # The object type, which is always `organization.project`
           attr_accessor object: :"organization.project"
+
+          # The project's saved access settings. For the default project and projects where
+          # the organization manages Daybreak access, `cyber` is read-only and returns
+          # `organization_managed`.
+          attr_reader access_programs: (OpenAI::Admin::Organization::Project::AccessPrograms
+          | OpenAI::Models::Admin::Organization::Project::access_programs)?
+
+          # The project's saved access settings. For the default project and projects where
+          # the organization manages Daybreak access, `cyber` is read-only and returns
+          # `organization_managed`.
+          def access_programs=: (
+            OpenAI::Admin::Organization::Project::AccessPrograms
+            | OpenAI::Models::Admin::Organization::Project::access_programs
+          ) -> (OpenAI::Admin::Organization::Project::AccessPrograms
+          | OpenAI::Models::Admin::Organization::Project::access_programs)
 
           # The Unix timestamp (in seconds) of when the project was archived or `null`.
           attr_accessor archived_at: Integer?
@@ -48,6 +65,10 @@ module OpenAI
           #   The identifier, which can be referenced in API endpoints
           # @param created_at
           #   The Unix timestamp (in seconds) of when the project was created.
+          # @param access_programs
+          #   The project's saved access settings. For the default project and projects where
+          #   the organization manages Daybreak access, `cyber` is read-only and returns
+          #   `organization_managed`.
           # @param archived_at
           #   The Unix timestamp (in seconds) of when the project was archived or `null`.
           # @param external_key_id
@@ -63,6 +84,8 @@ module OpenAI
           def initialize: (
             id: String,
             created_at: Integer,
+            ?access_programs: OpenAI::Admin::Organization::Project::AccessPrograms
+            | OpenAI::Models::Admin::Organization::Project::access_programs,
             ?archived_at: Integer?,
             ?external_key_id: String?,
             ?name: String?,
@@ -75,12 +98,50 @@ module OpenAI
             id: String,
             created_at: Integer,
             ?object: :"organization.project",
+            ?access_programs: (OpenAI::Admin::Organization::Project::AccessPrograms
+            | OpenAI::Models::Admin::Organization::Project::access_programs),
             ?archived_at: Integer?,
             ?external_key_id: String?,
             ?name: String?,
             ?residency: OpenAI::Models::Admin::Organization::project_residency,
             ?status: String?
           }
+
+          type access_programs =
+            {
+              cyber: OpenAI::Models::Admin::Organization::Project::AccessPrograms::cyber
+            }
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # Saved project Cyber access, or organization_managed when the organization
+            # manages access.
+            attr_accessor cyber: OpenAI::Models::Admin::Organization::Project::AccessPrograms::cyber
+
+            # @param cyber
+            #   Saved project Cyber access, or organization_managed when the organization
+            #   manages access.
+            def initialize: (
+              cyber: OpenAI::Models::Admin::Organization::Project::AccessPrograms::cyber
+            ) -> void
+
+            def to_hash: -> {
+              cyber: OpenAI::Models::Admin::Organization::Project::AccessPrograms::cyber
+            }
+
+            type cyber =
+              :standard | :daybreak_blue | :daybreak_red | :organization_managed
+
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD: :standard
+              DAYBREAK_BLUE: :daybreak_blue
+              DAYBREAK_RED: :daybreak_red
+              ORGANIZATION_MANAGED: :organization_managed
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::Project::AccessPrograms::cyber]
+            end
+          end
         end
       end
     end

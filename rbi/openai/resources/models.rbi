@@ -1,6 +1,22 @@
 # typed: strong
 
 module OpenAI
+
+  module Internal
+    class ModelsPage < Page
+      Elem = type_member
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :first_id
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :last_id
+
+      sig { returns(T::Boolean) }
+      attr_reader :has_more
+    end
+  end
+
   module Resources
 
     # List and describe the various models available in the API.
@@ -16,10 +32,29 @@ module OpenAI
       )
       end
 
-      # Lists the currently available models, and provides basic information about each
-      # one such as the owner and availability.
-      sig { params(request_options: OpenAI::RequestOptions::OrHash).returns(OpenAI::Internal::Page[OpenAI::Model]) }
-      def list(request_options: {})
+      # Lists the models available to your organization.
+      sig {
+        params(
+          after: String,
+          limit: Integer,
+          order: OpenAI::ModelListParams::Order::OrSymbol,
+          request_options: OpenAI::RequestOptions::OrHash
+        )
+          .returns(OpenAI::Internal::ModelsPage[OpenAI::Model])
+      }
+      def list(
+        # Pass the previous page's last_id to continue when has_more is true. Each request
+        # uses the current catalog and permissions. If the model is no longer visible, the
+        # request returns a 400 error. Omit after to restart from the beginning.
+        after: nil,
+        # Maximum number of models to return. Defaults to 10,000.
+        limit: nil,
+        # Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+        # oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+        # same order when continuing.
+        order: nil,
+        request_options: {}
+      )
       end
 
       # Delete a fine-tuned model. You must have the Owner role in your organization to

@@ -5,6 +5,8 @@ module OpenAI
         type project_update_params =
           {
             project_id: String,
+            ?access_programs: OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+            | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs,
             ?external_key_id: String?,
             ?geography: String?,
             ?name: String?,
@@ -17,6 +19,19 @@ module OpenAI
 
           attr_accessor project_id: String
 
+          # Access settings for an existing project. Omit this field to keep the current
+          # settings. Send changes to `external_key_id` in a separate request.
+          attr_reader access_programs: (OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+          | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs)?
+
+          # Access settings for an existing project. Omit this field to keep the current
+          # settings. Send changes to `external_key_id` in a separate request.
+          def access_programs=: (
+            OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+            | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs
+          ) -> (OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+          | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs)
+
           # External key ID to associate with the project.
           attr_accessor external_key_id: String?
 
@@ -27,6 +42,9 @@ module OpenAI
           # The updated name of the project, this name appears in reports.
           attr_accessor name: String?
 
+          # @param access_programs
+          #   Access settings for an existing project. Omit this field to keep the current
+          #   settings. Send changes to `external_key_id` in a separate request.
           # @param external_key_id
           #   External key ID to associate with the project.
           # @param geography
@@ -36,6 +54,8 @@ module OpenAI
           #   The updated name of the project, this name appears in reports.
           def initialize: (
             project_id: String,
+            ?access_programs: OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+            | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs,
             ?external_key_id: String?,
             ?geography: String?,
             ?name: String?,
@@ -44,11 +64,55 @@ module OpenAI
 
           def to_hash: -> {
             project_id: String,
+            ?access_programs: (OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+            | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs),
             ?external_key_id: String?,
             ?geography: String?,
             ?name: String?,
             ?request_options: OpenAI::RequestOptions
           }
+
+          type access_programs =
+            {
+              ?cyber: OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber
+            }
+
+          class AccessPrograms < OpenAI::Internal::Type::BaseModel
+            # Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            # rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            # dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+            attr_reader cyber: OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber?
+
+            # Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            # rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            # dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+            def cyber=: (
+              OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber
+            ) -> OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber
+
+            # @param cyber
+            #   Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+            #   rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+            #   dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+            def initialize: (
+              ?cyber: OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber
+            ) -> void
+
+            def to_hash: -> {
+              ?cyber: OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber
+            }
+
+            type cyber = :standard | :daybreak_blue
+
+            module Cyber
+              extend OpenAI::Internal::Type::Enum
+
+              STANDARD: :standard
+              DAYBREAK_BLUE: :daybreak_blue
+
+              def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms::cyber]
+            end
+          end
         end
       end
     end

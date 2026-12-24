@@ -17,7 +17,7 @@ module OpenAI
         # The event type, always `session.usage.updated`.
         attr_accessor type: :"session.usage.updated"
 
-        # The cumulative Live audio usage so far.
+        # The cumulative Live usage so far.
         attr_accessor usage: OpenAI::Live::SessionUsage
 
         # The event_id of the client command associated with this server event, when
@@ -41,7 +41,7 @@ module OpenAI
         # @param event_id
         #   The unique ID of the Live server event.
         # @param usage
-        #   The cumulative Live audio usage so far.
+        #   The cumulative Live usage so far.
         # @param client_event_id
         #   The event_id of the client command associated with this server event, when
         #   supplied.

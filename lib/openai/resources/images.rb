@@ -238,6 +238,22 @@ module OpenAI
       #
       # @see OpenAI::Models::ImageEditParams
       def edit(params)
+        raw_options = params&.[](:request_options)
+        if (extra = raw_options&.[](:extra_body)).is_a?(Hash)
+          upload = lambda do |part|
+            OpenAI::Internal::Type::FileInput.dump(part, state: {})
+          end
+
+          body = extra.dup
+          extra.each do |key, value|
+            next unless ["image", "markup", "mask"].include?(key.to_s)
+
+            body[key] = value.is_a?(Array) ? value.map(&upload) : upload.call(value)
+          end
+
+          params = params.to_h.merge(request_options: raw_options.to_h.merge(extra_body: body))
+        end
+
         parsed, options = OpenAI::ImageEditParams.dump_request(params)
         if parsed[:stream]
           message = "Please use `#edit_stream_raw` for the streaming use case."
@@ -248,9 +264,22 @@ module OpenAI
         @client.request(
           method: :post,
           path: "images/edits",
-          headers: parsed[:image].nil? && parsed[:markup].nil? && parsed[:mask].nil? ? nil : {
-            "content-type" => "multipart/form-data"
-          },
+          headers: OpenAI::Internal::Transport::RequestBodyMerge
+            .merge(parsed, options&.[](:extra_body))
+            .then { |effective_body|
+              effective_body.is_a?(Hash) &&
+                effective_body.any? { |key, value|
+                  ["image", "markup", "mask"].include?(key.to_s) &&
+                    [value].flatten(1).any? { |part|
+                      case part
+                      when OpenAI::FilePart, Pathname, StringIO, IO, String
+                        true
+                      else
+                        false
+                      end
+                    }
+                }
+            } ? {"content-type" => "multipart/form-data"} : nil,
           body: parsed,
           model: OpenAI::ImagesResponse,
           security: {bearer_auth: true},
@@ -431,6 +460,22 @@ module OpenAI
       #
       # @see OpenAI::Models::ImageEditParams
       def edit_stream_raw(params)
+        raw_options = params&.[](:request_options)
+        if (extra = raw_options&.[](:extra_body)).is_a?(Hash)
+          upload = lambda do |part|
+            OpenAI::Internal::Type::FileInput.dump(part, state: {})
+          end
+
+          body = extra.dup
+          extra.each do |key, value|
+            next unless ["image", "markup", "mask"].include?(key.to_s)
+
+            body[key] = value.is_a?(Array) ? value.map(&upload) : upload.call(value)
+          end
+
+          params = params.to_h.merge(request_options: raw_options.to_h.merge(extra_body: body))
+        end
+
         parsed, options = OpenAI::ImageEditParams.dump_request(params)
         unless parsed.fetch(:stream, true)
           message = "Please use `#edit` for the non-streaming use case."
@@ -442,12 +487,24 @@ module OpenAI
         @client.request(
           method: :post,
           path: "images/edits",
-          headers: parsed[:image].nil? && parsed[:markup].nil? && parsed[:mask].nil? ? {
-            "accept" => "text/event-stream",
-            "accept-encoding" => "identity"
-          } : {"content-type" => "multipart/form-data"}.merge(
+          headers: OpenAI::Internal::Transport::RequestBodyMerge
+            .merge(parsed, options&.[](:extra_body))
+            .then { |effective_body|
+              effective_body.is_a?(Hash) &&
+                effective_body.any? { |key, value|
+                  ["image", "markup", "mask"].include?(key.to_s) &&
+                    [value].flatten(1).any? { |part|
+                      case part
+                      when OpenAI::FilePart, Pathname, StringIO, IO, String
+                        true
+                      else
+                        false
+                      end
+                    }
+                }
+            } ? {"content-type" => "multipart/form-data"}.merge(
             {"accept" => "text/event-stream", "accept-encoding" => "identity"}
-          ),
+          ) : {"accept" => "text/event-stream", "accept-encoding" => "identity"},
           body: parsed,
           stream: OpenAI::Internal::Stream,
           model: OpenAI::ImageEditStreamEvent,

@@ -36,11 +36,42 @@ module OpenAI
         #
         # @see OpenAI::Models::Containers::FileCreateParams
         def create(container_id, params = {})
+          raw_options = params&.[](:request_options)
+          if (extra = raw_options&.[](:extra_body)).is_a?(Hash)
+            upload = lambda do |part|
+              OpenAI::Internal::Type::FileInput.dump(part, state: {})
+            end
+
+            body = extra.dup
+            extra.each do |key, value|
+              next unless ["file"].include?(key.to_s)
+
+              body[key] = value.is_a?(Array) ? value.map(&upload) : upload.call(value)
+            end
+
+            params = params.to_h.merge(request_options: raw_options.to_h.merge(extra_body: body))
+          end
+
           parsed, options = OpenAI::Containers::FileCreateParams.dump_request(params)
           @client.request(
             method: :post,
             path: ["containers/%1$s/files", container_id],
-            headers: parsed[:file].nil? ? nil : {"content-type" => "multipart/form-data"},
+            headers: OpenAI::Internal::Transport::RequestBodyMerge
+              .merge(parsed, options&.[](:extra_body))
+              .then { |effective_body|
+                effective_body.is_a?(Hash) &&
+                  effective_body.any? { |key, value|
+                    ["file"].include?(key.to_s) &&
+                      [value].flatten(1).any? { |part|
+                        case part
+                        when OpenAI::FilePart, Pathname, StringIO, IO, String
+                          true
+                        else
+                          false
+                        end
+                      }
+                  }
+              } ? {"content-type" => "multipart/form-data"} : nil,
             body: parsed,
             model: OpenAI::Models::Containers::FileCreateResponse,
             security: {bearer_auth: true},

@@ -10,10 +10,16 @@ module OpenAI
       sig { returns(T.nilable(T::Array[Elem])) }
       attr_accessor :data
 
+      sig { returns(T.nilable(String)) }
+      attr_accessor :object
+
+      sig { returns(T.nilable(String)) }
+      attr_accessor :first_id
+
       sig { returns(T::Boolean) }
       attr_accessor :has_more
 
-      sig { returns(String) }
+      sig { returns(T.nilable(String)) }
       attr_accessor :last_id
 
       # @api private

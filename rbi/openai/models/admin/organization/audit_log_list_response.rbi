@@ -4714,13 +4714,30 @@ module OpenAI
             }
             attr_writer :changes_requested
 
+            sig {
+              returns(
+                T.nilable(OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous::OrHash)
+              )
+            }
+            attr_reader :previous
+
+            sig {
+              params(
+                previous: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous::OrHash
+              )
+                .void
+            }
+            attr_writer :previous
+
             # The details for events with this `type`.
             sig do
               params(
 
                 id: String,
 
-                changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested::OrHash
+                changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested::OrHash,
+
+                previous: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous::OrHash
               )
                 .returns(T.attached_class)
             end
@@ -4733,8 +4750,9 @@ module OpenAI
               # dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
               # boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
               # value with the same field in the event's `previous` object to see what changed.
+              changes_requested: nil,
 
-              changes_requested: nil
+              previous: nil
             )
             end
 
@@ -4742,7 +4760,8 @@ module OpenAI
               override.returns(
                 {
                   id: String,
-                  changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
+                  changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested,
+                  previous: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous::OrHash
                 }
               )
             end
@@ -4756,6 +4775,18 @@ module OpenAI
                   OpenAI::Internal::AnyHash
                 )
               end
+
+              sig { returns(T.nilable(T::Boolean)) }
+              attr_reader :daybreak_blue_enabled
+
+              sig { params(daybreak_blue_enabled: T::Boolean).void }
+              attr_writer :daybreak_blue_enabled
+
+              sig { returns(T.nilable(T::Boolean)) }
+              attr_reader :daybreak_red_enabled
+
+              sig { params(daybreak_red_enabled: T::Boolean).void }
+              attr_writer :daybreak_red_enabled
 
               # The title of the project as seen on the dashboard.
               sig { returns(T.nilable(String)) }
@@ -4771,11 +4802,19 @@ module OpenAI
               sig do
                 params(
 
+                  daybreak_blue_enabled: T::Boolean,
+
+                  daybreak_red_enabled: T::Boolean,
+
                   title: String
                 )
                   .returns(T.attached_class)
               end
               def self.new(
+
+                daybreak_blue_enabled: nil,
+
+                daybreak_red_enabled: nil,
 
                 # The title of the project as seen on the dashboard.
 
@@ -4785,7 +4824,54 @@ module OpenAI
 
               sig do
                 override.returns(
-                  {title: String}
+                  {daybreak_blue_enabled: T::Boolean, daybreak_red_enabled: T::Boolean, title: String}
+                )
+              end
+              def to_hash
+              end
+
+            end
+
+            class Previous < OpenAI::Internal::Type::BaseModel
+              OrHash = T.type_alias do
+                T.any(
+                  OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous,
+                  OpenAI::Internal::AnyHash
+                )
+              end
+
+              sig { returns(T.nilable(T::Boolean)) }
+              attr_reader :daybreak_blue_enabled
+
+              sig { params(daybreak_blue_enabled: T::Boolean).void }
+              attr_writer :daybreak_blue_enabled
+
+              sig { returns(T.nilable(T::Boolean)) }
+              attr_reader :daybreak_red_enabled
+
+              sig { params(daybreak_red_enabled: T::Boolean).void }
+              attr_writer :daybreak_red_enabled
+
+              sig do
+                params(
+
+                  daybreak_blue_enabled: T::Boolean,
+
+                  daybreak_red_enabled: T::Boolean
+                )
+                  .returns(T.attached_class)
+              end
+              def self.new(
+
+                daybreak_blue_enabled: nil,
+
+                daybreak_red_enabled: nil
+              )
+              end
+
+              sig do
+                override.returns(
+                  {daybreak_blue_enabled: T::Boolean, daybreak_red_enabled: T::Boolean}
                 )
               end
               def to_hash

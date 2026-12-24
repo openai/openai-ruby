@@ -19,15 +19,21 @@ module OpenAI
       # @return [Array<generic<Elem>>, nil]
       attr_accessor :data
 
+      # @return [String, nil]
+      attr_accessor :object
+
+      # @return [String, nil]
+      attr_accessor :first_id
+
       # @return [Boolean]
       attr_accessor :has_more
 
-      # @return [String]
+      # @return [String, nil]
       attr_accessor :last_id
 
       # @return [Boolean]
       def next_page?
-        has_more
+        has_more || false
       end
 
       # @raise [OpenAI::HTTP::Error]
@@ -74,7 +80,9 @@ module OpenAI
         else
         end
 
-        @has_more = page_data[:has_more]
+        @object = page_data[:object] if page_data.key?(:object)
+        @first_id = page_data[:first_id] if page_data.key?(:first_id)
+        @has_more = page_data.fetch(:has_more, false)
         @last_id = page_data[:last_id]
       end
 

@@ -22,7 +22,7 @@ module OpenAI
         sig { returns(Symbol) }
         attr_accessor :type
 
-        # The cumulative Live audio usage so far.
+        # The cumulative Live usage so far.
         sig { returns(OpenAI::Live::SessionUsage) }
         attr_reader :usage
 
@@ -45,7 +45,7 @@ module OpenAI
         sig { params(context_window: OpenAI::Live::SessionUsageUpdatedEvent::ContextWindow::OrHash).void }
         attr_writer :context_window
 
-        # Reports cumulative Live audio usage and, when available, the most recent
+        # Reports cumulative Live usage and, when available, the most recent
         # context-window usage. Delegated Responses token usage is reported separately in
         # response.event events.
         sig do
@@ -68,7 +68,7 @@ module OpenAI
           # The unique ID of the Live server event.
           event_id:,
 
-          # The cumulative Live audio usage so far.
+          # The cumulative Live usage so far.
           usage:,
 
           # The event_id of the client command associated with this server event, when

@@ -2259,7 +2259,15 @@ module OpenAI
               -> { OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested }
             )
 
-            # @!method initialize(id: nil, changes_requested: nil)
+            # @!attribute previous
+            #
+            #   @return [OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous, nil]
+            optional(
+              :previous,
+              -> { OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous }
+            )
+
+            # @!method initialize(id: nil, changes_requested: nil, previous: nil)
             #   The details for events with this `type`.
             #
             #   @param id [String]
@@ -2270,23 +2278,56 @@ module OpenAI
             #     dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
             #     boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
             #     value with the same field in the event's `previous` object to see what changed.
+            #
+            #   @param previous [OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous]
 
             # @see OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated#changes_requested
             class ChangesRequested < OpenAI::Internal::Type::BaseModel
+              # @!attribute daybreak_blue_enabled
+              #
+              #   @return [Boolean, nil]
+              optional :daybreak_blue_enabled, OpenAI::Internal::Type::Boolean
+
+              # @!attribute daybreak_red_enabled
+              #
+              #   @return [Boolean, nil]
+              optional :daybreak_red_enabled, OpenAI::Internal::Type::Boolean
+
               # @!attribute title
               #   The title of the project as seen on the dashboard.
               #
               #   @return [String, nil]
               optional :title, String
 
-              # @!method initialize(title: nil)
+              # @!method initialize(daybreak_blue_enabled: nil, daybreak_red_enabled: nil, title: nil)
               #   The payload used to update the project. For Daybreak access changes made in the
               #   dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
               #   boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
               #   value with the same field in the event's `previous` object to see what changed.
               #
+              #   @param daybreak_blue_enabled [Boolean]
+              #
+              #   @param daybreak_red_enabled [Boolean]
+              #
               #   @param title [String]
               #     The title of the project as seen on the dashboard.
+            end
+
+            # @see OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated#previous
+            class Previous < OpenAI::Internal::Type::BaseModel
+              # @!attribute daybreak_blue_enabled
+              #
+              #   @return [Boolean, nil]
+              optional :daybreak_blue_enabled, OpenAI::Internal::Type::Boolean
+
+              # @!attribute daybreak_red_enabled
+              #
+              #   @return [Boolean, nil]
+              optional :daybreak_red_enabled, OpenAI::Internal::Type::Boolean
+
+              # @!method initialize(daybreak_blue_enabled: nil, daybreak_red_enabled: nil)
+              #   @param daybreak_blue_enabled [Boolean]
+              #   @param daybreak_red_enabled [Boolean]
             end
           end
 

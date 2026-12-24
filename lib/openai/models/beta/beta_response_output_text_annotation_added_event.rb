@@ -155,13 +155,16 @@ module OpenAI
 
           class URLCitation < OpenAI::Internal::Type::BaseModel
             # @!attribute end_index
-            #   The index of the last character of the URL citation in the message.
+            #   The position immediately after the citation in this part's `text`. Count Unicode
+            #   code points from zero. If the citation ends the part, `end_index` equals the
+            #   length of `text` in code points.
             #
             #   @return [Integer]
             required :end_index, Integer
 
             # @!attribute start_index
-            #   The index of the first character of the URL citation in the message.
+            #   Where the citation starts in this part's `text`. Count Unicode code points from
+            #   zero.
             #
             #   @return [Integer]
             required :start_index, Integer
@@ -188,10 +191,13 @@ module OpenAI
             #   A citation for a web resource used to generate a model response.
             #
             #   @param end_index [Integer]
-            #     The index of the last character of the URL citation in the message.
+            #     The position immediately after the citation in this part's `text`. Count Unicode
+            #     code points from zero. If the citation ends the part, `end_index` equals the
+            #     length of `text` in code points.
             #
             #   @param start_index [Integer]
-            #     The index of the first character of the URL citation in the message.
+            #     Where the citation starts in this part's `text`. Count Unicode code points from
+            #     zero.
             #
             #   @param title [String]
             #     The title of the web resource.

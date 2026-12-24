@@ -25,7 +25,7 @@ class OpenAI::Test::Resources::ModelsTest < OpenAI::Test::ResourceTest
     response = @openai.models.list
 
     assert_pattern do
-      response => OpenAI::Internal::Page
+      response => OpenAI::Internal::ModelsPage
     end
 
     # Validate this response only; pagination is covered with finite fixtures.
