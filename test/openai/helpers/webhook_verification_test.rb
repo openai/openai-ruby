@@ -132,6 +132,66 @@ class OpenAI::Test::WebhookVerificationTest < OpenAI::Test::ResourceTest
     assert_equal("resp_123", event.data.id)
   end
 
+  def test_verification_is_stateless_across_concurrent_deliveries
+    key = "synthetic-webhook-key"
+    headers = signed_headers(key).freeze
+    now = Time.at(Integer(@fixed_timestamp, 10))
+    ready = Queue.new
+    start = Queue.new
+    workers = Array.new(2) do
+      Thread.new do
+        Thread.current.thread_variable_set(:time_now, now)
+        ready << true
+        start.pop
+        @webhook_service.verify_signature(@test_payload, headers, key)
+        @webhook_service.unwrap(@test_payload, headers, key).id
+      end
+    end
+
+    workers.size.times { ready.pop }
+    workers.size.times { start << true }
+    assert_equal(["evt_685c059ae3a481909bdc86819b066fb6"] * 2, workers.map(&:value))
+  end
+
+  def test_unwrap_rejects_changed_id_without_affecting_valid_delivery
+    key = "synthetic-webhook-key"
+    headers = signed_headers(key)
+    forged = headers.merge("webhook-id" => "wh_changed")
+
+    assert_raises(OpenAI::Errors::InvalidWebhookSignatureError) do
+      @webhook_service.unwrap(@test_payload, forged, key)
+    end
+
+    assert_equal("evt_685c059ae3a481909bdc86819b066fb6", @webhook_service.unwrap(@test_payload, headers, key).id)
+  end
+
+  def test_freshness_boundaries_and_fresh_retry_with_the_same_id
+    key = "synthetic-webhook-key"
+    now = Integer(@fixed_timestamp, 10)
+    original = signed_headers(key)
+
+    [-300, 0, 300].each do |offset|
+      headers = signed_headers(key, timestamp: (now + offset).to_s)
+      assert_nil(@webhook_service.verify_signature(@test_payload, headers, key))
+    end
+
+    [-301, 301].each do |offset|
+      headers = signed_headers(key, timestamp: (now + offset).to_s)
+      assert_raises(OpenAI::Errors::InvalidWebhookSignatureError) do
+        @webhook_service.verify_signature(@test_payload, headers, key)
+      end
+    end
+
+    retry_time = now + 3_600
+    Thread.current.thread_variable_set(:time_now, Time.at(retry_time))
+    assert_raises(OpenAI::Errors::InvalidWebhookSignatureError) do
+      @webhook_service.unwrap(@test_payload, original, key)
+    end
+
+    retry_headers = signed_headers(key, timestamp: retry_time.to_s)
+    assert_equal("evt_685c059ae3a481909bdc86819b066fb6", @webhook_service.unwrap(@test_payload, retry_headers, key).id)
+  end
+
   def test_unwrap_historical_video_events
     secret = "fake-video-webhook-secret"
     %w[video.completed video.failed].each do |type|
@@ -444,13 +504,13 @@ class OpenAI::Test::WebhookVerificationTest < OpenAI::Test::ResourceTest
 
   private
 
-  def signed_headers(signing_key)
-    signed_payload = "#{@webhook_id}.#{@fixed_timestamp}.#{@test_payload}"
+  def signed_headers(signing_key, timestamp: @fixed_timestamp)
+    signed_payload = "#{@webhook_id}.#{timestamp}.#{@test_payload}"
     signature = encode64(OpenSSL::HMAC.digest("sha256", signing_key, signed_payload))
 
     {
       "webhook-signature" => "v1,#{signature}",
-      "webhook-timestamp" => @fixed_timestamp,
+      "webhook-timestamp" => timestamp,
       "webhook-id" => @webhook_id
     }
   end
