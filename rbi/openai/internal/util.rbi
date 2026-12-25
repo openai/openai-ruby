@@ -390,6 +390,11 @@ module OpenAI
 
       class << self
         # @api private
+        sig { params(stream: T::Enumerable[String]).returns(T::Boolean) }
+        def buffered?(stream)
+        end
+
+        # @api private
         #
         # https://doc.rust-lang.org/std/iter/trait.FusedIterator.html
         sig do

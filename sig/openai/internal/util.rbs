@@ -153,6 +153,8 @@ module OpenAI
         (String body) -> void
       } -> top
 
+      def self?.buffered?: (Enumerable[String] stream) -> bool
+
       def self?.fused_enum: (
         Enumerable[top] enum,
         ?external: bool

@@ -9,6 +9,7 @@ module OpenAI
       ?extra_headers: ::Hash[String, String?]?,
       ?extra_body: top?,
       ?max_retries: Integer?,
+      ?retry_deadline: Time?,
       ?on_retry: (^(OpenAI::RetryEvent) -> void)?,
       ?on_call_finished: (^(OpenAI::CallFinishedEvent) -> void)?,
       ?timeout: Float?,
@@ -27,6 +28,8 @@ module OpenAI
     attr_accessor extra_body: top?
 
     attr_accessor max_retries: Integer?
+
+    attr_accessor retry_deadline: Time?
 
     attr_accessor on_retry: (^(OpenAI::RetryEvent) -> void)?
 

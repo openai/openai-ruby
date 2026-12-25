@@ -27,6 +27,9 @@ module OpenAI
         def authentication_rejected_at?: (Integer redirect_count) -> bool
 
         attr_accessor stop_reason: Symbol?
+        attr_accessor retry_deadline: Float?
+        attr_accessor pending_rate_limit: OpenAI::Errors::APIStatusError?
+        def check_retry_deadline!: (?Time | Float hint) -> Float
         def begin_attempt: (URI::Generic url) -> void
         def measure_wait: { -> top } -> void
         def call_finished: (Symbol outcome) -> void

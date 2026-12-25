@@ -566,28 +566,39 @@ module OpenAI
         # @param headers [Hash{String=>String}]
         # @param retry_count [Integer]
         #
-        # @return [Array] Planned delay in seconds, source and uncapped server hint (if any).
-        private def retry_plan(headers, retry_count:)
+        # @return [Array] Planned delay in seconds, source, server hint and absolute retry time.
+        private def retry_plan(headers, retry_count:, respect_hint: false)
           retry_header = headers["retry-after"]
+          numeric = lambda do |value|
+            next if respect_hint && !/\A(?:\d+(?:\.\d+)?|\.\d+)\z/.match?(value&.strip)
+
+            Float(value, exception: false)
+          end
+
+          retry_at = nil
           delays = [
-            Float(headers["retry-after-ms"], exception: false)&.then { _1 / 1000 },
-            Float(retry_header, exception: false),
+            numeric.call(headers["retry-after-ms"])&.then { _1 / 1000 },
+            numeric.call(retry_header),
             retry_header&.then do
-              Time.httpdate(_1) - Time.now
+              retry_at = Time.httpdate(_1)
+              respect_hint ? [retry_at - Time.now, 0.0].max : retry_at - Time.now
             rescue ArgumentError
               nil
             end
           ]
-          index = delays.index { _1&.finite? && !_1.negative? }
+          # A decimal that overflowed Float is too long to honor. Don't replace
+          # it with a shorter hint or backoff on HTTP 429.
+          index = delays.index { _1 && (_1.finite? || respect_hint) && !_1.negative? }
           if index
             server_delay = delays.fetch(index)
             source = index.zero? ? :retry_after_ms : :retry_after
-            return [[server_delay, @max_retry_delay].min, source, server_delay]
+            delay = respect_hint ? server_delay : [server_delay, @max_retry_delay].min
+            return [delay, source, server_delay, respect_hint && index == 2 ? retry_at : nil]
           end
 
           delay = (@initial_retry_delay * (2 ** retry_count)).clamp(0, @max_retry_delay)
           jitter = 1 - (0.25 * rand)
-          [delay * jitter, :backoff, nil]
+          [delay * jitter, :backoff, nil, nil]
         end
 
         # Allow authentication strategies to enforce a shared request deadline
@@ -599,23 +610,58 @@ module OpenAI
         end
 
         # @api private
-        private def raise_status_error!(url:, status:, headers:, response:, stream:)
+        private def status_error(url, response)
           decoded = Kernel.then do
-            OpenAI::Internal::Util.decode_content(headers, stream: stream, suppress_error: true)
+            OpenAI::Internal::Util.decode_content(response.headers, stream: response.body, suppress_error: true)
           ensure
-            self.class.reap_connection!(status, stream: stream)
+            self.class.reap_connection!(response.status, stream: response.body)
           end
 
-          raise(
-            OpenAI::Errors::APIStatusError.for(
-              url: url,
-              status: status,
-              headers: headers,
-              body: decoded,
-              request: nil,
-              response: response
-            )
+          OpenAI::Errors::APIStatusError.for(
+            url: url,
+            status: response.status,
+            headers: response.headers,
+            body: decoded,
+            request: nil,
+            response: response
           )
+        end
+
+        # Keep the current 429 only until we hand another attempt to the
+        # transport. A new dispatch makes the old outcome obsolete.
+        # @api private
+        private def save_rate_limit(log_context, url, response, delay, buffered:)
+          remaining = log_context.retry_deadline - OpenAI::Internal::Util.monotonic_secs
+          refused = delay > @max_retry_delay || delay >= remaining
+          error = begin
+            if refused || buffered
+              status_error(url, response)
+            else
+              # A live body can stall and occupy the only available connection.
+              OpenAI::Internal::Util.close_fused!(response.body)
+              nil
+            end
+
+          rescue OpenAI::Errors::APIConnectionError
+            # A partial read has no trustworthy error body.
+            nil
+          end
+
+          error ||= OpenAI::Errors::RateLimitError.new(
+            url: url,
+            status: response.status,
+            headers: response.headers,
+            body: nil,
+            request: nil,
+            response: nil
+          )
+
+          if refused
+            log_context.stop_reason = :retry_delay_exceeded
+            raise error
+          end
+
+          log_context.pending_rate_limit = error
         end
 
         # @api private
@@ -656,6 +702,30 @@ module OpenAI
             )
           end
 
+          # Finish the attempt's frame before recursing through client auth.
+          # Only the pending guard needs the 429 body until the next dispatch.
+          response = send_attempt(
+            request,
+            log_context,
+            redirect_count:,
+            retry_count:,
+            send_retry_header:,
+            &context_provider
+          )
+          return response unless response.equal?(:retry)
+
+          send_request(request, redirect_count:, retry_count: retry_count + 1, send_retry_header:, &context_provider)
+        end
+
+        # @api private
+        private def send_attempt(
+          request,
+          log_context,
+          redirect_count:,
+          retry_count:,
+          send_retry_header:,
+          &context_provider
+        )
           url, max_retries = request.fetch_values(:url, :max_retries)
           authorized_url = url.class.new(*URI.split(url.to_s))
           prepared_request = request
@@ -727,11 +797,15 @@ module OpenAI
               raise TypeError, "`http_client#execute` must return an OpenAI::HTTPClient::Response"
             end
 
+            # The debug logger wraps the stream, so inspect the transport body first.
+            bounded = http_response.status == 429 && !log_context.retry_deadline.nil?
+            buffered = bounded && OpenAI::Internal::Util.buffered?(http_response.body)
             http_response = log_context.response_received(http_response)
             status = http_response.status
             headers = http_response.headers
             stream = http_response.body
           rescue OpenAI::Errors::APIConnectionError => e
+            log_context.check_retry_deadline! unless request_dispatched
             status = e
             stream = nil
             headers = {}
@@ -765,13 +839,7 @@ module OpenAI
             log_context.stop_reason ||= stop_reason
             raise status if status.is_a?(OpenAI::Errors::APIConnectionError)
 
-            raise_status_error!(
-              url: url,
-              status: status,
-              headers: headers,
-              response: http_response,
-              stream: stream
-            )
+            raise status_error(url, http_response)
           end
 
           case status
@@ -807,11 +875,28 @@ module OpenAI
               &context_provider
             )
           in (400..) | OpenAI::Errors::APIConnectionError
-            self.class.reap_connection!(status, stream: stream)
+            self.class.reap_connection!(status, stream: stream) unless bounded
+            delay, source, server_delay, retry_at = retry_plan(
+              headers,
+              retry_count: retry_count,
+              respect_hint: bounded
+            )
 
-            delay, source, server_delay = retry_plan(headers, retry_count: retry_count)
+            if bounded
+              if (deadline = request[:workload_identity_deadline])
+                log_context.retry_deadline = [log_context.retry_deadline, deadline].min
+                url = OpenAI::Internal::Logging.sanitized_uri(url)
+                url.query = nil
+              end
+
+              delay = [retry_at - Time.now, 0.0].max if retry_at
+              save_rate_limit(log_context, url, http_response, delay, buffered: buffered)
+            end
+
             begin
-              validate_retry_delay!(request, delay: delay)
+              delay = log_context.check_retry_deadline!(retry_at || delay)
+              server_delay = delay if retry_at
+              validate_retry_delay!(request, delay: delay) unless bounded
             rescue Timeout::Error
               log_context.stop_reason = :retry_delay_exceeded
               raise
@@ -826,15 +911,23 @@ module OpenAI
               retry_count: retry_count,
               max_retries: max_retries
             )
-            log_context.measure_wait { sleep(delay) }
+            delay = log_context.check_retry_deadline!(retry_at || delay)
+            log_context.measure_wait do
+              # Thread#wakeup can return from sleep before the server allows
+              # a retry. Resume that wait without publishing a second event.
+              if bounded && server_delay && delay.positive?
+                wake_at = OpenAI::Internal::Util.monotonic_secs + delay
+                while delay.positive?
+                  sleep(delay)
+                  delay = wake_at - OpenAI::Internal::Util.monotonic_secs
+                end
+              else
+                sleep(delay)
+              end
+            end
 
-            send_request(
-              request,
-              redirect_count: redirect_count,
-              retry_count: retry_count + 1,
-              send_retry_header: send_retry_header,
-              &context_provider
-            )
+            log_context.check_retry_deadline!
+            :retry
           end
         end
 
@@ -926,6 +1019,10 @@ module OpenAI
             method: req.fetch(:method),
             on_response: on_response
           )
+
+          if (deadline = opts[:retry_deadline])
+            log_context.retry_deadline = OpenAI::Internal::Util.monotonic_secs + (deadline - Time.now)
+          end
 
           if req[:stream] && opts[:include_raw_body] == true
             raise ArgumentError, "`include_raw_body` is not supported for streaming responses"

@@ -1221,6 +1221,32 @@ openai.responses.create(
 )
 ```
 
+#### Set a deadline for rate-limit retries
+
+By default, the SDK caps each wait at 8 seconds. If an API returns HTTP 429
+with `Retry-After: 24`, the SDK can retry before the server is ready.
+
+Set `retry_deadline` to a Ruby `Time` to require the full wait after a 429.
+Raise `max_retry_delay` on the client to allow a longer wait. This example
+allows up to 90 seconds per wait and gives the SDK 100 seconds to start
+another attempt.
+
+```ruby
+client = OpenAI::Client.new(max_retry_delay: 90)
+client.models.list(request_options: {retry_deadline: Time.now + 100})
+```
+
+With a deadline, the SDK uses `Retry-After-Ms` first, then `Retry-After`
+(seconds or an HTTP date). If neither is valid, the SDK uses backoff. If the
+wait exceeds the limit or would reach the deadline, the SDK raises
+`OpenAI::Errors::RateLimitError`. A response with `x-should-retry: false`
+always stops the retry.
+
+The deadline does not interrupt a request in flight. Before waiting, the SDK
+releases the connection. If the deadline then expires, the error keeps the
+status, headers and request ID. The body and error code are available only
+if the transport had already buffered the body.
+
 #### Observing retries
 
 Use `on_retry` to see each planned wait and `on_call_finished` to see how

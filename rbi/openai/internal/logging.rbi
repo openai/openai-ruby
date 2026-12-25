@@ -40,6 +40,16 @@ module OpenAI
         sig { returns(T.nilable(Symbol)) }
         attr_accessor :stop_reason
 
+        sig { returns(T.nilable(Float)) }
+        attr_accessor :retry_deadline
+
+        sig { returns(T.nilable(OpenAI::Errors::APIStatusError)) }
+        attr_accessor :pending_rate_limit
+
+        sig { params(hint: T.any(Time, Float)).returns(Float) }
+        def check_retry_deadline!(hint = 0.0)
+        end
+
         sig { params(redirect_count: Integer).returns(T::Boolean) }
         def authentication_rejected_at?(redirect_count)
         end

@@ -858,6 +858,9 @@ module OpenAI
 
       class << self
         # @api private
+        def buffered?(stream) = stream.is_a?(BufferedEnumerator)
+
+        # @api private
         #
         # https://doc.rust-lang.org/std/iter/trait.FusedIterator.html
         #

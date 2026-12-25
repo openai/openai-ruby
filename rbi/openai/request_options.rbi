@@ -43,6 +43,9 @@ module OpenAI
     sig { returns(T.nilable(Integer)) }
     attr_accessor :max_retries
 
+    sig { returns(T.nilable(Time)) }
+    attr_accessor :retry_deadline
+
     sig { returns(T.nilable(T.proc.params(event: OpenAI::RetryEvent).void)) }
     attr_accessor :on_retry
 

@@ -50,7 +50,26 @@ module OpenAI
         end
 
         # @api private
-        attr_accessor :stop_reason
+        attr_accessor :stop_reason, :retry_deadline, :pending_rate_limit
+
+        # Keep only the latest denial, until the next call to the transport.
+        # @api private
+        def check_retry_deadline!(hint = 0.0)
+          return hint unless @pending_rate_limit
+
+          # If the clock advanced between sampling an HTTP date and checking
+          # the deadline, recompute that wait once before refusing it.
+          dated = hint.is_a?(Time)
+          (dated ? 2 : 1).times do
+            delay = dated ? [hint - Time.now, 0.0].max : hint
+            return delay if delay < @retry_deadline - OpenAI::Internal::Util.monotonic_secs
+          end
+
+          @status = @pending_rate_limit.status
+          @request_id = @pending_rate_limit.request_id
+          @stop_reason = :retry_delay_exceeded
+          raise @pending_rate_limit
+        end
 
         # @api private
         def authentication_rejected_at?(redirect_count)
@@ -95,6 +114,16 @@ module OpenAI
         end
 
         def request_started(request, redirect_count:)
+          log(:debug) do
+            "[openai] request started log_id=#{id} attempt=#{@attempts + 1} " \
+              "redirect=#{redirect_count} method=#{request.method.to_s.upcase} " \
+              "url=#{OpenAI::Internal::Logging.safe_url(request.url)} " \
+              "headers=#{OpenAI::Internal::Logging.format_headers(request.headers)} " \
+              "body=#{OpenAI::Internal::Logging.format_body(request.body, headers: request.headers)}"
+          end
+
+          check_retry_deadline!
+          @pending_rate_limit = nil
           @request_url = request.url
           @first_request_url ||= request.url
           @attempts += 1
@@ -102,14 +131,6 @@ module OpenAI
           # redirect carries the previous redirect count forward.
           @attempts_sent += 1 if redirect_count <= @redirect_count
           @redirect_count = redirect_count
-          log(:debug) do
-            "[openai] request started log_id=#{id} attempt=#{@attempts} " \
-              "redirect=#{redirect_count} method=#{request.method.to_s.upcase} " \
-              "url=#{OpenAI::Internal::Logging.safe_url(request.url)} " \
-              "headers=#{OpenAI::Internal::Logging.format_headers(request.headers)} " \
-              "body=#{OpenAI::Internal::Logging.format_body(request.body, headers: request.headers)}"
-          end
-
           @attempt_started_at = OpenAI::Internal::Util.monotonic_secs
         end
 

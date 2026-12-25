@@ -30,6 +30,10 @@ module OpenAI
             raise ArgumentError.new("Request `opts` keys must be one of #{fields.keys}, got #{k.inspect}")
           end
 
+          if k == :retry_deadline && !value.nil? && !value.is_a?(Time)
+            raise ArgumentError, "`retry_deadline` must be a Time"
+          end
+
           if (k == :on_retry || k == :on_call_finished) && !value.nil? && !value.respond_to?(:call)
             raise ArgumentError, "`#{k}` must respond to `call`"
           end
@@ -75,6 +79,12 @@ module OpenAI
     #
     #   @return [Integer, nil]
     optional :max_retries, Integer
+
+    # @!attribute retry_deadline
+    #   Latest time to start a retry after HTTP 429. Does not interrupt a request in flight.
+    #
+    #   @return [Time, nil]
+    optional :retry_deadline, Time
 
     # @!attribute on_retry
     #   Override the client retry callback. Pass nil to disable it for this request.
