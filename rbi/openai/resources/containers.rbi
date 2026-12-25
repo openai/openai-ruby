@@ -27,7 +27,7 @@ module OpenAI
       def create(
         # Name of the container to create.
         name:,
-        # Container expiration time in seconds relative to the 'anchor' time.
+        # The container expires after the specified number of minutes of inactivity.
         expires_after: nil,
         # IDs of files to copy to the container.
         file_ids: nil,

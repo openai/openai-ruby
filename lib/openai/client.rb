@@ -242,7 +242,7 @@ module OpenAI
       max_retries: self.class::DEFAULT_MAX_RETRIES,
       timeout: self.class::DEFAULT_TIMEOUT_IN_SECONDS,
       initial_retry_delay: self.class::DEFAULT_INITIAL_RETRY_DELAY,
-      max_retry_delay: self.class::DEFAULT_MAX_RETRY_DELAY,
+      max_retry_delay: OpenAI::Internal::OMIT,
       http_client: nil,
       logger: nil,
       log_level: nil,
@@ -402,7 +402,7 @@ module OpenAI
         timeout: timeout,
         max_retries: max_retries,
         initial_retry_delay: initial_retry_delay,
-        max_retry_delay: max_retry_delay,
+        max_retry_delay: max_retry_delay.equal?(OpenAI::Internal::OMIT) ? self.class::DEFAULT_MAX_RETRY_DELAY : max_retry_delay,
         headers: headers,
         http_client: http_client,
         logger: logger,
@@ -410,6 +410,14 @@ module OpenAI
         on_retry: on_retry,
         on_call_finished: on_call_finished
       )
+
+      # SDK-owned initializers can distinguish an omitted delay from an explicit cap.
+      # Custom initializers have historically received the resolved number when copied.
+      copy_max_retry_delay = max_retry_delay
+      if max_retry_delay.equal?(OpenAI::Internal::OMIT) &&
+          method(:initialize).owner != OpenAI::Client
+        copy_max_retry_delay = self.max_retry_delay()
+      end
 
       @copy_options = OpenAI::Internal::ClientOptions.capture(
         api_key: api_key,
@@ -424,7 +432,7 @@ module OpenAI
         max_retries: self.max_retries(),
         timeout: self.timeout(),
         initial_retry_delay: self.initial_retry_delay(),
-        max_retry_delay: self.max_retry_delay(),
+        max_retry_delay: copy_max_retry_delay,
         http_client: requester,
         logger: self.logger(),
         log_level: self.log_level(),

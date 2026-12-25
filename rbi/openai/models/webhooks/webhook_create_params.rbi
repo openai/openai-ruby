@@ -153,6 +153,10 @@ module OpenAI
             :"agent.session.action_required",
             OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol
           )
+          AGENT_SESSION_ASYNC_ACTION_REQUESTED = T.let(
+            :"agent.session.async_action_requested",
+            OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol
+          )
           AGENT_SESSION_IN_PROGRESS = T.let(
             :"agent.session.in_progress",
             OpenAI::Webhooks::WebhookCreateParams::EventType::TaggedSymbol

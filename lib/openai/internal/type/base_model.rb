@@ -168,7 +168,13 @@ module OpenAI
           "OpenAI::Models::ContentProvenanceCheckCreateParams" => {file: true}.freeze,
           "OpenAI::Models::Uploads::PartCreateParams" => {data: true}.freeze,
           "OpenAI::Models::ImageCreateVariationParams" => {image: true}.freeze,
-          "OpenAI::Models::ImageEditParams" => {image: true, markup: true, mask: true}.freeze,
+          "OpenAI::Models::ImageEditReference" => {image_url: true}.freeze,
+          "OpenAI::Models::ImageEditParams" => {
+            image: true,
+            images: {image_url: true}.freeze,
+            markup: true,
+            mask: true
+          }.freeze,
           "OpenAI::Models::Audio::TranscriptionCreateParams" => {file: true}.freeze,
           "OpenAI::Models::Audio::TranslationCreateParams" => {file: true}.freeze,
           "OpenAI::Models::Audio::VoiceConsentCreateParams" => {recording: true}.freeze,

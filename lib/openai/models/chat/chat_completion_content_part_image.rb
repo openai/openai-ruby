@@ -43,7 +43,8 @@ module OpenAI
         # @see OpenAI::Models::Chat::ChatCompletionContentPartImage#image_url
         class ImageURL < OpenAI::Internal::Type::BaseModel
           # @!attribute url
-          #   Either a URL of the image or the base64 encoded image data.
+          #   A fully qualified image URL or a Base64 data URL with the image's media type.
+          #   For a PNG, prefix the Base64 data with `data:image/png;base64,`.
           #
           #   @return [String]
           required :url, String
@@ -57,7 +58,8 @@ module OpenAI
 
           # @!method initialize(url:, detail: nil)
           #   @param url [String]
-          #     Either a URL of the image or the base64 encoded image data.
+          #     A fully qualified image URL or a Base64 data URL with the image's media type.
+          #     For a PNG, prefix the Base64 data with `data:image/png;base64,`.
           #
           #   @param detail [Symbol, OpenAI::Models::Chat::ChatCompletionContentPartImage::ImageURL::Detail]
           #     Specifies the detail level of the image. Learn more in the

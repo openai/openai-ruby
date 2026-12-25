@@ -50,6 +50,8 @@ module OpenAI
 
           def update: (
             String project_id,
+            ?access_programs: OpenAI::Admin::Organization::ProjectUpdateParams::AccessPrograms
+            | OpenAI::Models::Admin::Organization::ProjectUpdateParams::access_programs,
             ?external_key_id: String?,
             ?geography: String?,
             ?name: String?,

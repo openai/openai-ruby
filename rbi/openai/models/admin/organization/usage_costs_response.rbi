@@ -1554,6 +1554,18 @@ module OpenAI
                 sig { returns(T.nilable(String)) }
                 attr_accessor :line_item
 
+                # Cost at the list prices in effect when the usage occurred, before discounts and
+                # incentives. Includes signed adjustments. Null for buckets before December 17,
+                # 2026 (UTC).
+                sig {
+                  returns(
+                    T.nilable(
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount::OrHash
+                    )
+                  )
+                }
+                attr_accessor :list_amount
+
                 # The model associated with the billed product, including purchased capacity. This
                 # may differ from the model ID used in a request, including fine-tuned model IDs.
                 # Null when line_item is null or a model association is unavailable or not
@@ -1612,6 +1624,10 @@ module OpenAI
 
                     line_item: T.nilable(String),
 
+                    list_amount: T.nilable(
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount::OrHash
+                    ),
+
                     model: T.nilable(String),
 
                     model_family: T.nilable(String),
@@ -1653,6 +1669,11 @@ module OpenAI
                   # When `group_by=line_item`, this field provides the line item of the grouped
                   # costs result.
                   line_item: nil,
+
+                  # Cost at the list prices in effect when the usage occurred, before discounts and
+                  # incentives. Includes signed adjustments. Null for buckets before December 17,
+                  # 2026 (UTC).
+                  list_amount: nil,
 
                   # The model associated with the billed product, including purchased capacity. This
                   # may differ from the model ID used in a request, including fine-tuned model IDs.
@@ -1704,6 +1725,9 @@ module OpenAI
                       ),
                       completion_window: T.nilable(String),
                       line_item: T.nilable(String),
+                      list_amount: T.nilable(
+                        OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount::OrHash
+                      ),
                       model: T.nilable(String),
                       model_family: T.nilable(String),
                       project_id: T.nilable(String),
@@ -1803,6 +1827,50 @@ module OpenAI
                   }
                   def self.values
                   end
+                end
+
+                class ListAmount < OpenAI::Internal::Type::BaseModel
+                  OrHash = T.type_alias do
+                    T.any(
+                      OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount,
+                      OpenAI::Internal::AnyHash
+                    )
+                  end
+
+                  sig { returns(String) }
+                  attr_accessor :currency
+
+                  sig { returns(Float) }
+                  attr_accessor :value
+
+                  # Cost at the list prices in effect when the usage occurred, before discounts and
+                  # incentives. Includes signed adjustments. Null for buckets before December 17,
+                  # 2026 (UTC).
+                  sig do
+                    params(
+
+                      currency: String,
+
+                      value: Float
+                    )
+                      .returns(T.attached_class)
+                  end
+                  def self.new(
+
+                    currency:,
+
+                    value:
+                  )
+                  end
+
+                  sig do
+                    override.returns(
+                      {currency: String, value: Float}
+                    )
+                  end
+                  def to_hash
+                  end
+
                 end
               end
 

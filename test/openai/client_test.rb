@@ -633,7 +633,40 @@ class OpenAITest < Minitest::Test
     refute_includes(exported, "OpenAI::Client")
     assert_includes(exported, "model_123")
     assert_includes(exported, "list")
+    assert_equal("list", page.object)
+    assert_nil(page.first_id)
+    assert_nil(page.last_id)
+    assert_equal(false, page.next_page?)
     assert_equal("fake-response", page.last_response.headers.fetch("x-private"))
+  end
+
+  def test_models_list_preserves_cursor_metadata_and_options
+    first = {id: "model_123", object: "model", created: 123, owned_by: "openai"}
+    second = {id: "model_456", object: "model", created: 456, owned_by: "openai"}
+    stub_request(:get, "http://localhost/models").with(query: {limit: 1, order: "asc"}).to_return_json(
+      status: 200,
+      body: {object: "list", data: [first], first_id: "model_123", last_id: "model_123", has_more: true}
+    )
+    continuation = stub_request(:get, "http://localhost/models")
+      .with(query: {after: "model_123", limit: 1, order: "asc"})
+      .to_return_json(
+        status: 200,
+        body: {object: "list", data: [second], first_id: "model_456", last_id: "model_456", has_more: false}
+      )
+
+    client = OpenAI::Client.new(base_url: "http://localhost", api_key: "fake-api")
+    page = client.models.list(limit: 1, order: :asc)
+
+    assert_equal("list", page.object)
+    assert_equal("model_123", page.first_id)
+    assert_equal("model_123", page.last_id)
+    assert(page.next_page?)
+    assert_includes(YAML.dump(page), "first_id: model_123")
+
+    next_page = page.next_page
+    assert_requested(continuation)
+    assert_equal("model_456", next_page.first_id)
+    refute(next_page.next_page?)
   end
 
   def test_cursor_yaml_preserves_only_page_fields

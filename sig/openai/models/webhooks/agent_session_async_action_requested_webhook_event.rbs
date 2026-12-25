@@ -1,0 +1,118 @@
+module OpenAI
+  module Models
+    module Webhooks
+      type agent_session_async_action_requested_webhook_event =
+        {
+          id: String,
+          created_at: Integer,
+          data: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data
+          | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::data,
+          ?object: :event,
+          ?type: :"agent.session.async_action_requested"
+        }
+
+      class AgentSessionAsyncActionRequestedWebhookEvent < OpenAI::Internal::Type::BaseModel
+        # The unique ID of the event.
+        attr_accessor id: String
+
+        # The Unix timestamp, in seconds, when the event was created.
+        attr_accessor created_at: Integer
+
+        attr_accessor data: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data
+        | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::data
+
+        # The object type. Always `event`.
+        attr_accessor object: :event
+
+        # The event type. Always `agent.session.async_action_requested`.
+        attr_accessor type: :"agent.session.async_action_requested"
+
+        # @param id
+        #   The unique ID of the event.
+        # @param created_at
+        #   The Unix timestamp, in seconds, when the event was created.
+        # @param object
+        #   The object type. Always `event`.
+        # @param type
+        #   The event type. Always `agent.session.async_action_requested`.
+        def initialize: (
+          id: String,
+          created_at: Integer,
+          data: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data
+          | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::data,
+          ?object: :event,
+          ?type: :"agent.session.async_action_requested"
+        ) -> void
+
+        def to_hash: -> {
+          id: String,
+          created_at: Integer,
+          data: (OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data
+          | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::data),
+          ?object: :event,
+          ?type: :"agent.session.async_action_requested"
+        }
+
+        type data =
+          {
+            id: String,
+            requested_action: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::RequestedAction
+            | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::requested_action
+          }
+
+        class Data < OpenAI::Internal::Type::BaseModel
+          # The ID of the session.
+          attr_accessor id: String
+
+          attr_accessor requested_action: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::RequestedAction
+          | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::requested_action
+
+          # @param id
+          #   The ID of the session.
+          def initialize: (
+            id: String,
+            requested_action: OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::RequestedAction
+            | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::requested_action
+          ) -> void
+
+          def to_hash: -> {
+            id: String,
+            requested_action: (OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::RequestedAction
+            | OpenAI::Models::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent::Data::requested_action)
+          }
+
+          type requested_action =
+            { call_id: String, turn_id: String, ?type: :function_call }
+
+          class RequestedAction < OpenAI::Internal::Type::BaseModel
+            # The ID of the async function call. Match it against the function calls in the
+            # turn items.
+            attr_accessor call_id: String
+
+            # The ID of the turn that issued the async function call.
+            attr_accessor turn_id: String
+
+            attr_accessor type: :function_call
+
+            # @param call_id
+            #   The ID of the async function call. Match it against the function calls in the
+            #   turn items.
+            # @param turn_id
+            #   The ID of the turn that issued the async function call.
+            def initialize: (
+              call_id: String,
+              turn_id: String,
+              ?type: :function_call
+            ) -> void
+
+            def to_hash: -> {
+              call_id: String,
+              turn_id: String,
+              ?type: :function_call
+            }
+          end
+        end
+      end
+    end
+  end
+end

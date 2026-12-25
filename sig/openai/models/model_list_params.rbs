@@ -1,14 +1,79 @@
 module OpenAI
   module Models
-    type model_list_params = { ?request_options: OpenAI::request_opts }
+    type model_list_params =
+      {
+        ?after: String,
+        ?limit: Integer,
+        ?order: OpenAI::Models::ModelListParams::order,
+        ?request_options: OpenAI::request_opts
+      }
 
     class ModelListParams < OpenAI::Internal::Type::BaseModel
       extend OpenAI::Internal::Type::RequestParameters::Converter
       include OpenAI::Internal::Type::RequestParameters
 
-      def initialize: (?request_options: OpenAI::request_opts) -> void
+      # Pass the previous page's last_id to continue when has_more is true. Each request
+      # uses the current catalog and permissions. If the model is no longer visible, the
+      # request returns a 400 error. Omit after to restart from the beginning.
+      attr_reader after: String?
 
-      def to_hash: -> { ?request_options: OpenAI::RequestOptions }
+      # Pass the previous page's last_id to continue when has_more is true. Each request
+      # uses the current catalog and permissions. If the model is no longer visible, the
+      # request returns a 400 error. Omit after to restart from the beginning.
+      def after=: (String) -> String
+
+      # Maximum number of models to return. Defaults to 10,000.
+      attr_reader limit: Integer?
+
+      # Maximum number of models to return. Defaults to 10,000.
+      def limit=: (Integer) -> Integer
+
+      # Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+      # oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+      # same order when continuing.
+      attr_reader order: OpenAI::Models::ModelListParams::order?
+
+      # Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+      # oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+      # same order when continuing.
+      def order=: (
+        OpenAI::Models::ModelListParams::order
+      ) -> OpenAI::Models::ModelListParams::order
+
+      # @param after
+      #   Pass the previous page's last_id to continue when has_more is true. Each request
+      #   uses the current catalog and permissions. If the model is no longer visible, the
+      #   request returns a 400 error. Omit after to restart from the beginning.
+      # @param limit
+      #   Maximum number of models to return. Defaults to 10,000.
+      # @param order
+      #   Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+      #   oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+      #   same order when continuing.
+      def initialize: (
+        ?after: String,
+        ?limit: Integer,
+        ?order: OpenAI::Models::ModelListParams::order,
+        ?request_options: OpenAI::request_opts
+      ) -> void
+
+      def to_hash: -> {
+        ?after: String,
+        ?limit: Integer,
+        ?order: OpenAI::Models::ModelListParams::order,
+        ?request_options: OpenAI::RequestOptions
+      }
+
+      type order = :asc | :desc
+
+      module Order
+        extend OpenAI::Internal::Type::Enum
+
+        ASC: :asc
+        DESC: :desc
+
+        def self?.values: -> ::Array[OpenAI::Models::ModelListParams::order]
+      end
     end
   end
 end

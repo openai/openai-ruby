@@ -172,7 +172,8 @@ module OpenAI
               OpenAI::Webhooks::SafetyOrgAlertCreatedWebhookEvent,
               OpenAI::Webhooks::SafetyWarningIssuedWebhookEvent,
               OpenAI::Webhooks::HealthAlertResolvedWebhookEvent,
-              OpenAI::Webhooks::HealthAlertTriggeredWebhookEvent
+              OpenAI::Webhooks::HealthAlertTriggeredWebhookEvent,
+              OpenAI::Webhooks::AgentSessionAsyncActionRequestedWebhookEvent
             )
           )
       }

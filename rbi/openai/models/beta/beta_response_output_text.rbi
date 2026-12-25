@@ -188,11 +188,14 @@ module OpenAI
               )
             end
 
-            # The index of the last character of the URL citation in the message.
+            # The position immediately after the citation in this part's `text`. Count Unicode
+            # code points from zero. If the citation ends the part, `end_index` equals the
+            # length of `text` in code points.
             sig { returns(Integer) }
             attr_accessor :end_index
 
-            # The index of the first character of the URL citation in the message.
+            # Where the citation starts in this part's `text`. Count Unicode code points from
+            # zero.
             sig { returns(Integer) }
             attr_accessor :start_index
 
@@ -226,10 +229,13 @@ module OpenAI
             end
             def self.new(
 
-              # The index of the last character of the URL citation in the message.
+              # The position immediately after the citation in this part's `text`. Count Unicode
+              # code points from zero. If the citation ends the part, `end_index` equals the
+              # length of `text` in code points.
               end_index:,
 
-              # The index of the first character of the URL citation in the message.
+              # Where the citation starts in this part's `text`. Count Unicode code points from
+              # zero.
               start_index:,
 
               # The title of the web resource.

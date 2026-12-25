@@ -61,6 +61,7 @@ module OpenAI
         )
         GPT_5_6_CYBER = T.let(:"gpt-5.6-cyber", OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol)
         GPT_6_CYBER = T.let(:"gpt-6-cyber", OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol)
+        GPT_6_2_CYBER = T.let(:"gpt-6.2-cyber", OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol)
         GPT_ROSALIND_RESEARCH = T.let(
           :"gpt-rosalind-research",
           OpenAI::ResponsesModel::ResponsesOnlyModel::TaggedSymbol

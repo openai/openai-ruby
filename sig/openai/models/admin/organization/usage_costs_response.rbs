@@ -1023,6 +1023,8 @@ module OpenAI
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?completion_window: String?,
                   ?line_item: String?,
+                  ?list_amount: (OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount
+                  | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::list_amount)?,
                   ?model: String?,
                   ?model_family: String?,
                   ?project_id: String?,
@@ -1061,6 +1063,12 @@ module OpenAI
                 # When `group_by=line_item`, this field provides the line item of the grouped
                 # costs result.
                 attr_accessor line_item: String?
+
+                # Cost at the list prices in effect when the usage occurred, before discounts and
+                # incentives. Includes signed adjustments. Null for buckets before December 17,
+                # 2026 (UTC).
+                attr_accessor list_amount: (OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount
+                | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::list_amount)?
 
                 # The model associated with the billed product, including purchased capacity. This
                 # may differ from the model ID used in a request, including fine-tuned model IDs.
@@ -1114,6 +1122,10 @@ module OpenAI
                 # @param line_item
                 #   When `group_by=line_item`, this field provides the line item of the grouped
                 #   costs result.
+                # @param list_amount
+                #   Cost at the list prices in effect when the usage occurred, before discounts and
+                #   incentives. Includes signed adjustments. Null for buckets before December 17,
+                #   2026 (UTC).
                 # @param model
                 #   The model associated with the billed product, including purchased capacity. This
                 #   may differ from the model ID used in a request, including fine-tuned model IDs.
@@ -1148,6 +1160,8 @@ module OpenAI
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?completion_window: String?,
                   ?line_item: String?,
+                  ?list_amount: (OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount
+                  | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::list_amount)?,
                   ?model: String?,
                   ?model_family: String?,
                   ?project_id: String?,
@@ -1165,6 +1179,8 @@ module OpenAI
                   ?api_source: OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source?,
                   ?completion_window: String?,
                   ?line_item: String?,
+                  ?list_amount: (OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::ListAmount
+                  | OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::list_amount)?,
                   ?model: String?,
                   ?model_family: String?,
                   ?project_id: String?,
@@ -1207,6 +1223,18 @@ module OpenAI
                   UNLABELED: :unlabeled
 
                   def self?.values: -> ::Array[OpenAI::Models::Admin::Organization::UsageCostsResponse::Data::Result::OrganizationCostsResult::api_source]
+                end
+
+                type list_amount = { currency: String, value: Float }
+
+                class ListAmount < OpenAI::Internal::Type::BaseModel
+                  attr_accessor currency: String
+
+                  attr_accessor value: Float
+
+                  def initialize: (currency: String, value: Float) -> void
+
+                  def to_hash: -> { currency: String, value: Float }
                 end
               end
 

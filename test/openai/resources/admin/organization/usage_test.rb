@@ -76,7 +76,7 @@ class OpenAI::Test::Resources::Admin::Organization::UsageTest < OpenAI::Test::Re
   end
 
   def test_costs_required_params
-    response = @openai.admin.organization.usage.costs(start_time: 1_796_256_000)
+    response = @openai.admin.organization.usage.costs(start_time: 1_797_465_600)
 
     assert_pattern do
       response => OpenAI::Models::Admin::Organization::UsageCostsResponse

@@ -25,7 +25,14 @@ module OpenAI
         #   @return [Integer, nil]
         optional :paused_seconds, Integer
 
-        # @!method initialize(seconds:, active_seconds: nil, paused_seconds: nil)
+        # @!attribute video_seconds
+        #   Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        #   and is charged separately. Omitted when video metering does not apply.
+        #
+        #   @return [Integer, nil]
+        optional :video_seconds, Integer
+
+        # @!method initialize(seconds:, active_seconds: nil, paused_seconds: nil, video_seconds: nil)
         #   Cumulative billable duration for a Live session. Eligible WebRTC sessions also
         #   report the active and paused breakdown. Do not sum values across usage events.
         #
@@ -40,6 +47,10 @@ module OpenAI
         #   @param paused_seconds [Integer]
         #     Billable time attributed to paused inference at the configured rate, rounded
         #     down to whole seconds.
+        #
+        #   @param video_seconds [Integer]
+        #     Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        #     and is charged separately. Omitted when video metering does not apply.
       end
     end
   end

@@ -18,10 +18,10 @@ module OpenAI
       # Name of the container to create.
       attr_accessor name: String
 
-      # Container expiration time in seconds relative to the 'anchor' time.
+      # The container expires after the specified number of minutes of inactivity.
       attr_reader expires_after: OpenAI::ContainerCreateParams::ExpiresAfter?
 
-      # Container expiration time in seconds relative to the 'anchor' time.
+      # The container expires after the specified number of minutes of inactivity.
       def expires_after=: (
         OpenAI::ContainerCreateParams::ExpiresAfter
       ) -> OpenAI::ContainerCreateParams::ExpiresAfter
@@ -59,7 +59,7 @@ module OpenAI
       # @param name
       #   Name of the container to create.
       # @param expires_after
-      #   Container expiration time in seconds relative to the 'anchor' time.
+      #   The container expires after the specified number of minutes of inactivity.
       # @param file_ids
       #   IDs of files to copy to the container.
       # @param memory_limit

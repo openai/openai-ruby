@@ -2620,7 +2620,9 @@ module OpenAI
           type project_updated =
             {
               ?id: String,
-              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
+              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested,
+              ?previous: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+              | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous
             }
 
           class ProjectUpdated < OpenAI::Internal::Type::BaseModel
@@ -2644,6 +2646,15 @@ module OpenAI
               OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
             ) -> OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
 
+            attr_reader previous: (OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+            | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous)?
+
+            def previous=: (
+              OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+              | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous
+            ) -> (OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+            | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous)
+
             # @param id
             #   The project ID.
             # @param changes_requested
@@ -2653,17 +2664,34 @@ module OpenAI
             #   value with the same field in the event's `previous` object to see what changed.
             def initialize: (
               ?id: String,
-              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
+              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested,
+              ?previous: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+              | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous
             ) -> void
 
             def to_hash: -> {
               ?id: String,
-              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested
+              ?changes_requested: OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::ChangesRequested,
+              ?previous: (OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::Previous
+              | OpenAI::Models::Admin::Organization::AuditLogListResponse::ProjectUpdated::previous)
             }
 
-            type changes_requested = { ?title: String }
+            type changes_requested =
+              {
+                ?daybreak_blue_enabled: bool,
+                ?daybreak_red_enabled: bool,
+                ?title: String
+              }
 
             class ChangesRequested < OpenAI::Internal::Type::BaseModel
+              attr_reader daybreak_blue_enabled: bool?
+
+              def daybreak_blue_enabled=: (bool) -> bool
+
+              attr_reader daybreak_red_enabled: bool?
+
+              def daybreak_red_enabled=: (bool) -> bool
+
               # The title of the project as seen on the dashboard.
               attr_reader title: String?
 
@@ -2672,9 +2700,40 @@ module OpenAI
 
               # @param title
               #   The title of the project as seen on the dashboard.
-              def initialize: (?title: String) -> void
+              def initialize: (
+                ?daybreak_blue_enabled: bool,
+                ?daybreak_red_enabled: bool,
+                ?title: String
+              ) -> void
 
-              def to_hash: -> { ?title: String }
+              def to_hash: -> {
+                ?daybreak_blue_enabled: bool,
+                ?daybreak_red_enabled: bool,
+                ?title: String
+              }
+            end
+
+            type previous =
+              { ?daybreak_blue_enabled: bool, ?daybreak_red_enabled: bool }
+
+            class Previous < OpenAI::Internal::Type::BaseModel
+              attr_reader daybreak_blue_enabled: bool?
+
+              def daybreak_blue_enabled=: (bool) -> bool
+
+              attr_reader daybreak_red_enabled: bool?
+
+              def daybreak_red_enabled=: (bool) -> bool
+
+              def initialize: (
+                ?daybreak_blue_enabled: bool,
+                ?daybreak_red_enabled: bool
+              ) -> void
+
+              def to_hash: -> {
+                ?daybreak_blue_enabled: bool,
+                ?daybreak_red_enabled: bool
+              }
             end
           end
 

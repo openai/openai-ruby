@@ -19,7 +19,7 @@ module OpenAI
       sig { returns(String) }
       attr_accessor :name
 
-      # Container expiration time in seconds relative to the 'anchor' time.
+      # The container expires after the specified number of minutes of inactivity.
       sig { returns(T.nilable(OpenAI::ContainerCreateParams::ExpiresAfter)) }
       attr_reader :expires_after
 
@@ -100,7 +100,7 @@ module OpenAI
         # Name of the container to create.
         name:,
 
-        # Container expiration time in seconds relative to the 'anchor' time.
+        # The container expires after the specified number of minutes of inactivity.
         expires_after: nil,
 
         # IDs of files to copy to the container.
@@ -154,7 +154,7 @@ module OpenAI
         sig { returns(Integer) }
         attr_accessor :minutes
 
-        # Container expiration time in seconds relative to the 'anchor' time.
+        # The container expires after the specified number of minutes of inactivity.
         sig do
           params(
 

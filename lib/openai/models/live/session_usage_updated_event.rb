@@ -17,7 +17,7 @@ module OpenAI
         required :type, const: :"session.usage.updated"
 
         # @!attribute usage
-        #   The cumulative Live audio usage so far.
+        #   The cumulative Live usage so far.
         #
         #   @return [OpenAI::Models::Live::SessionUsage]
         required :usage, -> { OpenAI::Live::SessionUsage }
@@ -37,7 +37,7 @@ module OpenAI
         optional :context_window, -> { OpenAI::Live::SessionUsageUpdatedEvent::ContextWindow }
 
         # @!method initialize(event_id:, usage:, client_event_id: nil, context_window: nil, type: :"session.usage.updated")
-        #   Reports cumulative Live audio usage and, when available, the most recent
+        #   Reports cumulative Live usage and, when available, the most recent
         #   context-window usage. Delegated Responses token usage is reported separately in
         #   response.event events.
         #
@@ -45,7 +45,7 @@ module OpenAI
         #     The unique ID of the Live server event.
         #
         #   @param usage [OpenAI::Models::Live::SessionUsage]
-        #     The cumulative Live audio usage so far.
+        #     The cumulative Live usage so far.
         #
         #   @param client_event_id [String]
         #     The event_id of the client command associated with this server event, when

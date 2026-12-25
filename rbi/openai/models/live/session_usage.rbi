@@ -35,6 +35,14 @@ module OpenAI
         sig { params(paused_seconds: Integer).void }
         attr_writer :paused_seconds
 
+        # Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        # and is charged separately. Omitted when video metering does not apply.
+        sig { returns(T.nilable(Integer)) }
+        attr_reader :video_seconds
+
+        sig { params(video_seconds: Integer).void }
+        attr_writer :video_seconds
+
         # Cumulative billable duration for a Live session. Eligible WebRTC sessions also
         # report the active and paused breakdown. Do not sum values across usage events.
         sig do
@@ -44,7 +52,9 @@ module OpenAI
 
             active_seconds: Integer,
 
-            paused_seconds: Integer
+            paused_seconds: Integer,
+
+            video_seconds: Integer
           )
             .returns(T.attached_class)
         end
@@ -60,14 +70,18 @@ module OpenAI
 
           # Billable time attributed to paused inference at the configured rate, rounded
           # down to whole seconds.
+          paused_seconds: nil,
 
-          paused_seconds: nil
+          # Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+          # and is charged separately. Omitted when video metering does not apply.
+
+          video_seconds: nil
         )
         end
 
         sig do
           override.returns(
-            {seconds: Float, active_seconds: Integer, paused_seconds: Integer}
+            {seconds: Float, active_seconds: Integer, paused_seconds: Integer, video_seconds: Integer}
           )
         end
         def to_hash

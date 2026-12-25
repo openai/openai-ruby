@@ -2,7 +2,12 @@ module OpenAI
   module Models
     module Live
       type session_usage =
-        { seconds: Float, ?active_seconds: Integer, ?paused_seconds: Integer }
+        {
+          seconds: Float,
+          ?active_seconds: Integer,
+          ?paused_seconds: Integer,
+          ?video_seconds: Integer
+        }
 
       class SessionUsage < OpenAI::Internal::Type::BaseModel
         # The cumulative billable duration in whole seconds. When present, the active and
@@ -25,6 +30,14 @@ module OpenAI
         # down to whole seconds.
         def paused_seconds=: (Integer) -> Integer
 
+        # Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        # and is charged separately. Omitted when video metering does not apply.
+        attr_reader video_seconds: Integer?
+
+        # Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        # and is charged separately. Omitted when video metering does not apply.
+        def video_seconds=: (Integer) -> Integer
+
         # @param seconds
         #   The cumulative billable duration in whole seconds. When present, the active and
         #   paused breakdown adds up to this total.
@@ -34,16 +47,21 @@ module OpenAI
         # @param paused_seconds
         #   Billable time attributed to paused inference at the configured rate, rounded
         #   down to whole seconds.
+        # @param video_seconds
+        #   Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+        #   and is charged separately. Omitted when video metering does not apply.
         def initialize: (
           seconds: Float,
           ?active_seconds: Integer,
-          ?paused_seconds: Integer
+          ?paused_seconds: Integer,
+          ?video_seconds: Integer
         ) -> void
 
         def to_hash: -> {
           seconds: Float,
           ?active_seconds: Integer,
-          ?paused_seconds: Integer
+          ?paused_seconds: Integer,
+          ?video_seconds: Integer
         }
       end
     end

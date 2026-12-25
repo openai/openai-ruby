@@ -119,10 +119,14 @@ module OpenAI
 
           # Modifies a project in the organization.
           #
-          # @overload update(project_id, external_key_id: nil, geography: nil, name: nil, request_options: {})
+          # @overload update(project_id, access_programs: nil, external_key_id: nil, geography: nil, name: nil, request_options: {})
           #
           # @param project_id [String]
           #   The ID of the project.
+          #
+          # @param access_programs [OpenAI::Models::Admin::Organization::ProjectUpdateParams::AccessPrograms]
+          #   Access settings for an existing project. Omit this field to keep the current
+          #   settings. Send changes to `external_key_id` in a separate request.
           #
           # @param external_key_id [String, nil]
           #   External key ID to associate with the project.

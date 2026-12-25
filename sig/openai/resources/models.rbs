@@ -1,4 +1,12 @@
 module OpenAI
+  module Internal
+    class ModelsPage[Elem] < Page[Elem]
+      attr_reader first_id: String?
+      attr_reader last_id: String?
+      attr_reader has_more: bool
+    end
+  end
+
   module Resources
     class Models
       def retrieve: (
@@ -7,8 +15,11 @@ module OpenAI
       ) -> OpenAI::Model
 
       def list: (
+        ?after: String,
+        ?limit: Integer,
+        ?order: OpenAI::Models::ModelListParams::order,
         ?request_options: OpenAI::request_opts
-      ) -> OpenAI::Internal::Page[OpenAI::Model]
+      ) -> OpenAI::Internal::ModelsPage[OpenAI::Model]
 
       def delete: (
         String model,

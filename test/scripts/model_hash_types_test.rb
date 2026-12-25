@@ -72,6 +72,11 @@ class ModelHashTypesTest < Minitest::Test
     signature = <<~RBS
       module OpenAI
         type request_opts = ::Hash[Symbol, untyped]
+        module Models
+          class ModelListParams
+            type order = :asc | :desc
+          end
+        end
         module Internal
           module Type
             type request_parameters = { request_options: ::OpenAI::request_opts }

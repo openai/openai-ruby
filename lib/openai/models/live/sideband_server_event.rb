@@ -64,7 +64,7 @@ module OpenAI
         # A streaming Responses API event from a backend delegated to by the Live session. Use the outer delegation_id to associate the nested stream with its Live delegation.
         variant :"response.event", -> { OpenAI::Live::ResponseEvent }
 
-        # Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
+        # Reports cumulative Live usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
         variant :"session.usage.updated", -> { OpenAI::Live::SessionUsageUpdatedEvent }
 
         # Returned after the Live session finishes finalizing, with the close reason, final session snapshot, and cumulative audio usage. A connection closing without this event does not confirm successful finalization.

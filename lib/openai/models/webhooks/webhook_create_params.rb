@@ -70,6 +70,7 @@ module OpenAI
           AGENT_ENVIRONMENT_EXPIRED = :"agent.environment.expired"
           AGENT_SESSION_CREATED = :"agent.session.created"
           AGENT_SESSION_ACTION_REQUIRED = :"agent.session.action_required"
+          AGENT_SESSION_ASYNC_ACTION_REQUESTED = :"agent.session.async_action_requested"
           AGENT_SESSION_IN_PROGRESS = :"agent.session.in_progress"
           AGENT_SESSION_IDLE = :"agent.session.idle"
           AGENT_SESSION_FAILED = :"agent.session.failed"

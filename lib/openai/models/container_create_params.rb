@@ -14,7 +14,7 @@ module OpenAI
       required :name, String
 
       # @!attribute expires_after
-      #   Container expiration time in seconds relative to the 'anchor' time.
+      #   The container expires after the specified number of minutes of inactivity.
       #
       #   @return [OpenAI::Models::ContainerCreateParams::ExpiresAfter, nil]
       optional :expires_after, -> { OpenAI::ContainerCreateParams::ExpiresAfter }
@@ -48,7 +48,7 @@ module OpenAI
       #     Name of the container to create.
       #
       #   @param expires_after [OpenAI::Models::ContainerCreateParams::ExpiresAfter]
-      #     Container expiration time in seconds relative to the 'anchor' time.
+      #     The container expires after the specified number of minutes of inactivity.
       #
       #   @param file_ids [Array<String>]
       #     IDs of files to copy to the container.
@@ -78,7 +78,7 @@ module OpenAI
         required :minutes, Integer
 
         # @!method initialize(anchor:, minutes:)
-        #   Container expiration time in seconds relative to the 'anchor' time.
+        #   The container expires after the specified number of minutes of inactivity.
         #
         #   @param anchor [Symbol, OpenAI::Models::ContainerCreateParams::ExpiresAfter::Anchor]
         #     Time anchor for the expiration time. Currently only 'last_active_at' is

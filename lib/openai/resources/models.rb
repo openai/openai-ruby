@@ -1,6 +1,41 @@
 # frozen_string_literal: true
 
 module OpenAI
+  module Internal
+    # @generic Elem
+    class ModelsPage < Page
+      attr_reader :first_id, :last_id, :has_more
+
+      # @api private
+      def initialize(client:, req:, response_metadata:, page_data:)
+        super
+        @first_id = page_data[:first_id]
+        @last_id = page_data[:last_id]
+        @pagination_available = [true, false].include?(page_data[:has_more])
+        @has_more = page_data.fetch(:has_more, false)
+      end
+
+      def next_page?
+        has_more && !last_id.nil?
+      end
+
+      def next_page
+        return super unless next_page?
+
+        page = @client.request(OpenAI::Internal::Util.deep_merge(@req, {query: {after: last_id}}))
+        unless page.pagination_available
+          raise RuntimeError, "Models pagination became unavailable during continuation. Restart the listing."
+        end
+
+        page
+      end
+
+      protected
+
+      attr_reader :pagination_available
+    end
+  end
+
   module Resources
     # List and describe the various models available in the API.
     class Models
@@ -27,24 +62,39 @@ module OpenAI
         )
       end
 
-      # Lists the currently available models, and provides basic information about each
-      # one such as the owner and availability.
+      # Lists the models available to your organization.
       #
-      # @overload list(request_options: {})
+      # @overload list(after: nil, limit: nil, order: nil, request_options: {})
+      #
+      # @param after [String]
+      #   Pass the previous page's last_id to continue when has_more is true. Each request
+      #   uses the current catalog and permissions. If the model is no longer visible, the
+      #   request returns a 400 error. Omit after to restart from the beginning.
+      #
+      # @param limit [Integer]
+      #   Maximum number of models to return. Defaults to 10,000.
+      #
+      # @param order [Symbol, OpenAI::Models::ModelListParams::Order]
+      #   Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+      #   oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+      #   same order when continuing.
       #
       # @param request_options [OpenAI::RequestOptions, Hash{Symbol=>Object}, nil]
       #
-      # @return [OpenAI::Internal::Page<OpenAI::Models::Model>]
+      # @return [OpenAI::Internal::ModelsPage<OpenAI::Models::Model>]
       #
       # @see OpenAI::Models::ModelListParams
       def list(params = {})
+        parsed, options = OpenAI::ModelListParams.dump_request(params)
+        query = OpenAI::Internal::Util.encode_query_params(parsed)
         @client.request(
           method: :get,
           path: "models",
-          page: OpenAI::Internal::Page,
+          query: query,
+          page: OpenAI::Internal::ModelsPage,
           model: OpenAI::Model,
           security: {bearer_auth: true},
-          options: params[:request_options]
+          options: options
         )
       end
 

@@ -5,9 +5,13 @@ module OpenAI
 
       attr_accessor data: ::Array[Elem]?
 
+      attr_accessor object: String?
+
+      attr_accessor first_id: String?
+
       attr_accessor has_more: bool
 
-      attr_accessor last_id: String
+      attr_accessor last_id: String?
 
       def inspect: -> String
     end

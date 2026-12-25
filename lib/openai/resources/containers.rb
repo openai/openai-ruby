@@ -14,7 +14,7 @@ module OpenAI
       #   Name of the container to create.
       #
       # @param expires_after [OpenAI::Models::ContainerCreateParams::ExpiresAfter]
-      #   Container expiration time in seconds relative to the 'anchor' time.
+      #   The container expires after the specified number of minutes of inactivity.
       #
       # @param file_ids [Array<String>]
       #   IDs of files to copy to the container.
