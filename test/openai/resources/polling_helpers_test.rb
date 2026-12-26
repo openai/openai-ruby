@@ -837,6 +837,52 @@ class OpenAI::Test::Resources::PollingHelpersTest < Minitest::Test
     assert_equal("assistants=v2", batch_request.headers["openai-beta"])
   end
 
+  def test_vector_store_batch_upload_keeps_the_selection_from_before_file_enumeration
+    store = +"vs_123"
+    saved = [+"file_april"]
+    attributes = {month: +"April", year: 2026, audited: false}
+    files = Enumerator.new do |output|
+      output << "first"
+      output << "second"
+      store.replace("vs_other")
+      saved.first.replace("file_may")
+      saved << "file_extra"
+      attributes[:month].replace("May")
+      attributes[:audited] = true
+    end
+
+    uploads = 0
+    batch_body = nil
+    transport = scripted_transport do |request|
+      case [request.http_method, request.path]
+      in [:post, "/v1/files"]
+        uploads += 1
+        [200, {}, file_object(id: "file_#{uploads}", status: "processed")]
+      in [:post, "/v1/vector_stores/vs_123/file_batches"]
+        batch_body = JSON.parse(request.body)
+        [200, {}, vector_batch(status: "in_progress")]
+      in [:get, "/v1/vector_stores/vs_123/file_batches/batch_123"]
+        [200, {}, vector_batch(status: "completed")]
+      else
+        flunk("unexpected request: #{request.http_method} #{request.path}")
+      end
+    end
+
+    build_client(transport).vector_stores.file_batches.upload_and_poll(
+      store,
+      files: files,
+      file_ids: saved,
+      attributes: attributes,
+      max_concurrency: 1
+    )
+
+    assert_equal(%w[file_april file_1 file_2], batch_body.fetch("file_ids"))
+    assert_equal(%w[file_may file_extra], saved)
+    assert_equal("vs_other", store)
+    assert_equal({"month" => "April", "year" => 2026, "audited" => false}, batch_body.fetch("attributes"))
+    assert_equal({month: "May", year: 2026, audited: true}, attributes)
+  end
+
   def test_vector_store_batch_upload_matches_direct_string_io_cursor_wire_content
     upload_bodies = []
     transport = scripted_transport do |request|
