@@ -157,6 +157,10 @@ module OpenAI
             raise ArgumentError, "`file_ids` cannot contain more than #{max_files} entries"
           end
 
+          # Keep the destination, saved files and labels together while the caller yields files.
+          vector_store_id = vector_store_id.dup
+          file_ids = file_ids.map(&:dup)
+          attributes = attributes&.transform_values { _1.is_a?(String) ? _1.dup : _1 }
           uploaded = OpenAI::Internal::VectorStoreFileUploader
             .new(
               client: @client,
