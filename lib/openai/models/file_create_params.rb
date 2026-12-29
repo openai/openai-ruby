@@ -18,14 +18,10 @@ module OpenAI
       required :file, OpenAI::Internal::Type::FileInput
 
       # @!attribute purpose
-      #   The intended purpose of the uploaded file. One of:
-      #
-      #   - `assistants`: Used in the Assistants API
-      #   - `batch`: Used in the Batch API
-      #   - `fine-tune`: Used for fine-tuning
-      #   - `vision`: Images used for vision fine-tuning
-      #   - `user_data`: Flexible file type for any purpose
-      #   - `evals`: Used for eval data sets
+      #   The intended purpose of the uploaded file. Use `user_data` for
+      #   [file inputs](https://developers.openai.com/api/docs/guides/file-inputs) and
+      #   `batch` for [Batch API](https://developers.openai.com/api/docs/guides/batch)
+      #   input files.
       #
       #   @return [Symbol, OpenAI::Models::FilePurpose]
       required :purpose, enum: -> { OpenAI::FilePurpose }
@@ -46,14 +42,10 @@ module OpenAI
       #     content type.
       #
       #   @param purpose [Symbol, OpenAI::Models::FilePurpose]
-      #     The intended purpose of the uploaded file. One of:
-      #
-      #     - `assistants`: Used in the Assistants API
-      #     - `batch`: Used in the Batch API
-      #     - `fine-tune`: Used for fine-tuning
-      #     - `vision`: Images used for vision fine-tuning
-      #     - `user_data`: Flexible file type for any purpose
-      #     - `evals`: Used for eval data sets
+      #     The intended purpose of the uploaded file. Use `user_data` for
+      #     [file inputs](https://developers.openai.com/api/docs/guides/file-inputs) and
+      #     `batch` for [Batch API](https://developers.openai.com/api/docs/guides/batch)
+      #     input files.
       #
       #   @param expires_after [OpenAI::Models::FileCreateParams::ExpiresAfter]
       #     The expiration policy for a file. By default, files with `purpose=batch` expire

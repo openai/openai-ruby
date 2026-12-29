@@ -9,10 +9,10 @@ module OpenAI
         include OpenAI::Internal::Type::RequestParameters
 
         # @!attribute file
-        #   The audio file object (not file name) translate, in one of these formats: flac,
-        #   mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm. The request must include enough
-        #   format metadata for the file to be identified. We recommend an extension-bearing
-        #   filename and an appropriate content type.
+        #   The audio file to translate, in one of these formats: flac, mp3, mp4, mpeg,
+        #   mpga, m4a, ogg, wav, or webm. The request must include enough format metadata
+        #   for the file to be identified. We recommend an extension-bearing filename and an
+        #   appropriate content type.
         #
         #   `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
         #   metadata. Use `OpenAI::FilePart` when you need to override the filename or
@@ -57,10 +57,10 @@ module OpenAI
 
         # @!method initialize(file:, model:, prompt: nil, response_format: nil, temperature: nil, request_options: {})
         #   @param file [Pathname, StringIO, IO, String, OpenAI::FilePart]
-        #     The audio file object (not file name) translate, in one of these formats: flac,
-        #     mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm. The request must include enough
-        #     format metadata for the file to be identified. We recommend an extension-bearing
-        #     filename and an appropriate content type.
+        #     The audio file to translate, in one of these formats: flac, mp3, mp4, mpeg,
+        #     mpga, m4a, ogg, wav, or webm. The request must include enough format metadata
+        #     for the file to be identified. We recommend an extension-bearing filename and an
+        #     appropriate content type.
         #
         #     `String`, `StringIO`, and pathless `IO` inputs are sent with generic upload
         #     metadata. Use `OpenAI::FilePart` when you need to override the filename or
