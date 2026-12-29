@@ -27,14 +27,7 @@ class OpenAI::Test::Resources::ImagesTest < OpenAI::Test::ResourceTest
   end
 
   def test_edit_required_params
-    response = @openai.images.edit(
-      prompt: "A cute baby sea otter wearing a beret",
-      image: "<binary image file>",
-      model: "gpt-image-2.6-flare",
-      previous_request_id: "req_123",
-      quality: "high",
-      size: "1024x1024"
-    )
+    response = @openai.images.edit(prompt: "A cute baby sea otter wearing a beret", previous_request_id: "req_123")
 
     assert_pattern do
       response => OpenAI::ImagesResponse
