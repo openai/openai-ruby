@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.21.1](https://github.com/openai/openai-ruby/compare/v1.21.0...v1.21.1) (2026-12-29)
+
+
+### Chores
+
+* **api:** clarify PDF uploads and audio translation inputs ([#1285](https://github.com/openai/openai-ruby/issues/1285)) ([afa7554](https://github.com/openai/openai-ruby/commit/afa755486a996f819874ec47bf6e37cd9855d968))
+* **api:** separate the saved image edit example from file uploads ([#1286](https://github.com/openai/openai-ruby/issues/1286)) ([86e01f3](https://github.com/openai/openai-ruby/commit/86e01f3eab39fcff094791bcbedb3689675e727f))
+* **deps-dev:** bump the development-dependencies group with 2 updates ([#1282](https://github.com/openai/openai-ruby/issues/1282)) ([b8aaa51](https://github.com/openai/openai-ruby/commit/b8aaa510afdbd07135fa367d46b5143dd3b5498b))
+* **deps:** bump ruby/setup-ruby from 1.349.0 to 1.353.0 ([#1283](https://github.com/openai/openai-ruby/issues/1283)) ([94d9644](https://github.com/openai/openai-ruby/commit/94d9644f20ac7c9691085bade403906bd52ce8d1))
+
 ## [1.21.0](https://github.com/openai/openai-ruby/compare/v1.20.1...v1.21.0) (2026-12-25)
 
 
