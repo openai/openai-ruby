@@ -21551,7 +21551,7 @@
     },
     "test/openai/resources/images_test.rb": {
       "mode": "100644",
-      "sha256": "0e6e6e8868641f448ac10677def825d0a806e57e51dc9bad13fbbc8afa53a109"
+      "sha256": "2436931ee4936793459f01ce03abe5e6ea9c6f11dc9375137ec036ac1357687c"
     },
     "test/openai/resources/live/forks_test.rb": {
       "mode": "100644",
