@@ -78,6 +78,7 @@ module OpenAI
 
         staged = []
         temporary_files = []
+        relative_directories = []
         complete = false
         begin
           files.each do |file|
@@ -85,7 +86,15 @@ module OpenAI
               raise ArgumentError, "`files` exceeds the remaining vector store batch capacity of #{max_files}"
             end
 
+            content = file.is_a?(OpenAI::FilePart) ? file.content : file
+            relative_directories << Dir.pwd if content.is_a?(Pathname) && !::File.absolute_path?(content)
             staged << stage_file(file, temporary_files)
+          end
+
+          # A directory block in the enumerable may have ended. Opening a relative
+          # path now could upload a different file under the same name.
+          if relative_directories.any? && relative_directories.uniq != [Dir.pwd]
+            raise ArgumentError, "Working directory changed while listing files. Use absolute paths."
           end
 
           complete = true

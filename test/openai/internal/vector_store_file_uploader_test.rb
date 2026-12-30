@@ -499,6 +499,47 @@ class OpenAI::Test::VectorStoreFileUploaderTest < Minitest::Test
     tempfile&.unlink
   end
 
+  def test_upload_rejects_relative_paths_yielded_in_a_different_directory
+    Dir.mktmpdir do |directory|
+      Dir.chdir(directory) do
+        Dir.mkdir("quarter")
+        File.write("report.txt", "Paris")
+        File.write("quarter/report.txt", "Tokyo")
+        path = Pathname("report.txt")
+
+        [path, OpenAI::FilePart.new(path, filename: "quarter.txt")].each do |input|
+          resource = FilesResource.new
+          files = Enumerator.new do |yielder|
+            yielder << "another file"
+            Dir.chdir("quarter") { yielder << input }
+          end
+
+          error = assert_raises(ArgumentError) { uploader(resource).upload(files) }
+
+          assert_match("absolute paths", error.message)
+          refute_includes(error.message, directory)
+          assert_empty(resource.calls)
+        end
+
+        resource = FilesResource.new
+        files = Enumerator.new do |yielder|
+          yielder << path
+          Dir.chdir("quarter") { yielder << path.realpath }
+        end
+
+        uploader(resource).upload(files)
+        assert_equal(%w[Paris Tokyo], resource.contents)
+      end
+    end
+  end
+
+  def test_upload_preserves_non_utf8_directory_bytes
+    path = Pathname("raw\xFF/report.txt")
+    resource = FilesResource.new(capture_contents: false) { UploadedFile.new("id") }
+    uploader(resource).upload([path])
+    assert_same(path, resource.calls.fetch(0).fetch(:file))
+  end
+
   def test_upload_rejects_a_closed_file_part_stream
     resource = FilesResource.new { flunk("upload should not be called") }
     content = StringIO.new("contents")
