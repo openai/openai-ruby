@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.2](https://github.com/openai/openai-ruby/compare/v1.21.1...v1.21.2) (2026-12-30)
+
+
+### Chores
+
+* **api:** clarify PDF uploads and file expiration ([#1288](https://github.com/openai/openai-ruby/issues/1288)) ([00a877c](https://github.com/openai/openai-ruby/commit/00a877c0d72f99d3a9da749a246c1a0fb3388a3f))
+
 ## [1.21.1](https://github.com/openai/openai-ruby/compare/v1.21.0...v1.21.1) (2026-12-29)
 
 
