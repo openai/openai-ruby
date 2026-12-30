@@ -6871,7 +6871,7 @@
     },
     "lib/openai/resources/files.rb": {
       "mode": "100644",
-      "sha256": "f65ca016eb8fa5b0145eff54fe98227c8f7fff85bd63207842b0998617ca4dd3"
+      "sha256": "dba7706477f774003ff0e8c264c23ee68f9f127aa00109eb6e673687899bb1d3"
     },
     "lib/openai/resources/fine_tuning.rb": {
       "mode": "100644",
@@ -13895,7 +13895,7 @@
     },
     "rbi/openai/resources/files.rbi": {
       "mode": "100644",
-      "sha256": "6cdf1be5940ef190701818f0ddcea682118ee0c6c0992fedc0c3d68d531fee4f"
+      "sha256": "7873b146b59b528e99000aaefabb24190a40df58e3db2fe852cc92084b078ea5"
     },
     "rbi/openai/resources/fine_tuning.rbi": {
       "mode": "100644",
