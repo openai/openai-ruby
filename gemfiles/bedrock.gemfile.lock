@@ -212,7 +212,7 @@ DEPENDENCIES
   async-websocket
   aws-sdk-core (~> 3)
   cgi
-  json (< 3)
+  json (< 4)
   minitest (~> 6.1)
   minitest-hooks (>= 1.5.4)
   minitest-mock (~> 5.27)
